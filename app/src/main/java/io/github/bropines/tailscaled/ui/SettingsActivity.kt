@@ -302,6 +302,8 @@ fun SettingsScreen(
 
     val excludedAppsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         tunnel.tunExcludedApps = GlobalSettings.getTunExcludedApps(context)
+        tunnel.tunAppsInclude = GlobalSettings.isTunAppsInclude(context)
+        tunnel.tunIncludedApps = GlobalSettings.getTunIncludedApps(context)
     }
 
     // The Account page (SettingsAccount.kt). The Android/Linux choice is keyed on the account,

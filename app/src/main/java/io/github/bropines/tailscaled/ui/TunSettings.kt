@@ -52,6 +52,8 @@ fun TunSettingsCard(
     excludedCidrs: String,
     onExcludedCidrsChange: (String) -> Unit,
     excludedAppsCount: Int,
+    /** Set in "only the selected apps" mode: how many go through the tunnel, said instead of the exclusions. */
+    includedAppsCount: Int? = null,
     onOpenExcludedApps: () -> Unit,
     swapInPlace: Boolean,
     onSwapInPlaceChange: (Boolean) -> Unit,
@@ -150,7 +152,8 @@ fun TunSettingsCard(
         TunDivider()
         SettingsClickableItem(
             title = stringResource(R.string.settings_tun_excluded_apps_title),
-            subtitle = stringResource(R.string.settings_tun_excluded_apps_desc, excludedAppsCount),
+            subtitle = if (includedAppsCount != null) stringResource(R.string.settings_tun_included_apps_desc, includedAppsCount)
+                       else stringResource(R.string.settings_tun_excluded_apps_desc, excludedAppsCount),
             icon = Icons.Default.Apps,
             onClick = onOpenExcludedApps
         )

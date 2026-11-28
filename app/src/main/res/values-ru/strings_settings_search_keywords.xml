@@ -69,7 +69,7 @@
     <string name="search_kw_tun_ipv6">ipv6, айпи в6, утечка ipv6, маршрут ipv6</string>
     <string name="search_kw_tun_address">адрес tun, шлюз, 10.0.0.1, ip туннеля</string>
     <string name="search_kw_tun_excluded_cidrs">исключить ip, обход подсетей, раздельное туннелирование, cidr, исключения сети, локалка мимо туннеля</string>
-    <string name="search_kw_tun_excluded_apps">раздельное туннелирование, по приложениям, приложения в обход, исключения, приложения мимо vpn, банковские приложения, белый список</string>
+    <string name="search_kw_tun_excluded_apps">раздельное туннелирование, по приложениям, приложения в обход, исключения, приложения мимо vpn, банковские приложения, белый список, только выбранные, режим включения</string>
     <string name="search_kw_root_tun">нативный tun, tailscale0, интерфейс ядра, linux tun</string>
     <string name="search_kw_root_service">скрипт загрузки, service.d, служба magisk, kernelsu, запуск при загрузке, системная служба, переустановить скрипт</string>
     <string name="search_kw_root_cli">cli, команда tailscale, termux, командная строка, терминал</string>

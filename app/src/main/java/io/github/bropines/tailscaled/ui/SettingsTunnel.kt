@@ -37,6 +37,8 @@ internal class SettingsTunnelState(context: Context) {
     var tunEngine by mutableStateOf(GlobalSettings.getTunEngine(context))
     var tunExcludedCIDRs by mutableStateOf(GlobalSettings.getTunExcludedCIDRs(context))
     var tunExcludedApps by mutableStateOf(GlobalSettings.getTunExcludedApps(context))
+    var tunAppsInclude by mutableStateOf(GlobalSettings.isTunAppsInclude(context))
+    var tunIncludedApps by mutableStateOf(GlobalSettings.getTunIncludedApps(context))
     var tunAddress by mutableStateOf(GlobalSettings.getTunAddress(context))
     var tunIpv6Enabled by mutableStateOf(GlobalSettings.isTunIpv6Enabled(context))
     var tunSwapInPlace by mutableStateOf(GlobalSettings.isTunSwapInPlace(context))
@@ -502,6 +504,7 @@ internal fun SettingsTunnelPage(
                     saveGlobalPref("tun_excluded_cidrs", it)
                 },
                 excludedAppsCount = tunExcludedApps.size,
+                includedAppsCount = if (tunAppsInclude && tunIncludedApps.isNotEmpty()) tunIncludedApps.size else null,
                 onOpenExcludedApps = {
                     excludedAppsLauncher.launch(Intent(context, TunExcludedAppsActivity::class.java))
                 },

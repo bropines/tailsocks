@@ -59,7 +59,7 @@
     <string name="tile_accounts_desc">Switch between your profiles</string>
     <string name="tile_remote">Remote management</string>
     <string name="tile_remote_desc">Who may manage this device, and the code that pairs them</string>
-    <string name="tile_app_split_desc">Apps that go around the tunnel</string>
+    <string name="tile_app_split_desc">Which apps go through the tunnel</string>
     <string name="tile_dns_settings">DNS settings</string>
     <string name="tile_dns_settings_desc">The local resolver and its fallbacks</string>
     <string name="tile_root">Root Mode</string>

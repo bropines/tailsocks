@@ -46,6 +46,12 @@ fun TabletTunExcludedApps() = AdaptiveShowcase { TunExcludedAppsScreen(onBack = 
 @PreviewTest @PhoneSizes @Composable
 fun PhoneTunExcludedApps() = AdaptiveShowcase { TunExcludedAppsScreen(onBack = {}, initialApps = demoApps) }
 
+/** The same screen in "only the selected apps" mode, two apps through the tunnel. */
+@PreviewTest @PhoneSizes @Composable
+fun PhoneTunIncludedApps() = AdaptiveShowcase {
+    TunExcludedAppsScreen(onBack = {}, initialApps = demoApps, previewInclude = setOf("org.telegram.messenger", "com.google.android.youtube"))
+}
+
 // Onboarding: the first slide, the mode slide and the longest one (the bypass setup).
 
 @PreviewTest @WindowSizes @Composable

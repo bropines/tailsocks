@@ -36,7 +36,7 @@
     <string name="search_sum_logout">Выйти из профиля и забыть ключ его узла</string>
     <string name="search_sum_tun_engine">Что ведёт туннель: сам tailscaled или hev-socks5-tunnel</string>
     <string name="search_sum_tun_uses_socks">Локальный прокси, в который движок hev отдаёт все пакеты</string>
-    <string name="search_sum_tun_excluded_apps">Приложения, которые идут в обход туннеля</string>
+    <string name="search_sum_tun_excluded_apps">Какие приложения идут через туннель: все, кроме исключённых, или только выбранные</string>
     <string name="search_sum_socks5_address">Адрес и порт, на которых слушает SOCKS5-прокси</string>
     <string name="search_sum_socks5_username">Логин для SOCKS5-прокси; задаётся вместе с паролем</string>
     <string name="search_sum_socks5_password">Пароль для SOCKS5-прокси; задаётся вместе с логином</string>

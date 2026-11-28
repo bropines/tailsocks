@@ -75,7 +75,7 @@
     <string name="search_kw_tun_ipv6">ipv6, v6, ipv6 leak, route ipv6</string>
     <string name="search_kw_tun_address">tun address, interface address, gateway, 10.0.0.1, tun ip</string>
     <string name="search_kw_tun_excluded_cidrs">exclude ip, bypass subnets, split tunneling, cidr, lan bypass, exclude a network</string>
-    <string name="search_kw_tun_excluded_apps">per-app, split tunneling, bypass apps, app exceptions, apps outside the vpn, banking apps, whitelist</string>
+    <string name="search_kw_tun_excluded_apps">per-app, split tunneling, bypass apps, app exceptions, apps outside the vpn, banking apps, whitelist, include mode, allowlist, only selected apps</string>
     <string name="search_kw_root_tun">native tun, tailscale0, kernel tun, linux interface</string>
     <string name="search_kw_root_service">boot script, service.d, magisk service, kernelsu, start at boot, system service, reinstall script</string>
     <string name="search_kw_root_cli">cli, tailscale command, termux, command line, shell, terminal</string>

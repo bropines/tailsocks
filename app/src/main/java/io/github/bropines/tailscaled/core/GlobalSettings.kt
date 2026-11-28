@@ -355,6 +355,30 @@ object GlobalSettings {
     fun setTunExcludedApps(context: Context, apps: Set<String>) =
         setString(context, "tun_excluded_apps", apps.joinToString(","))
 
+    /**
+     * Which way the per-app list works in TUN mode: [TUN_APPS_EXCLUDE] (the default) keeps the
+     * excluded apps out of a tunnel every other app goes through; [TUN_APPS_INCLUDE] sends only
+     * the included apps through it. Two lists, so switching back and forth loses neither.
+     * Android takes one or the other for a tunnel (Builder.addAllowedApplication or
+     * addDisallowedApplication, never both). Root Mode's rules know exclusions only.
+     */
+    fun isTunAppsInclude(context: Context): Boolean = getString(context, KEY_TUN_APPS_MODE, TUN_APPS_EXCLUDE) == TUN_APPS_INCLUDE
+    fun setTunAppsInclude(context: Context, include: Boolean) =
+        setString(context, KEY_TUN_APPS_MODE, if (include) TUN_APPS_INCLUDE else TUN_APPS_EXCLUDE)
+
+    /** The apps that alone go through the tunnel in [TUN_APPS_INCLUDE] mode; none at first. */
+    fun getTunIncludedApps(context: Context): Set<String> {
+        val raw = getString(context, KEY_TUN_INCLUDED_APPS, "")
+        return if (raw.isEmpty()) emptySet() else raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+    fun setTunIncludedApps(context: Context, apps: Set<String>) =
+        setString(context, KEY_TUN_INCLUDED_APPS, apps.joinToString(","))
+
+    const val KEY_TUN_APPS_MODE = "tun_apps_mode"
+    const val KEY_TUN_INCLUDED_APPS = "tun_included_apps"
+    const val TUN_APPS_EXCLUDE = "exclude"
+    const val TUN_APPS_INCLUDE = "include"
+
     /** CIDR ranges excluded from VPN routing (comma-separated, e.g. "192.168.0.0/16,10.0.0.0/8"). */
     fun getTunExcludedCIDRs(context: Context): String = getString(context, "tun_excluded_cidrs", "192.168.0.0/16,10.0.0.0/8,172.16.0.0/12")
 
@@ -643,6 +667,7 @@ object GlobalSettings {
         "service_watchdog", "automation_enabled",
         // TUN mode
         "tun_mode_enabled", "tun_full_tunnel", "tun_excluded_apps", "tun_excluded_cidrs",
+        "tun_apps_mode", "tun_included_apps",
         "tun_address", "tun_ipv6_enabled", "tun_engine", "tun_transparent", "tun_swap_in_place",
         // Root mode. "Ignore other VPNs" belongs here as much as the rest: it
         // decides how our own daemon marks its sockets, and dropping it silently

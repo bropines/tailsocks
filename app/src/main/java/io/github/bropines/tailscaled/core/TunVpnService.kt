@@ -332,6 +332,8 @@ class TunVpnService : VpnService() {
     /** The Builder's inputs beyond engine and default route, as one comparable string. */
     private fun builderInputs(plan: Plan): String = listOf(
         GlobalSettings.getTunExcludedApps(this).sorted().joinToString(","),
+        GlobalSettings.isTunAppsInclude(this).toString(),
+        GlobalSettings.getTunIncludedApps(this).sorted().joinToString(","),
         GlobalSettings.getTunExcludedCIDRs(this),
         GlobalSettings.isTunIpv6Enabled(this).toString(),
         GlobalSettings.getTunAddress(this),
@@ -619,7 +621,7 @@ class TunVpnService : VpnService() {
         applySubnetRoutes(builder, plan.routes)
 
         applyCommon(builder)
-        applyAppExclusions(builder, excludedApps)
+        applyAppSplit(builder, excludedApps)
         applyRouteExclusions(builder, excludedCIDRs, fullTunnel)
 
         val fd = establishOrNull(builder) ?: return false
@@ -683,6 +685,34 @@ class TunVpnService : VpnService() {
             }
         }
         if (routes.isNotEmpty()) Log.i(TAG, "Accepted subnet routes on the device: ${routes.joinToString(" ")}")
+    }
+
+    /**
+     * The per-app split: only the chosen apps through the tunnel when the user asked for that
+     * (Settings → Tunnel → apps, "Only the selected apps") and at least one of them is installed,
+     * the exclusions otherwise. Android allows one kind per tunnel, never both. An include list
+     * leaves our own packages out by itself — the daemon is our uid, and it must not route its
+     * own traffic into the tunnel it carries.
+     *
+     * An include list with nothing installed on it falls back to the exclusions rather than
+     * taking every app: Builder with no allowed app at all means all of them, the very
+     * opposite of what was asked.
+     */
+    private fun applyAppSplit(builder: Builder, excludedApps: Set<String>) {
+        if (GlobalSettings.isTunAppsInclude(this)) {
+            val allowed = GlobalSettings.getTunIncludedApps(this)
+                .filter { !it.startsWith("io.github.bropines.tailscaled") }
+                .filter { pkg ->
+                    try { builder.addAllowedApplication(pkg); true }
+                    catch (e: PackageManager.NameNotFoundException) { Log.w(TAG, "Included app not found: $pkg"); false }
+                }
+            if (allowed.isNotEmpty()) {
+                Log.i(TAG, "Only these apps go through the tunnel: ${allowed.joinToString(", ")}")
+                return
+            }
+            Log.w(TAG, "Only-selected-apps mode with none of them installed: using the exclusions instead")
+        }
+        applyAppExclusions(builder, excludedApps)
     }
 
     /** Our own packages always bypass the tunnel (routing loop), then the user's list. */
@@ -802,7 +832,7 @@ class TunVpnService : VpnService() {
         }
         applySubnetRoutes(builder, plan.routes)
         applyCommon(builder)
-        applyAppExclusions(builder, GlobalSettings.getTunExcludedApps(this))
+        applyAppSplit(builder, GlobalSettings.getTunExcludedApps(this))
         applyRouteExclusions(builder, GlobalSettings.getTunExcludedCIDRs(this)
             .split(",").map { it.trim() }.filter { it.isNotEmpty() }, fullTunnel)
 

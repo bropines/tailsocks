@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Added
+
+- Apps in the tunnel: an "Only selected" mode beside "Exclude selected" sends only the chosen apps through the VPN, every other app going out directly; each mode keeps its own list. VPN (TUN) mode only — Root Mode keeps exclusions. Thanks @Friczh (#29).
+
 ## [6.4.0] - 2026-11-28
 
 ### Added

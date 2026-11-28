@@ -75,20 +75,34 @@ class TunExcludedAppsActivity : ComponentActivity() {
 }
 
 /**
- * The apps the tunnel leaves alone. [initialApps] stands in for the installed
+ * The apps the tunnel leaves alone — or, in "only the selected apps" mode, the only ones it
+ * takes. [initialApps] stands in for the installed
  * apps and is shown from the first frame: the preview renderer has no package
  * manager to list and draws only that frame.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null) {
+fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null, previewInclude: Set<String>? = null) {
     val context = LocalContext.current
     val initialExcluded = remember { 
         GlobalSettings.getTunExcludedApps(context)
             .filter { !it.startsWith("io.github.bropines.tailscaled") }
             .toSet() 
     }
-    val excluded = remember { mutableStateOf(initialExcluded) }
+    // previewInclude: a preview's "only the selected apps" mode, with these apps chosen.
+    val initialIncluded = remember {
+        (previewInclude ?: GlobalSettings.getTunIncludedApps(context))
+            .filter { !it.startsWith("io.github.bropines.tailscaled") }
+            .toSet()
+    }
+    val initialInclude = remember { previewInclude != null || GlobalSettings.isTunAppsInclude(context) }
+    // Two lists, one per mode: the switches edit the one the mode names, so switching modes
+    // back and forth loses neither (see GlobalSettings.isTunAppsInclude).
+    var include by remember { mutableStateOf(initialInclude) }
+    val excludedList = remember { mutableStateOf(initialExcluded) }
+    val includedList = remember { mutableStateOf(initialIncluded) }
+    val excluded = if (include) includedList else excludedList
+    val rootMode = remember { GlobalSettings.isRootModeEnabled(context) }
     var apps by remember { mutableStateOf(initialApps ?: emptyList()) }
     var loading by remember { mutableStateOf(initialApps == null) }
     
@@ -102,19 +116,26 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
         // Packages excluded earlier but gone from the phone still count against
         // the list; show them greyed so they can be seen and removed.
         val present = installed.map { it.packageName }.toSet()
-        val missing = initialExcluded.filter { it !in present }.sorted().map { AppItem(it, it, null, installed = false) }
+        val missing = (initialExcluded + initialIncluded).filter { it !in present }.sorted().map { AppItem(it, it, null, installed = false) }
         apps = installed + missing
         loading = false
     }
 
     // Persisting is no longer tied to onBack(): the back gesture is handled by the platform now
     // (see PredictiveBackContainer), which finishes the Activity without going through us.
-    val persistedExcluded = remember { mutableStateOf(initialExcluded) }
+    val persistedExcludedList = remember { mutableStateOf(initialExcluded) }
+    val persistedIncludedList = remember { mutableStateOf(initialIncluded) }
+    var persistedInclude by remember { mutableStateOf(initialInclude) }
+    val persistedExcluded = if (include) persistedIncludedList else persistedExcludedList
     fun persistExclusions() {
-        val value = excluded.value
-        if (value == persistedExcluded.value) return
-        persistedExcluded.value = value
-        GlobalSettings.setTunExcludedApps(context, value)
+        if (excludedList.value == persistedExcludedList.value && includedList.value == persistedIncludedList.value &&
+            include == persistedInclude) return
+        persistedExcludedList.value = excludedList.value
+        persistedIncludedList.value = includedList.value
+        persistedInclude = include
+        GlobalSettings.setTunExcludedApps(context, excludedList.value)
+        GlobalSettings.setTunIncludedApps(context, includedList.value)
+        GlobalSettings.setTunAppsInclude(context, include)
         // If TUN is running, restart it to apply changes
         if (GlobalSettings.isTunModeEnabled(context)) {
             context.startService(Intent(context, TunVpnService::class.java).apply {
@@ -172,7 +193,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
             topBar = {
                 AppTopBar(
                     title = stringResource(R.string.title_activity_tun_excluded_apps),
-                    subtitle = stringResource(R.string.tun_excluded_apps_count, excluded.value.size),
+                    subtitle = stringResource(if (include) R.string.tun_included_apps_count else R.string.tun_excluded_apps_count, excluded.value.size),
                     onBack = { saveAndExit() },
                     actions = {
                         TextButton(
@@ -198,7 +219,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
             val filterChips: @Composable (Modifier) -> Unit = { modifier ->
                 val filterOptions = listOf(
                     stringResource(R.string.tun_apps_filter_all) + " (${apps.size})",
-                    stringResource(R.string.tun_apps_filter_excluded) + " (${excluded.value.size})"
+                    stringResource(if (include) R.string.tun_apps_filter_included else R.string.tun_apps_filter_excluded) + " (${excluded.value.size})"
                 )
                 SlidingSegmentedChips(
                     options = filterOptions,
@@ -207,6 +228,33 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
                     modifier = modifier,
                     height = 38.dp
                 )
+            }
+            // Which way the list works, over the list it edits; and what it does not do.
+            val modeChips: @Composable (Modifier) -> Unit = { modifier ->
+                Column(modifier) {
+                    SlidingSegmentedChips(
+                        options = listOf(stringResource(R.string.tun_apps_mode_exclude), stringResource(R.string.tun_apps_mode_include)),
+                        selectedIndex = if (include) 1 else 0,
+                        onOptionSelected = { idx -> include = idx == 1 },
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 38.dp
+                    )
+                    val note = when {
+                        include && rootMode -> stringResource(R.string.tun_apps_include_root_note)
+                        include && excluded.value.isEmpty() -> stringResource(R.string.tun_apps_include_empty_note)
+                        include -> stringResource(R.string.tun_apps_include_note)
+                        else -> null
+                    }
+                    androidx.compose.animation.AnimatedVisibility(note != null) {
+                        Text(
+                            note.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (include && (rootMode || excluded.value.isEmpty())) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp)
+                        )
+                    }
+                }
             }
             val toggle: (AppItem) -> Unit = { app ->
                 val isExcluded = app.packageName in excluded.value
@@ -242,6 +290,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
                             .padding(padding)
                             .padding(horizontal = 16.dp)
                     ) {
+                        modeChips(Modifier.fillMaxWidth().padding(top = 8.dp))
                         searchBar(Modifier.padding(vertical = 8.dp))
                         filterChips(
                             Modifier
@@ -287,6 +336,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
                             .padding(padding)
                             .padding(horizontal = window.margin)
                     ) {
+                        modeChips(Modifier.widthIn(max = AppColumnWidth * 2).padding(top = 8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),

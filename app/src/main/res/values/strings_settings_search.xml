@@ -36,7 +36,7 @@
     <string name="search_sum_logout">Sign this profile out and forget its node key</string>
     <string name="search_sum_tun_engine">What runs the tunnel: tailscaled itself or hev-socks5-tunnel</string>
     <string name="search_sum_tun_uses_socks">The local proxy the hev engine forwards every packet into</string>
-    <string name="search_sum_tun_excluded_apps">Apps that stay outside the tunnel</string>
+    <string name="search_sum_tun_excluded_apps">Which apps go through the tunnel: all but the excluded, or only the selected</string>
     <string name="search_sum_socks5_address">The address and port the SOCKS5 proxy listens on</string>
     <string name="search_sum_socks5_username">A login for the SOCKS5 proxy; set it together with a password</string>
     <string name="search_sum_socks5_password">A password for the SOCKS5 proxy; set it together with a username</string>
