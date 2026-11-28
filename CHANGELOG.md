@@ -2,6 +2,13 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [6.5.2] - 2026-11-29
+
+### Fixed
+
+- Leaving Taildrive's browser by the back gesture no longer stutters: the list shrank and slid away, and then the window's own close animation played over it. The browser's page now leaves the way every other page does, over the real Files tab.
+- The file browser (a backup's file, Taildrop's and the downloads' folders, the logs' folder) no longer shrinks over an empty page on its first place before the screen it was opened from jumps back in; there Back closes it at once.
+
 ## [6.5.1] - 2026-11-29
 
 ### Fixed

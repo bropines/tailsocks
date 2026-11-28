@@ -386,8 +386,10 @@ fun TaildriveBrowserPage(
         val parent = location.parent
         if (parent != null && location.depth > top) go(parent, focus = location.name) else onClose()
     }
-    // The folder being left shrinks under the finger; the parent replaces it on release.
-    val back = rememberPredictiveBack(true, up)
+    // The folder being left shrinks under the finger; the parent replaces it on release. Only below
+    // the first level: there back leaves the browser, and the screen around it draws that — the
+    // browser's own slide followed by the window's close animation was a stutter on the way out.
+    val back = rememberPredictiveBack(location.parent != null && location.depth > top, up)
     // Back in selection mode leaves it, before it climbs anywhere.
     BackHandler(enabled = selection != null) { selection = null }
 

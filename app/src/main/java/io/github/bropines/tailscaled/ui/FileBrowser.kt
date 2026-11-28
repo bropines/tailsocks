@@ -301,6 +301,10 @@ fun FileBrowserScreen(
     }
     // The folder shrinks under the finger before it gives way to its parent. Previews have no
     // back dispatcher, so they get a still state instead of a handler.
+    // Always: the browser is laid inside other screens (a backup's file, Taildrop's folder), where
+    // Back on its first place must close it — not leave the screen it is in. The folder shrinks only
+    // where there is a place above to draw under it (below): on the first place it shrank over an
+    // empty page and the screen that took its place then jumped in.
     val back = if (!inspection) rememberPredictiveBack(true) { up() } else remember { PredictiveBackState() }
 
     // The answer is checked against the disk once more: a stick may have been pulled meanwhile.
@@ -360,7 +364,8 @@ fun FileBrowserScreen(
             val aboveUi = browserUi(mode, title, confirmLabel, above, places, aboveListing, emptyList(), hidden, access, dir)
             Box(Modifier.fillMaxSize().clearAndSetSemantics { }) { FileBrowserContent(aboveUi.finished(), actions, Modifier.fillMaxSize()) }
         }
-        FileBrowserContent(ui.finished(), actions, Modifier.fillMaxSize().predictiveBackPreview(back))
+        val shrinks = remember(location, places) { FileBrowse.up(location, places) != null }
+        FileBrowserContent(ui.finished(), actions, Modifier.fillMaxSize().then(if (shrinks) Modifier.predictiveBackPreview(back) else Modifier))
     }
 }
 

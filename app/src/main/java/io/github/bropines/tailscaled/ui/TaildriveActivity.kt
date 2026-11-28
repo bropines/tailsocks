@@ -89,14 +89,21 @@ class TaildriveActivity : ComponentActivity() {
         setContent {
             TailSocksTheme {
                 when (page) {
-                    PAGE_BROWSE -> TaildriveBrowsePage(onClose = { finish() })
-                    PAGE_PICK_FOLDER -> TaildrivePickFolderPage(
-                        onPicked = { dir ->
-                            setResult(RESULT_OK, Intent().putExtra(EXTRA_PATH, dir.path))
-                            finish()
-                        },
-                        onCancel = { finish() }
-                    )
+                    // Leaving these pages leaves the Activity: the container draws that (where the
+                    // system does not) and finishes without a window animation on top. The pages'
+                    // own back handlers take only the steps inside them, up to their first level.
+                    PAGE_BROWSE -> PredictiveBackContainer(onBack = { finish() }, popsInAppState = false) {
+                        TaildriveBrowsePage(onClose = { finish() })
+                    }
+                    PAGE_PICK_FOLDER -> PredictiveBackContainer(onBack = { finish() }, popsInAppState = false) {
+                        TaildrivePickFolderPage(
+                            onPicked = { dir ->
+                                setResult(RESULT_OK, Intent().putExtra(EXTRA_PATH, dir.path))
+                                finish()
+                            },
+                            onCancel = { finish() }
+                        )
+                    }
                     else -> TaildriveScreen(onBack = { finish() })
                 }
             }
