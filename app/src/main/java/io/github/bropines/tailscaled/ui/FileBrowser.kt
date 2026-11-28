@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -273,8 +274,18 @@ fun FileBrowserScreen(
     val location: BrowseLocation? = path?.let { if (it.isEmpty()) BrowseLocation.Roots else BrowseLocation.Dir(File(it)) }
     val dir = (location as? BrowseLocation.Dir)?.dir
     var loaded by remember { mutableStateOf<Listing?>(if (inspection && dir != null) source.list(dir, hidden) else null) }
-    LaunchedEffect(dir, hidden, refresh) { loaded = if (dir == null) null else withContext(Dispatchers.IO) { source.list(dir, hidden) } }
-    val listing = loaded?.takeIf { it.dir == dir }
+    // The folders already listed, the last few: a folder entered again shows them at once while it is
+    // read anew, and the back gesture draws the real parent under the folder it shrinks (without it,
+    // back uncovered whatever was under the browser).
+    val listings = remember { object : LinkedHashMap<String, Listing>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Listing>?) = size > LISTINGS_KEPT
+    } }
+    fun keyOf(folder: File) = "${folder.path}|$hidden"
+    LaunchedEffect(dir, hidden, refresh) {
+        loaded = if (dir == null) null else withContext(Dispatchers.IO) { source.list(dir, hidden) }
+        loaded?.let { listings[keyOf(it.dir)] = it }
+    }
+    val listing = loaded?.takeIf { it.dir == dir } ?: dir?.let { listings[keyOf(it)] }
 
     fun go(to: BrowseLocation, from: File?) {
         cameFrom = from
@@ -334,16 +345,27 @@ fun FileBrowserScreen(
         onToggleHidden = { hidden = !hidden },
         onGrant = grant,
     )
-    FileBrowserContent(
-        ui.copy(
-            grantUnavailable = grantUnavailable,
-            adbCommand = FileBrowse.adbGrantCommand(context.packageName),
-            remoteName = remoteName,
-            canGrant = remoteName == null || onGrantAccess != null,
-        ),
-        actions, modifier.predictiveBackPreview(back)
+    fun BrowserUi.finished() = copy(
+        grantUnavailable = grantUnavailable,
+        adbCommand = FileBrowse.adbGrantCommand(context.packageName),
+        remoteName = remoteName,
+        canGrant = remoteName == null || onGrantAccess != null,
     )
+    Box(modifier) {
+        // Under the folder the back gesture shrinks, the place it goes back to, as last listed — for
+        // the eye only. Leaving the browser itself uncovers what is under the browser.
+        val above = if (back.progress > 0f) FileBrowse.up(location, places) else null
+        if (above != null) {
+            val aboveListing = (above as? BrowseLocation.Dir)?.dir?.let { listings[keyOf(it)] }
+            val aboveUi = browserUi(mode, title, confirmLabel, above, places, aboveListing, emptyList(), hidden, access, dir)
+            Box(Modifier.fillMaxSize().clearAndSetSemantics { }) { FileBrowserContent(aboveUi.finished(), actions, Modifier.fillMaxSize()) }
+        }
+        FileBrowserContent(ui.finished(), actions, Modifier.fillMaxSize().predictiveBackPreview(back))
+    }
 }
+
+/** How many folders' listings the browser keeps for going back and forth. */
+private const val LISTINGS_KEPT = 24
 
 /** The Storage permission dialog below Android 11, Settings' All files access page from it; [onUnavailable] when there is no such page. */
 @Composable

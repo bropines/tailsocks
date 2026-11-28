@@ -34,6 +34,9 @@ import java.util.Locale
 import java.text.SimpleDateFormat
 import java.util.Date
 
+/** The wait before a tailnet that listed no device is asked again (queryWebDavChildDocuments). */
+private const val EMPTY_TAILNET_RETRY_MS = 1_000L
+
 class TailsocksFileProvider : DocumentsProvider() {
     private val DEFAULT_ROOT_ID = "tailsocks_root"
 
@@ -270,11 +273,18 @@ class TailsocksFileProvider : DocumentsProvider() {
                 // Asked again once, quietly, after a stale gateway from a device or below — the
                 // first request after the other device's daemon restarted — as the app's own
                 // browser does (TaildriveBrowse.list): the picker showed the error it hides.
-                val list = TaildriveBrowse.retryingStale(depthOf(parentPath)) { client.list(parentPath) }
                 val normalizedParent = parentPath.trimEnd('/')
-                val entries = list.filter { file ->
-                    val cleanHref = file.href.trimEnd('/')
-                    cleanHref != normalizedParent && cleanHref.startsWith(normalizedParent)
+                fun listChildren() = TaildriveBrowse.retryingStale(depthOf(parentPath)) { client.list(parentPath) }
+                    .filter { file ->
+                        val cleanHref = file.href.trimEnd('/')
+                        cleanHref != normalizedParent && cleanHref.startsWith(normalizedParent)
+                    }
+                // A tailnet with no device in it is asked once more, a moment later. Just after
+                // Taildrive's settings change the daemon answered the tailnet with no devices for
+                // a while (seen on the POCO, 2026-11-29), and the picker keeps an empty folder as
+                // it got it: "Nothing here" until it was left and opened again.
+                val entries = listChildren().ifEmpty {
+                    if (depthOf(normalizedParent) == 1) { Thread.sleep(EMPTY_TAILNET_RETRY_MS); listChildren() } else emptyList()
                 }
                 // A node's share list comes from the node's daemon; the share's contents
                 // come from its file server, which on Windows and macOS lives in the

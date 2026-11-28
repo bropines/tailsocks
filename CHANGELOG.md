@@ -2,6 +2,13 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Fixed
+
+- Folders: the back gesture shrinks a folder off its real parent, in Taildrive and in the file browser; it uncovered the screen under the browser, and on HyperOS folder changes flashed the main screen. A folder entered again shows its last listing at once while it is read anew, with no frame of the new title over the old names.
+- Taildrive in other apps' file pickers: a tailnet that comes back with no devices — as it can just after Taildrive's settings change — is asked once more, instead of the picker showing "Nothing here" until the folder is reopened.
+
 ## [6.5.0] - 2026-11-28
 
 ### Added

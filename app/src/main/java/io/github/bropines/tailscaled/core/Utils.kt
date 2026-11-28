@@ -652,6 +652,12 @@ fun PredictiveBackContainer(
                     clip = true
                     shadowElevation = BackMaxShadow.toPx() * p
                 }
+                // Over a translucent window the page carries its own ground, inside the layer that
+                // shrinks: whatever moves within it — a folder's crossfade, a folder shrinking under
+                // the back gesture — then moves over the page, not over the screen beneath the
+                // window. Without it, every folder change flashed the main screen for a moment.
+                // The screen beneath shows only around the page, while it leaves.
+                .then(if (leavesActivity && underlay) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
         ) {
             content()
         }

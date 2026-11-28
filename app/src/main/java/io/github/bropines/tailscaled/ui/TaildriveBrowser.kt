@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -170,6 +171,9 @@ private const val PROXY_WAIT_MS = 10_000L
 private const val PROXY_POLL_MS = 500L
 
 /** What the body of the page shows. */
+/** How many folders' listings the browser keeps for going back and forth (see TaildriveBrowserPage). */
+private const val LISTED_KEPT = 24
+
 internal sealed interface BrowserPhase {
     data object Loading : BrowserPhase
 
@@ -308,6 +312,14 @@ fun TaildriveBrowserPage(
     // How deep the list of devices is: 1 under a single tailnet, which is entered for the user.
     var top by rememberSaveable { mutableIntStateOf(1) }
     var phase by remember { mutableStateOf<BrowserPhase>(BrowserPhase.Loading) }
+    // The folders already listed on this visit, the last few: entered again, a folder shows what it
+    // had at once while it is read anew, and the back gesture draws the real parent under the folder
+    // it shrinks. Without them, back uncovered the screen under the browser, and every folder change
+    // had a frame of the new title over the old folder's names.
+    val listedFolders = remember { object : LinkedHashMap<DriveLocation, List<DriveEntry>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<DriveLocation, List<DriveEntry>>?) = size > LISTED_KEPT
+    } }
+    fun shownAt(at: DriveLocation): BrowserPhase = listedFolders[at]?.let { BrowserPhase.Listed(it) } ?: BrowserPhase.Loading
     var focusName by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<OpenNotice?>(null) }
     var loadKey by remember { mutableIntStateOf(0) }
@@ -333,7 +345,7 @@ fun TaildriveBrowserPage(
     LaunchedEffect(loadKey) {
         val waiting = starting
         starting = false
-        phase = if (waiting) BrowserPhase.StartingProxy else BrowserPhase.Loading
+        phase = if (waiting) BrowserPhase.StartingProxy else shownAt(location)
         val wanted = location
         val (next, shown) = withContext(Dispatchers.IO) {
             // The service applies the switch a moment after the callback has run.
@@ -353,6 +365,7 @@ fun TaildriveBrowserPage(
         // The root was asked for and the tailnet's devices came back: that is where we are now.
         location = shown
         phase = next
+        if (next is BrowserPhase.Listed) listedFolders[shown] = next.entries
         // The proxy, for the link switch's face: after the listing, which does not wait for it — a
         // proxy that is on and silent takes a moment to say so — and after any wait for it to start.
         proxy = withContext(Dispatchers.IO) { TaildriveBrowse.proxyCondition(DriveProxy.read(appContext, account)) }
@@ -363,6 +376,8 @@ fun TaildriveBrowserPage(
         selection = null
         pathEdit = null
         location = to
+        // Set with the location, in the same frame: the new title never stands over the old names.
+        phase = shownAt(to)
         focusName = focus
         loadKey++
     }
@@ -575,7 +590,18 @@ fun TaildriveBrowserPage(
         linkDown = viaLink && proxy != null && proxy != ProxyCondition.READY,
         refocus = refocus,
     )
-    TaildriveBrowserContent(location, phase, focusName, notice, actions, modifier.predictiveBackPreview(back), extras)
+    Box(modifier) {
+        // Under the folder the back gesture shrinks, the folder it goes back to — as last listed, for
+        // the eye only; leaving the browser itself uncovers what is under the browser instead.
+        val parent = location.parent
+        if (back.progress > 0f && parent != null && location.depth > top) {
+            Box(Modifier.fillMaxSize().clearAndSetSemantics { }) {
+                TaildriveBrowserContent(parent, shownAt(parent), location.name, null, actions, Modifier.fillMaxSize(),
+                    BrowserExtras(top = top, downloads = downloads, defaultFolder = defaultFolder))
+            }
+        }
+        TaildriveBrowserContent(location, phase, focusName, notice, actions, Modifier.fillMaxSize().predictiveBackPreview(back), extras)
+    }
 
     question?.let { q ->
         var totals by remember(q) { mutableStateOf(WalkTotals()) }
