@@ -108,7 +108,8 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
     
     // UI states
     var searchQuery by remember { mutableStateOf("") }
-    var showOnlyExcluded by remember { mutableStateOf(false) }
+    // A preview of "only the selected apps" opens on the chosen ones.
+    var showOnlyExcluded by remember { mutableStateOf(previewInclude != null) }
 
     LaunchedEffect(Unit) {
         if (initialApps != null) return@LaunchedEffect

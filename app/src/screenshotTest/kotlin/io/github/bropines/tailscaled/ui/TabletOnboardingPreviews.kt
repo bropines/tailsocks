@@ -19,7 +19,7 @@ fun PhonePermissions() = AdaptiveShowcase { PermissionsScreen(onBack = {}) }
 
 // The apps the tunnel leaves alone: a made-up phone's apps, some of them on the default list.
 
-private val demoApps = listOf(
+internal val demoApps = listOf(
     "com.avito.android" to "Avito",
     "com.android.chrome" to "Chrome",
     "com.discord" to "Discord",
