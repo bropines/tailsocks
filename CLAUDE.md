@@ -22,3 +22,14 @@ pointer, nothing more; the substance lives in the files it names.
    any Go or patch change, or the APK will not contain it.
 5. Devices arrive over `adb connect` from the author, who writes in Russian —
    answer in Russian. Never `adb uninstall` without asking.
+6. Threat model. The device owner is trusted: what they type — a control or
+   Headscale URL, a proxy, ByeDPI flags, a Serve target, a Taildrop folder —
+   is configuration, not attacker input, and `http://` to a private network
+   (LAN, tailnet `100.64.0.0/10`, `*.ts.net`, `*.local`, this device) is a
+   normal setup (`BaseUrlRules.isPrivateHost`). The boundaries that are real
+   and stay tight: other apps on the device (FileProvider/SAF document ids,
+   exported components, the local listeners and their auth), peers on the
+   tailnet (remote management, Taildrop, Taildrive), and the public internet
+   (no secret over cleartext there). A new restriction outside these — a
+   blocked scheme, range, flag, name or file — is asked about first, and any
+   refusal shows its reason; never a silent `null`.
