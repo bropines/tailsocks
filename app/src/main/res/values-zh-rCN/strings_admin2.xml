@@ -106,7 +106,7 @@
     <string name="admin2_profile_advanced">服务器和 tailnet</string>
     <string name="admin2_profile_base_url">API 地址</string>
     <string name="admin2_profile_base_url_help">仅限 HTTPS；访问本机自身（127.0.0.1、localhost）允许使用明文 HTTP。</string>
-    <string name="admin2_profile_url_https">请使用 https://。凭据绝不会以未加密方式经网络发送。</string>
+    <string name="admin2_profile_url_https">请使用 https://；http:// 仅限私有网络（局域网、tailnet、本设备）。凭据绝不会以未加密方式经互联网发送。</string>
     <string name="admin2_profile_url_malformed">不是管理控制台可用的地址，例如 https://api.tailscale.com</string>
     <string name="admin2_profile_url_userinfo">请不要在地址中写入用户名和密码。</string>
     <string name="admin2_profile_tailnet">Tailnet ID</string>

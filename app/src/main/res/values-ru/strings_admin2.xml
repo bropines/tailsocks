@@ -107,7 +107,7 @@
     <string name="admin2_profile_advanced">Сервер и tailnet</string>
     <string name="admin2_profile_base_url">Адрес API</string>
     <string name="admin2_profile_base_url_help">Только HTTPS; обычный HTTP разрешён лишь к самому телефону (127.0.0.1, localhost).</string>
-    <string name="admin2_profile_url_https">Используйте https://. Ключ никогда не передаётся по сети без шифрования.</string>
+    <string name="admin2_profile_url_https">Используйте https://, а http:// — только в частной сети (LAN, tailnet, это устройство). Ключ никогда не передаётся через интернет без шифрования.</string>
     <string name="admin2_profile_url_malformed">Такой адрес не подходит, пример: https://api.tailscale.com</string>
     <string name="admin2_profile_url_userinfo">Уберите из адреса имя пользователя и пароль.</string>
     <string name="admin2_profile_tailnet">ID tailnet</string>

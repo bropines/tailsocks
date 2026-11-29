@@ -106,7 +106,7 @@
     <string name="admin2_profile_advanced">Server and tailnet</string>
     <string name="admin2_profile_base_url">API address</string>
     <string name="admin2_profile_base_url_help">HTTPS only; plain HTTP is allowed to this phone itself (127.0.0.1, localhost).</string>
-    <string name="admin2_profile_url_https">Use https://. A credential is never sent unencrypted over a network.</string>
+    <string name="admin2_profile_url_https">Use https://, or http:// only to a private network (LAN, tailnet, this device). A credential is never sent unencrypted over the internet.</string>
     <string name="admin2_profile_url_malformed">Not an address the console can use, e.g. https://api.tailscale.com</string>
     <string name="admin2_profile_url_userinfo">Leave the user name and password out of the address.</string>
     <string name="admin2_profile_tailnet">Tailnet ID</string>

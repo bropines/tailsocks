@@ -76,9 +76,10 @@ object BaseUrlRules {
     enum class Reason { EMPTY, MALFORMED, HTTPS_REQUIRED, NO_CREDENTIALS_IN_URL }
 
     /**
-     * A control server's address as the console may use it: `https://`, or `http://` only to
-     * this device itself (a local Headscale, a tunnel). A secret is never sent in clear over a
-     * network. Path kept (a server behind a reverse proxy at /headscale), trailing slash
+     * A control server's address as the console may use it: `https://`, or `http://` to a
+     * private network — this device, the LAN, the tailnet ([isPrivateHost]). A self-hosted
+     * Headscale is often reached exactly so, and over the tailnet the bytes are WireGuard's
+     * anyway. A secret is never sent in clear to the public internet. Path kept (a server behind a reverse proxy at /headscale), trailing slash
      * dropped; no user info, query or fragment.
      */
     fun check(raw: String): Result {
@@ -95,7 +96,7 @@ object BaseUrlRules {
         if (uri.rawQuery != null || uri.rawFragment != null) return Result.Invalid(Reason.MALFORMED)
         when (scheme) {
             "https" -> Unit
-            "http" -> if (!isLoopback(host)) return Result.Invalid(Reason.HTTPS_REQUIRED)
+            "http" -> if (!isPrivateHost(host)) return Result.Invalid(Reason.HTTPS_REQUIRED)
             else -> return Result.Invalid(Reason.MALFORMED)
         }
         val port = if (uri.port > 0) ":${uri.port}" else ""
@@ -109,6 +110,31 @@ object BaseUrlRules {
         val parts = h.split('.')
         return parts.size == 4 && parts[0] == "127" && parts.all { p -> p.toIntOrNull()?.let { it in 0..255 } == true }
     }
+
+    /**
+     * Whether [host] is on a private network, where plain http is the user's call: loopback,
+     * RFC 1918, link-local, the tailnet's CGNAT range (100.64.0.0/10), IPv6 ULA (fc00::/7) and
+     * link-local (fe80::/10), and names that only resolve inside one — MagicDNS (`*.ts.net`),
+     * mDNS (`*.local`), `*.lan`, `*.home.arpa`, `*.internal`, and a bare single-label name.
+     */
+    fun isPrivateHost(host: String): Boolean {
+        if (isLoopback(host)) return true
+        val h = host.removePrefix("[").removeSuffix("]").lowercase().trimEnd('.')
+        val v4 = h.split('.').mapNotNull { it.toIntOrNull()?.takeIf { n -> n in 0..255 } }
+        if (v4.size == 4 && h.count { it == '.' } == 3) {
+            val (a, b) = v4[0] to v4[1]
+            return a == 10 || (a == 172 && b in 16..31) || (a == 192 && b == 168) ||
+                (a == 169 && b == 254) || (a == 100 && b in 64..127)
+        }
+        if (':' in h) {
+            val first = h.substringBefore(':').toIntOrNull(16) ?: return false
+            return (first and 0xfe00) == 0xfc00 || (first and 0xffc0) == 0xfe80
+        }
+        if ('.' !in h) return h.isNotEmpty()
+        return PRIVATE_SUFFIXES.any { h.endsWith(it) }
+    }
+
+    private val PRIVATE_SUFFIXES = listOf(".ts.net", ".local", ".lan", ".home.arpa", ".internal")
 
     /** Whether [url] is Tailscale's own API, where the Tailscale backend's defaults apply. */
     fun isTailscaleCloud(url: String): Boolean = url.trimEnd('/').equals(TailscaleBackend.DEFAULT_BASE_URL, ignoreCase = true)
