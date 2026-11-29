@@ -98,7 +98,7 @@ internal object RootDaemon {
         val pat = shQuote("--socket=$socketPath")
         val script = buildString {
             append("for p in \$(pgrep -f -- $pat 2>/dev/null); do\n")
-            append("    tr '\\0' '\\n' < /proc/\$p/cmdline 2>/dev/null | grep -q '^--statedir=' || continue\n")
+            append("    grep -azq '^--statedir=' \"/proc/\$p/cmdline\" 2>/dev/null || continue\n")
             append("    kill -USR1 \$p 2>/dev/null && echo woken\n")
             append("done\n")
         }

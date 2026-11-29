@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Fixed
+
+- Root Mode no longer spins a CPU core when a process exits during daemon discovery. Thanks @larsmartens (#30).
+
 ## [6.5.2] - 2026-11-29
 
 ### Fixed

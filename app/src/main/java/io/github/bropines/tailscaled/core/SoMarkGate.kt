@@ -80,7 +80,7 @@ internal object SoMarkGate {
             // The binary is the CLI as well (ts_include_cli): a `tailscale`
             // command running through the root wrapper is the same file under the
             // same name. Only a process with a state directory is a daemon.
-            append("    tr '\\0' '\\n' < /proc/\$p/cmdline 2>/dev/null | grep -q '^--statedir=' || continue\n")
+            append("    grep -azq '^--statedir=' \"/proc/\$p/cmdline\" 2>/dev/null || continue\n")
             append("    exe=\$(readlink /proc/\$p/exe 2>/dev/null)\n")
             append("    case \"\$exe\" in ${shQuote(libDir)}*) echo SOMARK_ENV_OURS; break;; esac\n")
             append("done\n")
