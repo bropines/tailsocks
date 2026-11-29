@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [6.5.5] - 2026-11-29
+
+### Fixed
+
+- Admin console: a Headscale server given as `http://` on a private network — the LAN, the tailnet (`100.x`, `*.ts.net`), a `.local` or Docker name — can be added; only this device was allowed before. The public internet still needs `https://`.
+
 ## [6.5.4] - 2026-11-29
 
 ### Fixed
