@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [6.5.4] - 2026-11-29
+
+### Fixed
+
+- Taildrop files whose names contain two dots in a row (`notes..txt`, `archive..tar.gz`) open again from other apps' file pickers; the check meant to refuse `..` refused any name with two dots in it.
+
 ## [6.5.3] - 2026-11-29
 
 ### Fixed
