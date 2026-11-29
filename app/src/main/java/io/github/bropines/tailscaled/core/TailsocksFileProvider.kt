@@ -623,7 +623,7 @@ class TailsocksFileProvider : DocumentsProvider() {
             if (parts.size == 2) {
                 val accId = parts[0]
                 val fileName = parts[1]
-                if (!TaildropPaths.isSafeAccountId(accId) || fileName.contains("/") || fileName.contains("..")) {
+                if (!TaildropPaths.isSafeAccountId(accId) || !TaildropPaths.isSafeComponent(fileName)) {
                     throw FileNotFoundException("Invalid file path")
                 }
                 TaildropPaths.migrate(context, accId)

@@ -31,8 +31,15 @@ object TaildropPaths {
      * Account ids reach this object from SAF document ids, so they are checked
      * before they become a path component.
      */
-    fun isSafeAccountId(accountId: String): Boolean =
-        accountId.isNotEmpty() && !accountId.contains('/') && !accountId.contains("..")
+    fun isSafeAccountId(accountId: String): Boolean = isSafeComponent(accountId)
+
+    /**
+     * Whether [name] is one path component that stays inside its directory:
+     * not empty, not `.` or `..`, no `/` and no NUL. Two dots inside a name
+     * (`notes..txt`, `archive..tar.gz`) are an ordinary file name, not a way up.
+     */
+    fun isSafeComponent(name: String): Boolean =
+        name.isNotEmpty() && name != "." && name != ".." && !name.contains('/') && !name.contains('\u0000')
 
     /** Current location of the received files of one account. */
     fun dir(context: Context, accountId: String): File =
