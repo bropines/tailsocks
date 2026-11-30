@@ -1390,7 +1390,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/net/dns/resolver/exit_guard_test.go
-@@ -0,0 +1,303 @@
+@@ -0,0 +1,307 @@
 +package resolver
 +
 +import (
@@ -1608,7 +1608,11 @@
 +				g.SetPublicName(func(string) bool { return tt.public })
 +				f, _ := guardedForwarder(t, g, all)
 +				exit := func(ctx context.Context, _ netip.AddrPort) (net.Conn, error) {
-+					if direct.Load() > 0 {
++					// The UDP/TCP race waits as long as the exit node's way
++					// may take, so its TCP half can start just as it is
++					// cancelled. Netstack sends nothing for a dial that is,
++					// and by now this test may be over.
++					if direct.Load() > 0 && ctx.Err() == nil { // in this order
 +						t.Error("the exit node's way was tried after the direct question")
 +					}
 +					if tt.silent {
