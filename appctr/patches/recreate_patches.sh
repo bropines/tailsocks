@@ -162,7 +162,12 @@ d orig/net/netns/netns_android.go tailscale_src/net/netns/netns_android.go > pat
 #    query that took the default route fails, retry it once against the OS base
 #    config (TS_DNS_FALLBACK) instead of handing the device SERVFAIL. Keeps the
 #    phone resolving while an exit node's peerapi DoH endpoint answers 403.
-d orig/net/dns/resolver/forwarder.go tailscale_src/net/dns/resolver/forwarder.go > patches/14-dns-forwarder-netstack.patch
+#  - Its test: TestForwarderNetstackUpstream/tcp, upstream's, failed now and
+#    then (and release builds with it) when UDP answered before TCP had dialed.
+{
+    d orig/net/dns/resolver/forwarder.go tailscale_src/net/dns/resolver/forwarder.go
+    d orig/net/dns/resolver/forwarder_test.go tailscale_src/net/dns/resolver/forwarder_test.go
+} > patches/14-dns-forwarder-netstack.patch
 
 # 15-dnscache-static-hosts.patch (net/dnscache/dnscache.go)
 # TS_STATIC_HOSTS lets the control host's pinned resolver answer for the

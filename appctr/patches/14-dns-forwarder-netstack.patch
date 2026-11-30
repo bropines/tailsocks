@@ -646,3 +646,33 @@
  		case <-ctx.Done():
  			metricDNSFwdErrorContext.Add(1)
  			if firstErr != nil {
+--- orig/net/dns/resolver/forwarder_test.go
++++ tailscale_src/net/dns/resolver/forwarder_test.go
+@@ -1361,6 +1361,27 @@
+ 			defer netMon.Close()
+ 
+ 			dialer, dials := newNetstackDialer(t, netMon, bus, peer)
++			if family == "tcp" {
++				// TailSocks: a TCP query starts UDP and TCP at once, and
++				// UDP could win before TCP had dialed, which is no error.
++				// Let it go only once TCP has, or, so that the check below
++				// can say that it never did, after a while.
++				dialUDP, dialTCP := dialer.NetstackDialUDP, dialer.NetstackDialTCP
++				tcpDialed := make(chan struct{})
++				var once sync.Once
++				dialer.NetstackDialTCP = func(ctx context.Context, dst netip.AddrPort) (net.Conn, error) {
++					defer once.Do(func() { close(tcpDialed) }) // it has been counted by then
++					return dialTCP(ctx, dst)
++				}
++				dialer.NetstackDialUDP = func(ctx context.Context, dst netip.AddrPort) (net.Conn, error) {
++					select {
++					case <-tcpDialed:
++					case <-ctx.Done():
++					case <-time.After(5 * time.Second):
++					}
++					return dialUDP(ctx, dst)
++				}
++			}
+ 			fwd := newForwarder(logf, netMon, nil, dialer, health.NewTracker(bus), nil)
+ 			fwd.verboseFwd = true
+ 
