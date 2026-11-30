@@ -1,6 +1,6 @@
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/loopback_guard.go
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,106 @@
 +package netstack
 +
 +// TailSocks: which tailnet flows netstack may hand to localhost.
@@ -99,6 +99,13 @@
 +		return ns.isLocalIP(dst)
 +	}
 +	return false
++}
++
++// PeerBehind returns the peer whose flow to this node's own address netstack
++// forwards to localhost from ipport, if there is one. proto is "tcp" or "udp".
++// It does not wait; see proxymap.Mapper.Peer.
++func (ns *Impl) PeerBehind(proto string, ipport netip.AddrPort) (peer netip.Addr, ok bool) {
++	return ns.pm.Peer(proto, ipport)
 +}
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/loopback_guard_test.go
@@ -727,7 +734,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/android_loopback.go
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,304 @@
 +//go:build !ts_omit_netstack
 +
 +package main
@@ -755,6 +762,9 @@
 +//	mode strict             refuse every port but those listed as open
 +//	close tcp 48115         a port refused in default mode
 +//	open udp 1234           a port allowed in strict mode
++//	proxy-udp open          in either mode: the SOCKS5 proxy takes UDP from
++//	                        every peer that gets to one of its UDP ports, not
++//	                        only from the client's own device (proxy_reach.go)
 +//
 +// Blank lines and lines starting with # are skipped; an open line means
 +// nothing in default mode, nor a close line in strict mode. The app writes
@@ -833,6 +843,9 @@
 +	strict bool
 +	open   []reachPort // sorted; what strict mode allows
 +	closed []reachPort // sorted; what default mode refuses
++	// proxyUDPOpen: the person switched off the check of proxyUDPSender. It
++	// stays on with the fail-safe.
++	proxyUDPOpen bool
 +	// failsafe: the file was missing or unusable, and why.
 +	failsafe string
 +}
@@ -848,11 +861,16 @@
 +}
 +
 +func (p *reachPolicy) equal(q *reachPolicy) bool {
-+	return p.strict == q.strict && p.failsafe == q.failsafe &&
++	return p.strict == q.strict && p.failsafe == q.failsafe && p.proxyUDPOpen == q.proxyUDPOpen &&
 +		slices.Equal(p.open, q.open) && slices.Equal(p.closed, q.closed)
 +}
 +
 +func (p *reachPolicy) String() string {
++	if p.proxyUDPOpen {
++		q := *p
++		q.proxyUDPOpen = false
++		return q.String() + "; the SOCKS5 proxy takes UDP from any peer"
++	}
 +	switch {
 +	case p.failsafe != "":
 +		return fmt.Sprintf("%s; default mode, closed to the tailnet on this node's addresses: %v (the app's own listeners at their default ports)", p.failsafe, p.closed)
@@ -885,6 +903,11 @@
 +	// The proxies ask the same policy about their own port: see proxy_reach.go.
 +	reach := func(port uint16) bool { return a.allow(ipproto.TCP, port) }
 +	proxyTailnetReach.Store(&reach)
++	// And whose datagrams they may take.
++	behind := ns.PeerBehind
++	proxyPeerBehind.Store(&behind)
++	udpOpen := func() bool { return a.current().proxyUDPOpen }
++	proxyUDPOpen.Store(&udpOpen)
 +}
 +
 +func newLoopbackAllow(logf logger.Logf, socketPath string, remote *remoteForwarder) *loopbackAllow {
@@ -971,6 +994,8 @@
 +				return nil, bad, fmt.Errorf("mode %q is not default or strict", strings.Join(f[1:], " "))
 +			}
 +			p.strict = f[1] == "strict"
++		case f[0] == "proxy-udp" && len(f) == 2 && f[1] == "open":
++			p.proxyUDPOpen = true
 +		case (f[0] == "open" || f[0] == "close") && len(f) == 3:
 +			rp, ok := parseReachPort(f[1], f[2])
 +			if !ok {
@@ -1016,7 +1041,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/android_loopback_test.go
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,318 @@
 +//go:build !ts_omit_netstack
 +
 +package main
@@ -1079,6 +1104,32 @@
 +
 +// A policy whose mode cannot be told is no policy: the caller takes the
 +// fail-safe rather than guess.
++// The proxy's UDP is open to every peer only where the line says so, in both
++// modes; not without the line, with another word, or with the fail-safe.
++func TestParseTailnetReachProxyUDP(t *testing.T) {
++	for text, want := range map[string]bool{
++		"mode default\n":                     false,
++		"mode default\nproxy-udp open\n":     true,
++		"proxy-udp open\nmode strict\n":      true,
++		"mode default\nproxy-udp closed\n":   false,
++		"mode default\nproxy-udp\n":          false,
++		"mode default\nproxy-udp open now\n": false,
++	} {
++		p, _, err := parseTailnetReach([]byte(text))
++		if err != nil || p.proxyUDPOpen != want {
++			t.Errorf("%q: open %v, %v; want %v", text, p != nil && p.proxyUDPOpen, err, want)
++		}
++	}
++	on, _, _ := parseTailnetReach([]byte("mode default\n"))
++	off, _, _ := parseTailnetReach([]byte("mode default\nproxy-udp open\n"))
++	if on.equal(off) || on.String() == off.String() {
++		t.Error("the change would not be logged")
++	}
++	if failsafe("test").proxyUDPOpen {
++		t.Error("open with the fail-safe")
++	}
++}
++
 +func TestParseTailnetReachWithoutAMode(t *testing.T) {
 +	for name, text := range map[string]string{
 +		"empty":         "",

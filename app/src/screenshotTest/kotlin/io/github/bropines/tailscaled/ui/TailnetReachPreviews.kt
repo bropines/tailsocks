@@ -58,6 +58,13 @@ private fun Cards(vararg states: TailnetReachState) = Column(
 @Composable
 fun TailnetReachCardPhone() = AdaptiveShowcase { Cards(installed, opened, native) }
 
+/** SOCKS5's UDP no longer protected, with the warning under its switch. */
+@PreviewTest
+@Preview(name = "1-phone", device = "spec:width=411dp,height=1100dp,dpi=420")
+@Preview(name = "1-phone-ru", device = "spec:width=411dp,height=1100dp,dpi=420", locale = "ru")
+@Composable
+fun TailnetReachUdpOffPhone() = AdaptiveShowcase { Cards(installed.copy(udpGuarded = false, socks5Login = true)) }
+
 @PreviewTest @TvBothLanguages @Composable
 fun TailnetReachCardTv() = AdaptiveShowcase(device = DeviceClass.TV) { Cards(opened) }
 

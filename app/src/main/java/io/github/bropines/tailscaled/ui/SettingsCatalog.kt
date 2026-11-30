@@ -266,6 +266,7 @@ object SettingsCatalog {
         row("tailnet_http_proxy", SettingsPage.PROXIES, R.string.tailnet_reach_http, R.string.tailnet_reach_http_help, R.string.search_kw_tailnet_http_proxy, tailnetReach)
         row("tailnet_dns_proxy", SettingsPage.PROXIES, R.string.tailnet_reach_dns, R.string.tailnet_reach_dns_help, R.string.search_kw_tailnet_dns_proxy, tailnetReach)
         row("tailnet_drive_proxy", SettingsPage.PROXIES, R.string.tailnet_reach_drive, R.string.tailnet_reach_drive_help, R.string.search_kw_tailnet_drive_proxy, tailnetReach)
+        row("tailnet_udp_guard", SettingsPage.PROXIES, R.string.tailnet_reach_udp, R.string.tailnet_reach_udp_help, R.string.search_kw_tailnet_udp_guard, tailnetReach)
         row("tailnet_strict", SettingsPage.PROXIES, R.string.tailnet_reach_strict, R.string.tailnet_reach_strict_help, R.string.search_kw_tailnet_strict, tailnetReach)
         row("tailnet_extra_ports", SettingsPage.PROXIES, R.string.tailnet_reach_extra, R.string.tailnet_reach_extra_desc, R.string.search_kw_tailnet_extra_ports, tailnetReach, needs = Need.TAILNET_STRICT)
 

@@ -2,6 +2,13 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Security
+
+- The SOCKS5 proxy takes an app's UDP only from its IP address and port, so others can't intercept a session in use.
+- SOCKS5's UDP is protected from the tailnet, on by default: **Local proxies → Reachable from the tailnet**.
+
 ## [6.6.4] - 2026-12-01
 
 ### Fixed

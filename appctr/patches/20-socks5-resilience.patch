@@ -1,14 +1,15 @@
 --- orig/net/socks5/socks5.go
 +++ tailscale_src/net/socks5/socks5.go
-@@ -22,6 +22,7 @@
+@@ -22,6 +22,8 @@
  	"io"
  	"log"
  	"net"
++	"net/netip"
 +	"os"
  	"slices"
  	"strconv"
  	"time"
-@@ -91,6 +92,33 @@
+@@ -91,6 +93,33 @@
  	readTimeout = 5 * time.Second
  )
  
@@ -42,7 +43,20 @@
  // Server is a SOCKS5 proxy server.
  type Server struct {
  	// Logf optionally specifies the logger to use.
-@@ -126,11 +154,31 @@
+@@ -104,6 +133,12 @@
+ 	// Username and Password, if set, are the credential clients must provide.
+ 	Username string
+ 	Password string
++
++	// UDPSender, if non-nil, reports whether a datagram from sender may come
++	// from the client whose TCP connection is from client. TailSocks: both can
++	// be loopback addresses that netstack uses for peers; see udp_sender.go.
++	// It is asked for every datagram and must be quick.
++	UDPSender func(client, sender netip.AddrPort) bool
+ }
+ 
+ func (s *Server) dial(ctx context.Context, network, addr string) (net.Conn, error) {
+@@ -126,11 +161,31 @@
  // Serve accepts and handles incoming connections on the given listener.
  func (s *Server) Serve(ln net.Listener) error {
  	defer ln.Close()
@@ -75,7 +89,16 @@
  		go func() {
  			defer c.Close()
  			conn := &Conn{clientConn: c, srv: s}
-@@ -168,6 +216,10 @@
+@@ -157,6 +212,8 @@
+ 	// target reads it to address the responses, so it needs a lock.
+ 	udpClientAddr syncs.MutexValue[net.Addr]
+ 
++	udpSender udpSender // TailSocks: whose datagrams are taken; see udp_sender.go
++
+ 	udpTargetConns map[socksAddr]net.Conn
+ }
+ 
+@@ -168,6 +225,10 @@
  
  // Run starts the new connection.
  func (c *Conn) Run() error {
@@ -86,7 +109,7 @@
  	needAuth := c.srv.Username != "" || c.srv.Password != ""
  	authMethod := noAuthRequired
  	if needAuth {
-@@ -211,6 +263,7 @@
+@@ -211,6 +272,7 @@
  	}
  
  	c.request = req
@@ -94,7 +117,7 @@
  	switch req.command {
  	case connect:
  		return c.handleTCP()
-@@ -225,7 +278,7 @@
+@@ -225,7 +287,7 @@
  }
  
  func (c *Conn) handleTCP() error {
@@ -103,7 +126,48 @@
  	defer cancel()
  	srv, err := c.srv.dial(
  		ctx,
-@@ -498,6 +551,26 @@
+@@ -350,8 +412,15 @@
+ 	// to the association.
+ 	// @see Page 6, https://datatracker.ietf.org/doc/html/rfc1928.
+ 	//
+-	// We do NOT limit the access from the client currently in this implementation.
+-	_ = c.request.destination
++	// TailSocks: unlike upstream we do; see udp_sender.go.
++	sender, err := newUDPSender(c.clientConn.RemoteAddr(), c.request.destination)
++	if err != nil {
++		res := errorResponse(generalFailure)
++		buf, _ := res.marshal()
++		c.clientConn.Write(buf)
++		return err
++	}
++	c.udpSender = sender
+ 
+ 	addr := c.clientConn.LocalAddr()
+ 	host, _, err := net.SplitHostPort(addr.String())
+@@ -486,11 +555,21 @@
+ 	if err != nil {
+ 		return fmt.Errorf("read from client: %w", err)
+ 	}
+-	c.udpClientAddr.Store(addr)
++	// TailSocks: the sender is checked first, and remembered only once it has
++	// sent a request; see udp_sender.go.
++	sender, why := c.udpSender.check(addr, c.srv.UDPSender)
++	if why != "" {
++		c.udpSender.dropped(c.logf, addr, why)
++		return nil
++	}
+ 	req, data, err := parseUDPRequest(buf[:n])
+ 	if err != nil {
+ 		return fmt.Errorf("parse udp request: %w", err)
+ 	}
++	if !c.udpSender.sender.IsValid() {
++		c.udpSender.sender = sender
++		c.udpClientAddr.Store(addr)
++	}
+ 
+ 	targetConn, err := c.getOrDialTargetConn(ctx, clientConn, req.addr)
+ 	if err != nil {
+@@ -498,6 +577,26 @@
  	}
  
  	nn, err := targetConn.Write(data)

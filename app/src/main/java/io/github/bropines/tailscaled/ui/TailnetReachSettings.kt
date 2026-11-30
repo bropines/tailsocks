@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Http
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SettingsEthernet
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -68,6 +69,8 @@ internal data class TailnetReachState(
     val extra: String = "",
     /** The app's own ports, which the field may not name (TailnetReach.ownPorts). */
     val own: Set<ReachPort> = emptySet(),
+    /** The SOCKS5 proxy checks whose device its UDP is from (TailnetReach.KEY_UDP_GUARD). */
+    val udpGuarded: Boolean = true,
 )
 
 /**
@@ -86,6 +89,7 @@ internal fun TailnetReachCard(
     val scope = rememberCoroutineScope()
     var strict by remember { mutableStateOf(TailnetReach.isStrict(context)) }
     var extra by remember { mutableStateOf(TailnetReach.extraText(context)) }
+    var udpGuarded by remember { mutableStateOf(TailnetReach.isUdpGuarded(context)) }
     val state = TailnetReachState(
         binds = TailnetListener.entries.associateWith { TailnetReach.bind(context, it) },
         open = open,
@@ -96,6 +100,7 @@ internal fun TailnetReachCard(
         strict = strict,
         extra = extra,
         own = TailnetReach.ownPorts(context),
+        udpGuarded = udpGuarded,
     )
     TailnetReachContent(
         state,
@@ -112,6 +117,10 @@ internal fun TailnetReachCard(
             extra = TailnetReach.normalExtra(text)
             scope.launch { withContext(Dispatchers.IO) { TailnetReach.setExtra(context, text) } }
         },
+        onUdpGuard = { on ->
+            udpGuarded = on
+            scope.launch { withContext(Dispatchers.IO) { TailnetReach.setUdpGuarded(context, on) } }
+        },
     )
 }
 
@@ -122,6 +131,7 @@ internal fun TailnetReachContent(
     onSetSocks5Password: () -> Unit,
     onStrict: (Boolean) -> Unit = {},
     onExtra: (String) -> Unit = {},
+    onUdpGuard: (Boolean) -> Unit = {},
 ) {
     var askSocks5 by remember { mutableStateOf(false) }
     SettingsCard(title = stringResource(R.string.tailnet_reach_card)) {
@@ -154,6 +164,15 @@ internal fun TailnetReachContent(
         if (TailnetListener.TAILDRIVE_PROXY in state.open && !state.driveLogin) {
             Warning(stringResource(R.string.tailnet_reach_drive_no_login))
         }
+        // Like strict mode, on is the closed side, unlike the proxies' switches above.
+        SettingsSwitchItem(
+            title = stringResource(R.string.tailnet_reach_udp),
+            subtitle = stringResource(R.string.tailnet_reach_udp_help),
+            icon = Icons.Default.Security,
+            checked = state.udpGuarded,
+            onCheckedChange = onUdpGuard,
+        )
+        if (!state.udpGuarded) Warning(stringResource(R.string.tailnet_reach_udp_off))
         TailnetStrictRows(state, onStrict, onExtra)
     }
 

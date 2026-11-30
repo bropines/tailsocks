@@ -18,7 +18,7 @@
  			go func() {
  				log.Fatalf("HTTP proxy exited: %v", hs.Serve(httpListener))
  			}()
-@@ -96,8 +98,10 @@
+@@ -96,8 +98,12 @@
  		}
  		if socksListener != nil {
  			ss := &socks5.Server{
@@ -27,10 +27,12 @@
  				Logf:   logger.WithPrefix(logf, "socks5: "),
 -				Dialer: dialer.UserDial,
 +				Dialer: guardProxyDial(socksListener, dialer.UserDial),
++
++				UDPSender: proxyUDPSender,
  			}
  			go func() {
  				log.Fatalf("SOCKS5 server exited: %v", ss.Serve(socksListener))
-@@ -111,13 +115,12 @@
+@@ -111,13 +117,12 @@
  }
  
  // httpProxyHandler returns an HTTP proxy http.Handler using the

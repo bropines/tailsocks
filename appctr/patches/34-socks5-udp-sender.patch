@@ -1,0 +1,609 @@
+--- /dev/null
++++ tailscale_src/net/socks5/udp_sender.go
+@@ -0,0 +1,99 @@
++package socks5
++
++import (
++	"fmt"
++	"net"
++	"net/netip"
++	"time"
++
++	"tailscale.com/types/logger"
++)
++
++// TailSocks: whose datagrams a UDP association takes.
++//
++// The password is asked for on the TCP connection alone. The datagrams then
++// come to a port of their own, with nothing in them that says whose they are.
++// Upstream takes them from anyone and answers whoever sent the last one, so
++// another app, a device on the LAN or a peer that found the port could send
++// through the proxy without the password and get the client's answers.
++//
++// Now they must come:
++//   - from the IP address of the client's TCP connection, as RFC 1928 requires
++//     (section 7);
++//   - where Server.UDPSender is set, from the same device of the tailnet, or
++//     from this device: netstack hands over both from a loopback address;
++//   - from one port. It is the one the client announced, if it did. Otherwise
++//     it is that of the first request. RFC 1928 allows this (section 4).
++//
++// What is left: an app on the client's own device that finds the port before
++// a client that announced none has sent anything can take its place. The
++// client's datagrams are then dropped.
++
++// udpSender is whose datagrams an association takes. Only the goroutine that
++// reads them uses it.
++type udpSender struct {
++	client netip.AddrPort // of the TCP connection
++	port   uint16         // announced by the client, or 0
++	sender netip.AddrPort // of the first request, or zero before it
++
++	drops    int // since lastDrop
++	lastDrop time.Time
++}
++
++// newUDPSender returns the rules for the client whose TCP connection is from
++// remote and which announced the address of its datagrams. Clients that do
++// not know it send zeros, as they should. Some send the address they want to
++// reach, so the port counts only with no IP address or the client's own.
++func newUDPSender(remote net.Addr, announced socksAddr) (udpSender, error) {
++	client, err := addrPortOf(remote)
++	if err != nil {
++		return udpSender{}, fmt.Errorf("udp associate: the client's address: %w", err)
++	}
++	s := udpSender{client: client}
++	if ip, err := netip.ParseAddr(announced.addr); err == nil {
++		if ip = ip.Unmap(); ip.IsUnspecified() || ip == client.Addr().WithZone("") {
++			s.port = announced.port
++		}
++	}
++	return s, nil
++}
++
++// check returns the address addr stands for, and why a datagram from there is
++// not taken, or "". allowed is Server.UDPSender.
++func (s *udpSender) check(addr net.Addr, allowed func(client, sender netip.AddrPort) bool) (from netip.AddrPort, why string) {
++	from, err := addrPortOf(addr)
++	switch {
++	case err != nil:
++		return from, "its address cannot be read"
++	case from.Addr() != s.client.Addr():
++		return from, "not the client's IP address"
++	case s.sender.IsValid() && from != s.sender:
++		return from, "not the port the client uses"
++	case !s.sender.IsValid() && s.port != 0 && from.Port() != s.port:
++		return from, "not the port the client announced"
++	case allowed != nil && !allowed(s.client, from):
++		return from, "not the client's device"
++	}
++	return from, ""
++}
++
++// dropped logs the first datagram that is dropped, and then at most one a
++// minute with how many there were.
++func (s *udpSender) dropped(logf logger.Logf, addr net.Addr, why string) {
++	s.drops++
++	if now := time.Now(); s.lastDrop.IsZero() || now.Sub(s.lastDrop) >= time.Minute {
++		logf("udp associate: dropped %d datagram(s), the last from %v: %s", s.drops, addr, why)
++		s.drops, s.lastDrop = 0, now
++	}
++}
++
++func addrPortOf(a net.Addr) (netip.AddrPort, error) {
++	if a == nil {
++		return netip.AddrPort{}, net.ErrClosed
++	}
++	ap, err := netip.ParseAddrPort(a.String())
++	if err != nil {
++		return netip.AddrPort{}, err
++	}
++	return netip.AddrPortFrom(ap.Addr().Unmap(), ap.Port()), nil
++}
+--- /dev/null
++++ tailscale_src/net/socks5/udp_sender_test.go
+@@ -0,0 +1,311 @@
++package socks5
++
++import (
++	"fmt"
++	"io"
++	"net"
++	"net/netip"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++// udpAssociation signs in to srv over a connection from the address local
++// ("" for any), announces announced as the address of its datagrams, and
++// returns the address of the relay.
++func udpAssociation(t *testing.T, srv *Server, bind, local string, announced netip.AddrPort) *net.UDPAddr {
++	t.Helper()
++	ln, err := net.Listen("tcp", bind)
++	if err != nil {
++		t.Skipf("no %s here: %v", bind, err)
++	}
++	t.Cleanup(func() { ln.Close() })
++	go srv.Serve(ln)
++	d := net.Dialer{Timeout: 5 * time.Second}
++	if local != "" {
++		d.LocalAddr = net.TCPAddrFromAddrPort(netip.MustParseAddrPort(local))
++	}
++	c, err := d.Dial("tcp", ln.Addr().String())
++	if err != nil {
++		t.Skipf("cannot connect from %q: %v", local, err)
++	}
++	t.Cleanup(func() { c.Close() })
++	c.SetDeadline(time.Now().Add(5 * time.Second))
++	c.Write([]byte{5, 1, 2})
++	if _, err := io.ReadFull(c, make([]byte, 2)); err != nil {
++		t.Fatal(err)
++	}
++	c.Write([]byte("\x01\x04user\x06secret"))
++	if _, err := io.ReadFull(c, make([]byte, 2)); err != nil {
++		t.Fatal(err)
++	}
++	req := []byte{5, 3, 0, 1}
++	if announced.Addr().Is6() {
++		req[3] = 4
++	}
++	req = append(req, announced.Addr().AsSlice()...)
++	c.Write(append(req, byte(announced.Port()>>8), byte(announced.Port())))
++	head := make([]byte, 4)
++	if _, err := io.ReadFull(c, head); err != nil || head[1] != 0 {
++		t.Fatalf("associate: %v, %v", head, err)
++	}
++	rest := make([]byte, 6)
++	if head[3] == 4 {
++		rest = make([]byte, 18)
++	}
++	if _, err := io.ReadFull(c, rest); err != nil {
++		t.Fatal(err)
++	}
++	c.SetDeadline(time.Time{})
++	n := len(rest) - 2
++	return &net.UDPAddr{IP: rest[:n], Port: int(rest[n])<<8 | int(rest[n+1])}
++}
++
++type udpPeer struct {
++	*net.UDPConn
++	target *net.UDPAddr
++}
++
++func (p udpPeer) ask(s string) {
++	p.Write(append([]byte{0, 0, 0, 1, 127, 0, 0, 1, byte(p.target.Port >> 8), byte(p.target.Port)}, s...))
++}
++
++// answer is what came back, or "".
++func (p udpPeer) answer(wait time.Duration) string {
++	p.SetReadDeadline(time.Now().Add(wait))
++	b := make([]byte, 2048)
++	n, err := p.Read(b)
++	if err != nil || n < 10 {
++		return ""
++	}
++	return string(b[10:n])
++}
++
++func udpPeerTo(t *testing.T, relay, target *net.UDPAddr, local string) udpPeer {
++	t.Helper()
++	var l *net.UDPAddr
++	if local != "" {
++		l = net.UDPAddrFromAddrPort(netip.MustParseAddrPort(local))
++	}
++	c, err := net.DialUDP("udp", l, relay)
++	if err != nil {
++		t.Skipf("cannot send from %q: %v", local, err)
++	}
++	t.Cleanup(func() { c.Close() })
++	return udpPeer{c, target}
++}
++
++// slowEcho answers after a while, so that a datagram fits in between.
++func slowEcho(t *testing.T) *net.UDPAddr {
++	t.Helper()
++	pc, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { pc.Close() })
++	go func() {
++		b := make([]byte, 2048)
++		for {
++			n, from, err := pc.ReadFrom(b)
++			if err != nil {
++				return
++			}
++			s := append([]byte("re: "), b[:n]...)
++			time.AfterFunc(200*time.Millisecond, func() { pc.WriteTo(s, from) })
++		}
++	}()
++	return pc.LocalAddr().(*net.UDPAddr)
++}
++
++type logLines struct {
++	mu sync.Mutex
++	l  []string
++}
++
++func (l *logLines) logf(format string, args ...any) {
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	l.l = append(l.l, fmt.Sprintf(format, args...))
++}
++
++func (l *logLines) dropped() (n int, all string) {
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	for _, s := range l.l {
++		if strings.Contains(s, "dropped") {
++			n++
++		}
++	}
++	return n, strings.Join(l.l, "\n")
++}
++
++var unannounced = netip.MustParseAddrPort("0.0.0.0:0")
++
++// Once the client has sent something, nobody else can use its relay or get
++// its answers, and the client goes on as before.
++func TestUDPStranger(t *testing.T) {
++	target := slowEcho(t)
++	var logs logLines
++	srv := &Server{Username: "user", Password: "secret", Logf: logs.logf}
++	relay := udpAssociation(t, srv, "127.0.0.1:0", "", unannounced)
++	client, stranger := udpPeerTo(t, relay, target, ""), udpPeerTo(t, relay, target, "")
++
++	client.Write([]byte("not a request")) // does not count
++	client.ask("one")
++	time.Sleep(50 * time.Millisecond)
++	for range 20 {
++		stranger.ask("stranger")
++	}
++	if got := client.answer(5 * time.Second); got != "re: one" {
++		t.Errorf("the client got %q", got)
++	}
++	client.ask("two")
++	if got := client.answer(5 * time.Second); got != "re: two" {
++		t.Errorf("then the client got %q", got)
++	}
++	if got := stranger.answer(500 * time.Millisecond); got != "" {
++		t.Errorf("the stranger got %q", got)
++	}
++	if n, all := logs.dropped(); n != 1 {
++		t.Errorf("%d lines about dropped datagrams, want 1 a minute:\n%s", n, all)
++	}
++}
++
++// A datagram that is no request does not take the client's place.
++func TestUDPGarbageTakesNoPlace(t *testing.T) {
++	target := slowEcho(t)
++	relay := udpAssociation(t, &Server{Username: "user", Password: "secret", Logf: t.Logf}, "127.0.0.1:0", "", unannounced)
++	client, stranger := udpPeerTo(t, relay, target, ""), udpPeerTo(t, relay, target, "")
++	stranger.Write([]byte{1, 2, 3})
++	time.Sleep(50 * time.Millisecond)
++	client.ask("one")
++	if got := client.answer(5 * time.Second); got != "re: one" {
++		t.Errorf("the client got %q", got)
++	}
++}
++
++// A port that the client announced is its own from the start. An address that
++// is not its own, such as that of the site, is not taken for its port.
++func TestUDPAnnouncedPort(t *testing.T) {
++	for _, tt := range []struct {
++		ip     string
++		counts bool
++	}{
++		{"0.0.0.0", true}, {"127.0.0.1", true}, {"::", true}, {"203.0.113.5", false}, {"::1", false},
++	} {
++		t.Run(tt.ip, func(t *testing.T) {
++			target := slowEcho(t)
++			own, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++			if err != nil {
++				t.Fatal(err)
++			}
++			port := own.LocalAddr().(*net.UDPAddr).Port
++			own.Close()
++			ap := netip.AddrPortFrom(netip.MustParseAddr(tt.ip), uint16(port))
++			relay := udpAssociation(t, &Server{Username: "user", Password: "secret", Logf: t.Logf}, "127.0.0.1:0", "", ap)
++			other := udpPeerTo(t, relay, target, "")
++			client := udpPeerTo(t, relay, target, fmt.Sprintf("127.0.0.1:%d", port))
++			other.ask("first")
++			if got, want := other.answer(time.Second), map[bool]string{true: "", false: "re: first"}[tt.counts]; got != want {
++				t.Errorf("another port, first: got %q, want %q", got, want)
++			}
++			if tt.counts {
++				client.ask("one")
++				if got := client.answer(5 * time.Second); got != "re: one" {
++					t.Errorf("the client got %q", got)
++				}
++			}
++		})
++	}
++}
++
++// Datagrams must come from the IP address of the TCP connection, also over
++// IPv6 and when the proxy listens on every address.
++func TestUDPSenderIP(t *testing.T) {
++	check := func(client, from string) string {
++		t.Helper()
++		s, err := newUDPSender(net.TCPAddrFromAddrPort(netip.MustParseAddrPort(client)), socksAddr{addr: "0.0.0.0"})
++		if err != nil {
++			t.Fatal(err)
++		}
++		_, why := s.check(net.UDPAddrFromAddrPort(netip.MustParseAddrPort(from)), nil)
++		return why
++	}
++	for _, tt := range []struct {
++		client, from string
++		ok           bool
++	}{
++		{"192.168.1.5:1000", "192.168.1.5:2000", true},
++		{"192.168.1.5:1000", "192.168.1.6:1000", false},
++		{"[::ffff:192.168.1.5]:1000", "192.168.1.5:2000", true},
++		{"192.168.1.5:1000", "[::ffff:192.168.1.5]:2000", true},
++		{"[2001:db8::5]:1000", "[2001:db8::5]:2000", true},
++		{"[2001:db8::5]:1000", "[2001:db8::6]:2000", false},
++		{"[fe80::5%wlan0]:1000", "[fe80::5%wlan0]:2000", true},
++		{"[fe80::5%wlan0]:1000", "[fe80::5%rmnet0]:2000", false},
++		{"127.0.0.1:1000", "[::1]:2000", false},
++	} {
++		if why := check(tt.client, tt.from); (why == "") != tt.ok {
++			t.Errorf("client %s, datagram from %s: %q, want allowed %v", tt.client, tt.from, why, tt.ok)
++		}
++	}
++
++	for _, bind := range []string{"127.0.0.1:0", "0.0.0.0:0", "[::1]:0", "[::]:0"} {
++		t.Run(bind, func(t *testing.T) {
++			target := slowEcho(t)
++			srv := &Server{Username: "user", Password: "secret", Logf: t.Logf}
++			relay := udpAssociation(t, srv, bind, "", unannounced)
++			client := udpPeerTo(t, relay, target, "")
++			client.ask("one")
++			if got := client.answer(5 * time.Second); got != "re: one" {
++				t.Errorf("got %q", got)
++			}
++		})
++	}
++	t.Run("another address of this device", func(t *testing.T) {
++		target := slowEcho(t)
++		relay := udpAssociation(t, &Server{Username: "user", Password: "secret", Logf: t.Logf}, "127.0.0.1:0", "127.0.0.1:0", unannounced)
++		other := udpPeerTo(t, relay, target, "127.0.0.2:0") // only on Linux
++		other.ask("first")
++		if got := other.answer(time.Second); got != "" {
++			t.Errorf("another address got %q", got)
++		}
++		client := udpPeerTo(t, relay, target, "")
++		client.ask("one")
++		if got := client.answer(5 * time.Second); got != "re: one" {
++			t.Errorf("the client got %q", got)
++		}
++	})
++}
++
++// Server.UDPSender is asked about every datagram, also the client's own port
++// once it has been remembered.
++func TestUDPSenderAsked(t *testing.T) {
++	target := slowEcho(t)
++	var mu sync.Mutex
++	allowed := true
++	var tcp, udp netip.AddrPort
++	srv := &Server{Username: "user", Password: "secret", Logf: t.Logf, UDPSender: func(client, sender netip.AddrPort) bool {
++		mu.Lock()
++		defer mu.Unlock()
++		tcp, udp = client, sender
++		return allowed
++	}}
++	relay := udpAssociation(t, srv, "127.0.0.1:0", "", unannounced)
++	client := udpPeerTo(t, relay, target, "")
++	client.ask("one")
++	if got := client.answer(5 * time.Second); got != "re: one" {
++		t.Fatalf("allowed: got %q", got)
++	}
++	mu.Lock()
++	if want := client.LocalAddr().(*net.UDPAddr).AddrPort(); udp != want || !tcp.IsValid() || tcp == udp {
++		t.Errorf("asked about client %v, sender %v; want the sender %v", tcp, udp, want)
++	}
++	allowed = false
++	mu.Unlock()
++	client.ask("two")
++	if got := client.answer(time.Second); got != "" {
++		t.Errorf("no longer allowed: got %q", got)
++	}
++}
+--- /dev/null
++++ tailscale_src/proxymap/tailsocks_peer.go
+@@ -0,0 +1,14 @@
++package proxymap
++
++import "net/netip"
++
++// Peer is WhoIsIPPort without its wait, which for an address that stands for
++// nobody lasts 180 ms. TailSocks: for callers that have already read data from
++// ipport. netstack registers a UDP flow before it passes on its first packet,
++// and a TCP connection before it passes on any of the client's data.
++func (m *Mapper) Peer(proto string, ipport netip.AddrPort) (tsIP netip.Addr, ok bool) {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	tsIP, ok = m.m[mappingKey{proto, ipport}]
++	return tsIP, ok
++}
+--- /dev/null
++++ tailscale_src/proxymap/tailsocks_peer_test.go
+@@ -0,0 +1,36 @@
++package proxymap
++
++import (
++	"net/netip"
++	"testing"
++	"time"
++)
++
++// Peer finds what is registered, for that protocol only, and does not wait
++// when there is nothing: the SOCKS5 proxy asks for every datagram.
++func TestPeer(t *testing.T) {
++	var m Mapper
++	ap, peer := netip.MustParseAddrPort("127.0.0.1:1234"), netip.MustParseAddr("100.64.0.7")
++	start := time.Now()
++	for range 1000 {
++		if _, ok := m.Peer("udp", ap); ok {
++			t.Fatal("found in an empty map")
++		}
++	}
++	if d := time.Since(start); d > time.Second {
++		t.Errorf("1000 lookups took %v", d)
++	}
++	if err := m.RegisterIPPortIdentity("udp", ap, peer); err != nil {
++		t.Fatal(err)
++	}
++	if got, ok := m.Peer("udp", ap); !ok || got != peer {
++		t.Errorf("udp: got %v, %v", got, ok)
++	}
++	if _, ok := m.Peer("tcp", ap); ok {
++		t.Error("tcp: found the UDP flow")
++	}
++	m.UnregisterIPPortIdentity("udp", ap)
++	if _, ok := m.Peer("udp", ap); ok {
++		t.Error("found after it was unregistered")
++	}
++}
+--- /dev/null
++++ tailscale_src/wgengine/netstack/proxy_udp_test.go
+@@ -0,0 +1,134 @@
++package netstack
++
++import (
++	"io"
++	"net"
++	"net/netip"
++	"testing"
++	"time"
++
++	"tailscale.com/net/packet"
++	"tailscale.com/net/socks5"
++	"tailscale.com/types/ipproto"
++	"tailscale.com/wgengine/filter"
++)
++
++// Peers get through to the random port that the SOCKS5 proxy gives a client
++// for UDP: the app's policy closes the proxy's own port, and default mode
++// serves the others. PeerBehind lets the proxy tell whose datagrams they are.
++// The rule is cmd/tailscaled's proxyUDPSender, which has a test of its own.
++func TestPeerBehindSOCKS5UDP(t *testing.T) {
++	stranger := netip.MustParseAddr("100.64.9.9")
++	for _, tt := range []struct {
++		name     string
++		check    bool       // the proxy asks PeerBehind
++		client   netip.Addr // the peer the client's TCP connection is from, or zero
++		from     netip.Addr
++		received bool
++	}{
++		{"not checked", false, netip.Addr{}, guardPeer, true},
++		{"the client is on this device", true, netip.Addr{}, guardPeer, false},
++		{"the client is this peer", true, guardPeer, guardPeer, true},
++		{"the client is another peer", true, guardPeer, stranger, false},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			target, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer target.Close()
++			ln, err := net.Listen("tcp4", "127.0.0.1:0")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer ln.Close()
++
++			allow := appDefault()
++			allow.list(ipproto.TCP, uint16(ln.Addr().(*net.TCPAddr).Port))
++			impl := makeNetstack(t, func(impl *Impl) {
++				impl.ProcessLocalIPs = true
++				impl.ProcessSubnets = true
++				impl.GuardLoopback(allow.allow)
++			})
++			impl.UpdateNetstackIPs(selfNetmap())
++
++			srv := &socks5.Server{Username: "user", Password: "secret", Logf: t.Logf}
++			if tt.check {
++				srv.UDPSender = func(client, sender netip.AddrPort) bool {
++					c, cok := impl.PeerBehind("tcp", client)
++					s, sok := impl.PeerBehind("udp", sender)
++					return c == s && cok == sok
++				}
++			}
++			go srv.Serve(ln)
++			c, err := net.Dial("tcp4", ln.Addr().String())
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer c.Close()
++			if tt.client.IsValid() {
++				// As forwardTCP does for a connection from a peer.
++				local := c.LocalAddr().(*net.TCPAddr).AddrPort()
++				if err := impl.pm.RegisterIPPortIdentity("tcp", local, tt.client); err != nil {
++					t.Fatal(err)
++				}
++				defer impl.pm.UnregisterIPPortIdentity("tcp", local)
++			}
++			c.SetDeadline(time.Now().Add(5 * time.Second))
++			c.Write([]byte{5, 1, 2})
++			io.ReadFull(c, make([]byte, 2))
++			c.Write([]byte("\x01\x04user\x06secret"))
++			io.ReadFull(c, make([]byte, 2))
++			c.Write([]byte{5, 3, 0, 1, 0, 0, 0, 0, 0, 0})
++			r := make([]byte, 10)
++			if _, err := io.ReadFull(c, r); err != nil || r[1] != 0 {
++				t.Fatalf("associate: %v, %v", r, err)
++			}
++			relay := uint16(r[8])<<8 | uint16(r[9])
++
++			port := target.LocalAddr().(*net.UDPAddr).Port
++			request := func(s string) []byte {
++				return append([]byte{0, 0, 0, 1, 127, 0, 0, 1, byte(port >> 8), byte(port)}, s...)
++			}
++			got := func(wait time.Duration) string {
++				target.SetReadDeadline(time.Now().Add(wait))
++				b := make([]byte, 128)
++				n, _, err := target.ReadFrom(b)
++				if err != nil {
++					return ""
++				}
++				return string(b[:n])
++			}
++			sport := freeUDPPort(t)
++			// The second datagram is in the flow that the first one opened,
++			// about which nobody asks the guard again.
++			for _, text := range []string{"one", "two"} {
++				var p packet.Parsed
++				p.Decode(udp4datagram(t, tt.from, guardSelf4, sport, relay, request(text)))
++				if resp, _ := impl.injectInbound(&p, impl.tundev, nil); resp != filter.DropSilently {
++					t.Fatalf("inject: got %v, want filter.DropSilently (netstack's)", resp)
++				}
++				wait, want := 5*time.Second, text
++				if !tt.received {
++					wait, want = 500*time.Millisecond, ""
++				}
++				if s := got(wait); s != want {
++					t.Errorf("%q from %v: the proxy sent on %q, want %q", text, tt.from, s, want)
++				}
++			}
++			if tt.client.IsValid() || !tt.check {
++				return
++			}
++			// The client itself is not affected by what the peer sent.
++			own, err := net.DialUDP("udp4", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: int(relay)})
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer own.Close()
++			own.Write(request("own"))
++			if s := got(5 * time.Second); s != "own" {
++				t.Errorf("the client's own datagram: the proxy sent on %q", s)
++			}
++		})
++	}
++}

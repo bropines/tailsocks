@@ -290,13 +290,16 @@
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/proxy_reach.go
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,49 @@
 +// Copyright (c) Tailscale Inc & contributors
 +// SPDX-License-Identifier: BSD-3-Clause
 +
 +package main
 +
-+import "sync/atomic"
++import (
++	"net/netip"
++	"sync/atomic"
++)
 +
 +// TailSocks: proxyTailnetReach answers whether the tailnet may reach a TCP
 +// port of this node through netstack's road to localhost — the loopback
@@ -307,3 +310,90 @@
 +// file without build tags, since the guard and the proxies are each compiled
 +// out by a tag of their own.
 +var proxyTailnetReach atomic.Pointer[func(port uint16) bool]
++
++// proxyPeerBehind answers which peer stands behind a loopback address from
++// which netstack forwards (netstack.Impl.PeerBehind), and proxyUDPOpen whether
++// the app's policy leaves the proxy's UDP ports open to every peer. Both are
++// set along with proxyTailnetReach, and nil without the guard.
++var (
++	proxyPeerBehind atomic.Pointer[func(proto string, ipport netip.AddrPort) (netip.Addr, bool)]
++	proxyUDPOpen    atomic.Pointer[func() bool]
++)
++
++// proxyUDPSender is the SOCKS5 server's UDPSender: a datagram must come from
++// the same peer as the client's TCP connection, or, like it, from no peer.
++//
++// The server gives every client that uses UDP a random port. The policy cannot
++// list it, and default mode lets peers through to every port that is not
++// listed. Asking for each datagram instead also covers a flow that a peer had
++// opened to the port before the server did, and lets a client that is a peer
++// itself use UDP without opening its port to the others.
++func proxyUDPSender(client, sender netip.AddrPort) bool {
++	behind := proxyPeerBehind.Load()
++	if behind == nil {
++		return true
++	}
++	if open := proxyUDPOpen.Load(); open != nil && (*open)() {
++		return true
++	}
++	clientPeer, clientIsPeer := (*behind)("tcp", client)
++	senderPeer, senderIsPeer := (*behind)("udp", sender)
++	return clientIsPeer == senderIsPeer && clientPeer == senderPeer
++}
+--- /dev/null
++++ tailscale_src/cmd/tailscaled/proxy_reach_test.go
+@@ -0,0 +1,54 @@
++package main
++
++import (
++	"net/netip"
++	"testing"
++)
++
++func TestProxyUDPSender(t *testing.T) {
++	defer func() { proxyPeerBehind.Store(nil); proxyUDPOpen.Store(nil) }()
++	ap := netip.MustParseAddrPort
++	a, b := netip.MustParseAddr("100.64.0.7"), netip.MustParseAddr("100.64.0.8")
++	peers := map[string]netip.Addr{
++		"tcp 127.0.0.1:1001": a, // a client that is peer a
++		"udp 127.0.0.1:2001": a,
++		"udp 127.0.0.1:2002": b,
++	}
++	behind := func(proto string, ipp netip.AddrPort) (netip.Addr, bool) {
++		p, ok := peers[proto+" "+ipp.String()]
++		return p, ok
++	}
++	open := false
++	udpOpen := func() bool { return open }
++	const onDevice, fromA = "127.0.0.1:1000", "127.0.0.1:1001"
++	for _, tt := range []struct {
++		client, sender string
++		want           bool
++	}{
++		{onDevice, "127.0.0.1:2000", true},
++		{onDevice, "127.0.0.1:2001", false},
++		{fromA, "127.0.0.1:2001", true},
++		{fromA, "127.0.0.1:2002", false},
++		{fromA, "127.0.0.1:2000", false},
++		{"192.168.1.5:1000", "192.168.1.5:2000", true},
++	} {
++		for _, st := range []struct {
++			name        string
++			guard, open bool
++			want        bool
++		}{
++			{"on", true, false, tt.want}, {"switched off", true, true, true}, {"no guard", false, false, true},
++		} {
++			proxyPeerBehind.Store(nil)
++			proxyUDPOpen.Store(nil)
++			if st.guard {
++				proxyPeerBehind.Store(&behind)
++				proxyUDPOpen.Store(&udpOpen)
++			}
++			open = st.open
++			if got := proxyUDPSender(ap(tt.client), ap(tt.sender)); got != st.want {
++				t.Errorf("%s: client %s, sender %s: got %v, want %v", st.name, tt.client, tt.sender, got, st.want)
++			}
++		}
++	}
++}

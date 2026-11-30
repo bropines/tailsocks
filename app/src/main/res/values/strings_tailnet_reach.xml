@@ -9,6 +9,9 @@
     <!-- The rows. -->
     <string name="tailnet_reach_socks5">SOCKS5 from the tailnet</string>
     <string name="tailnet_reach_socks5_help">When open, it lets other devices of your tailnet into this device\'s local network and out to the internet as this device.</string>
+    <string name="tailnet_reach_udp">Protect SOCKS5\'s UDP from the tailnet</string>
+    <string name="tailnet_reach_udp_help">The SOCKS5 proxy asks for its password only when an app connects, not for the UDP that follows. With this on, it takes an app\'s UDP only from the device the app is on: this one, or a tailnet device using the proxy. Leave it on unless an app on another device can\'t use UDP through the proxy.</string>
+    <string name="tailnet_reach_udp_off">This protection is off. A tailnet device that finds an app\'s UDP port may be able to send through the proxy without the password. If it gets there before the app, it can take the app\'s place.</string>
     <string name="tailnet_reach_http">HTTP proxy from the tailnet</string>
     <string name="tailnet_reach_http_help">When open, it lets other devices of your tailnet into this device\'s local network and out to the internet as this device. It never asks for a password.</string>
     <string name="tailnet_reach_dns">DNS proxy from the tailnet</string>
@@ -44,6 +47,7 @@
 
     <!-- What the settings search finds these rows by. -->
     <string name="search_kw_tailnet_socks5">socks5 from tailnet, share proxy, proxy for other devices, tailnet proxy, use phone as proxy, reachable, open port, exposed</string>
+    <string name="search_kw_tailnet_udp_guard">udp, socks5 udp, udp associate, protect udp, quic, proxy without password, security, reachable, exposed</string>
     <string name="search_kw_tailnet_http_proxy">http proxy from tailnet, share http proxy, proxy for other devices, reachable, open port, exposed</string>
     <string name="search_kw_tailnet_dns_proxy">dns from tailnet, share dns, resolver for other devices, reachable, open port, exposed</string>
     <string name="search_kw_tailnet_drive_proxy">taildrive proxy from tailnet, webdav from tailnet, share taildrive, reachable, open port, exposed</string>

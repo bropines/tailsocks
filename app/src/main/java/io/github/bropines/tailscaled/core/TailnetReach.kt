@@ -71,6 +71,14 @@ object TailnetReach {
     /** The list of the first builds with patch 23, which only opened ports; [sync] removes it. */
     private const val OLD_FILE = "tailnet-open"
 
+    /**
+     * Whether the SOCKS5 proxy checks whose device its UDP is from: a global preference, on unless
+     * switched off here. The proxy gives each client that uses UDP a random port, which no list can
+     * name, and default mode lets the tailnet through to it. With the check, the proxy takes UDP
+     * from there only for a client on that same device (cmd/tailscaled proxy_reach.go).
+     */
+    const val KEY_UDP_GUARD = "tailnet_udp_guard"
+
     /** Strict mode, and the ports it leaves open: global preferences, off and empty unless set here. */
     const val KEY_STRICT = "tailnet_strict"
     const val KEY_EXTRA = "tailnet_extra_ports"
@@ -89,6 +97,14 @@ object TailnetReach {
     /** Strict mode on or off; a running daemon follows within a second. Blocking: a file. */
     fun setStrict(context: Context, strict: Boolean) {
         GlobalSettings.setBoolean(context, KEY_STRICT, strict)
+        sync(context)
+    }
+
+    fun isUdpGuarded(context: Context): Boolean = GlobalSettings.getBoolean(context, KEY_UDP_GUARD, true)
+
+    /** The check of SOCKS5's UDP on or off; a running daemon follows within a second. Blocking: a file. */
+    fun setUdpGuarded(context: Context, on: Boolean) {
+        GlobalSettings.setBoolean(context, KEY_UDP_GUARD, on)
         sync(context)
     }
 
@@ -202,7 +218,9 @@ object TailnetReach {
 
     /**
      * The policy's lines for the four proxies bound as [binds] (empty: off) with [open] opened,
-     * the app's other listeners on [others], [strict] mode and its [extra] ports. Pure, for tests.
+     * the app's other listeners on [others], [strict] mode and its [extra] ports, and whether the
+     * SOCKS5 proxy checks its UDP ([udpGuarded], [KEY_UDP_GUARD]): the daemon does unless told
+     * otherwise, so only switching it off takes a line. Pure, for tests.
      *
      * A listener the daemon's forward cannot reach (off, a loopback alias, an interface's own
      * address) is not named either way. Two listeners on one port cannot both be bound; where an
@@ -214,14 +232,16 @@ object TailnetReach {
         others: List<String> = emptyList(),
         strict: Boolean = false,
         extra: List<ReachPort> = emptyList(),
+        udpGuarded: Boolean = true,
     ): List<String> {
+        val udp = if (udpGuarded) emptyList() else listOf("proxy-udp open")
         val opened = TailnetListener.entries.filter { it in open }.mapNotNull { reached(binds[it].orEmpty(), it.udp) }
         val closed = (TailnetListener.entries.filter { it !in open }.mapNotNull { reached(binds[it].orEmpty(), it.udp) } +
             others.mapNotNull { reached(it, false) }).distinct()
-        if (!strict) return listOf("mode default") + closed.map { "close " + it.line }
+        if (!strict) return listOf("mode default") + closed.map { "close " + it.line } + udp
         // A port of the app's own is its switch's, even where the field names it.
         val own = closed.toSet() + ReachPort(Exposure.REMOTE_PORT)
-        return listOf("mode strict") + (opened + extra).distinct().filter { it !in own }.map { "open " + it.line }
+        return listOf("mode strict") + (opened + extra).distinct().filter { it !in own }.map { "open " + it.line } + udp
     }
 
     /** The policy's file for the daemon of this app: beside tailscaled.sock. */
@@ -239,6 +259,7 @@ object TailnetReach {
         val lines = lines(
             TailnetListener.entries.associateWith { bind(context, it) }, opened(context), otherBinds(context),
             strict, if (strict) parseExtra(extraText(context)).ports else emptyList(),
+            isUdpGuarded(context),
         )
         val text = "# TailSocks: what the tailnet reaches on this device's own addresses (core/TailnetReach.kt)\n" +
             lines.joinToString("\n", postfix = "\n")

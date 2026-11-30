@@ -339,6 +339,7 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/cmd/tailscaled/proxy_guard.go
     d /dev/null tailscale_src/cmd/tailscaled/proxy_guard_test.go
     d /dev/null tailscale_src/cmd/tailscaled/proxy_reach.go
+    d /dev/null tailscale_src/cmd/tailscaled/proxy_reach_test.go
 } > patches/29-proxy-loopback-guard.patch
 
 # 30-android-localapi-callers.patch (creates cmd/tailscaled/localapi_guard_android.go)
@@ -407,6 +408,23 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/net/tsdial/localhost.go
     d /dev/null tailscale_src/net/tsdial/localhost_test.go
 } > patches/33-localhost.patch
+
+# 34-socks5-udp-sender.patch (creates net/socks5/udp_sender.go,
+# proxymap/tailsocks_peer.go, wgengine/netstack/proxy_udp_test.go and tests)
+# The password is asked for on the TCP connection alone, and a client's
+# datagrams come to a random port of their own, where upstream takes them from
+# anyone and answers whoever sent the last one. They must now be from the
+# client's IP address and from one port. Unless the app's policy says
+# "proxy-udp open", they must also be from the same device of the tailnet, or,
+# like the client, from none. The calls travel in 20 (socks5.go) and 02
+# (proxy.go). The rule and the policy's line are in 29 (proxy_reach.go) and 23.
+{
+    d /dev/null tailscale_src/net/socks5/udp_sender.go
+    d /dev/null tailscale_src/net/socks5/udp_sender_test.go
+    d /dev/null tailscale_src/proxymap/tailsocks_peer.go
+    d /dev/null tailscale_src/proxymap/tailsocks_peer_test.go
+    d /dev/null tailscale_src/wgengine/netstack/proxy_udp_test.go
+} > patches/34-socks5-udp-sender.patch
 
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was

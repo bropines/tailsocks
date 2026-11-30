@@ -71,6 +71,17 @@ class TailnetReachTest {
     }
 
     @Test
+    fun onlySwitchingOffTheUdpCheckTakesALine() {
+        val open = "proxy-udp open"
+        for (strict in listOf(false, true)) {
+            val on = TailnetReach.lines(defaults, emptySet(), strict = strict)
+            assertEquals(false, open in on)
+            assertEquals(on, TailnetReach.lines(defaults, emptySet(), strict = strict, udpGuarded = true))
+            assertEquals(on + open, TailnetReach.lines(defaults, emptySet(), strict = strict, udpGuarded = false))
+        }
+    }
+
+    @Test
     fun aListenerOnEveryAddressIsReachedThroughLoopbackToo() {
         val lan = defaults + (TailnetListener.SOCKS5 to "0.0.0.0:48115")
         assertEquals(listOf("mode default", "close tcp 48115", "close udp 1053"), TailnetReach.lines(lan, emptySet()))
