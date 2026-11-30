@@ -1,6 +1,6 @@
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/proxy_guard.go
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,168 @@
 +// Copyright (c) Tailscale Inc & contributors
 +// SPDX-License-Identifier: BSD-3-Clause
 +
@@ -55,13 +55,30 @@
 +	if ln == nil {
 +		return dial
 +	}
++	guarded, guards := refuseLoopback(dial), proxyGuards(ln)
++	return func(ctx context.Context, network, addr string) (net.Conn, error) {
++		if guards(ctx) {
++			return guarded(ctx, network, addr)
++		}
++		return dial(ctx, network, addr)
++	}
++}
++
++// proxyGuards returns whether the guard stands for a client of ln, whose
++// context ctx is. It always does for a peer: the policy may have changed since
++// its connection was let through (proxy_peers.go).
++func proxyGuards(ln net.Listener) func(ctx context.Context) bool {
 +	onLoopback := listenerOnLoopback(ln.Addr())
 +	forwardedTo := listenerForwardedTo(ln.Addr())
 +	port := listenerPort(ln.Addr())
++	return func(ctx context.Context) bool {
++		return !onLoopback || (forwardedTo && tailnetReaches(port)) || proxyPeer(ctx).IsValid()
++	}
++}
++
++// refuseLoopback returns dial without any way to loopback.
++func refuseLoopback(dial proxyDialFunc) proxyDialFunc {
 +	return func(ctx context.Context, network, addr string) (net.Conn, error) {
-+		if onLoopback && !(forwardedTo && tailnetReaches(port)) {
-+			return dial(ctx, network, addr)
-+		}
 +		if proxyTargetIsLocal(addr) {
 +			return nil, errProxyLoopback
 +		}
@@ -290,7 +307,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/proxy_reach.go
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,52 @@
 +// Copyright (c) Tailscale Inc & contributors
 +// SPDX-License-Identifier: BSD-3-Clause
 +
@@ -318,6 +335,9 @@
 +var (
 +	proxyPeerBehind atomic.Pointer[func(proto string, ipport netip.AddrPort) (netip.Addr, bool)]
 +	proxyUDPOpen    atomic.Pointer[func() bool]
++
++	// proxyOwnAddr answers at which address a peer reaches this node.
++	proxyOwnAddr atomic.Pointer[func(peer netip.Addr) netip.Addr]
 +)
 +
 +// proxyUDPSender is the SOCKS5 server's UDPSender: a datagram must come from

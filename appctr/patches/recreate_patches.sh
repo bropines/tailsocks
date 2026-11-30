@@ -440,6 +440,25 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/control/ts2021/plain_http_test.go
 } > patches/35-control-plain-http.patch
 
+# 36-proxy-peers.patch (creates cmd/tailscaled/proxy_peers.go; proxymap/proxymap.go)
+# The proxies' clients that are peers. netstack asks the policy only when a
+# connection starts, so one that was open when the proxy was closed to the
+# tailnet went on, and the guard of 29 then let it through to localhost. Who a
+# connection is from is now found out once, peers never get to localhost, not
+# over a kept connection of a local app either, and their connections end
+# about a second after the closing. The proxy map keeps ended flows for
+# a while, for Peer (34) alone, as what they sent may not have been read yet.
+# Peers are told this node's Tailscale address for UDP. The rest is in 02
+# (proxy.go), 20 (socks5.go: Admit, UDPContext, UDPBindAddr), 23
+# (PeerBehind's neighbour OwnAddr, and what sets it), 29 (proxyGuards) and 34
+# (the proxy map's Peer).
+{
+    d orig/proxymap/proxymap.go tailscale_src/proxymap/proxymap.go
+    d /dev/null tailscale_src/cmd/tailscaled/proxy_peers.go
+    d /dev/null tailscale_src/cmd/tailscaled/proxy_peers_test.go
+    d /dev/null tailscale_src/net/socks5/admit_test.go
+} > patches/36-proxy-peers.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

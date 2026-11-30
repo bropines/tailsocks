@@ -416,24 +416,68 @@
 +}
 --- /dev/null
 +++ tailscale_src/proxymap/tailsocks_peer.go
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,58 @@
 +package proxymap
 +
-+import "net/netip"
++import (
++	"net/netip"
++	"time"
++)
++
++// endedFor is how long Peer still knows a flow that has ended. What it
++// delivered may not have been read yet: netstack ends a UDP flow before it
++// closes its socket, and a TCP one when it can no longer write to the peer,
++// whatever the proxy still has to read. It is longer than the SOCKS5 server
++// waits for a handshake (10 s) or for a dial (15 s), during which it reads no
++// datagrams. If a local app gets the same port within that time, Peer takes
++// it for the peer, and the proxy refuses rather than lets through.
++const endedFor = 20 * time.Second
++
++type endedFlow struct {
++	tsIP netip.Addr
++	at   time.Time
++}
++
++type endedFlows struct {
++	m      map[mappingKey]endedFlow
++	pruned time.Time
++}
++
++func (e *endedFlows) add(k mappingKey, tsIP netip.Addr, now time.Time) {
++	if now.Sub(e.pruned) > time.Second {
++		for k, f := range e.m {
++			if now.Sub(f.at) > endedFor {
++				delete(e.m, k)
++			}
++		}
++		e.pruned = now
++	}
++	if e.m == nil {
++		e.m = make(map[mappingKey]endedFlow)
++	}
++	e.m[k] = endedFlow{tsIP, now}
++}
 +
 +// Peer is WhoIsIPPort without its wait, which for an address that stands for
-+// nobody lasts 180 ms. TailSocks: for callers that have already read data from
-+// ipport. netstack registers a UDP flow before it passes on its first packet,
-+// and a TCP connection before it passes on any of the client's data.
++// nobody lasts 180 ms, and with the flows that ended in the last endedFor.
++// TailSocks: for callers that have already read data from ipport. netstack
++// registers a UDP flow before it passes on its first packet, and a TCP
++// connection before it passes on any of the client's data.
 +func (m *Mapper) Peer(proto string, ipport netip.AddrPort) (tsIP netip.Addr, ok bool) {
 +	m.mu.Lock()
 +	defer m.mu.Unlock()
-+	tsIP, ok = m.m[mappingKey{proto, ipport}]
-+	return tsIP, ok
++	k := mappingKey{proto, ipport}
++	if tsIP, ok = m.m[k]; ok {
++		return tsIP, true
++	}
++	if f, ok := m.ended.m[k]; ok && time.Since(f.at) <= endedFor {
++		return f.tsIP, true
++	}
++	return netip.Addr{}, false
 +}
 --- /dev/null
 +++ tailscale_src/proxymap/tailsocks_peer_test.go
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,62 @@
 +package proxymap
 +
 +import (
@@ -443,31 +487,57 @@
 +)
 +
 +// Peer finds what is registered, for that protocol only, and does not wait
-+// when there is nothing: the SOCKS5 proxy asks for every datagram.
++// when there is nothing: the SOCKS5 proxy asks for every datagram. It finds a
++// flow for a while after it ended, which WhoIsIPPort does not.
 +func TestPeer(t *testing.T) {
 +	var m Mapper
-+	ap, peer := netip.MustParseAddrPort("127.0.0.1:1234"), netip.MustParseAddr("100.64.0.7")
++	ap, one, two := netip.MustParseAddrPort("127.0.0.1:1234"), netip.MustParseAddr("100.64.0.7"), netip.MustParseAddr("100.64.0.8")
++	want := func(when string, want netip.Addr) {
++		t.Helper()
++		if got, ok := m.Peer("udp", ap); got != want || ok != want.IsValid() {
++			t.Errorf("%s: got %v, %v; want %v", when, got, ok, want)
++		}
++	}
 +	start := time.Now()
 +	for range 1000 {
-+		if _, ok := m.Peer("udp", ap); ok {
-+			t.Fatal("found in an empty map")
-+		}
++		want("empty", netip.Addr{})
 +	}
 +	if d := time.Since(start); d > time.Second {
 +		t.Errorf("1000 lookups took %v", d)
 +	}
-+	if err := m.RegisterIPPortIdentity("udp", ap, peer); err != nil {
++	m.UnregisterIPPortIdentity("udp", ap)
++	want("ended without being there", netip.Addr{})
++
++	if err := m.RegisterIPPortIdentity("udp", ap, one); err != nil {
 +		t.Fatal(err)
 +	}
-+	if got, ok := m.Peer("udp", ap); !ok || got != peer {
-+		t.Errorf("udp: got %v, %v", got, ok)
-+	}
++	want("registered", one)
 +	if _, ok := m.Peer("tcp", ap); ok {
 +		t.Error("tcp: found the UDP flow")
 +	}
 +	m.UnregisterIPPortIdentity("udp", ap)
-+	if _, ok := m.Peer("udp", ap); ok {
-+		t.Error("found after it was unregistered")
++	want("just ended", one)
++	if got, ok := m.WhoIsIPPort("udp", ap); ok {
++		t.Errorf("WhoIsIPPort found an ended flow: %v", got)
++	}
++
++	// The port can be registered again at once, and is the new peer's.
++	if err := m.RegisterIPPortIdentity("udp", ap, two); err != nil {
++		t.Fatal(err)
++	}
++	want("registered again", two)
++	m.UnregisterIPPortIdentity("udp", ap)
++	want("ended again", two)
++
++	k := mappingKey{"udp", ap}
++	m.ended.m[k] = endedFlow{two, time.Now().Add(-endedFor - time.Second)}
++	want("ended long ago", netip.Addr{})
++	m.ended.pruned = time.Time{}
++	other := netip.MustParseAddrPort("127.0.0.1:1235")
++	m.RegisterIPPortIdentity("udp", other, one)
++	m.UnregisterIPPortIdentity("udp", other)
++	if _, ok := m.ended.m[k]; ok || len(m.ended.m) != 1 {
++		t.Errorf("not removed: %v", m.ended.m)
 +	}
 +}
 --- /dev/null

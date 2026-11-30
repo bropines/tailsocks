@@ -6,10 +6,13 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ### Fixed
 
+- SOCKS5 opened to the tailnet: other devices get an address they can send UDP to, instead of `127.0.0.1`.
 - Headscale over `http://` connects when set by name or a `100.64.x.x` address, and reconnects: HTTP is always tried first.
 
 ### Security
 
+- Closing a proxy to the tailnet ends the tailnet connections already using it; they can no longer reach `localhost` on this device.
+- A connection to `localhost` that the HTTP proxy keeps for an app is no longer reused for a tailnet device.
 - The SOCKS5 proxy takes an app's UDP only from its IP address and port, so others can't intercept a session in use.
 - SOCKS5's UDP is protected from the tailnet, on by default: **Local proxies → Reachable from the tailnet**.
 
