@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Fixed
+
+- Exit node kill switch: the proxies open `localhost` without a DNS lookup, so it works even if the system doesn't list that name.
+
 ## [6.6.3] - 2026-11-30
 
 ### Fixed

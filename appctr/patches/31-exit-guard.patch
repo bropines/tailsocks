@@ -1,22 +1,31 @@
 --- orig/net/tsdial/tsdial.go
 +++ tailscale_src/net/tsdial/tsdial.go
-@@ -78,6 +78,12 @@
+@@ -77,6 +77,12 @@
+ 	// NetstackDialUDP dials the provided IPPort using netstack.
  	// If nil, it's not used.
  	NetstackDialUDP func(context.Context, netip.AddrPort) (net.Conn, error)
- 
++
 +	// ExitGuard is TailSocks's exit node kill switch, or nil when it is off.
 +	// It must be set before the Dialer is used. See exit_guard.go.
 +	ExitGuard *ExitGuard
 +
 +	exitPath atomic.Pointer[func() ExitPath] // TailSocks: or nil; see exit_path.go
-+
+ 
  	peerClientOnce sync.Once
  	peerClient     *http.Client
- 
-@@ -445,7 +451,19 @@
+@@ -445,7 +451,28 @@
  		return nil, err
  	}
  
++	// TailSocks: this device, without asking anyone; see localhost.
++	if ips := d.ExitGuard.localhost(network, host); ips != nil {
++		out := make([]netip.AddrPort, len(ips))
++		for i, ip := range ips {
++			out[i] = netip.AddrPortFrom(ip, port)
++		}
++		return out, nil
++	}
++
 +	// TailSocks: no name leaves the device when its connection could not.
 +	if err := d.ExitGuard.checkResolve(host); err != nil {
 +		return nil, err
@@ -33,7 +42,7 @@
  	if buildfeatures.HasUseExitNode && buildfeatures.HasPeerAPIClient && exitDNSDoH != "" {
  		r.PreferGo = true
  		r.Dial = func(ctx context.Context, network, address string) (net.Conn, error) {
-@@ -458,7 +476,7 @@
+@@ -458,7 +485,7 @@
  		}
  	}
  
@@ -42,12 +51,10 @@
  	if err != nil {
  		return nil, err
  	}
-@@ -614,8 +632,27 @@
- 			return d.NetstackDialUDP(ctx, ipp)
- 		}
+@@ -616,6 +643,25 @@
  		return d.NetstackDialTCP(ctx, ipp)
-+	}
-+
+ 	}
+ 
 +	// TailSocks: what follows leaves on the device's own network, unless a
 +	// kernel TUN carries it (there is no netstack then, and the guard asks
 +	// for the route itself). What is dialed directly, the guard also closes
@@ -61,16 +68,16 @@
 +			return nil, err
 +		}
 +		return g.Track(c, ipp.Addr())
- 	}
++	}
 +	return d.dialOneUserDirect(ctx, network, ipp)
 +}
- 
++
 +// dialOneUserDirect is the part of dialOneUser that does not use netstack.
 +func (d *Dialer) dialOneUserDirect(ctx context.Context, network string, ipp netip.AddrPort) (net.Conn, error) {
  	if routes := d.routes.Load(); routes != nil {
  		if isTailscaleRoute, _ := routes.Lookup(ipp.Addr()); isTailscaleRoute {
  			return d.getPeerDialer().DialContext(ctx, network, ipp.String())
-@@ -705,6 +742,9 @@
+@@ -705,6 +751,9 @@
  		}
  		return d.NetstackDialTCP(ctx, ipp)
  	}
@@ -82,7 +89,7 @@
  
 --- /dev/null
 +++ tailscale_src/net/tsdial/exit_guard.go
-@@ -0,0 +1,473 @@
+@@ -0,0 +1,492 @@
 +package tsdial
 +
 +// TailSocks: the exit node kill switch.
@@ -474,10 +481,29 @@
 +// lookup is refused along with the dial it is for: the resolver would
 +// otherwise learn the name of every connection the guard stops.
 +func (g *ExitGuard) checkResolve(host string) error {
-+	if !g.Enforcing() || g.ExitRouteUp() || strings.EqualFold(strings.TrimSuffix(host, "."), "localhost") {
++	if !g.Enforcing() || g.ExitRouteUp() {
 +		return nil
 +	}
 +	return g.block()
++}
++
++// localhost returns this device's own addresses for the name localhost while
++// the guard applies, and nil for any other name. The Go resolver, which looks
++// names up then, knows localhost only from the hosts file, and Windows has no
++// entry for it there by default: it would ask the DNS servers, which the guard
++// stops, or through the exit node, for a name that must never leave the device.
++func (g *ExitGuard) localhost(network, host string) []netip.Addr {
++	if !g.Enforcing() || !strings.EqualFold(strings.TrimSuffix(host, "."), "localhost") {
++		return nil
++	}
++	v4, v6 := netip.AddrFrom4([4]byte{127, 0, 0, 1}), netip.IPv6Loopback()
++	switch ipNetOfNetwork(network) {
++	case "ip4":
++		return []netip.Addr{v4}
++	case "ip6":
++		return []netip.Addr{v6}
++	}
++	return []netip.Addr{v4, v6}
 +}
 +
 +func (g *ExitGuard) block() error {
@@ -558,12 +584,13 @@
 +}
 --- /dev/null
 +++ tailscale_src/net/tsdial/exit_guard_test.go
-@@ -0,0 +1,419 @@
+@@ -0,0 +1,502 @@
 +package tsdial
 +
 +import (
 +	"context"
 +	"errors"
++	"fmt"
 +	"net"
 +	"net/netip"
 +	"slices"
@@ -827,6 +854,88 @@
 +	if len(asked) == 0 || asked[0] != g.Resolvers[0] {
 +		t.Errorf("asked %v, want %v", asked, g.Resolvers[0])
 +	}
++}
++
++// With the switch on and an exit node selected, localhost is this device, with
++// or without a route, and nobody is asked: the Go resolver would ask the DNS
++// servers where the hosts file does not have it, as on Windows. MagicDNS still
++// comes first. Otherwise the name resolves as upstream resolves it.
++func TestUserDialLocalhost(t *testing.T) {
++	ctx := context.Background()
++	asked := 0
++	blocked := 0
++	g := &ExitGuard{
++		DirectDNS: true,
++		Resolvers: []netip.AddrPort{netip.MustParseAddrPort("192.0.2.53:53")},
++		OnBlock:   func() { blocked++ },
++	}
++	g.SetPublicName(func(string) bool { return true })
++	count := func(context.Context, netip.AddrPort) (net.Conn, error) {
++		asked++
++		return nil, errors.New("unexpected dial")
++	}
++	d := &Dialer{UseNetstackForIP: routedOnly("192.0.2.53"), NetstackDialTCP: count, NetstackDialUDP: count, ExitGuard: g}
++	d.SetSystemDialerForTest(func(context.Context, string, string) (net.Conn, error) {
++		return count(ctx, netip.AddrPort{})
++	})
++
++	for _, routeUp := range []bool{false, true} {
++		g.SetPrefs(true, false)
++		g.SetRoutes(routedOnly("192.0.2.53"), up(routeUp))
++		for _, name := range []string{"localhost", "LocalHost", "localhost."} {
++			for network, want := range map[string]string{
++				"tcp": "[127.0.0.1:80 [::1]:80]", "tcp4": "[127.0.0.1:80]", "tcp6": "[[::1]:80]",
++				"udp": "[127.0.0.1:80 [::1]:80]", "udp4": "[127.0.0.1:80]", "udp6": "[[::1]:80]",
++			} {
++				got, err := d.userDialResolveAll(ctx, network, name+":80")
++				if err != nil || fmt.Sprint(got) != want {
++					t.Errorf("route %v, %s %s: got %v, %v; want %v", routeUp, network, name, got, err, want)
++				}
++			}
++		}
++	}
++	if asked != 0 || blocked != 0 {
++		t.Errorf("%d questions asked and %d reported as blocked, want none", asked, blocked)
++	}
++
++	for _, host := range []string{"localhost.example", "notlocalhost", "127.0.0.1", ""} {
++		if ips := g.localhost("tcp", host); ips != nil {
++			t.Errorf("%q: got %v, want nothing", host, ips)
++		}
++	}
++	magic := netip.MustParseAddr("100.64.0.7")
++	d.SetResolveMagicDNS(func(name, _ string) (netip.Addr, bool) { return magic, name == "localhost" })
++	if got, err := d.userDialResolveAll(ctx, "tcp", "localhost:80"); err != nil || fmt.Sprint(got) != "[100.64.0.7:80]" {
++		t.Errorf("a tailnet device of that name: got %v, %v", got, err)
++	}
++
++	g.SetPrefs(false, false)
++	var off *ExitGuard
++	if g.localhost("tcp", "localhost") != nil || off.localhost("tcp", "localhost") != nil {
++		t.Error("answered without an exit node selected, or with the switch off")
++	}
++}
++
++// What localhost resolves to can be connected to while the guard blocks.
++func TestUserDialLocalhostConnects(t *testing.T) {
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer ln.Close()
++	_, port, _ := net.SplitHostPort(ln.Addr().String())
++	g := &ExitGuard{}
++	g.SetPrefs(true, false)
++	g.SetRoutes(routedOnly(), up(false))
++	d := &Dialer{UseNetstackForIP: routedOnly(), ExitGuard: g}
++	d.SetSystemDialerForTest((&net.Dialer{}).DialContext)
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	c, err := d.UserDial(ctx, "tcp", "localhost:"+port)
++	if err != nil {
++		t.Fatal(err)
++	}
++	c.Close()
 +}
 +
 +// A proxy client's name is asked directly only when the person allowed it, the
