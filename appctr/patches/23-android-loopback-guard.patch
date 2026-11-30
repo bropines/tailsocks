@@ -102,13 +102,14 @@
 +}
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/loopback_guard_test.go
-@@ -0,0 +1,566 @@
+@@ -0,0 +1,622 @@
 +package netstack
 +
 +// TailSocks: GuardLoopback — what a tailnet flow may reach on localhost.
 +
 +import (
 +	"context"
++	"errors"
 +	"net"
 +	"net/netip"
 +	"sync"
@@ -668,6 +669,61 @@
 +	}
 +	defer c.Close()
 +	return uint16(c.LocalAddr().(*net.UDPAddr).Port)
++}
++
++// A peer's connection to a loopback address itself is never forwarded, not
++// even by an exit node or a subnet router: gVisor drops the packet, while the
++// packet filter of an exit node lets it through. The proxies rely on it when
++// they listen on a loopback address other than 127.0.0.1 (cmd/tailscaled
++// proxy_guard.go).
++func TestLoopbackDestinationsNotForwarded(t *testing.T) {
++	self := netip.MustParseAddr("100.64.1.2")
++	src4, src6 := netip.MustParseAddr("100.64.1.9"), netip.MustParseAddr("fd7a:115c:a1e0::9")
++	dialed := make(chan string, 16)
++	impl := makeNetstack(t, func(impl *Impl) {
++		impl.ProcessSubnets = true
++		impl.ProcessLocalIPs = true
++		impl.atomicIsLocalIPFunc.Store(func(a netip.Addr) bool { return a == self })
++		impl.forwardDialFunc = func(_ context.Context, _, addr string) (net.Conn, error) {
++			dialed <- addr
++			return nil, errors.New("test: no backend")
++		}
++	})
++	send := func(dst string) {
++		t.Helper()
++		d := netip.MustParseAddr(dst)
++		pkt := func() []byte {
++			if d.Is4() {
++				return tcp4syn(t, src4, d, 40001, 48115)
++			}
++			return tcp6syn(t, src6, d, 40001, 48115)
++		}()
++		var p packet.Parsed
++		p.Decode(pkt)
++		if resp, _ := impl.injectInbound(&p, impl.tundev, nil); resp != filter.DropSilently {
++			t.Errorf("%s: netstack did not take the packet: %v", dst, resp)
++		}
++	}
++	for _, dst := range []string{"127.0.0.1", "127.199.44.19", "0.0.0.0", "::1", "::ffff:127.0.0.1", "::ffff:127.199.44.19"} {
++		send(dst)
++	}
++	select {
++	case addr := <-dialed:
++		t.Errorf("a connection to a loopback address was forwarded to %s", addr)
++	case <-time.After(time.Second):
++	}
++	// Others are, in the same way.
++	for _, dst := range []string{"203.0.113.7", "2001:db8::7"} {
++		send(dst)
++		select {
++		case addr := <-dialed:
++			if want := netip.AddrPortFrom(netip.MustParseAddr(dst), 48115).String(); addr != want {
++				t.Errorf("forwarded to %s, want %s", addr, want)
++			}
++		case <-time.After(10 * time.Second):
++			t.Errorf("%s: not forwarded; the test proves nothing", dst)
++		}
++	}
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/android_loopback.go

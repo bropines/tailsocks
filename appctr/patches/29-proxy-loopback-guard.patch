@@ -1,6 +1,6 @@
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/proxy_guard.go
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,151 @@
 +// Copyright (c) Tailscale Inc & contributors
 +// SPDX-License-Identifier: BSD-3-Clause
 +
@@ -44,14 +44,22 @@
 +// or bound to loopback on a port the tailnet is let through to (asked on every
 +// dial, because that policy changes without a restart). A listener that only
 +// this device reaches dials as before.
++//
++// Peers are let through to 127.0.0.1 alone (netstack's acceptTCP), so the
++// policy says nothing about a port on another loopback address, 127.x.y.z or
++// ::1: the app names no such port in it (core/TailnetReach.kt), and default
++// mode opens every port that is not named. gVisor drops what a peer sends to a
++// loopback address itself, also through an exit node or a subnet router, and
++// viaTargetAllowed refuses one inside a 4via6 address.
 +func guardProxyDial(ln net.Listener, dial proxyDialFunc) proxyDialFunc {
 +	if ln == nil {
 +		return dial
 +	}
 +	onLoopback := listenerOnLoopback(ln.Addr())
++	forwardedTo := listenerForwardedTo(ln.Addr())
 +	port := listenerPort(ln.Addr())
 +	return func(ctx context.Context, network, addr string) (net.Conn, error) {
-+		if onLoopback && !tailnetReaches(port) {
++		if onLoopback && !(forwardedTo && tailnetReaches(port)) {
 +			return dial(ctx, network, addr)
 +		}
 +		if proxyTargetIsLocal(addr) {
@@ -81,6 +89,16 @@
 +		return false
 +	}
 +	return ap.Addr().Unmap().IsLoopback()
++}
++
++// listenerForwardedTo reports whether a listener at a is where netstack sends
++// what the tailnet is let through to: on 127.0.0.1.
++func listenerForwardedTo(a net.Addr) bool {
++	if a == nil {
++		return false
++	}
++	ap, err := netip.ParseAddrPort(a.String())
++	return err == nil && ap.Addr().Unmap() == netip.AddrFrom4([4]byte{127, 0, 0, 1})
 +}
 +
 +func listenerPort(a net.Addr) uint16 {
@@ -136,7 +154,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/proxy_guard_test.go
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,133 @@
 +// Copyright (c) Tailscale Inc & contributors
 +// SPDX-License-Identifier: BSD-3-Clause
 +
@@ -147,6 +165,7 @@
 +import (
 +	"context"
 +	"net"
++	"net/netip"
 +	"testing"
 +)
 +
@@ -218,6 +237,55 @@
 +		t.Fatalf("an open listener refused a tailnet address: %v", err)
 +	} else {
 +		c.Close()
++	}
++}
++
++type fakeListener struct {
++	net.Listener
++	addr string
++}
++
++func (l fakeListener) Addr() net.Addr {
++	return net.TCPAddrFromAddrPort(netip.MustParseAddrPort(l.addr))
++}
++
++// The policy lets peers through to 127.0.0.1 alone. A proxy on another
++// loopback address, whose port the app does not name in it, is this device's
++// own; one on 127.0.0.1 or on an interface is open when peers can reach it.
++func TestGuardProxyDialLoopbackAddresses(t *testing.T) {
++	defer proxyTailnetReach.Store(nil)
++	dial := func(ctx context.Context, network, addr string) (net.Conn, error) {
++		a, b := net.Pipe()
++		b.Close()
++		return a, nil
++	}
++	for _, tt := range []struct {
++		bind    string
++		reaches bool // what the policy says about the port
++		want    bool // loopback may be dialed
++	}{
++		{"127.0.0.1:48115", false, true},
++		{"127.0.0.1:48115", true, false},
++		{"[::ffff:127.0.0.1]:48115", true, false},
++		{"127.199.44.19:48115", true, true},
++		{"127.199.44.19:48115", false, true},
++		{"[::1]:48115", true, true},
++		{"0.0.0.0:48115", false, false},
++		{"[::]:48115", false, false},
++		{"192.168.1.20:48115", false, false},
++		{"100.64.0.2:48115", false, false},
++	} {
++		reach := func(uint16) bool { return tt.reaches }
++		proxyTailnetReach.Store(&reach)
++		for _, target := range []string{"localhost:1", "127.0.0.1:1", "[::1]:1", "127.199.44.19:1"} {
++			c, err := guardProxyDial(fakeListener{addr: tt.bind}, dial)(context.Background(), "tcp", target)
++			if err == nil {
++				c.Close()
++			}
++			if (err == nil) != tt.want {
++				t.Errorf("proxy on %s, port reachable by policy %v, to %s: got %v, want allowed %v", tt.bind, tt.reaches, target, err, tt.want)
++			}
++		}
 +	}
 +}
 --- /dev/null
