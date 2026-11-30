@@ -26,6 +26,7 @@ import io.github.bropines.tailscaled.core.Capabilities
 import io.github.bropines.tailscaled.core.ClientPrefs
 import io.github.bropines.tailscaled.core.DeviceClass
 import io.github.bropines.tailscaled.core.Feature
+import io.github.bropines.tailscaled.core.ExitKillSwitch
 import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.core.TailnetReach
 import io.github.bropines.tailscaled.core.TunEngines
@@ -120,6 +121,7 @@ internal class StoredSettingsFacts(private val context: Context) : SettingsFacts
             Need.SHARE_TARGETS -> GlobalSettings.isShareTargetsEnabled(context)
             Need.AUTOMATION -> GlobalSettings.isAutomationEnabled(context)
             Need.RELAY -> ClientPrefs.stored(profile().all ?: emptyMap<String, Any>()).relay?.enabled == true
+            Need.KILL_SWITCH -> ExitKillSwitch.isOn(context)
             Need.TAILNET_STRICT -> TailnetReach.isStrict(context)
             Need.STATIC_COLORS -> Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !GlobalSettings.isDynamicColorEnabled(context)
             Need.ANDROID_12 -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

@@ -1,0 +1,1760 @@
+--- orig/net/tsdial/tsdial.go
++++ tailscale_src/net/tsdial/tsdial.go
+@@ -77,6 +77,10 @@
+ 	// NetstackDialUDP dials the provided IPPort using netstack.
+ 	// If nil, it's not used.
+ 	NetstackDialUDP func(context.Context, netip.AddrPort) (net.Conn, error)
++
++	// ExitGuard is TailSocks's exit node kill switch, or nil when it is off.
++	// It must be set before the Dialer is used. See exit_guard.go.
++	ExitGuard *ExitGuard
+ 
+ 	peerClientOnce sync.Once
+ 	peerClient     *http.Client
+@@ -442,10 +446,22 @@
+ 	host, port, err := splitHostPort(addr)
+ 	if err != nil {
+ 		// addr is malformed.
++		return nil, err
++	}
++
++	// TailSocks: no name leaves the device when its connection could not.
++	if err := d.ExitGuard.checkResolve(host); err != nil {
+ 		return nil, err
+ 	}
+ 
+ 	var r net.Resolver
++	triedPublic := false
++	if dial := d.guardedResolver(); dial != nil && exitDNSDoH == "" {
++		// TailSocks: the system's resolver is outside the tunnel.
++		triedPublic = true
++		r.PreferGo = true
++		r.Dial = dial
++	}
+ 	if buildfeatures.HasUseExitNode && buildfeatures.HasPeerAPIClient && exitDNSDoH != "" {
+ 		r.PreferGo = true
+ 		r.Dial = func(ctx context.Context, network, address string) (net.Conn, error) {
+@@ -458,7 +474,7 @@
+ 		}
+ 	}
+ 
+-	ips, err := r.LookupIP(ctx, ipNetOfNetwork(network), host)
++	ips, err := d.lookupWithFallback(ctx, &r, ipNetOfNetwork(network), host, triedPublic)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -614,7 +630,18 @@
+ 			return d.NetstackDialUDP(ctx, ipp)
+ 		}
+ 		return d.NetstackDialTCP(ctx, ipp)
++	}
++
++	// TailSocks: what follows leaves on the device's own network, unless a
++	// kernel TUN carries it (there is no netstack then, and the guard asks
++	// for the route itself).
++	check := d.ExitGuard.CheckDial
++	if d.UseNetstackForIP != nil {
++		check = d.ExitGuard.checkDirect
+ 	}
++	if err := check(ipp.Addr()); err != nil {
++		return nil, err
++	}
+ 
+ 	if routes := d.routes.Load(); routes != nil {
+ 		if isTailscaleRoute, _ := routes.Lookup(ipp.Addr()); isTailscaleRoute {
+@@ -705,6 +732,9 @@
+ 		}
+ 		return d.NetstackDialTCP(ctx, ipp)
+ 	}
++	if err := d.ExitGuard.CheckDial(ipp.Addr()); err != nil {
++		return nil, err
++	}
+ 	return d.getPeerDialer().DialContext(ctx, network, addr)
+ }
+ 
+--- /dev/null
++++ tailscale_src/net/tsdial/exit_guard.go
+@@ -0,0 +1,325 @@
++package tsdial
++
++// TailSocks: the exit node kill switch.
++//
++// In userspace networking a destination no peer routes is dialed on the
++// device's own network. That is right without an exit node, and a leak with
++// one: when the selected exit node has left the network map, when its key has
++// expired, and while the map or its routes are not there yet, the route
++// manager blackholes the internet in the OS route set only. A proxy dial and
++// the DNS forwarder never consult that set, so they went out directly.
++//
++// An ExitGuard refuses those dials. It exists only while the person turned
++// the switch on (TS_EXIT_GUARD, cmd/tailscaled/exit_guard.go). A nil
++// *ExitGuard is the switch turned off: every method allows, and the dialer
++// and the forwarder do exactly what upstream does.
++//
++// What it covers is what is dialed for the user: UserDial (the SOCKS5 and
++// HTTP proxies, and through them the hev TUN engine), the DNS forwarder's
++// upstreams and the peerAPI. The daemon's own traffic to control, DERP and
++// WireGuard peers does not pass here and must not: without it an exit node
++// could never come back.
++
++import (
++	"context"
++	"errors"
++	"net"
++	"net/netip"
++	"strings"
++	"sync/atomic"
++	"time"
++
++	"tailscale.com/net/tsaddr"
++)
++
++// ErrExitGuard is the refusal of a dial the exit node kill switch stopped.
++var ErrExitGuard = errors.New("blocked by the exit node kill switch: there is no route through the selected exit node")
++
++// ErrExitGuardTailnet is the refusal of a dial to a tailnet address that no
++// device in the network map has.
++var ErrExitGuardTailnet = errors.New("blocked by the exit node kill switch: no device in the tailnet has this address")
++
++const (
++	exitUnknown  = iota // the prefs are not loaded yet; treated as selected
++	exitNone            // no exit node is selected
++	exitSelected        // an exit node is selected, reachable or not
++)
++
++// ExitGuard decides whether a destination may be dialed outside Tailscale.
++// Its zero value knows nothing yet, and so refuses. All methods are safe for
++// concurrent use and take no locks, so they can be called from any dial.
++type ExitGuard struct {
++	// AllowCGNAT lets 100.64.0.0/10 addresses that no peer has be dialed
++	// directly: another network uses that range. Set before use.
++	AllowCGNAT bool
++
++	// Resolvers are asked, through the exit node, for the names a proxy
++	// client uses when the exit node serves no DNS. Set before use.
++	Resolvers []netip.AddrPort
++
++	// DirectDNS lets a public name be asked on the device's own network after
++	// the exit node's way failed. It never lets a connection through. Set
++	// before use; see MayAskDirectly.
++	DirectDNS bool
++
++	// OnDirectDNS, if non-nil, is called for each such question. It must not
++	// block. Set before use.
++	OnDirectDNS func()
++
++	// OnBlock, if non-nil, is called for every refusal that is due to the
++	// exit node. It must not block. Set before use.
++	OnBlock func()
++
++	// OnState, if non-nil, is called when Enforcing may have changed after
++	// the prefs became known. It must not block. Set before use.
++	OnState func()
++
++	state    atomic.Int32
++	allowLAN atomic.Bool
++	// pending: the app has an exit node selected that the daemon's prefs may
++	// not carry yet; see ExpectExitNode.
++	pending atomic.Bool
++
++	routed      atomic.Pointer[func(netip.Addr) bool]
++	exitRouteUp atomic.Pointer[func() bool]
++	publicName  atomic.Pointer[func(string) bool]
++}
++
++// ExpectExitNode says that the app has an exit node selected which it will
++// hand over once the daemon answers. Until it does (PrefsEdited), or until the
++// daemon's own prefs name an exit node, the guard treats one as selected. An
++// exit node picked while disconnected would otherwise leak until then.
++func (g *ExitGuard) ExpectExitNode() {
++	if g != nil {
++		g.pending.Store(true)
++	}
++}
++
++// PrefsEdited says that a client just set the exit node pref, to anything.
++// It is called before the SetPrefs that carries the new value, if any.
++func (g *ExitGuard) PrefsEdited(selected bool) {
++	if g == nil {
++		return
++	}
++	g.pending.Store(false)
++	if !selected {
++		// An edit that changes nothing is not followed by a SetPrefs.
++		g.setState(exitNone)
++	}
++}
++
++// SetPrefs records whether the prefs select an exit node, reachable or not,
++// and whether they allow the local network beside it.
++func (g *ExitGuard) SetPrefs(selected, allowLAN bool) {
++	if g == nil {
++		return
++	}
++	g.allowLAN.Store(allowLAN)
++	switch {
++	case selected:
++		g.pending.Store(false)
++		g.setState(exitSelected)
++	case g.pending.Load():
++		g.setState(exitSelected)
++	default:
++		g.setState(exitNone)
++	}
++}
++
++func (g *ExitGuard) setState(s int32) {
++	if g.state.Swap(s) != s && g.OnState != nil {
++		g.OnState()
++	}
++}
++
++// SetRoutes gives the guard the network map's view: whether an address is
++// reached through Tailscale, and whether the exit node's default route is
++// there. Until it is called, nothing is.
++func (g *ExitGuard) SetRoutes(routed func(netip.Addr) bool, exitRouteUp func() bool) {
++	if g == nil {
++		return
++	}
++	g.routed.Store(&routed)
++	g.exitRouteUp.Store(&exitRouteUp)
++}
++
++// SetPublicName gives the guard the network map's view of names: whether one
++// belongs to neither the tailnet nor a split-DNS domain. Until it is called,
++// none does.
++func (g *ExitGuard) SetPublicName(public func(name string) bool) {
++	if g != nil {
++		g.publicName.Store(&public)
++	}
++}
++
++// MayAskDirectly reports whether name may be asked on the device's own
++// network, once every way through the exit node has failed. Never at the same
++// time: the name would be out before the exit node had a chance to answer.
++func (g *ExitGuard) MayAskDirectly(name string) bool {
++	if !g.Enforcing() || !g.DirectDNS {
++		return false
++	}
++	f := g.publicName.Load()
++	return f != nil && (*f)(name)
++}
++
++// AskingDirectly reports such a question. It carries no name on purpose.
++func (g *ExitGuard) AskingDirectly() {
++	if g != nil && g.OnDirectDNS != nil {
++		g.OnDirectDNS()
++	}
++}
++
++// DirectResolvers are the servers such a question may go to: none inside the
++// tailnet's ranges, which lead nowhere outside Tailscale or to a stranger.
++func (g *ExitGuard) DirectResolvers() (out []netip.AddrPort) {
++	if g == nil {
++		return nil
++	}
++	for _, ipp := range g.Resolvers {
++		if !tsaddr.IsTailscaleIP(ipp.Addr().Unmap()) {
++			out = append(out, ipp)
++		}
++	}
++	return out
++}
++
++// Enforcing reports whether traffic must leave through an exit node: one is
++// selected, or it is not known yet that none is.
++func (g *ExitGuard) Enforcing() bool {
++	return g != nil && g.state.Load() != exitNone
++}
++
++// ExitRouteUp reports whether the selected exit node's route is there.
++func (g *ExitGuard) ExitRouteUp() bool {
++	if g == nil {
++		return false
++	}
++	f := g.exitRouteUp.Load()
++	return f != nil && (*f)()
++}
++
++// CheckDial reports whether ip may be dialed: nil when it is reached through
++// Tailscale or may be dialed directly, the refusal otherwise.
++func (g *ExitGuard) CheckDial(ip netip.Addr) error {
++	if g == nil {
++		return nil
++	}
++	if f := g.routed.Load(); f != nil && (*f)(ip.Unmap()) {
++		return nil
++	}
++	return g.checkDirect(ip)
++}
++
++// checkDirect reports whether ip may be dialed outside Tailscale. It does not
++// ask for a route: the caller has already found none, and a route that shows
++// up in between must not turn into permission for a direct dial.
++func (g *ExitGuard) checkDirect(ip netip.Addr) error {
++	if g == nil {
++		return nil
++	}
++	ip = ip.Unmap()
++	if ip.IsLoopback() || ip.IsUnspecified() {
++		return nil // this device
++	}
++	if tsaddr.IsTailscaleIP(ip) {
++		if g.AllowCGNAT && ip.Is4() {
++			return nil
++		}
++		return ErrExitGuardTailnet
++	}
++	if !g.Enforcing() {
++		return nil
++	}
++	if g.allowLAN.Load() && (ip.IsPrivate() || ip.IsLinkLocalUnicast()) {
++		return nil
++	}
++	return g.block()
++}
++
++// checkResolve reports whether a name may be looked up outside MagicDNS. The
++// lookup is refused along with the dial it is for: the resolver would
++// otherwise learn the name of every connection the guard stops.
++func (g *ExitGuard) checkResolve(host string) error {
++	if !g.Enforcing() || g.ExitRouteUp() || strings.EqualFold(strings.TrimSuffix(host, "."), "localhost") {
++		return nil
++	}
++	return g.block()
++}
++
++func (g *ExitGuard) block() error {
++	if g.OnBlock != nil {
++		g.OnBlock()
++	}
++	return ErrExitGuard
++}
++
++// guardedResolver returns a dial function for a net.Resolver that asks the
++// guard's resolvers through the exit node, or nil when names resolve as
++// upstream resolves them.
++func (d *Dialer) guardedResolver() func(ctx context.Context, network, address string) (net.Conn, error) {
++	g := d.ExitGuard
++	if !g.Enforcing() {
++		return nil
++	}
++	return resolverDial(g.Resolvers, g.block, d.dialOneUser)
++}
++
++// resolverDial returns a dial function for a net.Resolver that goes round
++// servers: the Go resolver asks again after a failure.
++func resolverDial(servers []netip.AddrPort, none func() error, dial func(context.Context, string, netip.AddrPort) (net.Conn, error)) func(ctx context.Context, network, address string) (net.Conn, error) {
++	var next atomic.Uint32
++	return func(ctx context.Context, network, _ string) (net.Conn, error) {
++		if len(servers) == 0 {
++			return nil, none()
++		}
++		return dial(ctx, network, servers[int(next.Add(1)-1)%len(servers)])
++	}
++}
++
++// exitLookupTimeout bounds each way through the exit node while a direct
++// question may follow, so that it still fits into the caller's patience.
++const exitLookupTimeout = 3 * time.Second
++
++// lookupWithFallback looks host up with r. When a direct question is allowed
++// and r has no answer — NXDOMAIN is one — it asks the guard's resolvers
++// through the exit node, unless r did just that (triedPublic), and only then
++// on the device's own network. Otherwise it is exactly r.LookupIP.
++func (d *Dialer) lookupWithFallback(ctx context.Context, r *net.Resolver, network, host string, triedPublic bool) ([]net.IP, error) {
++	g := d.ExitGuard
++	if !g.MayAskDirectly(host) {
++		return r.LookupIP(ctx, network, host)
++	}
++	answered := func(err error) bool {
++		if err == nil {
++			return true
++		}
++		var dnsErr *net.DNSError
++		return errors.As(err, &dnsErr) && dnsErr.IsNotFound
++	}
++	bounded := func(r *net.Resolver) ([]net.IP, error) {
++		ctx, cancel := context.WithTimeout(ctx, exitLookupTimeout)
++		defer cancel()
++		return r.LookupIP(ctx, network, host)
++	}
++	ips, err := bounded(r)
++	if !answered(err) && !triedPublic {
++		if dial := d.guardedResolver(); dial != nil {
++			ips, err = bounded(&net.Resolver{PreferGo: true, Dial: dial})
++		}
++	}
++	// Asked again: the option to ask directly is about the state now.
++	if answered(err) || ctx.Err() != nil || !g.MayAskDirectly(host) {
++		return ips, err
++	}
++	servers := g.DirectResolvers()
++	if len(servers) == 0 {
++		return ips, err
++	}
++	g.AskingDirectly()
++	direct := &net.Resolver{PreferGo: true, Dial: resolverDial(servers, g.block,
++		func(ctx context.Context, network string, ipp netip.AddrPort) (net.Conn, error) {
++			return d.SystemDial(ctx, network, ipp.String())
++		})}
++	return direct.LookupIP(ctx, network, host)
++}
+--- /dev/null
++++ tailscale_src/net/tsdial/exit_guard_test.go
+@@ -0,0 +1,419 @@
++package tsdial
++
++import (
++	"context"
++	"errors"
++	"net"
++	"net/netip"
++	"slices"
++	"sync"
++	"testing"
++	"time"
++
++	"golang.org/x/net/dns/dnsmessage"
++)
++
++func routedOnly(ips ...string) func(netip.Addr) bool {
++	m := map[netip.Addr]bool{}
++	for _, ip := range ips {
++		m[netip.MustParseAddr(ip)] = true
++	}
++	return func(ip netip.Addr) bool { return m[ip] }
++}
++
++func up(v bool) func() bool { return func() bool { return v } }
++
++// The switch turned off is a nil guard: it allows everything.
++func TestExitGuardOffAllowsEverything(t *testing.T) {
++	var g *ExitGuard
++	g.SetPrefs(true, false)
++	g.ExpectExitNode()
++	g.PrefsEdited(true)
++	g.SetRoutes(routedOnly(), up(false))
++	if g.Enforcing() || g.ExitRouteUp() {
++		t.Fatal("a nil guard enforces")
++	}
++	for _, ip := range []string{"1.1.1.1", "100.64.0.9", "fd7a:115c:a1e0::9", "192.168.1.1", "2001:db8::1", "127.0.0.1"} {
++		if err := g.CheckDial(netip.MustParseAddr(ip)); err != nil {
++			t.Errorf("CheckDial(%s) = %v", ip, err)
++		}
++		if err := g.checkDirect(netip.MustParseAddr(ip)); err != nil {
++			t.Errorf("checkDirect(%s) = %v", ip, err)
++		}
++	}
++	if err := g.checkResolve("example.com"); err != nil {
++		t.Errorf("checkResolve = %v", err)
++	}
++	if (&Dialer{}).guardedResolver() != nil {
++		t.Error("a dialer without a guard replaces the resolver")
++	}
++}
++
++func TestExitGuardDecides(t *testing.T) {
++	const (
++		public, public6 = "1.1.1.1", "2606:4700::1111"
++		lan, lan6, link = "192.168.1.1", "fd00::1", "169.254.1.1"
++		peer, stranger  = "100.64.0.1", "100.64.0.9"
++		stranger6       = "fd7a:115c:a1e0::9"
++		mapped, loop    = "::ffff:1.1.1.1", "127.0.0.1"
++	)
++	tests := []struct {
++		name    string
++		setup   func(*ExitGuard)
++		allowed []string
++		refused []string
++	}{
++		{"before the prefs are loaded", func(g *ExitGuard) {},
++			[]string{loop, peer}, []string{public, public6, lan, stranger}},
++		{"no exit node", func(g *ExitGuard) { g.SetPrefs(false, false) },
++			[]string{loop, peer, public, public6, lan, lan6, link}, []string{stranger, stranger6}},
++		{"exit node without a route", func(g *ExitGuard) { g.SetPrefs(true, false) },
++			[]string{loop, peer}, []string{public, public6, mapped, lan, lan6, link, stranger, stranger6}},
++		{"exit node without a route, LAN access", func(g *ExitGuard) { g.SetPrefs(true, true) },
++			[]string{loop, peer, lan, lan6, link}, []string{public, public6, stranger, stranger6}},
++		{"foreign CGNAT allowed", func(g *ExitGuard) { g.AllowCGNAT = true; g.SetPrefs(true, false) },
++			[]string{loop, peer, stranger}, []string{public, lan, stranger6}},
++		{"exit node cleared", func(g *ExitGuard) { g.SetPrefs(true, false); g.SetPrefs(false, false) },
++			[]string{public, lan}, []string{stranger}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			g := &ExitGuard{}
++			g.SetRoutes(routedOnly(peer), up(false))
++			tt.setup(g)
++			for _, ip := range tt.allowed {
++				if err := g.CheckDial(netip.MustParseAddr(ip)); err != nil {
++					t.Errorf("CheckDial(%s) = %v, want allowed", ip, err)
++				}
++			}
++			for _, ip := range tt.refused {
++				if err := g.CheckDial(netip.MustParseAddr(ip)); err == nil {
++					t.Errorf("CheckDial(%s) allowed, want refused", ip)
++				}
++			}
++		})
++	}
++}
++
++// An exit node picked while disconnected holds until the daemon is told.
++func TestExitGuardExpectsTheAppsExitNode(t *testing.T) {
++	public := netip.MustParseAddr("1.1.1.1")
++	g := &ExitGuard{}
++	g.ExpectExitNode()
++	g.SetPrefs(false, false) // the daemon's stored prefs: none
++	if g.CheckDial(public) == nil {
++		t.Fatal("dialed directly before the app's exit node arrived")
++	}
++	// The app's choice arrives.
++	g.PrefsEdited(true)
++	g.SetPrefs(true, false)
++	if g.CheckDial(public) == nil {
++		t.Fatal("dialed directly with the exit node selected")
++	}
++
++	// The choice was cleared meanwhile: an edit that changes nothing has no
++	// SetPrefs after it, and must release the guard all the same.
++	g = &ExitGuard{}
++	g.ExpectExitNode()
++	g.SetPrefs(false, false)
++	g.PrefsEdited(false)
++	if err := g.CheckDial(public); err != nil {
++		t.Fatalf("still blocked after the exit node was cleared: %v", err)
++	}
++	g.SetPrefs(false, false)
++	if err := g.CheckDial(public); err != nil {
++		t.Fatalf("blocked again: %v", err)
++	}
++}
++
++// OnState follows each change of the selection, the first one included, and
++// nothing else.
++func TestExitGuardReportsChanges(t *testing.T) {
++	var got []bool
++	g := &ExitGuard{}
++	g.OnState = func() { got = append(got, g.Enforcing()) }
++	g.SetPrefs(false, false)
++	g.SetPrefs(false, true)
++	g.SetPrefs(true, true)
++	g.SetPrefs(true, false)
++	g.PrefsEdited(false)
++	g.SetPrefs(false, false)
++	if want := []bool{false, true, false}; !slices.Equal(got, want) {
++		t.Errorf("OnState saw %v, want %v", got, want)
++	}
++}
++
++// listenTCP counts the connections that reach it.
++func listenTCP(t *testing.T) (netip.AddrPort, chan struct{}) {
++	t.Helper()
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { ln.Close() })
++	got := make(chan struct{}, 8)
++	go func() {
++		for {
++			c, err := ln.Accept()
++			if err != nil {
++				return
++			}
++			c.Close()
++			got <- struct{}{}
++		}
++	}()
++	return netip.MustParseAddrPort(ln.Addr().String()), got
++}
++
++// UserDial: refused without a route, through netstack with one, untouched
++// with the switch off.
++func TestUserDialExitGuard(t *testing.T) {
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	errNetstack := errors.New("went through netstack")
++	newDialer := func(routed func(netip.Addr) bool, g *ExitGuard) *Dialer {
++		return &Dialer{
++			UseNetstackForIP: routed,
++			NetstackDialTCP:  func(context.Context, netip.AddrPort) (net.Conn, error) { return nil, errNetstack },
++			NetstackDialUDP:  func(context.Context, netip.AddrPort) (net.Conn, error) { return nil, errNetstack },
++			ExitGuard:        g,
++		}
++	}
++	for _, network := range []string{"tcp", "udp"} {
++		g := &ExitGuard{}
++		g.SetRoutes(routedOnly(), up(false))
++		g.SetPrefs(true, false)
++		if _, err := newDialer(routedOnly(), g).UserDial(ctx, network, "192.0.2.1:80"); !errors.Is(err, ErrExitGuard) {
++			t.Errorf("%s without a route: %v, want ErrExitGuard", network, err)
++		}
++		if _, err := newDialer(routedOnly("192.0.2.1"), g).UserDial(ctx, network, "192.0.2.1:80"); !errors.Is(err, errNetstack) {
++			t.Errorf("%s with a route: %v, want netstack", network, err)
++		}
++		if _, err := newDialer(routedOnly(), g).UserDial(ctx, network, "100.64.0.9:80"); !errors.Is(err, ErrExitGuardTailnet) {
++			t.Errorf("%s to an unknown tailnet address: %v, want ErrExitGuardTailnet", network, err)
++		}
++	}
++
++	// A route that appears between netstack's answer and the check is not
++	// permission for a direct dial.
++	g := &ExitGuard{}
++	g.SetRoutes(routedOnly("192.0.2.1"), up(true))
++	g.SetPrefs(true, false)
++	if _, err := newDialer(routedOnly(), g).UserDial(ctx, "tcp", "192.0.2.1:80"); !errors.Is(err, ErrExitGuard) {
++		t.Errorf("late route: %v, want ErrExitGuard", err)
++	}
++
++	// The device itself is always reachable, with the switch on or off.
++	for _, g := range []*ExitGuard{nil, {}} {
++		addr, got := listenTCP(t)
++		c, err := newDialer(routedOnly(), g).UserDial(ctx, "tcp", addr.String())
++		if err != nil {
++			t.Fatalf("loopback, guard %v: %v", g != nil, err)
++		}
++		c.Close()
++		<-got
++	}
++}
++
++// Without a route not even the name is looked up; with one, and an exit node
++// that serves no DNS, the lookup goes through netstack.
++func TestUserDialExitGuardNames(t *testing.T) {
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	var asked []netip.AddrPort
++	blocked := 0
++	dialUDP := func(_ context.Context, ipp netip.AddrPort) (net.Conn, error) {
++		return nil, errors.New("unexpected UDP dial")
++	}
++	g := &ExitGuard{
++		Resolvers: []netip.AddrPort{netip.MustParseAddrPort("192.0.2.53:53")},
++		OnBlock:   func() { blocked++ },
++	}
++	g.SetPrefs(true, false)
++	g.SetRoutes(routedOnly(), up(false))
++	d := &Dialer{
++		UseNetstackForIP: routedOnly(),
++		NetstackDialTCP:  func(context.Context, netip.AddrPort) (net.Conn, error) { return nil, errors.New("unexpected") },
++		NetstackDialUDP:  dialUDP,
++		ExitGuard:        g,
++	}
++	if _, err := d.userDialResolveAll(ctx, "tcp4", "name.example:80"); !errors.Is(err, ErrExitGuard) {
++		t.Fatalf("without a route: %v, want ErrExitGuard", err)
++	}
++	if blocked != 1 {
++		t.Errorf("OnBlock called %d times, want 1", blocked)
++	}
++	if _, err := d.userDialResolveAll(ctx, "tcp4", "localhost:80"); err != nil {
++		t.Errorf("localhost: %v", err)
++	}
++
++	// The exit node is back.
++	g.SetRoutes(routedOnly("192.0.2.53"), up(true))
++	d.UseNetstackForIP = routedOnly("192.0.2.53")
++	d.NetstackDialUDP = func(_ context.Context, ipp netip.AddrPort) (net.Conn, error) {
++		asked = append(asked, ipp)
++		client, server := net.Pipe()
++		go answerDNS(t, server)
++		return client, nil
++	}
++	ipps, err := d.userDialResolveAll(ctx, "tcp4", "name.example:80")
++	if err != nil {
++		t.Fatalf("with a route: %v", err)
++	}
++	if len(ipps) != 1 || ipps[0].String() != "203.0.113.5:80" {
++		t.Errorf("resolved to %v", ipps)
++	}
++	if len(asked) == 0 || asked[0] != g.Resolvers[0] {
++		t.Errorf("asked %v, want %v", asked, g.Resolvers[0])
++	}
++}
++
++// A proxy client's name is asked directly only when the person allowed it, the
++// name is a public one, the exit node's route is up and its way failed — and
++// only after that. NXDOMAIN is an answer.
++func TestUserDialDirectDNS(t *testing.T) {
++	const name = "name.example"
++	server := netip.MustParseAddrPort("192.0.2.53:53")
++	for _, tt := range []struct {
++		desc       string
++		option     bool
++		public     bool
++		routeUp    bool
++		selected   bool
++		exit       dnsmessage.RCode // what the exit node's way answers; -1 to fail
++		wantDirect bool
++		wantIP     string
++	}{
++		{"exit node's way fails", true, true, true, true, rcodeFail, true, "203.0.113.5"},
++		{"SERVFAIL through the exit node", true, true, true, true, dnsmessage.RCodeServerFailure, true, "203.0.113.5"},
++		{"answered through the exit node", true, true, true, true, dnsmessage.RCodeSuccess, false, "203.0.113.5"},
++		{"NXDOMAIN through the exit node", true, true, true, true, dnsmessage.RCodeNameError, false, ""},
++		{"option off", false, true, true, true, rcodeFail, false, ""},
++		{"not a public name", true, false, true, true, rcodeFail, false, ""},
++		{"no route: the connection could not follow", true, true, false, true, rcodeFail, false, ""},
++	} {
++		t.Run(tt.desc, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++			defer cancel()
++			var mu sync.Mutex
++			var order []string
++			note := func(s string) {
++				mu.Lock()
++				defer mu.Unlock()
++				order = append(order, s)
++			}
++			g := &ExitGuard{
++				DirectDNS:   tt.option,
++				Resolvers:   []netip.AddrPort{netip.MustParseAddrPort("100.64.0.53:53"), server},
++				OnDirectDNS: func() { note("reported") },
++			}
++			g.SetPrefs(tt.selected, false)
++			g.SetRoutes(func(netip.Addr) bool { return tt.routeUp }, up(tt.routeUp))
++			g.SetPublicName(func(n string) bool { return tt.public && n == name })
++			exitDial := func(context.Context, netip.AddrPort) (net.Conn, error) {
++				note("exit")
++				if tt.exit == rcodeFail {
++					return nil, errors.New("test: the exit node does not answer")
++				}
++				client, srv := net.Pipe()
++				go answerDNSWith(t, srv, tt.exit)
++				return client, nil
++			}
++			d := &Dialer{
++				UseNetstackForIP: func(netip.Addr) bool { return tt.routeUp },
++				NetstackDialTCP:  exitDial,
++				NetstackDialUDP:  exitDial,
++				ExitGuard:        g,
++			}
++			d.SetSystemDialerForTest(func(_ context.Context, _, addr string) (net.Conn, error) {
++				note("direct")
++				if addr != server.String() {
++					t.Errorf("asked %s directly, want %s", addr, server)
++				}
++				client, srv := net.Pipe()
++				go answerDNSWith(t, srv, dnsmessage.RCodeSuccess)
++				return client, nil
++			})
++			ipps, err := d.userDialResolveAll(ctx, "tcp4", name+":80")
++			if tt.wantIP == "" {
++				if err == nil {
++					t.Errorf("resolved to %v, want an error", ipps)
++				}
++			} else if err != nil || len(ipps) != 1 || ipps[0].Addr().String() != tt.wantIP {
++				t.Errorf("resolved to %v, %v; want %s", ipps, err, tt.wantIP)
++			}
++			mu.Lock()
++			defer mu.Unlock()
++			first := slices.Index(order, "direct")
++			if (first >= 0) != tt.wantDirect {
++				t.Errorf("direct question: %v, want %v (%v)", first >= 0, tt.wantDirect, order)
++			}
++			if tt.wantDirect {
++				if slices.Contains(order[first:], "exit") || !slices.Contains(order[:first], "exit") || order[first-1] != "reported" {
++					t.Errorf("order %v: want the exit node's way, the report, then the direct question", order)
++				}
++			}
++		})
++	}
++}
++
++// A direct question does not open the way for the connection it is for.
++func TestDirectDNSAllowsNoConnection(t *testing.T) {
++	g := &ExitGuard{DirectDNS: true}
++	g.SetPublicName(func(string) bool { return true })
++	g.SetPrefs(true, false)
++	if err := g.CheckDial(netip.MustParseAddr("1.1.1.1")); err != ErrExitGuard {
++		t.Errorf("CheckDial = %v, want ErrExitGuard", err)
++	}
++	g.SetPrefs(false, false)
++	if g.MayAskDirectly("name.example") {
++		t.Error("applies with no exit node selected")
++	}
++	g = &ExitGuard{DirectDNS: true}
++	if g.MayAskDirectly("name.example") {
++		t.Error("applies before the network map's names are known")
++	}
++	var off *ExitGuard
++	off.SetPublicName(func(string) bool { return true })
++	off.AskingDirectly()
++	if off.MayAskDirectly("name.example") || off.DirectResolvers() != nil {
++		t.Error("applies with the kill switch off")
++	}
++}
++
++const rcodeFail = dnsmessage.RCode(0xfff)
++
++// answerDNS answers one query of the stream form (a pipe is no PacketConn).
++func answerDNS(t *testing.T, c net.Conn) { answerDNSWith(t, c, dnsmessage.RCodeSuccess) }
++
++func answerDNSWith(t *testing.T, c net.Conn, rcode dnsmessage.RCode) {
++	defer c.Close()
++	buf := make([]byte, 2048)
++	n := 0
++	for n < 2 || n < 2+int(buf[0])<<8+int(buf[1]) {
++		m, err := c.Read(buf[n:])
++		if err != nil {
++			return
++		}
++		n += m
++	}
++	var msg dnsmessage.Message
++	if err := msg.Unpack(buf[2:n]); err != nil {
++		t.Errorf("query: %v", err)
++		return
++	}
++	msg.Response, msg.RecursionAvailable, msg.Additionals = true, true, nil
++	msg.RCode = rcode
++	if rcode == dnsmessage.RCodeSuccess {
++		msg.Answers = []dnsmessage.Resource{{
++			Header: dnsmessage.ResourceHeader{Name: msg.Questions[0].Name, Type: dnsmessage.TypeA, Class: dnsmessage.ClassINET, TTL: 60},
++			Body:   &dnsmessage.AResource{A: [4]byte{203, 0, 113, 5}},
++		}}
++	}
++	out, err := msg.Pack()
++	if err != nil {
++		t.Errorf("answer: %v", err)
++		return
++	}
++	c.Write(append([]byte{byte(len(out) >> 8), byte(len(out))}, out...))
++}
+--- /dev/null
++++ tailscale_src/net/dns/resolver/exit_guard_test.go
+@@ -0,0 +1,303 @@
++package resolver
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"net"
++	"net/netip"
++	"strings"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	dns "golang.org/x/net/dns/dnsmessage"
++	"tailscale.com/health"
++	"tailscale.com/net/netmon"
++	"tailscale.com/net/tsdial"
++	"tailscale.com/tstest"
++	"tailscale.com/types/dnstype"
++	"tailscale.com/util/dnsname"
++	"tailscale.com/util/eventbus/eventbustest"
++)
++
++// guardedForwarder is a forwarder whose upstreams no peer routes unless
++// routed says so. Dials through netstack are counted and fail.
++func guardedForwarder(t *testing.T, g *tsdial.ExitGuard, routed func(netip.Addr) bool) (*forwarder, *atomic.Int32) {
++	t.Helper()
++	logf := tstest.WhileTestRunningLogger(t)
++	bus := eventbustest.NewBus(t)
++	netMon, err := netmon.New(bus, logf)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { netMon.Close() })
++	var viaNetstack atomic.Int32
++	dial := func(context.Context, netip.AddrPort) (net.Conn, error) {
++		viaNetstack.Add(1)
++		return nil, errors.New("test netstack")
++	}
++	d := &tsdial.Dialer{UseNetstackForIP: routed, NetstackDialTCP: dial, NetstackDialUDP: dial, ExitGuard: g}
++	d.SetNetMon(netMon)
++	d.SetBus(bus)
++	g.SetRoutes(routed, func() bool { return routed(netip.MustParseAddr("192.0.2.1")) })
++	return newForwarder(logf, netMon, nil, d, health.NewTracker(bus), nil), &viaNetstack
++}
++
++func none(netip.Addr) bool { return false }
++func all(netip.Addr) bool  { return true }
++
++// Every way to an upstream refuses without a route and takes netstack with
++// one: UDP, TCP, DoH to a known provider and the exit node's peerAPI.
++func TestExitGuardUpstreams(t *testing.T) {
++	upstream := netip.MustParseAddrPort("192.0.2.53:53")
++	request := makeTestRequest(t, "name.example.", dns.TypeA, 0)
++	ways := map[string]func(context.Context, *forwarder) error{
++		"udp": func(ctx context.Context, f *forwarder) error {
++			c, err := f.dialUDP(ctx, upstream)
++			if err == nil {
++				c.Close()
++			}
++			return err
++		},
++		"tcp": func(ctx context.Context, f *forwarder) error {
++			fq := &forwardQuery{packet: request, family: "tcp"}
++			_, err := f.sendTCP(ctx, fq, resolverAndDelay{name: &dnstype.Resolver{Addr: upstream.String()}})
++			return err
++		},
++		"doh": func(ctx context.Context, f *forwarder) error {
++			fq := &forwardQuery{packet: request, family: "udp"}
++			_, err := f.send(ctx, fq, resolverAndDelay{name: &dnstype.Resolver{Addr: "https://192.0.2.53/dns-query"}})
++			return err
++		},
++	}
++	for name, way := range ways {
++		t.Run(name, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++			defer cancel()
++
++			for _, state := range []string{"selected", "unknown"} {
++				g := &tsdial.ExitGuard{}
++				if state == "selected" {
++					g.SetPrefs(true, false)
++				}
++				f, _ := guardedForwarder(t, g, none)
++				if err := way(ctx, f); err == nil || !strings.Contains(err.Error(), tsdial.ErrExitGuard.Error()) {
++					t.Errorf("%s, no route: %v, want the guard's refusal", state, err)
++				}
++			}
++
++			g := &tsdial.ExitGuard{}
++			g.SetPrefs(true, false)
++			f, viaNetstack := guardedForwarder(t, g, all)
++			if err := way(ctx, f); err == nil || viaNetstack.Load() == 0 {
++				t.Errorf("with a route: err %v, %d netstack dials", err, viaNetstack.Load())
++			}
++		})
++	}
++
++	// The peerAPI of an exit node that is gone.
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	g := &tsdial.ExitGuard{}
++	g.SetPrefs(true, false)
++	f, _ := guardedForwarder(t, g, none)
++	_, err := f.send(ctx, &forwardQuery{packet: request, family: "udp"},
++		resolverAndDelay{name: &dnstype.Resolver{Addr: "http://100.64.0.9:1234/dns-query"}})
++	if err == nil || !strings.Contains(err.Error(), tsdial.ErrExitGuardTailnet.Error()) {
++		t.Errorf("peerAPI: %v, want the guard's refusal", err)
++	}
++}
++
++// The rescue to the fallback servers is an upstream like any other.
++func TestExitGuardStopsTheRescue(t *testing.T) {
++	request := makeTestRequest(t, "name.example.", dns.TypeA, 0)
++	dnsRescueResolversOnce.Do(func() {})
++	old := dnsRescueResolversLazy
++	dnsRescueResolversLazy = []*dnstype.Resolver{{Addr: "192.0.2.53:53"}}
++	defer func() { dnsRescueResolversLazy = old }()
++
++	g := &tsdial.ExitGuard{}
++	g.SetPrefs(true, false)
++	f, viaNetstack := guardedForwarder(t, g, none)
++	servfail := makeTestResponse(t, "name.example.", dns.RCodeServerFailure)
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	if res := f.dnsRescue(ctx, &forwardQuery{packet: request, family: "udp"}, "name.example.", servfail, nil, true); res != nil {
++		t.Error("the rescue answered without a route")
++	}
++	if n := viaNetstack.Load(); n != 0 {
++		t.Errorf("%d queries were sent", n)
++	}
++}
++
++// With the switch off, and with it on but no exit node selected, an upstream
++// is asked directly as before, over UDP and TCP, and its DoH client is the
++// one kept under the plain key.
++func TestExitGuardLeavesOtherQueriesAlone(t *testing.T) {
++	request := makeTestRequest(t, "name.example.", dns.TypeA, 0)
++	response := makeTestResponse(t, "name.example.", dns.RCodeSuccess)
++	for name, g := range map[string]*tsdial.ExitGuard{"off": nil, "no exit node": {}} {
++		for _, family := range []string{"udp", "tcp"} {
++			t.Run(name+"/"+family, func(t *testing.T) {
++				g.SetPrefs(false, false)
++				var asked atomic.Int32
++				port := runDNSServer(t, nil, response, func(bool, []byte) { asked.Add(1) })
++				res, err := runTestQueryWithFamily(t, request, family, func(f *forwarder) {
++					f.dialer.ExitGuard = g
++					if key := f.guardDoHKey("https://dns.example/"); key != "https://dns.example/" {
++						t.Errorf("DoH client key changed to %q", key)
++					}
++				}, port)
++				if err != nil || len(res) == 0 || asked.Load() == 0 {
++					t.Errorf("answer %d bytes, err %v, server asked %d times", len(res), err, asked.Load())
++				}
++			})
++		}
++	}
++}
++
++// A DoH client made before an exit node was selected does not serve after.
++func TestExitGuardSeparatesDoHClients(t *testing.T) {
++	g := &tsdial.ExitGuard{}
++	g.SetPrefs(false, false)
++	f, _ := guardedForwarder(t, g, none)
++	r := &dnstype.Resolver{Addr: "https://192.0.2.53/dns-query"}
++	before, _ := f.getDoHClientForResolver(r)
++	g.SetPrefs(true, false)
++	during, _ := f.getDoHClientForResolver(r)
++	g.SetPrefs(false, false)
++	after, _ := f.getDoHClientForResolver(r)
++	if before == nil || during == nil || before == during {
++		t.Error("the direct client is used with an exit node selected")
++	}
++	if before != after {
++		t.Error("the direct client was not kept")
++	}
++}
++
++// A name goes to the device's own network only when the person allowed it, it
++// is a public one on the default route, and the exit node's way has failed or
++// kept silent — never before, and never beside it.
++func TestExitGuardDirectDNS(t *testing.T) {
++	const name = "name.example."
++	server := netip.MustParseAddrPort("192.0.2.53:53")
++	answer := makeTestResponse(t, name, dns.RCodeSuccess, netip.MustParseAddr("203.0.113.5"))
++	dnsRescueResolversOnce.Do(func() {})
++	old := dnsRescueResolversLazy
++	dnsRescueResolversLazy = nil // the rescue has its own test
++	defer func() { dnsRescueResolversLazy = old }()
++
++	for _, tt := range []struct {
++		desc       string
++		option     bool
++		public     bool
++		selected   bool
++		suffix     dnsname.FQDN
++		silent     bool // the exit node's way hangs, rather than fails
++		wantDirect bool
++	}{
++		{"exit node's way fails", true, true, true, ".", false, true},
++		{"exit node's way is silent", true, true, true, ".", true, true},
++		{"option off", false, true, true, ".", false, false},
++		{"not a public name", true, false, true, ".", false, false},
++		{"split DNS", true, true, true, "example.", false, false},
++	} {
++		for _, family := range []string{"udp", "tcp"} {
++			t.Run(tt.desc+"/"+family, func(t *testing.T) {
++				var direct, reported atomic.Int32
++				g := &tsdial.ExitGuard{
++					DirectDNS:   tt.option,
++					Resolvers:   []netip.AddrPort{server},
++					OnDirectDNS: func() { reported.Add(1) },
++				}
++				g.SetPrefs(tt.selected, false)
++				g.SetPublicName(func(string) bool { return tt.public })
++				f, _ := guardedForwarder(t, g, all)
++				exit := func(ctx context.Context, _ netip.AddrPort) (net.Conn, error) {
++					if direct.Load() > 0 {
++						t.Error("the exit node's way was tried after the direct question")
++					}
++					if tt.silent {
++						<-ctx.Done()
++						return nil, ctx.Err()
++					}
++					return nil, errors.New("test: no answer")
++				}
++				f.dialer.NetstackDialTCP, f.dialer.NetstackDialUDP = exit, exit
++				f.dialer.SetSystemDialerForTest(func(_ context.Context, network, addr string) (net.Conn, error) {
++					direct.Add(1)
++					if addr != server.String() {
++						t.Errorf("asked %s directly", addr)
++					}
++					client, srv := net.Pipe()
++					go func() {
++						defer srv.Close()
++						buf := make([]byte, 4096)
++						n, err := srv.Read(buf)
++						if err != nil {
++							return
++						}
++						out := bytes.Clone(answer)
++						if strings.HasPrefix(network, "tcp") {
++							copy(out, buf[2:4])
++							srv.Write(append([]byte{byte(len(out) >> 8), byte(len(out))}, out...))
++						} else if n >= 2 {
++							copy(out, buf[:2])
++							srv.Write(out)
++						}
++					}()
++					return client, nil
++				})
++				f.setRoutes(map[dnsname.FQDN][]*dnstype.Resolver{tt.suffix: {{Addr: "198.51.100.1:53"}}}, true)
++
++				ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
++				defer cancel()
++				got := make(chan packet, 1)
++				err := f.forwardWithDestChan(ctx, packet{
++					bs: makeTestRequest(t, name, dns.TypeA, 0), family: family, addr: netip.MustParseAddrPort("127.0.0.1:12345"),
++				}, got)
++				var res []byte
++				select {
++				case p := <-got:
++					res = p.bs
++				default:
++				}
++				if tt.wantDirect {
++					if len(res) == 0 || getRCode(res) != dns.RCodeSuccess {
++						t.Errorf("answer %x, err %v; want the direct one", res, err)
++					}
++				} else if len(res) > 0 && getRCode(res) != dns.RCodeServerFailure {
++					t.Errorf("rcode %v, want SERVFAIL", getRCode(res))
++				}
++				if (direct.Load() > 0) != tt.wantDirect || (reported.Load() > 0) != tt.wantDirect {
++					t.Errorf("%d direct questions, %d reported; want them: %v", direct.Load(), reported.Load(), tt.wantDirect)
++				}
++			})
++		}
++	}
++}
++
++// A refusal and NXDOMAIN are answers; only a failure may be asked directly,
++// and then only with the option on.
++func TestExitGuardDirectDNSKeepsAnswers(t *testing.T) {
++	dnsRescueResolversOnce.Do(func() {})
++	old := dnsRescueResolversLazy
++	dnsRescueResolversLazy = nil
++	defer func() { dnsRescueResolversLazy = old }()
++	const name = "name.example."
++	for _, rcode := range []dns.RCode{dns.RCodeSuccess, dns.RCodeNameError, dns.RCodeRefused} {
++		g := &tsdial.ExitGuard{DirectDNS: true, Resolvers: []netip.AddrPort{netip.MustParseAddrPort("192.0.2.53:53")}}
++		g.SetPrefs(true, false)
++		g.SetPublicName(func(string) bool { return true })
++		f, _ := guardedForwarder(t, g, all)
++		f.dialer.SetSystemDialerForTest(func(context.Context, string, string) (net.Conn, error) {
++			t.Errorf("%v: asked directly", rcode)
++			return nil, errors.New("unexpected")
++		})
++		fq := &forwardQuery{packet: makeTestRequest(t, name, dns.TypeA, 0), family: "udp"}
++		if res := f.lastResort(context.Background(), fq, name, makeTestResponse(t, name, rcode), nil, true); res != nil {
++			t.Errorf("%v was replaced", rcode)
++		}
++	}
++}
+--- /dev/null
++++ tailscale_src/ipn/ipnlocal/tailsocks_exit_guard.go
+@@ -0,0 +1,89 @@
++package ipnlocal
++
++// TailSocks: what the exit node kill switch (net/tsdial/exit_guard.go) needs
++// to know from the backend.
++
++import (
++	"net/netip"
++	"slices"
++	"strings"
++
++	"tailscale.com/ipn"
++	"tailscale.com/net/tsaddr"
++)
++
++// prefsSelectExitNode reports whether p selects an exit node, whether or not
++// it resolves to a peer: the condition under which the route manager
++// blackholes the internet, and an automatic choice still to be made.
++func prefsSelectExitNode(p ipn.PrefsView) bool {
++	return p.Valid() && (!p.ExitNodeID().IsZero() || p.ExitNodeIP().IsValid() || p.AutoExitNode().IsSet())
++}
++
++// updateExitGuardLocked passes the selection in p on. b.mu must be held.
++func (b *LocalBackend) updateExitGuardLocked(p ipn.PrefsView) {
++	if b.dialer == nil {
++		return
++	}
++	b.dialer.ExitGuard.SetPrefs(prefsSelectExitNode(p), p.Valid() && p.ExitNodeAllowLANAccess())
++}
++
++// exitGuardPrefsEdited tells the guard that a client set the exit node.
++func (b *LocalBackend) exitGuardPrefsEdited(mp *ipn.MaskedPrefs, p ipn.PrefsView) {
++	if b.dialer == nil || !(mp.ExitNodeIDSet || mp.ExitNodeIPSet || mp.AutoExitNodeSet) {
++		return
++	}
++	b.dialer.ExitGuard.PrefsEdited(prefsSelectExitNode(p))
++}
++
++// RoutedByTailscale reports whether ip is reached through Tailscale: a peer,
++// this node, a subnet route or an exit node.
++func (b *LocalBackend) RoutedByTailscale(ip netip.Addr) bool {
++	if ip == tsaddr.TailscaleServiceIP() || ip == tsaddr.TailscaleServiceIPv6() {
++		return true
++	}
++	_, ok := b.PeerForIP(ip)
++	return ok
++}
++
++// privateTLDs end names that mean something only on a local network.
++var privateTLDs = []string{"local", "localhost", "lan", "home", "internal", "arpa"}
++
++// PublicDNSName reports whether name is certainly a public one, so that asking
++// a public resolver tells it nothing about the tailnet or the local network:
++// not a MagicDNS name, not under a split-DNS or search domain, not a reverse
++// lookup. Without a network map those domains are not known, and nothing is.
++func (b *LocalBackend) PublicDNSName(name string) bool {
++	nm := b.currentNode().NetMap()
++	if nm == nil {
++		return false
++	}
++	name = strings.ToLower(strings.TrimSuffix(name, "."))
++	under := func(domain string) bool {
++		domain = strings.ToLower(strings.Trim(domain, "."))
++		return domain != "" && (name == domain || strings.HasSuffix(name, "."+domain))
++	}
++	if !strings.Contains(name, ".") || under("ts.net") || under(nm.MagicDNSSuffix()) {
++		return false
++	}
++	if slices.ContainsFunc(privateTLDs, under) || slices.ContainsFunc(nm.DNS.Domains, under) {
++		return false
++	}
++	for domain := range nm.DNS.Routes {
++		if under(domain) {
++			return false
++		}
++	}
++	return true
++}
++
++// ExitRouteUp reports whether a peer carries a default route: the selected
++// exit node is in the network map, with a valid key.
++func (b *LocalBackend) ExitRouteUp() bool {
++	out := b.currentNode().routeMgr.Outbound()
++	for _, pfx := range tsaddr.ExitRoutes() {
++		if pr, ok := out.Get(pfx); ok && pr != nil {
++			return true
++		}
++	}
++	return false
++}
+--- /dev/null
++++ tailscale_src/ipn/ipnlocal/tailsocks_exit_guard_test.go
+@@ -0,0 +1,183 @@
++package ipnlocal
++
++import (
++	"net/netip"
++	"testing"
++	"time"
++
++	"tailscale.com/ipn"
++	"tailscale.com/net/tsdial"
++	"tailscale.com/tailcfg"
++	"tailscale.com/types/dnstype"
++	"tailscale.com/types/key"
++	"tailscale.com/types/netmap"
++)
++
++// The guard follows the backend: the exit node in the prefs, and its route in
++// the network map, through each way the route is lost.
++func TestExitGuardFollowsTheBackend(t *testing.T) {
++	b := newTestLocalBackend(t)
++	g := &tsdial.ExitGuard{}
++	b.dialer.ExitGuard = g
++	g.SetRoutes(b.RoutedByTailscale, b.ExitRouteUp)
++
++	public := netip.MustParseAddr("1.1.1.1")
++	peerIP := netip.MustParseAddr("100.64.0.2")
++	exit := func(expired bool) tailcfg.NodeView {
++		n := &tailcfg.Node{
++			ID: 2, StableID: "exit", Key: key.NewNode().Public(), HomeDERP: 1,
++			Addresses: []netip.Prefix{netip.PrefixFrom(peerIP, 32)},
++			AllowedIPs: []netip.Prefix{
++				netip.PrefixFrom(peerIP, 32),
++				netip.MustParsePrefix("0.0.0.0/0"), netip.MustParsePrefix("::/0"),
++			},
++		}
++		if expired {
++			n.KeyExpiry = time.Now().Add(-time.Hour)
++			n.Expired = true
++		}
++		return n.View()
++	}
++	setPeers := func(peers ...tailcfg.NodeView) {
++		self := &tailcfg.Node{ID: 1, Addresses: []netip.Prefix{netip.MustParsePrefix("100.64.0.1/32")}}
++		b.currentNode().SetNetMap(&netmap.NetworkMap{SelfNode: self.View(), Peers: peers})
++		b.currentNode().updateRouteManagerPrefs(routePrefs{ExitNodeID: "exit", ExitNodeSelected: true})
++	}
++	edit := func(id tailcfg.StableNodeID) {
++		t.Helper()
++		if _, err := b.EditPrefs(&ipn.MaskedPrefs{Prefs: ipn.Prefs{ExitNodeID: id}, ExitNodeIDSet: true}); err != nil {
++			t.Fatal(err)
++		}
++	}
++	want := func(when string, allowed bool) {
++		t.Helper()
++		if err := g.CheckDial(public); (err == nil) != allowed {
++			t.Errorf("%s: CheckDial = %v, want allowed %v", when, err, allowed)
++		}
++	}
++
++	want("before any prefs", false)
++
++	edit("exit")
++	if !g.Enforcing() {
++		t.Fatal("an exit node in the prefs is not enforced")
++	}
++	want("before the network map", false)
++
++	setPeers(exit(false))
++	if !g.ExitRouteUp() {
++		t.Fatal("the exit node's route is not seen")
++	}
++	want("exit node up", true)
++
++	setPeers(exit(true))
++	if g.ExitRouteUp() {
++		t.Error("an expired exit node counts as up")
++	}
++	want("exit node's key expired", false)
++
++	setPeers()
++	want("exit node gone from the network map", false)
++	if err := g.CheckDial(peerIP); err != tsdial.ErrExitGuardTailnet {
++		t.Errorf("the address of a peer that is gone: %v", err)
++	}
++
++	b.mu.Lock()
++	b.resetForProfileChangeLocked()
++	b.mu.Unlock()
++	want("after a profile reset, the exit node still in the prefs", false)
++
++	edit("")
++	if g.Enforcing() {
++		t.Error("still enforced after the exit node was cleared")
++	}
++	want("no exit node", true)
++}
++
++// The app's exit node, cleared meanwhile: the edit changes nothing in the
++// prefs and still releases the guard.
++func TestExitGuardReleasedByAnEditThatChangesNothing(t *testing.T) {
++	b := newTestLocalBackend(t)
++	g := &tsdial.ExitGuard{}
++	g.ExpectExitNode()
++	b.dialer.ExitGuard = g
++
++	if _, err := b.EditPrefs(&ipn.MaskedPrefs{Prefs: ipn.Prefs{Hostname: "x"}, HostnameSet: true}); err != nil {
++		t.Fatal(err)
++	}
++	if !g.Enforcing() {
++		t.Fatal("released by an edit that does not touch the exit node")
++	}
++	for range 2 {
++		if _, err := b.EditPrefs(&ipn.MaskedPrefs{ExitNodeIDSet: true, ExitNodeIPSet: true}); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if g.Enforcing() {
++		t.Error("not released")
++	}
++}
++
++func TestPrefsSelectExitNode(t *testing.T) {
++	for _, tt := range []struct {
++		prefs ipn.Prefs
++		want  bool
++	}{
++		{ipn.Prefs{}, false},
++		{ipn.Prefs{ExitNodeID: "x"}, true},
++		{ipn.Prefs{ExitNodeIP: netip.MustParseAddr("100.64.0.2")}, true},
++		{ipn.Prefs{AutoExitNode: ipn.AnyExitNode}, true},
++	} {
++		if got := prefsSelectExitNode(tt.prefs.View()); got != tt.want {
++			t.Errorf("%v: %v, want %v", tt.prefs.Pretty(), got, tt.want)
++		}
++	}
++	if prefsSelectExitNode(ipn.PrefsView{}) {
++		t.Error("invalid prefs select an exit node")
++	}
++}
++
++func TestPublicDNSName(t *testing.T) {
++	b := newTestLocalBackend(t)
++	if b.PublicDNSName("example.com") {
++		t.Error("a name counts as public without a network map")
++	}
++	self := &tailcfg.Node{ID: 1, Name: "phone.corp-net.example.", Addresses: []netip.Prefix{netip.MustParsePrefix("100.64.0.1/32")}}
++	b.currentNode().SetNetMap(&netmap.NetworkMap{
++		SelfNode: self.View(),
++		DNS: tailcfg.DNSConfig{
++			Domains: []string{"search.example."},
++			Routes: map[string][]*dnstype.Resolver{
++				"Split.Example.": {{Addr: "10.0.0.1"}},
++				"empty.example":  nil,
++				".":              {{Addr: "10.0.0.2"}},
++			},
++		},
++	})
++	for name, want := range map[string]bool{
++		"example.com":               true,
++		"EXAMPLE.COM.":              true,
++		"notsplit.example":          true,
++		"mysplit.example":           true,
++		"ts.net.example.com":        true,
++		"":                          false,
++		"printer":                   false,
++		"peer.corp-net.example":     false,
++		"corp-net.example.":         false,
++		"host.other-tailnet.ts.net": false,
++		"db.split.example":          false,
++		"SPLIT.EXAMPLE.":            false,
++		"a.empty.example":           false,
++		"wiki.search.example":       false,
++		"nas.local":                 false,
++		"router.lan":                false,
++		"nas.home.arpa":             false,
++		"1.0.64.100.in-addr.arpa":   false,
++		"1.1.168.192.in-addr.arpa.": false,
++		"service.internal":          false,
++	} {
++		if got := b.PublicDNSName(name); got != want {
++			t.Errorf("PublicDNSName(%q) = %v, want %v", name, got, want)
++		}
++	}
++}
+--- /dev/null
++++ tailscale_src/cmd/tailscaled/exit_guard.go
+@@ -0,0 +1,163 @@
++package main
++
++// TailSocks: the exit node kill switch, see net/tsdial/exit_guard.go. The
++// app's switch arrives as environment variables, read at start:
++//
++//	TS_EXIT_GUARD=1        the switch is on; anything else is off
++//	TS_EXIT_GUARD_EXPECT=1 the app will set an exit node once the daemon answers
++//	TS_EXIT_GUARD_DNS=1    public names may be asked directly when the exit node's way fails
++//	TS_EXIT_GUARD_CGNAT=1  unknown 100.64.0.0/10 addresses may be dialed directly
++//
++// In Root Mode, whose kernel TUN carries the apps' traffic past every dial, it
++// also keeps unreachable routes under the exit node's (net/exitblock).
++//
++// While it refuses connections for want of an exit node it says so through a
++// health warning, which the app shows, and in the log.
++
++import (
++	"net/netip"
++	"os"
++	"runtime"
++	"strings"
++	"sync/atomic"
++	"time"
++
++	"tailscale.com/health"
++	"tailscale.com/ipn/ipnlocal"
++	"tailscale.com/net/tsaddr"
++	"tailscale.com/net/tsdial"
++	"tailscale.com/tsd"
++	"tailscale.com/types/logger"
++)
++
++// exitGuardWarnable's code is known to the app (ui/StatusParts.kt).
++var exitGuardWarnable = health.Register(&health.Warnable{
++	Code:     "tailsocks-exit-guard",
++	Title:    "Exit node unavailable, traffic blocked",
++	Severity: health.SeverityHigh,
++	Text: health.StaticMessage("The kill switch is blocking connections because there is no route " +
++		"through the selected exit node. Choose another exit node, or turn it off."),
++})
++
++// exitGuardDNSWarnable's code is known to the app too.
++var exitGuardDNSWarnable = health.Register(&health.Warnable{
++	Code:     "tailsocks-exit-guard-dns",
++	Title:    "DNS goes around the exit node",
++	Severity: health.SeverityMedium,
++	Text: health.StaticMessage("DNS does not work through the exit node, so names are looked up directly, " +
++		"as allowed in the settings. The DNS server can see them and this device's address."),
++})
++
++// exitGuardDNSQuiet is how long after the last direct question its warning stays.
++const exitGuardDNSQuiet = time.Minute
++
++// exitGuardPoll is how often a warning in force is checked for being over.
++const exitGuardPoll = 2 * time.Second
++
++// newExitGuard returns the kill switch, or nil when it is off.
++func newExitGuard(logf logger.Logf, sys *tsd.System) *tsdial.ExitGuard {
++	if os.Getenv("TS_EXIT_GUARD") != "1" {
++		return nil
++	}
++	g := &tsdial.ExitGuard{
++		AllowCGNAT: os.Getenv("TS_EXIT_GUARD_CGNAT") == "1",
++		DirectDNS:  os.Getenv("TS_EXIT_GUARD_DNS") == "1",
++		Resolvers:  exitGuardResolvers(os.Getenv("TS_DNS_FALLBACK")),
++	}
++	g.OnDirectDNS = directDNSWarning(logf, sys)
++	if os.Getenv("TS_EXIT_GUARD_EXPECT") == "1" {
++		g.ExpectExitNode()
++	}
++	var warning atomic.Bool
++	g.OnBlock = func() {
++		if !warning.CompareAndSwap(false, true) {
++			return
++		}
++		// Not here: a dial must not wait for the health tracker's lock.
++		go func() {
++			ht := sys.HealthTracker.Get()
++			ht.SetUnhealthy(exitGuardWarnable, nil)
++			logf("exit node kill switch: blocking, there is no route through the selected exit node")
++			for g.Enforcing() && !g.ExitRouteUp() {
++				time.Sleep(exitGuardPoll)
++			}
++			ht.SetHealthy(exitGuardWarnable)
++			logf("exit node kill switch: no longer blocking")
++			warning.Store(false)
++		}()
++	}
++	if runtime.GOOS == "android" && strings.HasPrefix(args.tunname, "tailscale") {
++		// One at a time, and always the latest state: a channel with room for
++		// one signal is enough, as the routes follow Enforcing, not the signal.
++		changed := make(chan struct{}, 1)
++		g.OnState = func() {
++			select {
++			case changed <- struct{}{}:
++			default:
++			}
++		}
++		go func() {
++			for range changed {
++				on := g.Enforcing()
++				errV4, errV6 := setExitBlock(on)
++				logf("exit node kill switch: unreachable routes on=%v, IPv4 error: %v, IPv6 error: %v", on, errV4, errV6)
++			}
++		}()
++	}
++	logf("exit node kill switch: on")
++	return g
++}
++
++// directDNSWarning returns an OnDirectDNS that keeps a warning up while names
++// are asked directly, and logs its start and end — never the names.
++func directDNSWarning(logf logger.Logf, sys *tsd.System) func() {
++	var last atomic.Int64 // Unix nanoseconds
++	var shown atomic.Bool
++	return func() {
++		last.Store(time.Now().UnixNano())
++		if !shown.CompareAndSwap(false, true) {
++			return
++		}
++		go func() {
++			ht := sys.HealthTracker.Get()
++			ht.SetUnhealthy(exitGuardDNSWarnable, nil)
++			logf("exit node kill switch: DNS failed through the exit node, asking directly (allowed in the settings)")
++			for {
++				left := exitGuardDNSQuiet - time.Since(time.Unix(0, last.Load()))
++				if left <= 0 {
++					break
++				}
++				time.Sleep(left)
++			}
++			ht.SetHealthy(exitGuardDNSWarnable)
++			logf("exit node kill switch: no direct DNS questions for %v", exitGuardDNSQuiet)
++			shown.Store(false)
++		}()
++	}
++}
++
++// attachExitGuard gives g the backend's routes and names.
++func attachExitGuard(g *tsdial.ExitGuard, lb *ipnlocal.LocalBackend) {
++	g.SetPublicName(lb.PublicDNSName)
++	g.SetRoutes(lb.RoutedByTailscale, lb.ExitRouteUp)
++}
++
++// exitGuardResolvers parses TS_DNS_FALLBACK as net/dns/noop.go reads it.
++func exitGuardResolvers(list string) (out []netip.AddrPort) {
++	for s := range strings.SplitSeq(list, ",") {
++		s = strings.TrimSpace(s)
++		ipp, err := netip.ParseAddrPort(s)
++		if err != nil {
++			ip, err := netip.ParseAddr(s)
++			if err != nil {
++				continue
++			}
++			ipp = netip.AddrPortFrom(ip, 53)
++		}
++		if ip := ipp.Addr(); ip == tsaddr.TailscaleServiceIP() || ip == tsaddr.TailscaleServiceIPv6() {
++			continue
++		}
++		out = append(out, ipp)
++	}
++	return out
++}
+--- /dev/null
++++ tailscale_src/cmd/tailscaled/exit_guard_linux.go
+@@ -0,0 +1,5 @@
++package main
++
++import "tailscale.com/net/exitblock"
++
++func setExitBlock(on bool) (errV4, errV6 error) { return exitblock.Set(on) }
+--- /dev/null
++++ tailscale_src/cmd/tailscaled/exit_guard_other.go
+@@ -0,0 +1,5 @@
++//go:build !linux
++
++package main
++
++func setExitBlock(bool) (errV4, errV6 error) { return nil, nil }
+--- /dev/null
++++ tailscale_src/net/exitblock/exitblock.go
+@@ -0,0 +1,53 @@
++//go:build linux
++
++// Package exitblock keeps unreachable default routes under an exit node's.
++//
++// TailSocks's Root Mode sends the device's traffic to a kernel TUN through
++// the daemon's routing table. When the interface goes away its routes go with
++// it, the lookup falls through to the platform's own tables, and traffic
++// leaves directly. These routes have no interface, so they stay, and a metric
++// worse than any route the router writes, so they decide only once the exit
++// node's default is gone. More specific routes, the throw routes for the
++// local network among them, win over both as before.
++package exitblock
++
++import (
++	"errors"
++	"net"
++	"syscall"
++
++	"github.com/tailscale/netlink"
++	"golang.org/x/sys/unix"
++)
++
++const (
++	// Table is the router's table, tailscaleRouteTable in wgengine/router/osrouter.
++	Table = 52
++	// Metric must equal RootRouting.KILL_SWITCH_METRIC in the app, whose
++	// cleanup removes these routes by it.
++	Metric = 2000000000
++)
++
++func route(v6 bool) *netlink.Route {
++	dst := &net.IPNet{IP: net.IPv4zero.To4(), Mask: net.CIDRMask(0, 32)}
++	if v6 {
++		dst = &net.IPNet{IP: net.IPv6zero, Mask: net.CIDRMask(0, 128)}
++	}
++	return &netlink.Route{Dst: dst, Table: Table, Type: unix.RTN_UNREACHABLE, Priority: Metric}
++}
++
++// Set installs the routes, or removes them; either is fine to repeat. Both
++// families are tried, and their errors kept apart: a device may have no IPv6.
++func Set(on bool) (errV4, errV6 error) {
++	apply := func(v6 bool) error {
++		if on {
++			return netlink.RouteReplace(route(v6))
++		}
++		err := netlink.RouteDel(route(v6))
++		if errors.Is(err, syscall.ESRCH) || errors.Is(err, syscall.ENOENT) {
++			return nil // not there
++		}
++		return err
++	}
++	return apply(false), apply(true)
++}
+--- /dev/null
++++ tailscale_src/net/exitblock/exitblock_test.go
+@@ -0,0 +1,111 @@
++//go:build linux
++
++package exitblock
++
++import (
++	"os"
++	"os/exec"
++	"strings"
++	"testing"
++)
++
++// The routes against a real kernel, in a network namespace of their own:
++//
++//	EXITBLOCK_REAL=1 unshare -rn go test -run Real ./net/exitblock/
++func TestRealRoutes(t *testing.T) {
++	if os.Getenv("EXITBLOCK_REAL") != "1" {
++		t.Skip("set EXITBLOCK_REAL=1 in a network namespace of its own")
++	}
++	run := func(args ...string) (string, error) {
++		out, err := exec.Command("ip", args...).CombinedOutput()
++		return strings.TrimSpace(string(out)), err
++	}
++	must := func(args ...string) {
++		t.Helper()
++		if out, err := run(args...); err != nil {
++			t.Fatalf("ip %v: %v: %s", args, err, out)
++		}
++	}
++	// wants says where a lookup of dst ends: an interface, or "" for
++	// unreachable.
++	wants := func(when, dst, dev string) {
++		t.Helper()
++		out, err := run("route", "get", dst)
++		if dev == "" {
++			// EHOSTUNREACH, the answer of an unreachable route; a lookup that
++			// finds no route at all says ENETUNREACH.
++			if err == nil || !strings.Contains(out, "No route to host") {
++				t.Errorf("%s: %s: %q, %v; want unreachable", when, dst, out, err)
++			}
++		} else if !strings.Contains(out, "dev "+dev+" ") {
++			t.Errorf("%s: %s: %q; want %s", when, dst, out, dev)
++		}
++	}
++	set := func(on bool) {
++		t.Helper()
++		if v4, v6 := Set(on); v4 != nil || v6 != nil {
++			t.Fatalf("Set(%v) = %v, %v", on, v4, v6)
++		}
++	}
++
++	// The physical network, in the main table, and the rule into table 52.
++	must("link", "add", "phys0", "type", "dummy")
++	must("addr", "add", "192.0.2.10/24", "dev", "phys0")
++	must("-6", "addr", "add", "2001:db8::10/64", "dev", "phys0", "nodad")
++	must("link", "set", "phys0", "up")
++	must("route", "add", "default", "via", "192.0.2.1")
++	must("-6", "route", "add", "default", "via", "2001:db8::1")
++	must("rule", "add", "fwmark", "0x0/0x2020000", "iif", "lo", "lookup", "52", "priority", "200")
++	must("-6", "rule", "add", "fwmark", "0x0/0x2020000", "iif", "lo", "lookup", "52", "priority", "200")
++	tunnel := func() {
++		t.Helper()
++		must("link", "add", "tailscale0", "type", "dummy")
++		must("addr", "add", "100.64.0.1/32", "dev", "tailscale0")
++		must("-6", "addr", "add", "fd7a:115c:a1e0::1/128", "dev", "tailscale0", "nodad")
++		must("link", "set", "tailscale0", "up")
++		must("route", "replace", "default", "dev", "tailscale0", "table", "52")
++		must("-6", "route", "replace", "default", "dev", "tailscale0", "table", "52")
++	}
++	const v4, v6, lan = "203.0.113.5", "2001:db8:ffff::5", "198.51.100.7"
++	must("route", "add", "throw", "198.51.100.0/24", "table", "52")
++
++	set(false) // nothing there: not an error
++	tunnel()
++	must("link", "del", "tailscale0")
++	wants("switch off, tunnel gone", v4, "phys0") // the leak
++	wants("switch off, tunnel gone", v6, "phys0")
++
++	tunnel()
++	set(true)
++	set(true)
++	wants("tunnel up", v4, "tailscale0")
++	wants("tunnel up", v6, "tailscale0")
++	wants("tunnel up, a throw route", lan, "phys0")
++
++	must("link", "del", "tailscale0")
++	wants("tunnel gone", v4, "")
++	wants("tunnel gone", v6, "")
++	wants("tunnel gone, a throw route", lan, "phys0")
++	if out, err := run("route", "get", v4, "mark", "0x2000000"); err != nil || !strings.Contains(out, "dev phys0 ") {
++		t.Errorf("the daemon's own marked traffic: %q, %v; want phys0", out, err)
++	}
++
++	tunnel()
++	wants("tunnel back", v4, "tailscale0")
++	wants("tunnel back", v6, "tailscale0")
++	must("route", "del", "default", "dev", "tailscale0", "table", "52")
++	wants("the router removed its route", v4, "")
++
++	// The exit node is cleared.
++	set(false)
++	set(false)
++	wants("cleared", v4, "phys0")
++
++	// The app's cleanup removes what a killed daemon left behind.
++	set(true)
++	must("route", "del", "unreachable", "default", "table", "52", "metric", "2000000000")
++	must("-6", "route", "del", "unreachable", "default", "table", "52", "metric", "2000000000")
++	must("link", "del", "tailscale0")
++	wants("after the app's cleanup", v4, "phys0")
++	wants("after the app's cleanup", v6, "phys0")
++}

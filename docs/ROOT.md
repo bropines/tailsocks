@@ -282,6 +282,42 @@ platform, so the LAN stays local while an exit node is on.
 
 </details>
 
+#### The kill switch (experimental, off by default)
+
+**Not yet tested on a device.** The routes below were tested against a real
+Linux kernel in a network namespace (`net/exitblock`), not on Android.
+
+Table 52's `default dev tailscale0` disappears with the interface, and traffic
+then falls through to Android's own rules: a direct connection despite the
+selected exit node. With the switch on:
+
+- **The daemon** (patch 31) keeps `unreachable default metric 2000000000` in
+  table 52, for IPv4 and IPv6, while an exit node is selected, and removes it as
+  soon as none is. The exit node's own default has a better metric; `throw`
+  routes are more specific and still win, and so do the priority 150 and 190
+  rules. The daemon's marked sockets skip table 52 as before.
+- **The app** keeps the rules while the daemon is not connected; otherwise it
+  removes them after two checks. It still removes them, and the unreachable
+  routes, on a stop and when it starts a daemon over.
+- **The proxies and the daemon's own DNS** are guarded as in the other modes,
+  with or without `tailscale0`.
+
+Its limits:
+
+- It stands on the priority-200 catch-all. There is none when T2 is yielded to
+  another VPN or the daemon does not mark its sockets, nor at boot until the app
+  installs it. Under a partial yield the routes cover only the carried uids, and
+  the rules are not kept after a disconnect.
+- Starting, reconnecting and a stop after an error remove the rules or run
+  without them for a while, and traffic can leave directly.
+- The system resolver's DNS queries can leave directly: whether they match the
+  catch-all has not been measured.
+- A lost sign-in blocks the browser needed to sign in. Turn the exit node off or
+  stop TailSocks. The app's crash can leave the block until TailSocks is opened
+  and stopped, or the phone is restarted.
+
+`su -c ip route show table 52` shows the route as `unreachable default`.
+
 #### T3 — device-wide DNS (`TAILSOCKS_DNS`)
 
 `TAILSOCKS_DNS` (nat, hooked from `OUTPUT` for port 53 UDP/TCP) redirects

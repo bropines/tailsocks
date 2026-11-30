@@ -158,4 +158,8 @@
     <string name="search_kw_gesture_peer">swipe, gesture, slide, devices, peers, nodes, send file, copy ip, shortcut</string>
     <string name="search_kw_gesture_status">swipe, gesture, slide, main screen, home screen, status card, next account, switch account, exit node, shortcut</string>
     <string name="search_kw_gesture_file">swipe, gesture, slide, files, taildrop, hide, open, share, received, shortcut</string>
+    <string name="search_kw_kill_switch">kill switch, killswitch, leak, ip leak, dns leak, real address, block traffic, exit node protection, fail closed</string>
+    <string name="search_kw_kill_switch_cgnat">cgnat, 100.64, carrier, other network, kill switch exception</string>
+    <string name="search_kw_kill_switch_root">kill switch, killswitch, leak, dns leak, block traffic, root, unreachable, experimental</string>
+    <string name="search_kw_kill_switch_dns">dns fallback, direct dns, dns leak, exit node dns, dns not working, kill switch dns</string>
 </resources>

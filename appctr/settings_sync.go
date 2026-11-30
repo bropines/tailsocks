@@ -212,6 +212,7 @@ func ApplySettings(opt *StartOptions) {
 		stateMu.Lock()
 		lastOptions = opt
 		dnsRescueOff.Store(opt != nil && opt.DnsRescueOff)
+		storeExitGuard(opt)
 		stateMu.Unlock()
 		ReUp()
 		syncSettings(currentDaemonCtx(), opt)
@@ -227,6 +228,9 @@ func ApplySettings(opt *StartOptions) {
 		old.LoginServer != opt.LoginServer ||
 		old.NetmapCacheOff != opt.NetmapCacheOff ||
 		old.DnsRescueOff != opt.DnsRescueOff ||
+		old.ExitGuard != opt.ExitGuard ||
+		old.ExitGuardCGNAT != opt.ExitGuardCGNAT ||
+		old.ExitGuardDNS != opt.ExitGuardDNS ||
 		old.ControlPort80 != opt.ControlPort80 {
 		stateMu.Lock()
 		external := externalSocketPath != ""
@@ -247,6 +251,7 @@ func ApplySettings(opt *StartOptions) {
 	stateMu.Lock()
 	lastOptions = opt
 	dnsRescueOff.Store(opt != nil && opt.DnsRescueOff)
+	storeExitGuard(opt)
 	stateMu.Unlock()
 	GConfig.update(opt.Socks5Server, opt.Socks5User, opt.Socks5Pass, opt.DnsProxy)
 

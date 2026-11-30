@@ -2,6 +2,19 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Added
+
+- Exit node kill switch (beta, off by default): when the selected exit node has no route, the proxies, VPN and DNS do not go around it, and the main screen says why.
+- Exit node kill switch for Root Mode (experimental, off by default): traffic stays blocked when the tunnel goes away. Not yet tested on a device.
+- Kill switch: an option (off by default) to ask from this device if DNS fails through the exit node; connections still don't go around it.
+- Kill switch: an option to allow other networks that use `100.64.x.x`.
+
+### Changed
+
+- While the kill switch is on, TailSocks never goes direct by itself when the exit node is offline.
+
 ## [6.5.5] - 2026-11-29
 
 ### Fixed

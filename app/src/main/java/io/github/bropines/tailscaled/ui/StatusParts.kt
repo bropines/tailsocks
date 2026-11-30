@@ -81,6 +81,12 @@ private val resolverCodes = setOf("dns-forward-failing")
  */
 private const val SETTLE_MS = 5_000L
 
+/** The kill switch blocks traffic (patch 31, cmd/tailscaled/exit_guard.go; core/ExitKillSwitch.kt). */
+internal const val EXIT_GUARD_CODE = "tailsocks-exit-guard"
+
+/** Names are asked past the exit node, as the person allowed: shown, though nothing is broken. */
+internal const val EXIT_GUARD_DNS_CODE = "tailsocks-exit-guard-dns"
+
 /** [SETTLE_MS] for the main screen, which wakes when a warning settles (warningSettlesAtMs). */
 internal const val HEALTH_SETTLE_MS = SETTLE_MS
 
@@ -91,7 +97,7 @@ internal const val HEALTH_SETTLE_MS = SETTLE_MS
 fun visibleWarnings(all: List<HealthWarning>, nowMs: Long): List<HealthWarning> =
     all.asSequence()
         .filter { it.code !in quietCodes }
-        .filter { healthKindOf(it.code) != HealthKind.Other || it.impactsConnectivity || it.severity == "high" }
+        .filter { healthKindOf(it.code) != HealthKind.Other || it.impactsConnectivity || it.severity == "high" || it.code == EXIT_GUARD_DNS_CODE }
         .filter { it.brokenSinceMs == 0L || nowMs - it.brokenSinceMs >= SETTLE_MS }
         .sortedWith(compareBy({ severityRank(it.severity) }, { if (it.impactsConnectivity) 0 else 1 }))
         .toList()
@@ -106,8 +112,12 @@ private fun severityRank(s: String) = when (s) { "high" -> 0; "medium" -> 1; els
 fun warningsDegradeConnection(visible: List<HealthWarning>, dnsHasFallback: Boolean): Boolean =
     visible.any {
         if (dnsHasFallback && it.code in resolverCodes) false
-        else it.impactsConnectivity || healthKindOf(it.code) in setOf(HealthKind.Relay, HealthKind.Coordination, HealthKind.Network)
+        else it.impactsConnectivity || it.code == EXIT_GUARD_CODE ||
+            healthKindOf(it.code) in setOf(HealthKind.Relay, HealthKind.Coordination, HealthKind.Network)
     }
+
+/** Whether the kill switch is blocking traffic now: the exit node is selected and carries none. */
+internal fun killSwitchBlocks(visible: List<HealthWarning>): Boolean = visible.any { it.code == EXIT_GUARD_CODE }
 
 @Composable
 fun healthTitle(w: HealthWarning): String = when (w.code) {
@@ -122,6 +132,8 @@ fun healthTitle(w: HealthWarning): String = when (w.code) {
     "magicsock-receive-func-error" -> stringResource(R.string.health_network_error)
     "login-state" -> stringResource(R.string.health_login)
     "dns-forward-failing" -> stringResource(R.string.health_dns_unavailable)
+    EXIT_GUARD_CODE -> stringResource(R.string.health_kill_switch)
+    EXIT_GUARD_DNS_CODE -> stringResource(R.string.health_kill_switch_dns)
     else -> w.title.ifBlank { w.code }
 }
 
@@ -129,6 +141,8 @@ fun healthTitle(w: HealthWarning): String = when (w.code) {
 @Composable
 fun healthText(w: HealthWarning, dnsHasFallback: Boolean): String = when (w.code) {
     "dns-forward-failing" -> stringResource(if (dnsHasFallback) R.string.health_dns_fallback_text else R.string.health_dns_down_text)
+    EXIT_GUARD_CODE -> stringResource(R.string.health_kill_switch_text)
+    EXIT_GUARD_DNS_CODE -> stringResource(R.string.health_kill_switch_dns_text)
     else -> w.text
 }
 

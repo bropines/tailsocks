@@ -60,4 +60,8 @@
     <string name="search_sum_gesture_peer">What a swipe right or left on a device of the Peers list does</string>
     <string name="search_sum_gesture_status">What a swipe right or left on the main screen\'s status card does</string>
     <string name="search_sum_gesture_file">What a swipe right or left on a received or saved file does</string>
+    <string name="search_need_kill_switch">Shown once the kill switch is on</string>
+    <string name="search_sum_kill_switch">Don\'t go around the selected exit node</string>
+    <string name="search_sum_kill_switch_root">Root Mode: don\'t go around the selected exit node</string>
+    <string name="search_sum_kill_switch_dns">With the kill switch: a direct DNS request as a last resort</string>
 </resources>

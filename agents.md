@@ -17,6 +17,7 @@ TailSocks is a hybrid, multi-layer Android client for Tailscale operating in **u
 ### Fundamental Architectural Rules:
 * **CLI-less Daemon Management**: Management is 100% CLI-less. Communicate exclusively via the Unix Socket (`tailscaled.sock`) using LocalAPI v0. Do not execute shell commands or wrap CLI binaries unless recovering from process lock.
 * **Passive Management**: Trust the Tailscale daemon to manage its own lifecycle, policy synchronization, and connectivity recovery. Do not write aggressive, high-frequency configuration loops or watchdog restarts. The only sanctioned recovery paths are the opt-in ones in `core/ServiceWatchdog.kt` (a 15-minute alarm — exact when *Alarms & reminders* is granted, inexact otherwise — that revives a killed service) and the auto-reconnect check in `TailscaledService` (three unhealthy ticks, bounded attempts, never while the daemon waits for login). Both are cancelled by a manual Stop, which is final — never add code that restarts the service after `desired_running` was cleared. A daemon that exits on its own is *not* a Stop: `onDaemonExited` keeps `desired_running` set and lets those two paths decide what happens next; only when neither may act does the service stand down, with a tap-to-reconnect notification.
+* **The exit node kill switch is opt-in** (`core/ExitKillSwitch.kt`, patch 31, `appctr/exit_guard.go`): two switches, off by default — proxy and VPN modes (beta), Root Mode (experimental). Off, `tsdial.Dialer.ExitGuard` is nil and every check allows; keep it so. On, anything new that dials or resolves **for the user** goes through `UserDial` or asks the guard first; the daemon's own control, DERP and WireGuard traffic never does, or an exit node could not come back. A refusal is always visible (the `tailsocks-exit-guard` health warning, SERVFAIL for DNS).
 * **Automation is gated**: `TaskerReceiver` refuses every broadcast until a secret token is configured (`secret` / `token` / `key` extra); all mutating AppFunctions in `appfunctions/TailSocksFunctions.kt` return an error while *Allow External Automation* is off. Keep both checks when adding actions or functions.
 * **Root Mode is a guest on the device**: it routes *below* Android's own VPN plumbing, so every rule it writes can outrank another VPN client's. The tiering that keeps that honest is mandatory and is spelled out under *Root Mode Standards* below. Treat peer names and settings fields as untrusted before they reach a root shell (`RootUtils.shQuote`).
 * **Stateless Configuration (Reset-then-Apply)**: Every configuration update (Prefs, Serve/Funnel, Virtual Services) must be explicit. For Serve/Funnel, first POST an empty object `{}` to `/localapi/v0/serve/config` (Reset) to clear stale daemon state, then apply the new configuration.
@@ -61,7 +62,7 @@ When Go code, bridge JNI bindings, or Tailscale patches are modified:
 cd appctr
 bash build.sh
 ```
-*   **Dynamic Patch Pipeline**: `build.sh` downloads clean Tailscale source code, applies the atomic patches in `appctr/patches/` in alphabetical order (`01-enable-socks-android` through `30-android-localapi-callers`, 27 patches: numbers 04 and 10 were folded into 27 and 07, and 17, the finished TUN fd probe, was removed), and cross-compiles one native `libtailscale.so` (daemon and CLI, `ts_include_cli`) for 4 target architectures (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`).
+*   **Dynamic Patch Pipeline**: `build.sh` downloads clean Tailscale source code, applies the atomic patches in `appctr/patches/` in alphabetical order (`01-enable-socks-android` through `31-exit-guard`, 28 patches: numbers 04 and 10 were folded into 27 and 07, and 17, the finished TUN fd probe, was removed), and cross-compiles one native `libtailscale.so` (daemon and CLI, `ts_include_cli`) for 4 target architectures (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`).
 *   **Patch Management**: If code in `appctr/tailscale_src/` is modified, recreate the atomic patch files before committing:
     ```bash
     ./appctr/patches/recreate_patches.sh
@@ -91,7 +92,7 @@ KEY_ALIAS=... KEY_PASSWORD=... ./gradlew app:assembleRelease
   * [`core/`](app/src/main/java/io/github/bropines/tailscaled/core/) — Background services, VPN tunnel, ByeDPI JNI, account storage, tasker receiver.
   * [`ui/`](app/src/main/java/io/github/bropines/tailscaled/ui/) — Jetpack Compose dashboards, settings, serve UI, and dialogs.
 * [`appctr/`](appctr/) — Go Gomobile bridge and core engine.
-  * [`patches/`](appctr/patches/) — Atomic Tailscale patch files (`01-*.patch` .. `30-*.patch`; 04, 10 and 17 are retired numbers).
+  * [`patches/`](appctr/patches/) — Atomic Tailscale patch files (`01-*.patch` .. `31-*.patch`; 04, 10 and 17 are retired numbers).
   * [`tailscale_src/`](appctr/tailscale_src/) — Active patched Tailscale source copy (git-ignored).
   * [`orig/`](appctr/orig/) — Original clean Tailscale sources (git-ignored).
 

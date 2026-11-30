@@ -541,7 +541,19 @@ class TailscaledService : Service() {
                 // Asked of the device, not of the latch. Re-arming the latch for a
                 // fresh apply must not read as "nothing to clean up", and an apply
                 // that installed nothing has nothing to remove.
-                if (GlobalSettings.isRootRoutingInstalled(this@TailscaledService)) {
+                if (GlobalSettings.isRootRoutingInstalled(this@TailscaledService) &&
+                    ExitKillSwitch.holdsRootRules(this@TailscaledService)
+                ) {
+                    // The kill switch: without these rules traffic would leave directly.
+                    if (rootNotRunningTicks == 0) {
+                        Appctr.logAndroid(
+                            "WARN", "ROOT",
+                            "The daemon is not connected ($backendState) and the exit node kill switch is on: the " +
+                                "routing rules stay, so traffic is blocked. Turn off the exit node or stop TailSocks to unblock it"
+                        )
+                    }
+                    rootNotRunningTicks = 1
+                } else if (GlobalSettings.isRootRoutingInstalled(this@TailscaledService)) {
                     rootNotRunningTicks++
                     if (rootNotRunningTicks >= 2) {
                         if (rootRoutingInFlight || rootCleanupInFlight) {
@@ -1357,6 +1369,7 @@ class TailscaledService : Service() {
             "no-udp4-bind" -> R.string.health_udp_unavailable
             "magicsock-receive-func-error" -> R.string.health_network_error
             "login-state" -> R.string.health_login
+            EXIT_GUARD_CODE -> R.string.health_kill_switch
             else -> null
         }
         return id?.let { res.getString(it) } ?: w.title.ifBlank { w.code }
@@ -2633,6 +2646,10 @@ class TailscaledService : Service() {
             netmapCacheOff = !NetmapCache.isEnabled(this@TailscaledService)
             // Read by the daemon at start (TS_DNS_RESCUE); see GlobalSettings.isDnsRescueEnabled.
             dnsRescueOff = !GlobalSettings.isDnsRescueEnabled(this@TailscaledService)
+            // Read by the daemon at start (TS_EXIT_GUARD); see ExitKillSwitch.
+            exitGuard = ExitKillSwitch.isOn(this@TailscaledService)
+            exitGuardCGNAT = ExitKillSwitch.isCgnatAllowed(this@TailscaledService)
+            exitGuardDNS = ExitKillSwitch.isDirectDnsAllowed(this@TailscaledService)
             // Read by the daemon at start (TS_FORCE_NOISE_443); see ControlPort.
             controlPort80 = !ControlPort.isTlsOnly(this@TailscaledService)
             // Remote management, off unless switched on on this device; the bridge gets
@@ -2690,6 +2707,9 @@ class TailscaledService : Service() {
             installSource = options.installSource,
             netmapCache = !options.netmapCacheOff,
             dnsRescue = !options.dnsRescueOff,
+            exitGuard = options.exitGuard,
+            exitGuardCgnat = options.exitGuardCGNAT,
+            exitGuardDns = options.exitGuardDNS,
             controlTlsOnly = !options.controlPort80,
         )
     }

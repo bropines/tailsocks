@@ -349,7 +349,7 @@ func processDNSQuery(query []byte, fallbacks []string, dohUrl string) []byte {
 	// A public name skips it while the resolver is known not to answer; see
 	// resolverPausedUntil.
 	strict := dnsRescueOff.Load()
-	if !strict && !isMagicDNS && time.Now().UnixMilli() < resolverPausedUntil.Load() {
+	if !strict && !isMagicDNS && time.Now().UnixMilli() < resolverPausedUntil.Load() && !mustAskDaemon() {
 		return tryFallbackDNS(query, fallbacks, dohUrl)
 	}
 	// The endpoint takes a few record types by name and answers anything else
@@ -474,6 +474,9 @@ func packServFail(msg dnsmessage.Message) []byte {
 }
 
 func tryFallbackDNS(query []byte, fallbacks []string, dohUrl string) []byte {
+	if exitGuardEnforcing() {
+		return guardedFallbackDNS(query, fallbacks, dohUrl)
+	}
 	socks, user, pass, _ := GConfig.get()
 
 	// First try to route fallbacks via SOCKS5 TCP

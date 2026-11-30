@@ -445,7 +445,11 @@ fun MainScreen(
         // VPN left out, so it stays an active row with a narrower label.
         val exitNodeInert = exitNodeIp.isNotEmpty() && yieldedToForeignVpn
         val exitNodePartial = exitNodeIp.isNotEmpty() && sharedWithForeignVpn
-        val exitNodeActive = exitNodeIp.isNotEmpty() && !exitNodeInert
+        // Nor while the kill switch blocks: the exit node is selected, but there
+        // is no route through it.
+        val exitNodeBlocked = exitNodeIp.isNotEmpty() && !exitNodeInert && proxyState == "ACTIVE" &&
+            killSwitchBlocks(daemon.shownWarnings)
+        val exitNodeActive = exitNodeIp.isNotEmpty() && !exitNodeInert && !exitNodeBlocked
         val exitNodePaused = exitNodeIp.isEmpty() && exitNodePausedName.isNotEmpty()
 
         // The card says what is true: the service may be up while the
@@ -557,6 +561,7 @@ fun MainScreen(
                 summaryExitNodeName = connectionSummary?.exitNodeName,
                 exitNodeActive = exitNodeActive,
                 exitNodeInert = exitNodeInert,
+                exitNodeBlocked = exitNodeBlocked,
                 exitNodePartial = exitNodePartial,
                 exitNodePaused = exitNodePaused,
                 touchWording = touchWording,

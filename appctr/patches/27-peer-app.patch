@@ -81,3 +81,19 @@
  			LastSeen:        p.LastSeen().Get(),
  			Online:          p.Online().Get(),
  			ShareeNode:      hostinfo.ShareeNode(),
+@@ -4609,6 +4615,7 @@
+ func (b *LocalBackend) setAtomicValuesFromPrefsLocked(p ipn.PrefsView) {
+ 	b.sshAtomicBool.Store(p.Valid() && p.RunSSH() && envknob.CanSSHD())
+ 	b.setExposeRemoteWebClientAtomicBoolLocked(p)
++	b.updateExitGuardLocked(p) // TailSocks; see tailsocks_exit_guard.go
+ 
+ 	if !p.Valid() {
+ 		b.containsViaIPFuncAtomic.Store(ipset.FalseContainsIPFunc())
+@@ -5507,6 +5514,7 @@
+ 		b.logf("EditPrefs check error: %v", err)
+ 		return ipn.PrefsView{}, err
+ 	}
++	b.exitGuardPrefsEdited(mp, p1.View()) // TailSocks; also for an edit that changes nothing
+ 
+ 	if p1.View().Equals(p0) {
+ 		return stripKeysFromPrefs(p0), nil

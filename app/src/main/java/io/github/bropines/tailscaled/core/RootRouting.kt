@@ -84,6 +84,14 @@ internal object RootRouting {
     internal const val CATCH_ALL_PRIO = "200"
 
     /**
+     * Metric of the unreachable default routes the daemon keeps in [DAEMON_TABLE] for the
+     * exit node kill switch (patch 31, cmd/tailscaled/exit_guard_routes_android.go — the
+     * two values must stay equal). Worse than any route the daemon's router writes, so
+     * they only decide once the exit node's own default route is gone.
+     */
+    internal const val KILL_SWITCH_METRIC = "2000000000"
+
+    /**
      * Priority of the per-app exclusion rules, above the catch-all so an
      * excluded uid never consults the daemon's table at all.
      *

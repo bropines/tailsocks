@@ -1,6 +1,6 @@
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/local_egress.go
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,101 @@
 +package netstack
 +
 +// TailSocks: transparent mode for Android's VPN.
@@ -56,6 +56,11 @@
 +	if !ns.localEgress.Load() {
 +		return false
 +	}
++	if ns.dialer != nil && ns.dialer.ExitGuard.Enforcing() {
++		// The exit node kill switch: nothing is dialed around an exit node,
++		// also while this mode has not been switched off yet.
++		return false
++	}
 +	if p.IPProto != ipproto.TCP && p.IPProto != ipproto.UDP {
 +		return false
 +	}
@@ -99,7 +104,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/local_egress_test.go
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,211 @@
 +package netstack
 +
 +import (
@@ -110,6 +115,7 @@
 +	"time"
 +
 +	"tailscale.com/net/packet"
++	"tailscale.com/net/tsdial"
 +	"tailscale.com/tailcfg"
 +	"tailscale.com/types/ipproto"
 +	"tailscale.com/types/key"
@@ -254,6 +260,28 @@
 +	}
 +	if !impl.isLocalEgress(pkt("203.0.113.7:443")) {
 +		t.Error("the internet was left to WireGuard")
++	}
++}
++
++// With the exit node kill switch on and an exit node selected, transparent
++// mode dials nothing, even if it has not been switched off yet; with none
++// selected it works as before.
++func TestLocalEgressExitGuard(t *testing.T) {
++	self4 := netip.MustParseAddr("100.64.1.2")
++	impl := makeNetstack(t, func(impl *Impl) {
++		impl.ProcessSubnets = false
++		impl.ProcessLocalIPs = false
++		impl.atomicIsLocalIPFunc.Store(func(a netip.Addr) bool { return a == self4 })
++	})
++	impl.SetLocalEgress(true)
++	p := &packet.Parsed{IPVersion: 4, IPProto: ipproto.TCP, Src: netip.AddrPortFrom(self4, 40000), Dst: netip.MustParseAddrPort("203.0.113.7:443")}
++	g := &tsdial.ExitGuard{}
++	impl.dialer.ExitGuard = g
++	if g.SetPrefs(true, false); impl.isLocalEgress(p) {
++		t.Error("dialed around the selected exit node")
++	}
++	if g.SetPrefs(false, false); !impl.isLocalEgress(p) {
++		t.Error("without an exit node transparent mode is off")
 +	}
 +}
 +

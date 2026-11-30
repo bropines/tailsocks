@@ -52,6 +52,7 @@ func Start(opt *StartOptions) {
 	pc := PC
 	lastOptions = opt
 	dnsRescueOff.Store(opt != nil && opt.DnsRescueOff)
+	storeExitGuard(opt)
 	daemonStartTime = time.Now()
 	ctx := newDaemonRunLocked()
 	generation := daemonGeneration
@@ -70,13 +71,14 @@ func Start(opt *StartOptions) {
 		_ = os.Remove(opt.SocketPath)
 	}
 
+	guardEnv := exitGuardEnv(opt)
 	go func() {
 		err := tailscaledCmd(pc, generation, opt.DnsFallbacks, opt.Socks5Server, opt.HttpProxy, opt.Socks5User, opt.Socks5Pass, opt.TaildropDir, opt.ControlProxy, hostinfoReport{
 			honest:      opt.HonestHostinfo,
 			osVersion:   opt.OsVersion,
 			deviceModel: opt.DeviceModel,
 			pkg:         opt.InstallSource,
-		}, append(append(netmapCacheEnv(opt.NetmapCacheOff), controlPortEnv(opt.ControlPort80)...), dnsRescueEnv(opt.DnsRescueOff)...))
+		}, append(append(append(netmapCacheEnv(opt.NetmapCacheOff), controlPortEnv(opt.ControlPort80)...), dnsRescueEnv(opt.DnsRescueOff)...), guardEnv...))
 		if errors.Is(err, errLaunchSuperseded) {
 			// A Stop() or another Start() retired this run before its process
 			// existed; there is nothing to tear down and nothing to report.
@@ -140,6 +142,7 @@ func AttachExternal(opt *StartOptions) {
 	PC = newPathControl(opt.ExecPath, opt.SocketPath, opt.StatePath)
 	lastOptions = opt
 	dnsRescueOff.Store(opt != nil && opt.DnsRescueOff)
+	storeExitGuard(opt)
 	daemonStartTime = time.Now()
 	ctx := newDaemonRunLocked()
 	pc := PC

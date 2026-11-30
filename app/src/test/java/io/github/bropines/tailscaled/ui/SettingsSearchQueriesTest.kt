@@ -55,13 +55,14 @@ class SettingsSearchQueriesTest {
         "amoled" to "amoled", "serve" to "serve", "funnel" to "serve",
         "permissions" to "permissions", "разрешения" to "permissions",
         "remote management" to "remote_management", "удалённое управление" to "remote_management",
+        "kill switch" to "kill_switch", "киллсвич" to "kill_switch",
     )
 
     @Test
     fun theNamesPeopleUseInsteadOfOurs() = assertFinds(
         1,
         "vpn" to "mode_vpn", "впн" to "mode_vpn",
-        "kill switch" to "mode_vpn", "always-on" to "mode_vpn", "always on vpn" to "mode_vpn",
+        "always-on" to "mode_vpn", "always on vpn" to "mode_vpn",
         "блокировки" to "bypass", "цензура" to "bypass", "ркн" to "bypass", "обход" to "bypass",
         "ключ" to "auth_key", "логи" to "logs",
         "автозапуск" to "autostart", "autostart" to "autostart", "start on boot" to "autostart",
@@ -83,6 +84,8 @@ class SettingsSearchQueriesTest {
 
     @Test
     fun aWordSeveralSettingsShareOffersThemAll() {
+        // The app's own kill switch comes first (above); Android's is in VPN mode.
+        assertFinds(3, "kill switch" to "kill_switch_root", "kill switch" to "mode_vpn")
         assertFinds(3, "vpn" to "tunnel", "dpi" to "byedpi", "дпи" to "byedpi", "бэкап" to "backup_full", "бэкап" to "backup")
         assertFinds(3, "port" to "control_port", "port" to "relay_port", "порт" to "control_port")
         assertFinds(8, "port" to "socks5_address", "порт" to "socks5_address", "порт" to "http_address")

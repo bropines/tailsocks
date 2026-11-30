@@ -244,7 +244,7 @@ object ExitNodeGuard {
                     Appctr.logAndroid("WARN", "CORE", "Exit node $name is offline — this device has no internet until it returns or another one is chosen")
                     warnedFor = selectedId
                     // Asked for in Settings: the tap was given in advance.
-                    if (GlobalSettings.isExitNodeAutoDirect(app)) pause(app) else postOffline(app, name)
+                    if (ExitKillSwitch.autoDirect(app)) pause(app) else postOffline(app, name)
                 }
                 Step.STAY_PAUSED -> if (pausedShownFor != pausedId) {
                     pausedShownFor = pausedId

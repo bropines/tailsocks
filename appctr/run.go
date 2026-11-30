@@ -80,6 +80,17 @@ type StartOptions struct {
 	// against the fallback resolvers (TS_DNS_RESCUE=0, see dnsRescueEnv). The
 	// zero value keeps the rescue on.
 	DnsRescueOff bool
+	// ExitGuard is the exit node kill switch (TS_EXIT_GUARD, exit_guard.go):
+	// with an exit node selected, the proxies and the DNS resolvers never go
+	// around it. The zero value leaves it off.
+	ExitGuard bool
+	// ExitGuardDNS lets the kill switch's daemon ask for public names on the
+	// device's own network once every way through the exit node has failed.
+	// Connections stay blocked. DnsRescueOff overrules it.
+	ExitGuardDNS bool
+	// ExitGuardCGNAT lets the kill switch pass 100.64.0.0/10 addresses that no
+	// device in the tailnet has: another network uses the range.
+	ExitGuardCGNAT bool
 	// ControlPort80 lets the control connection try the plain port 80 upgrade
 	// first, as upstream does. The zero value sends it straight to TLS on port
 	// 443 (TS_FORCE_NOISE_443, see controlPortEnv).

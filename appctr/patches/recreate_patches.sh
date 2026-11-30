@@ -347,6 +347,32 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/cmd/tailscaled/localapi_guard_other.go
 } > patches/30-android-localapi-callers.patch
 
+# 31-exit-guard.patch (net/tsdial/tsdial.go; creates net/tsdial/exit_guard.go,
+# net/exitblock, ipn/ipnlocal/tailsocks_exit_guard.go, cmd/tailscaled/exit_guard*.go
+# and tests)
+# The exit node kill switch, off unless TS_EXIT_GUARD=1: while an exit node is
+# selected and has no route, the proxies dial nothing around it, look up no
+# names, and the DNS forwarder asks no upstream; tailnet addresses no peer has
+# are never dialed on the device's own network. In Root Mode net/exitblock also
+# keeps unreachable default routes in table 52 under the exit node's, for when
+# tailscale0 is gone; its test needs a kernel:
+#   EXITBLOCK_REAL=1 unshare -rn go test -run Real ./net/exitblock/
+# Off, the guard is nil and every check allows. Its calls from the forwarder travel in 14, from local.go in 27,
+# from tailscaled.go in 08 and from local_egress.go in 25 (whole-file diffs).
+{
+    d orig/net/tsdial/tsdial.go tailscale_src/net/tsdial/tsdial.go
+    d /dev/null tailscale_src/net/tsdial/exit_guard.go
+    d /dev/null tailscale_src/net/tsdial/exit_guard_test.go
+    d /dev/null tailscale_src/net/dns/resolver/exit_guard_test.go
+    d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_guard.go
+    d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_guard_test.go
+    d /dev/null tailscale_src/cmd/tailscaled/exit_guard.go
+    d /dev/null tailscale_src/cmd/tailscaled/exit_guard_linux.go
+    d /dev/null tailscale_src/cmd/tailscaled/exit_guard_other.go
+    d /dev/null tailscale_src/net/exitblock/exitblock.go
+    d /dev/null tailscale_src/net/exitblock/exitblock_test.go
+} > patches/31-exit-guard.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

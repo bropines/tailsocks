@@ -26,7 +26,84 @@
  }
  
  func (f *forwarder) probeLocks() {
-@@ -979,12 +985,30 @@
+@@ -525,14 +531,15 @@
+ func (f *forwarder) getKnownDoHClientForProvider(urlBase string) (c *http.Client, ok bool) {
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+-	if c, ok := f.dohClient[urlBase]; ok {
++	key := f.guardDoHKey(urlBase)
++	if c, ok := f.dohClient[key]; ok {
+ 		return c, true
+ 	}
+ 	allIPs := publicdns.DoHIPsOfBase(urlBase)
+ 	if len(allIPs) == 0 {
+ 		return nil, false
+ 	}
+-	return f.newDoHClientLocked(urlBase, urlBase, allIPs)
++	return f.newDoHClientLocked(key, urlBase, allIPs)
+ }
+ 
+ // getDoHClientForResolver returns an HTTP client for the DoH server described
+@@ -546,7 +553,7 @@
+ 	urlBase := r.Addr
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+-	key := dohClientCacheKey(urlBase, r.BootstrapResolution)
++	key := f.guardDoHKey(dohClientCacheKey(urlBase, r.BootstrapResolution))
+ 	if c, ok := f.dohClient[key]; ok {
+ 		return c, true
+ 	}
+@@ -593,7 +600,20 @@
+ 		return nil, false
+ 	}
+ 
+-	dialer := dnscache.Dialer(f.getDialerType(), &dnscache.Resolver{
++	// TailSocks: a client made outside the exit node kill switch asks again
++	// on each dial, in case one was selected since.
++	baseDial := f.getDialerType()
++	if g := f.exitGuard(); g != nil {
++		baseDial = func(ctx context.Context, network, addr string) (net.Conn, error) {
++			if ipp, err := netip.ParseAddrPort(addr); err == nil {
++				if err := g.CheckDial(ipp.Addr()); err != nil {
++					return nil, err
++				}
++			}
++			return f.getDialerType()(ctx, network, addr)
++		}
++	}
++	dialer := dnscache.Dialer(baseDial, &dnscache.Resolver{
+ 		SingleHost:             dohURL.Hostname(),
+ 		SingleHostStaticResult: allIPs,
+ 		Logf:                   f.logf,
+@@ -956,6 +976,27 @@
+ // dialUDP returns a UDP conn to ipp, over netstack if that's the only way to
+ // reach it. Same dispatch as [tsdial.Dialer.dialOneUser].
+ func (f *forwarder) dialUDP(ctx context.Context, ipp netip.AddrPort) (nettype.PacketConn, error) {
++	// TailSocks: the exit node kill switch. With an exit node selected the
++	// query goes the way a user's connection would, or not at all.
++	if direct := isDirectDNS(ctx); direct || f.exitGuard().Enforcing() {
++		udpFam := "udp4"
++		if ipp.Addr().Is6() {
++			udpFam = "udp6"
++		}
++		dial := f.dialer.UserDial
++		if direct {
++			dial = f.dialer.SystemDial
++		}
++		conn, err := dial(ctx, udpFam, ipp.String())
++		if err != nil {
++			return nil, err
++		}
++		return &netstackPacketConn{Conn: conn, peer: ipp}, nil
++	}
++	if err := f.exitGuard().CheckDial(ipp.Addr()); err != nil {
++		return nil, err
++	}
++
+ 	if f.dialer.UseNetstackForIP != nil && f.dialer.UseNetstackForIP(ipp.Addr()) {
+ 		if f.dialer.NetstackDialUDP == nil {
+ 			return nil, errors.New("dialer not initialized correctly: no NetstackDialUDP")
+@@ -979,14 +1020,118 @@
  	if ipp.Addr().Is6() {
  		udpFam = "udp6"
  	}
@@ -37,6 +114,92 @@
  		return nil, err
  	}
  	return conn, nil
++}
++
++// exitGuard returns TailSocks's exit node kill switch, nil when it is off.
++func (f *forwarder) exitGuard() *tsdial.ExitGuard {
++	if f.dialer == nil {
++		return nil
++	}
++	return f.dialer.ExitGuard
++}
++
++// directDNSKey marks the context of a query that may leave on the device's own
++// network. Only dnsDirect sets it.
++type directDNSKey struct{}
++
++func isDirectDNS(ctx context.Context) bool {
++	return ctx.Value(directDNSKey{}) != nil
+ }
+ 
++const (
++	// exitDNSWait is how long the upstreams, and then the rescue, may take
++	// while a direct question may follow. Without that option neither is
++	// bounded by it.
++	exitDNSWait = 2 * time.Second
++	// directDNSTimeout bounds the direct question itself.
++	directDNSTimeout = 3 * time.Second
++)
++
++// mayAskDirectly reports whether domain may be asked on the device's own
++// network once the exit node's way has failed: the person allowed it, the
++// query took the default route, and the name is a public one.
++func (f *forwarder) mayAskDirectly(domain dnsname.FQDN, eligible bool) bool {
++	return eligible && f.exitGuard().MayAskDirectly(string(domain)) && dnsRescueEligibleName(domain)
++}
++
++// lastResort is what follows when the upstreams gave res, a failure, or
++// nothing better: the rescue and, only if that has no answer either and the
++// person allowed it, a direct question. It returns nil for "keep res".
++func (f *forwarder) lastResort(ctx context.Context, fq *forwardQuery, domain dnsname.FQDN, res []byte, failed []resolverAndDelay, eligible bool) []byte {
++	if getRCode(res) != dns.RCodeServerFailure || !f.mayAskDirectly(domain, eligible) {
++		return f.dnsRescue(ctx, fq, domain, res, failed, eligible)
++	}
++	rescueCtx, cancel := context.WithTimeout(ctx, exitDNSWait)
++	rescued := f.dnsRescue(rescueCtx, fq, domain, res, failed, eligible)
++	cancel() // what is left of it stops before anything is asked directly
++	if rescued != nil {
++		return rescued
++	}
++	return f.dnsDirect(ctx, fq, domain, eligible)
++}
++
++// dnsDirect asks the base-config resolvers on the device's own network, one
++// after another, and returns the first answer or nil.
++func (f *forwarder) dnsDirect(ctx context.Context, fq *forwardQuery, domain dnsname.FQDN, eligible bool) []byte {
++	if ctx.Err() != nil || !f.mayAskDirectly(domain, eligible) {
++		return nil
++	}
++	servers := f.exitGuard().DirectResolvers()
++	if len(servers) == 0 {
++		return nil
++	}
++	f.exitGuard().AskingDirectly()
++	ctx, cancel := context.WithTimeout(context.WithValue(ctx, directDNSKey{}, true), directDNSTimeout)
++	defer cancel()
++	for _, ipp := range servers {
++		one, cancel := context.WithTimeout(ctx, directDNSTimeout/time.Duration(min(len(servers), 2)))
++		out, err := f.send(one, fq, resolverAndDelay{name: &dnstype.Resolver{Addr: ipp.String()}})
++		cancel()
++		if err == nil {
++			return out
++		}
++		if ctx.Err() != nil {
++			break
++		}
++	}
++	return nil
++}
++
++// guardDoHKey keeps the DoH clients made while the exit node kill switch
++// applies apart from the others: a client keeps its dialer and its idle
++// connections, and one opened directly must not outlive an exit node being
++// selected. The key is unchanged while the switch does not apply.
++func (f *forwarder) guardDoHKey(key string) string {
++	if f.exitGuard().Enforcing() {
++		return key + "\x00exit"
++	}
++	return key
 +}
 +
 +// viaNetstack reports whether an upstream resolver at ip is reached through
@@ -54,10 +217,24 @@
 +		return false
 +	}
 +	return f.dialer.UseNetstackForIP(ip)
++}
++
+ // netstackPacketConn presents a conn already connected to peer as a
+ // [nettype.PacketConn].
+ type netstackPacketConn struct {
+@@ -1036,6 +1181,11 @@
  }
  
- // netstackPacketConn presents a conn already connected to peer as a
-@@ -1060,7 +1084,14 @@
+ func (f *forwarder) getDialerType() netx.DialFunc {
++	if f.exitGuard().Enforcing() {
++		// TailSocks: SystemDial never takes the exit node; UserDial does,
++		// and refuses when there is no route through it.
++		return f.dialer.UserDial
++	}
+ 	if ShouldUseRoutes(f.controlKnobs) {
+ 		return f.dialer.UserDial
+ 	}
+@@ -1060,7 +1210,19 @@
  	ctx, cancel := context.WithTimeout(ctx, tcpQueryTimeout)
  	defer cancel()
  
@@ -69,11 +246,16 @@
 +		// user-dial-routes node attribute); see sendUDP.
 +		dial = f.dialer.UserDial
 +	}
++	if isDirectDNS(ctx) {
++		dial = f.dialer.SystemDial
++	} else if err := f.exitGuard().CheckDial(ipp.Addr()); err != nil {
++		return nil, err
++	}
 +	conn, err := dial(ctx, tcpFam, ipp.String())
  	if err != nil {
  		return nil, err
  	}
-@@ -1178,6 +1209,19 @@
+@@ -1178,6 +1340,19 @@
  
  // resolvers returns the resolvers to use for domain.
  func (f *forwarder) resolvers(domain dnsname.FQDN) []resolverAndDelay {
@@ -93,7 +275,7 @@
  	f.mu.Lock()
  	routes := f.routes
  	cloudHostFallback := f.cloudHostFallback
-@@ -1193,10 +1237,10 @@
+@@ -1193,10 +1368,10 @@
  		// route, fall through to the next matching route. If the resolvers
  		// were configured to be empty allow resolved to be empty.
  		if len(resolved) > 0 || len(route.Resolvers) == 0 {
@@ -106,7 +288,7 @@
  }
  
  // GetUpstreamResolvers returns the resolvers that would be used to resolve
-@@ -1267,8 +1311,256 @@
+@@ -1267,8 +1442,256 @@
  	// TODO(bradfitz): add race delay state:
  	// mu sync.Mutex
  	// ...
@@ -168,8 +350,8 @@
 +		return false
 +	}
 +	return true
- }
- 
++}
++
 +// dnsRescueBaseResolvers returns the OS base-config resolvers, parsed once.
 +func dnsRescueBaseResolvers() []*dnstype.Resolver {
 +	dnsRescueResolversOnce.Do(func() {
@@ -320,8 +502,8 @@
 +	}
 +	f.logf("[v1] dns rescue for %q: no base resolver answered", domain)
 +	return nil
-+}
-+
+ }
+ 
 +// logRescue logs a successful rescue, at most once per dnsRescueLogPeriod, so
 +// the Logs screen shows why DNS suddenly started working through a different
 +// path without a line per query.
@@ -363,7 +545,7 @@
  // forwardWithDestChan forwards the query to all upstream nameservers
  // and waits for the first response.
  //
-@@ -1313,8 +1605,15 @@
+@@ -1313,8 +1736,15 @@
  
  	clampEDNSSize(query.bs, maxResponseBytes)
  
@@ -380,20 +562,48 @@
  		if len(resolvers) == 0 {
  			// No upstream resolver for this name isn't a forwarder failure:
  			// it's split DNS / a name we weren't asked to handle. Count it
-@@ -1388,6 +1687,12 @@
+@@ -1353,10 +1783,24 @@
+ 		f.logf("request(%d, %v, %d, %s) %d...", fq.txid, typ, len(domain), domainSig, len(fq.packet))
+ 	}
+ 
++	// TailSocks: while a direct question may follow, the upstreams get a
++	// bounded wait and are stopped before it. Otherwise their context is ctx
++	// and the timer never fires.
++	upstreamCtx, stopUpstreams := ctx, func() {}
++	var exitWaitOver <-chan time.Time
++	if f.mayAskDirectly(domain, rescueEligible) {
++		upstreamCtx, stopUpstreams = context.WithCancel(ctx)
++		timer := time.NewTimer(exitDNSWait)
++		defer timer.Stop()
++		exitWaitOver = timer.C
++	}
++	defer stopUpstreams()
++
+ 	resc := make(chan []byte, 1) // it's fine buffered or not
+ 	errc := make(chan error, 1)  // it's fine buffered or not too
+ 	for i := range resolvers {
+ 		go func(rr *resolverAndDelay) {
++			ctx := upstreamCtx
+ 			if rr.startDelay > 0 {
+ 				timer := time.NewTimer(rr.startDelay)
+ 				select {
+@@ -1388,6 +1832,15 @@
  	for {
  		select {
  		case v := <-resc:
 +			// TailSocks: a DoH upstream that answers 200 with a SERVFAIL or
 +			// REFUSED body reaches us as a success. Try the rescue before
 +			// handing the client a failure.
-+			if rescued := f.dnsRescue(ctx, fq, domain, v, resolvers, rescueEligible); rescued != nil {
++			if exitWaitOver != nil {
++				stopUpstreams()
++			}
++			if rescued := f.lastResort(ctx, fq, domain, v, resolvers, rescueEligible); rescued != nil {
 +				v = rescued
 +			}
  			select {
  			case <-ctx.Done():
  				metricDNSFwdErrorContext.Add(1)
-@@ -1438,6 +1743,18 @@
+@@ -1438,6 +1891,18 @@
  					}
  					res = packet{rcodeErr.res, query.family, query.addr}
  				}
@@ -405,10 +615,34 @@
 +				// firstErr is deliberately left alone: it is only returned
 +				// on the ctx.Done() path below, where nothing was delivered
 +				// to the client and the caller still needs an error.
-+				if rescued := f.dnsRescue(ctx, fq, domain, res.bs, resolvers, rescueEligible); rescued != nil {
++				if rescued := f.lastResort(ctx, fq, domain, res.bs, resolvers, rescueEligible); rescued != nil {
 +					res.bs = rescued
 +				}
 +
  				select {
  				case <-ctx.Done():
  					metricDNSFwdErrorContext.Add(1)
+@@ -1457,6 +1922,23 @@
+ 				}
+ 				return firstErr
+ 			}
++		case <-exitWaitOver:
++			// TailSocks: no answer in time. Nothing the stopped upstreams
++			// still say is read: this query ends here.
++			stopUpstreams()
++			res, err := servfailResponse(query)
++			if err != nil {
++				return err
++			}
++			if rescued := f.lastResort(ctx, fq, domain, res.bs, resolvers, rescueEligible); rescued != nil {
++				res.bs = rescued
++			}
++			select {
++			case <-ctx.Done():
++				return fmt.Errorf("waiting to send response: %w", ctx.Err())
++			case responseChan <- res:
++				return nil
++			}
+ 		case <-ctx.Done():
+ 			metricDNSFwdErrorContext.Add(1)
+ 			if firstErr != nil {

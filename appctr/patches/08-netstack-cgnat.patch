@@ -29,7 +29,17 @@
  
  	ctx, cancel := context.WithCancel(ctx)
  	defer cancel()
-@@ -768,8 +776,11 @@
+@@ -714,6 +722,9 @@
+ 	}
+ 
+ 	dialer := &tsdial.Dialer{Logf: logf} // mutated below (before used)
++	// TailSocks: the exit node kill switch, nil when it is off; see
++	// exit_guard.go. The proxies start dialing before there is a backend.
++	dialer.ExitGuard = newExitGuard(logf, sys)
+ 	dialer.SetBus(sys.Bus.Get())
+ 	sys.Set(dialer)
+ 
+@@ -768,12 +779,16 @@
  	if err != nil {
  		return nil, fmt.Errorf("ipnlocal.NewLocalBackend: %w", err)
  	}
@@ -42,7 +52,12 @@
  			_, ok := lb.PeerForIP(ip)
  			return ok
  		}
-@@ -877,8 +888,11 @@
+ 	}
++	attachExitGuard(dialer.ExitGuard, lb)
+ 	lb.SetVarRoot(opts.VarRoot)
+ 	if logPol != nil {
+ 		lb.SetLogFlusher(logPol.Logtail.StartFlush)
+@@ -877,8 +892,11 @@
  	sys.HealthTracker.Get().SetMetricsRegistry(sys.UserMetricsRegistry())
  
  	onlyNetstack = name == "userspace-networking"
@@ -55,7 +70,7 @@
  
  	if buildfeatures.HasBird && args.birdSocketPath != "" {
  		conf.BIRDSocket = args.birdSocketPath
-@@ -897,7 +911,11 @@
+@@ -897,7 +915,11 @@
  			}
  		}
  	} else {
@@ -68,7 +83,7 @@
  		if err != nil {
  			tstun.Diagnose(logf, name, err)
  			return false, fmt.Errorf("tstun.New(%q): %w", name, err)
-@@ -922,10 +940,16 @@
+@@ -922,10 +944,16 @@
  			netmon.SetTailscaleInterfaceProps(devName, 0)
  		}
  

@@ -152,4 +152,8 @@
     <string name="search_kw_gesture_peer">смахивание, свайп, жест, устройства, узлы, пиры, отправить файл, скопировать ip, быстрое действие</string>
     <string name="search_kw_gesture_status">смахивание, свайп, жест, главный экран, карточка статуса, следующий аккаунт, сменить аккаунт, выходной узел, быстрое действие</string>
     <string name="search_kw_gesture_file">смахивание, свайп, жест, файлы, taildrop, скрыть, открыть, поделиться, принятые, быстрое действие</string>
+    <string name="search_kw_kill_switch">киллсвич, kill switch, killswitch, утечка, утечка ip, утечка dns, настоящий адрес, блокировать трафик, защита выходного узла</string>
+    <string name="search_kw_kill_switch_cgnat">cgnat, 100.64, оператор, другая сеть, исключение киллсвича</string>
+    <string name="search_kw_kill_switch_root">киллсвич, kill switch, killswitch, утечка, утечка dns, блокировать трафик, рут, root, экспериментальный</string>
+    <string name="search_kw_kill_switch_dns">запасной dns, прямой dns, утечка dns, dns выходного узла, dns не работает, киллсвич dns</string>
 </resources>

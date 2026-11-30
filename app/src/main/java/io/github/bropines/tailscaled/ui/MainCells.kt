@@ -126,8 +126,8 @@ androidx.compose.animation.AnimatedVisibility(visible = proxyState == "ACTIVE" &
 }
 
 /**
- * The exit-node line: what carries the traffic, or that nothing does. The four flags are the
- * screen's reading of the exit node against a foreign VPN (see MainScreen); [summaryExitNodeName]
+ * The exit-node line: what carries the traffic, or that nothing does. The flags are the
+ * screen's reading of the exit node against a foreign VPN and the kill switch (see MainScreen); [summaryExitNodeName]
  * is the name the connection summary found for it.
  */
 @Composable
@@ -138,6 +138,7 @@ internal fun MainExitNodeLine(
     summaryExitNodeName: String?,
     exitNodeActive: Boolean,
     exitNodeInert: Boolean,
+    exitNodeBlocked: Boolean,
     exitNodePartial: Boolean,
     exitNodePaused: Boolean,
     touchWording: Boolean,
@@ -165,6 +166,7 @@ internal fun MainExitNodeLine(
                 Text(
                     when {
                         exitNodeInert -> stringResource(R.string.main_exit_node_inert_label)
+                        exitNodeBlocked -> stringResource(R.string.main_exit_node_blocked_label)
                         exitNodePartial -> stringResource(R.string.main_exit_node_partial_label)
                         exitNodeActive -> stringResource(R.string.main_traffic_routed)
                         exitNodePaused -> stringResource(R.string.main_exit_node_paused_label)
@@ -176,6 +178,7 @@ internal fun MainExitNodeLine(
                 Text(
                     when {
                         exitNodeInert -> stringResource(R.string.main_exit_node_inert_desc, exitNodeIp)
+                        exitNodeBlocked -> stringResource(R.string.main_exit_node_blocked_desc, summaryExitNodeName ?: exitNodeIp)
                         exitNodePartial -> stringResource(R.string.main_exit_node_partial_desc, exitNodeIp)
                         exitNodeActive -> stringResource(R.string.main_exit_node_routed_desc, summaryExitNodeName ?: exitNodeIp)
                         exitNodePaused -> stringResource(R.string.exitguard_paused_text, exitNodePausedName)

@@ -89,6 +89,7 @@ type BusPrefs struct {
 	RouteAll        bool     `json:"RouteAll,omitempty"`
 	ExitNodeID      string   `json:"ExitNodeID,omitempty"`
 	ExitNodeIP      string   `json:"ExitNodeIP,omitempty"`
+	AutoExitNode    string   `json:"AutoExitNode,omitempty"`
 	CorpDNS         bool     `json:"CorpDNS,omitempty"`
 	WantRunning     bool     `json:"WantRunning,omitempty"`
 	ShieldsUp       bool     `json:"ShieldsUp,omitempty"`

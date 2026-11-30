@@ -207,6 +207,14 @@ internal object RootDaemon {
         if (!spec.dnsRescue) {
             env.append("export TS_DNS_RESCUE=${shQuote("0")}\n")
         }
+        // On only: without the variable the daemon has no kill switch at all. There is no
+        // TS_EXIT_GUARD_EXPECT here: the boot script's daemon would wait for an app that
+        // may not start, and its own saved prefs already name the exit node.
+        if (spec.exitGuard) {
+            env.append("export TS_EXIT_GUARD=${shQuote("1")}\n")
+            if (spec.exitGuardDns) env.append("export TS_EXIT_GUARD_DNS=${shQuote("1")}\n")
+            if (spec.exitGuardCgnat) env.append("export TS_EXIT_GUARD_CGNAT=${shQuote("1")}\n")
+        }
         if (spec.controlTlsOnly) {
             env.append("export ${ControlPort.ENV}=${shQuote("true")}\n")
         }

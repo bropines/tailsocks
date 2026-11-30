@@ -391,6 +391,8 @@ ip route del 100.64.0.0/10 dev tailscale0 table 1099 2>/dev/null || true
 ip -6 route del fd7a:115c:a1e0::/48 dev tailscale0 table 1099 2>/dev/null || true
 while ip rule del priority 200 lookup 52 2>/dev/null; do :; done
 while ip -6 rule del priority 200 lookup 52 2>/dev/null; do :; done
+ip route del unreachable default table 52 metric 2000000000 2>/dev/null || true
+ip -6 route del unreachable default table 52 metric 2000000000 2>/dev/null || true
 while ip rule del priority 150 2>/dev/null; do :; done
 while ip -6 rule del priority 150 2>/dev/null; do :; done
 ip route show table 52 2>/dev/null | while read t c rest; do

@@ -777,6 +777,10 @@ internal fun SettingsTunnelPage(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
 
+                RootKillSwitchRow()
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+
                 SettingsSwitchItem(
                     title = stringResource(R.string.settings_root_kill_daemon_title),
                     subtitle = stringResource(R.string.settings_root_kill_daemon_desc),

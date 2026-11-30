@@ -11,6 +11,7 @@ import io.github.bropines.tailscaled.core.RootRouting.CHAIN_MARK
 import io.github.bropines.tailscaled.core.RootRouting.DAEMON_TABLE
 import io.github.bropines.tailscaled.core.RootRouting.EXCLUDE_PRIO
 import io.github.bropines.tailscaled.core.RootRouting.GOTO_UNRESOLVED
+import io.github.bropines.tailscaled.core.RootRouting.KILL_SWITCH_METRIC
 import io.github.bropines.tailscaled.core.RootRouting.LAN_RETURN_PRIO
 import io.github.bropines.tailscaled.core.RootRouting.LEGACY_MARK
 import io.github.bropines.tailscaled.core.RootRouting.LEGACY_ROUTE_TABLE
@@ -182,6 +183,7 @@ internal object RootRoutingScript {
         // deletes its throw routes and the kernel drops the rest with tailscale0.
         sb.append(catchAllTeardown("ip"))
         sb.append(catchAllTeardown("ip -6"))
+        sb.append(killSwitchRoutesRemove())
         sb.append(localReturnRulesRemove("ip"))
         sb.append(localReturnRulesRemove("ip -6"))
         // Throws an older build wrote into the daemon's table for the same
@@ -214,6 +216,16 @@ internal object RootRoutingScript {
         sb.append(hostsUnbindScript(paths.hostsFile, hostsMarker(paths.hostsFile)))
         return sb.toString()
     }
+
+    /**
+     * Removes the kill switch's unreachable routes ([KILL_SWITCH_METRIC]), which have no
+     * interface and so outlive a killed daemon. By type and metric: nothing else in the
+     * table matches. A running daemon that still wants them puts them back when its exit
+     * node changes or it starts again, and without the catch-all nothing consults them.
+     */
+    internal fun killSwitchRoutesRemove(): String =
+        "ip route del unreachable default table $DAEMON_TABLE metric $KILL_SWITCH_METRIC 2>/dev/null || true\n" +
+            "ip -6 route del unreachable default table $DAEMON_TABLE metric $KILL_SWITCH_METRIC 2>/dev/null || true\n"
 
     /** Detaches and drops our nat chain; safe to run when it does not exist. */
     internal fun dnsChainTeardown(): String = buildString {

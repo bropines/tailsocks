@@ -87,6 +87,8 @@ enum class Need(@param:StringRes val reason: Int = 0, val broughtBy: String? = n
     SHARE_TARGETS(R.string.search_need_share_targets, "share_targets"),
     AUTOMATION(R.string.search_need_automation, "automation_enable"),
     RELAY(R.string.search_need_relay, "relay"),
+    /** The kill switch of the mode in use. */
+    KILL_SWITCH(R.string.search_need_kill_switch, "kill_switch"),
     TAILNET_STRICT(R.string.search_need_tailnet_strict, "tailnet_strict"),
     /** The palette, which Material You's colours replace. */
     STATIC_COLORS(R.string.search_need_static_colors, "dynamic_color"),
@@ -204,6 +206,9 @@ object SettingsCatalog {
         row("auth_key", SettingsPage.ACCOUNT, R.string.settings_auth_key_title, R.string.search_sum_auth_key, R.string.search_kw_auth_key)
         row("device_name", SettingsPage.ACCOUNT, R.string.settings_device_name_title, R.string.search_sum_device_name, R.string.search_kw_device_name)
         row("exit_node", SettingsPage.ACCOUNT, R.string.settings_exit_node_title, R.string.search_sum_exit_node, R.string.search_kw_exit_node, suggested = true)
+        row("kill_switch", SettingsPage.ACCOUNT, R.string.settings_kill_switch_title, R.string.search_sum_kill_switch, R.string.search_kw_kill_switch, help = R.string.settings_kill_switch_desc)
+        row("kill_switch_dns", SettingsPage.ACCOUNT, R.string.settings_kill_switch_dns_title, R.string.search_sum_kill_switch_dns, R.string.search_kw_kill_switch_dns, help = R.string.settings_kill_switch_dns_desc, needs = Need.KILL_SWITCH)
+        row("kill_switch_cgnat", SettingsPage.ACCOUNT, R.string.settings_kill_switch_cgnat_title, R.string.settings_kill_switch_cgnat_desc, R.string.search_kw_kill_switch_cgnat, needs = Need.KILL_SWITCH)
         row("exit_guard_auto", SettingsPage.ACCOUNT, R.string.settings_exit_guard_auto_title, R.string.settings_exit_guard_auto_desc, R.string.search_kw_exit_guard_auto)
         row("exit_node_lan", SettingsPage.ACCOUNT, R.string.client_prefs_lan_title, R.string.client_prefs_lan_desc, R.string.search_kw_exit_node_lan)
         row("accept_routes", SettingsPage.ACCOUNT, R.string.settings_accept_subnet_routes_title, R.string.settings_accept_routes_desc, R.string.search_kw_accept_routes)
@@ -243,6 +248,7 @@ object SettingsCatalog {
         row("root_cli", SettingsPage.TUNNEL, R.string.settings_root_cli_title, R.string.settings_root_cli_desc, R.string.search_kw_root_cli, rootCard, feature = root, aside = SettingsPage.ROOT, needs = Need.ROOT_MODE)
         row("root_vpn_bypass", SettingsPage.TUNNEL, R.string.settings_root_vpn_bypass_title, R.string.settings_root_vpn_bypass_desc, R.string.search_kw_root_vpn_bypass, rootCard, feature = root, aside = SettingsPage.ROOT, needs = Need.ROOT_MODE)
         row("root_take_device", SettingsPage.TUNNEL, R.string.settings_root_take_device_title, R.string.settings_root_take_device_desc, R.string.search_kw_root_take_device, rootCard, feature = root, aside = SettingsPage.ROOT, needs = Need.ROOT_MODE)
+        row("kill_switch_root", SettingsPage.TUNNEL, R.string.settings_kill_switch_root_title, R.string.search_sum_kill_switch_root, R.string.search_kw_kill_switch_root, rootCard, help = R.string.settings_kill_switch_root_desc, feature = root, aside = SettingsPage.ROOT, needs = Need.ROOT_MODE)
         row("root_kill_daemon", SettingsPage.TUNNEL, R.string.settings_root_kill_daemon_title, R.string.settings_root_kill_daemon_desc, R.string.search_kw_root_kill_daemon, rootCard, feature = root, aside = SettingsPage.ROOT, needs = Need.ROOT_MODE)
 
         // ─── Local proxies ───────────────────────────────────────────────────────────────
