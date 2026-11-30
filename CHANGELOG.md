@@ -2,11 +2,11 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
-## [Unreleased]
+## [6.6.1] - 2026-11-30
 
 ### Fixed
 
-- Exit node kill switch: connections opened before an exit node was selected no longer keep going directly. They are closed when you select one, so apps may need to reconnect. In 6.6.0, restart TailSocks after selecting an exit node.
+- Exit node kill switch: direct connections opened before an exit node was selected are now closed instead of staying direct.
 
 ## [6.6.0] - 2026-11-30
 
