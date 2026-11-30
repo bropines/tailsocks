@@ -34,23 +34,68 @@ diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/fileops_fs.go tailscale_s
 diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/send.go tailscale_src/feature/taildrop/send.go
 --- orig/feature/taildrop/send.go
 +++ tailscale_src/feature/taildrop/send.go
-@@ -116,11 +116,13 @@
- 		return inFile
- 	})
+@@ -88,6 +88,27 @@
+ 	// and make sure we don't delete it while uploading:
+ 	m.deleter.Remove(baseName)
  
--	inFile.w = wc
++	// Check whether there is an in-progress transfer for the file.
++	// TailSocks: before the file is opened, unlike upstream. OpenWriter cuts
++	// the file at a non-zero offset, so a second PUT of the same name left a
++	// hole in the transfer already running, and then queued its partial file
++	// for deletion, before it was refused.
++	inFileKey := incomingFileKey{id, baseName}
++	inFile, loaded := m.incomingFiles.LoadOrInit(inFileKey, func() *incomingFile {
++		return &incomingFile{
++			clock:          m.opts.Clock,
++			started:        m.opts.Clock.Now(),
++			size:           length,
++			sendFileNotify: m.opts.SendFileNotify,
++		}
++	})
++	if loaded {
++		return 0, ErrFileExists
++	}
++	// Deferred first, so that it runs last: the next PUT of this name may
++	// start only once the file is closed.
++	defer m.incomingFiles.Delete(inFileKey)
++
+ 	// Create (if not already) the partial file with read-write permissions.
+ 	partialName := baseName + id.partialSuffix()
+ 	wc, partialPath, err := m.opts.fileOps.OpenWriter(partialName, offset, 0o666)
+@@ -100,28 +121,12 @@
+ 			m.deleter.Insert(partialName) // mark partial file for eventual deletion
+ 		}
+ 	}()
 -
- 	if loaded {
- 		return 0, ErrFileExists
+-	// Check whether there is an in-progress transfer for the file.
+-	inFileKey := incomingFileKey{id, baseName}
+-	inFile, loaded := m.incomingFiles.LoadOrInit(inFileKey, func() *incomingFile {
+-		inFile := &incomingFile{
+-			clock:          m.opts.Clock,
+-			started:        m.opts.Clock.Now(),
+-			size:           length,
+-			sendFileNotify: m.opts.SendFileNotify,
+-		}
+-		if m.opts.DirectFileMode {
+-			inFile.partialPath = partialPath
+-		}
+-		return inFile
+-	})
+-
+ 	inFile.w = wc
+-
+-	if loaded {
+-		return 0, ErrFileExists
++	if m.opts.DirectFileMode {
++		inFile.mu.Lock() // IncomingFiles can see it already
++		inFile.partialPath = partialPath
++		inFile.mu.Unlock()
  	}
-+	// TailSocks: the writer is set only by the PUT that owns the entry; set
-+	// before the check, a second PUT of the same name would swap its own file
-+	// in under the transfer already running and then close it.
-+	inFile.w = wc
- 	defer m.incomingFiles.Delete(inFileKey)
+-	defer m.incomingFiles.Delete(inFileKey)
  
  	// Record that we have started to receive at least one file.
-@@ -135,7 +137,10 @@
+ 	// This is used by the deleter upon a cold-start to scan the directory
+@@ -135,12 +140,23 @@
  	}
  
  	// Copy the contents of the file to the writer.
@@ -62,3 +107,116 @@ diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/send.go tailscale_src/fea
  	if err != nil {
  		return 0, m.redactAndLogError("Copy", err)
  	}
+ 	if length >= 0 && copyLength != length {
+ 		return 0, m.redactAndLogError("Copy", fmt.Errorf("copied %d bytes; expected %d", copyLength, length))
++	}
++	// TailSocks: a partial file that an earlier transfer left may be longer,
++	// and the file would end with the rest of that one. It is cut only now:
++	// should this transfer break off as well, what is there can be resumed.
++	if t, ok := wc.(interface{ Truncate(int64) error }); ok {
++		if err := t.Truncate(offset + copyLength); err != nil {
++			return 0, m.redactAndLogError("Truncate", err)
++		}
+ 	}
+ 	if err := wc.Close(); err != nil {
+ 		return 0, m.redactAndLogError("Close", err)
+diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/tailsocks_put_test.go tailscale_src/feature/taildrop/tailsocks_put_test.go
+--- orig/feature/taildrop/tailsocks_put_test.go
++++ tailscale_src/feature/taildrop/tailsocks_put_test.go
+@@ -0,0 +1,96 @@
++// Copyright (c) Tailscale Inc & contributors
++// SPDX-License-Identifier: BSD-3-Clause
++
++package taildrop
++
++import (
++	"bytes"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"testing/iotest"
++
++	"tailscale.com/util/must"
++)
++
++// A transfer that broke off leaves its partial file. The next file with that
++// name may be shorter, and must not end with the rest of the old one.
++func TestTailSocksShorterFile(t *testing.T) {
++	old := strings.Repeat("old", 1000)
++	for _, want := range []string{"", "a shorter file", strings.Repeat("longer ", 1000)} {
++		dir := t.TempDir()
++		m := managerOptions{Logf: t.Logf, fileOps: must.Get(newFileOps(dir))}.New()
++		defer m.Shutdown()
++		broken := io.MultiReader(strings.NewReader(old), iotest.ErrReader(errors.New("broken")))
++		if _, err := m.PutFile("id", "f", broken, 0, -1); err == nil {
++			t.Fatal("the broken transfer has worked")
++		}
++		n, err := m.PutFile("id", "f", strings.NewReader(want), 0, int64(len(want)))
++		if err != nil || n != int64(len(want)) {
++			t.Fatalf("got %d, %v; want %d", n, err, len(want))
++		}
++		if got := must.Get(os.ReadFile(filepath.Join(dir, "f"))); string(got) != want {
++			t.Errorf("a file of %d bytes has %d bytes", len(want), len(got))
++		}
++	}
++}
++
++// A second transfer of a name that is being received is refused before it
++// touches the file: it neither cuts the file nor has it deleted later.
++func TestTailSocksSecondTransferHarmless(t *testing.T) {
++	for _, offset := range []int64{0, 100} {
++		dir := t.TempDir()
++		m := managerOptions{Logf: t.Logf, fileOps: must.Get(newFileOps(dir))}.New()
++		defer m.Shutdown()
++		want := bytes.Repeat([]byte("first "), 1000)
++		r, w := io.Pipe()
++		done := make(chan error, 1)
++		go func() {
++			_, err := m.PutFile("id", "f", r, 0, int64(len(want)))
++			done <- err
++		}()
++		must.Get(w.Write(want[:3000])) // returns once the first transfer has read it all
++		if _, err := m.PutFile("id", "f", strings.NewReader("second"), offset, 6); !errors.Is(err, ErrFileExists) {
++			t.Errorf("offset %d: the second transfer: %v, want %v", offset, err, ErrFileExists)
++		}
++		m.deleter.mu.Lock()
++		queued := len(m.deleter.byName)
++		m.deleter.mu.Unlock()
++		if queued != 0 {
++			t.Errorf("offset %d: the file being received is queued for deletion", offset)
++		}
++		must.Get(w.Write(want[3000:]))
++		must.Do(w.Close())
++		must.Do(<-done)
++		if got := must.Get(os.ReadFile(filepath.Join(dir, "f"))); !bytes.Equal(got, want) {
++			t.Errorf("offset %d: the second transfer has damaged the first one: %d bytes, want %d", offset, len(got), len(want))
++		}
++	}
++}
++
++// A transfer that is refused its file, or breaks off, lets go of the name, and
++// one that is resumed ends where it should.
++func TestTailSocksNameIsFreeAgain(t *testing.T) {
++	dir := t.TempDir()
++	m := managerOptions{Logf: t.Logf, fileOps: must.Get(newFileOps(dir)), DirectFileMode: true}.New()
++	defer m.Shutdown()
++	if _, err := m.PutFile("id", "f", strings.NewReader("x"), 5, 1); err == nil || errors.Is(err, ErrFileExists) {
++		t.Fatalf("an offset past the end: %v, want it refused as out of range", err)
++	}
++	broken := io.MultiReader(strings.NewReader("0123456789"), iotest.ErrReader(errors.New("broken")))
++	if _, err := m.PutFile("id", "f", broken, 0, -1); err == nil || errors.Is(err, ErrFileExists) {
++		t.Fatalf("the broken transfer: %v, want its own error", err)
++	}
++	if n, err := m.PutFile("id", "f", strings.NewReader("abc"), 4, 3); err != nil || n != 7 {
++		t.Fatalf("resumed: got %d, %v; want 7", n, err)
++	}
++	if got := string(must.Get(os.ReadFile(filepath.Join(dir, "f")))); got != "0123abc" {
++		t.Errorf("resumed: got %q", got)
++	}
++	if n := len(m.IncomingFiles()); n != 0 {
++		t.Errorf("%d transfers still listed", n)
++	}
++}

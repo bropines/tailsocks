@@ -2,6 +2,13 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Fixed
+
+- Taildrop: a received file no longer ends with data from an interrupted transfer of a longer file with the same name.
+- Taildrop: a second transfer of the same file no longer damages the one being received.
+
 ## [6.6.2] - 2026-11-30
 
 ### Fixed
