@@ -357,12 +357,19 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
 # keeps unreachable default routes in table 52 under the exit node's, for when
 # tailscale0 is gone; its test needs a kernel:
 #   EXITBLOCK_REAL=1 unshare -rn go test -run Real ./net/exitblock/
-# Off, the guard is nil and every check allows. Its calls from the forwarder travel in 14, from local.go in 27,
-# from tailscaled.go in 08 and from local_egress.go in 25 (whole-file diffs).
+# The direct connections the proxies and transparent mode already hold are
+# closed when an exit node is selected: a check at the dial alone lets an open
+# one (an HTTP keep-alive, a CONNECT tunnel, a SOCKS5 session) go on past it.
+# Off, the guard is nil and every check allows. Its calls from the forwarder
+# travel in 14, from local.go in 27, from tailscaled.go in 08, from
+# local_egress.go in 25 and from netstack.go in 09; the SOCKS5 UDP relay that
+# dials a closed target again is in 20 (whole-file diffs).
 {
     d orig/net/tsdial/tsdial.go tailscale_src/net/tsdial/tsdial.go
     d /dev/null tailscale_src/net/tsdial/exit_guard.go
     d /dev/null tailscale_src/net/tsdial/exit_guard_test.go
+    d /dev/null tailscale_src/net/tsdial/exit_guard_track_test.go
+    d /dev/null tailscale_src/net/socks5/socks5_exit_guard_test.go
     d /dev/null tailscale_src/net/dns/resolver/exit_guard_test.go
     d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_guard.go
     d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_guard_test.go

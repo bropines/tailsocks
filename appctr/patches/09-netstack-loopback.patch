@@ -23,10 +23,11 @@
  func (t *Wrapper) MTU() (int, error) {
 --- orig/wgengine/netstack/netstack.go
 +++ tailscale_src/wgengine/netstack/netstack.go
-@@ -221,6 +221,17 @@
+@@ -220,6 +220,17 @@
+ 	// be a subnet router).
  	// It can only be set before calling Start.
  	ProcessSubnets bool
- 
++
 +	// localEgress is TailSocks's transparent mode; see local_egress.go.
 +	localEgress atomic.Bool
 +
@@ -37,10 +38,9 @@
 +	// localhost, with the peer registered in the proxy map.
 +	// It can only be set before calling Start.
 +	ProcessLocalTCPPort func(port uint16) bool
-+
+ 
  	ipstack   *stack.Stack
  	linkEP    *linkEndpoint
- 	tundev    *tstun.Wrapper
 @@ -868,6 +879,13 @@
  		return filter.DropSilently, gro
  	}
@@ -125,10 +125,13 @@
  		// Self-addressed packet: deliver back into gVisor directly
  		// via the link endpoint's dispatcher, but only if the packet is not
  		// earmarked for the host. Neither the inbound path (fakeTUN Write is a
-@@ -1061,6 +1121,76 @@
- 	}
- }
- 
+@@ -1058,9 +1118,79 @@
+ 		return outboundLoopback
+ 	default:
+ 		return outboundToWireGuard
++	}
++}
++
 +// isOwnServiceFlow reports whether pkt belongs to a connection netstack opened
 +// itself to an address it serves, with a real TUN beneath it.
 +//
@@ -183,10 +186,10 @@
 +		LocalPort:     dstPort,
 +		RemoteAddress: tcpip.AddrFromSlice(src.AsSlice()),
 +		RemotePort:    srcPort,
-+	}
+ 	}
 +	return ns.ipstack.FindTransportEndpoint(netProto, transProto, id, nicID) != nil
-+}
-+
+ }
+ 
 +// packetAddrs returns a packet's source and destination addresses, or zero
 +// values for a packet that is neither IPv4 nor IPv6.
 +func packetAddrs(pkt *stack.PacketBuffer) (src, dst netip.Addr) {
@@ -228,16 +231,32 @@
  // isVIPServiceIP reports whether ip is an IP address that's
  // assigned to a VIP service.
  func (ns *Impl) isVIPServiceIP(ip netip.Addr) bool {
-@@ -1355,6 +1497,9 @@
- 	if ns.ProcessSubnets && !isLocal {
+@@ -1353,6 +1495,9 @@
  		return true
  	}
-+	if isLocal && p.IPProto == ipproto.TCP && ns.ProcessLocalTCPPort != nil && ns.ProcessLocalTCPPort(p.Dst.Port()) {
+ 	if ns.ProcessSubnets && !isLocal {
 +		return true
 +	}
++	if isLocal && p.IPProto == ipproto.TCP && ns.ProcessLocalTCPPort != nil && ns.ProcessLocalTCPPort(p.Dst.Port()) {
+ 		return true
+ 	}
  	if isLocal && ns.CheckLocalTransportEndpoints {
- 		// Handle packets to registered listeners and replies to outbound
- 		// connections by checking if gVisor has a registered endpoint.
+@@ -1849,6 +1994,15 @@
+ 		ns.logf("netstack: could not connect to local backend server at %s: %v", dialAddr.String(), err)
+ 		return
+ 	}
++	if ns.dialer != nil && !isLocal && ns.isLocalIP(clientRemoteIP) {
++		// TailSocks: transparent mode's, dialed directly for this device (not
++		// for a peer). It must not outlive an exit node being selected; see
++		// tsdial.ExitGuard.Track.
++		if backend, err = ns.dialer.ExitGuard.Track(backend, dialAddr.Addr()); err != nil {
++			ns.logf("netstack: %v: %v", dialAddr, err)
++			return
++		}
++	}
+ 	defer backend.Close()
+ 
+ 	backendLocalAddr := backend.LocalAddr().(*net.TCPAddr)
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/own_flow_test.go
 @@ -0,0 +1,174 @@

@@ -1,16 +1,16 @@
 --- orig/net/tsdial/tsdial.go
 +++ tailscale_src/net/tsdial/tsdial.go
-@@ -77,6 +77,10 @@
- 	// NetstackDialUDP dials the provided IPPort using netstack.
+@@ -78,6 +78,10 @@
  	// If nil, it's not used.
  	NetstackDialUDP func(context.Context, netip.AddrPort) (net.Conn, error)
-+
+ 
 +	// ExitGuard is TailSocks's exit node kill switch, or nil when it is off.
 +	// It must be set before the Dialer is used. See exit_guard.go.
 +	ExitGuard *ExitGuard
- 
++
  	peerClientOnce sync.Once
  	peerClient     *http.Client
+ 
 @@ -442,10 +446,22 @@
  	host, port, err := splitHostPort(addr)
  	if err != nil {
@@ -43,7 +43,7 @@
  	if err != nil {
  		return nil, err
  	}
-@@ -614,7 +630,18 @@
+@@ -614,8 +630,27 @@
  			return d.NetstackDialUDP(ctx, ipp)
  		}
  		return d.NetstackDialTCP(ctx, ipp)
@@ -51,18 +51,27 @@
 +
 +	// TailSocks: what follows leaves on the device's own network, unless a
 +	// kernel TUN carries it (there is no netstack then, and the guard asks
-+	// for the route itself).
-+	check := d.ExitGuard.CheckDial
-+	if d.UseNetstackForIP != nil {
-+		check = d.ExitGuard.checkDirect
++	// for the route itself). What is dialed directly, the guard also closes
++	// once an exit node is selected; see ExitGuard.Track.
++	if g := d.ExitGuard; g != nil && (d.UseNetstackForIP != nil || !g.isRouted(ipp.Addr())) {
++		if err := g.checkDirect(ipp.Addr()); err != nil {
++			return nil, err
++		}
++		c, err := d.dialOneUserDirect(ctx, network, ipp)
++		if err != nil {
++			return nil, err
++		}
++		return g.Track(c, ipp.Addr())
  	}
-+	if err := check(ipp.Addr()); err != nil {
-+		return nil, err
-+	}
++	return d.dialOneUserDirect(ctx, network, ipp)
++}
  
++// dialOneUserDirect is the part of dialOneUser that does not use netstack.
++func (d *Dialer) dialOneUserDirect(ctx context.Context, network string, ipp netip.AddrPort) (net.Conn, error) {
  	if routes := d.routes.Load(); routes != nil {
  		if isTailscaleRoute, _ := routes.Lookup(ipp.Addr()); isTailscaleRoute {
-@@ -705,6 +732,9 @@
+ 			return d.getPeerDialer().DialContext(ctx, network, ipp.String())
+@@ -705,6 +740,9 @@
  		}
  		return d.NetstackDialTCP(ctx, ipp)
  	}
@@ -74,7 +83,7 @@
  
 --- /dev/null
 +++ tailscale_src/net/tsdial/exit_guard.go
-@@ -0,0 +1,325 @@
+@@ -0,0 +1,473 @@
 +package tsdial
 +
 +// TailSocks: the exit node kill switch.
@@ -103,10 +112,12 @@
 +	"net"
 +	"net/netip"
 +	"strings"
++	"sync"
 +	"sync/atomic"
 +	"time"
 +
 +	"tailscale.com/net/tsaddr"
++	"tailscale.com/types/nettype"
 +)
 +
 +// ErrExitGuard is the refusal of a dial the exit node kill switch stopped.
@@ -124,7 +135,7 @@
 +
 +// ExitGuard decides whether a destination may be dialed outside Tailscale.
 +// Its zero value knows nothing yet, and so refuses. All methods are safe for
-+// concurrent use and take no locks, so they can be called from any dial.
++// concurrent use; the checks take no locks, so they can be made from any dial.
 +type ExitGuard struct {
 +	// AllowCGNAT lets 100.64.0.0/10 addresses that no peer has be dialed
 +	// directly: another network uses that range. Set before use.
@@ -147,6 +158,11 @@
 +	// exit node. It must not block. Set before use.
 +	OnBlock func()
 +
++	// OnClose, if non-nil, is called with the number of direct connections
++	// that were closed because an exit node was selected. It must not block.
++	// Set before use.
++	OnClose func(n int)
++
 +	// OnState, if non-nil, is called when Enforcing may have changed after
 +	// the prefs became known. It must not block. Set before use.
 +	OnState func()
@@ -160,6 +176,9 @@
 +	routed      atomic.Pointer[func(netip.Addr) bool]
 +	exitRouteUp atomic.Pointer[func() bool]
 +	publicName  atomic.Pointer[func(string) bool]
++
++	mu     sync.Mutex
++	direct map[*directConn]struct{} // see Track
 +}
 +
 +// ExpectExitNode says that the app has an exit node selected which it will
@@ -201,6 +220,7 @@
 +	default:
 +		g.setState(exitNone)
 +	}
++	g.closeRefused()
 +}
 +
 +func (g *ExitGuard) setState(s int32) {
@@ -282,7 +302,7 @@
 +	if g == nil {
 +		return nil
 +	}
-+	if f := g.routed.Load(); f != nil && (*f)(ip.Unmap()) {
++	if g.isRouted(ip) {
 +		return nil
 +	}
 +	return g.checkDirect(ip)
@@ -295,6 +315,16 @@
 +	if g == nil {
 +		return nil
 +	}
++	err := g.refusal(ip)
++	if err == ErrExitGuard {
++		return g.block()
++	}
++	return err
++}
++
++// refusal is checkDirect without telling anyone: a connection that is closed
++// because an exit node was selected does not mean the exit node is missing.
++func (g *ExitGuard) refusal(ip netip.Addr) error {
 +	ip = ip.Unmap()
 +	if ip.IsLoopback() || ip.IsUnspecified() {
 +		return nil // this device
@@ -311,7 +341,134 @@
 +	if g.allowLAN.Load() && (ip.IsPrivate() || ip.IsLinkLocalUnicast()) {
 +		return nil
 +	}
-+	return g.block()
++	return ErrExitGuard
++}
++
++// A check at dial time is not enough: a connection stays on the path it was
++// opened on. One opened directly while no exit node was selected — kept for
++// reuse by the HTTP proxy, or carrying a CONNECT tunnel or a SOCKS5 session —
++// would go on showing the device's own address after one was. So direct
++// connections are kept track of, and those that may no longer be made are
++// closed as soon as the prefs say so.
++
++// directConn is a direct connection opened for the user.
++type directConn struct {
++	net.Conn
++	g  *ExitGuard
++	ip netip.Addr
++}
++
++// directPacketConn is a directConn over UDP. It stays a net.PacketConn: the Go
++// resolver tells datagrams from a stream by that.
++type directPacketConn struct {
++	*directConn
++	net.PacketConn
++}
++
++func (c directPacketConn) Close() error                      { return c.directConn.Close() }
++func (c directPacketConn) LocalAddr() net.Addr               { return c.directConn.LocalAddr() }
++func (c directPacketConn) SetDeadline(t time.Time) error     { return c.directConn.SetDeadline(t) }
++func (c directPacketConn) SetReadDeadline(t time.Time) error { return c.directConn.SetReadDeadline(t) }
++func (c directPacketConn) SetWriteDeadline(t time.Time) error {
++	return c.directConn.SetWriteDeadline(t)
++}
++
++func (c *directConn) Close() error {
++	c.g.mu.Lock()
++	delete(c.g.direct, c)
++	c.g.mu.Unlock()
++	return c.Conn.Close()
++}
++
++// CloseRead implements [nettype.HalfCloser], as sysConn does.
++func (c *directConn) CloseRead() error {
++	if hc, ok := c.Conn.(nettype.HalfCloser); ok {
++		return hc.CloseRead()
++	}
++	return nil
++}
++
++// CloseWrite implements [nettype.HalfCloser], as sysConn does.
++func (c *directConn) CloseWrite() error {
++	if hc, ok := c.Conn.(nettype.HalfCloser); ok {
++		return hc.CloseWrite()
++	}
++	return nil
++}
++
++// abort closes c at once. A plain close would let the kernel go on sending
++// what it has buffered, on the very path that is not allowed any more.
++func (c *directConn) abort() {
++	inner := c.Conn
++	if sc, ok := inner.(sysConn); ok {
++		// SystemDial's wrapper closes in the background, after its caller
++		// has gone on. Close what it wraps here; it still has to forget it.
++		defer sc.Close()
++		inner = sc.Conn
++	}
++	if tc, ok := inner.(*net.TCPConn); ok {
++		tc.SetLinger(0)
++	}
++	inner.Close()
++}
++
++// Track takes charge of c, a connection to ip opened outside Tailscale, and
++// returns the connection to use instead: it is closed when the guard no
++// longer allows it. If that is already so, because an exit node was selected
++// while c was being opened, c is closed and the refusal returned. With the
++// switch off, and for this device's own addresses, c is returned as it is.
++func (g *ExitGuard) Track(c net.Conn, ip netip.Addr) (net.Conn, error) {
++	if g == nil || ip.Unmap().IsLoopback() {
++		return c, nil
++	}
++	dc := &directConn{Conn: c, g: g, ip: ip}
++	g.mu.Lock()
++	if g.direct == nil {
++		g.direct = make(map[*directConn]struct{})
++	}
++	g.direct[dc] = struct{}{}
++	g.mu.Unlock()
++	// Only now, with dc registered: SetPrefs changes the state before it looks
++	// at the connections, so one of the two sees the other.
++	if err := g.checkDirect(ip); err != nil {
++		g.mu.Lock()
++		delete(g.direct, dc)
++		g.mu.Unlock()
++		dc.abort()
++		return nil, err
++	}
++	if pc, ok := c.(net.PacketConn); ok {
++		return directPacketConn{dc, pc}, nil
++	}
++	return dc, nil
++}
++
++// closeRefused closes the direct connections that may no longer be made.
++func (g *ExitGuard) closeRefused() {
++	var refused []*directConn
++	g.mu.Lock()
++	for dc := range g.direct {
++		if g.refusal(dc.ip) != nil {
++			refused = append(refused, dc)
++			delete(g.direct, dc)
++		}
++	}
++	g.mu.Unlock()
++	for _, dc := range refused {
++		dc.abort()
++	}
++	if len(refused) > 0 && g.OnClose != nil {
++		g.OnClose(len(refused))
++	}
++}
++
++// isRouted reports whether ip is reached through Tailscale.
++func (g *ExitGuard) isRouted(ip netip.Addr) bool {
++	if g == nil {
++		return false
++	}
++	f := g.routed.Load()
++	return f != nil && (*f)(ip.Unmap())
 +}
 +
 +// checkResolve reports whether a name may be looked up outside MagicDNS. The
@@ -821,6 +978,416 @@
 +		return
 +	}
 +	c.Write(append([]byte{byte(len(out) >> 8), byte(len(out))}, out...))
++}
+--- /dev/null
++++ tailscale_src/net/tsdial/exit_guard_track_test.go
+@@ -0,0 +1,275 @@
++package tsdial
++
++import (
++	"context"
++	"errors"
++	"io"
++	"net"
++	"net/netip"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++var publicIP = netip.MustParseAddr("203.0.113.5")
++
++// tcpPair is a real TCP connection: its near end, and the far end of it.
++func tcpPair(t *testing.T) (near, far net.Conn) {
++	t.Helper()
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer ln.Close()
++	got := make(chan net.Conn, 1)
++	go func() {
++		c, _ := ln.Accept()
++		got <- c
++	}()
++	near, err = net.Dial("tcp", ln.Addr().String())
++	if err != nil {
++		t.Fatal(err)
++	}
++	far = <-got
++	t.Cleanup(func() { near.Close(); far.Close() })
++	return near, far
++}
++
++func (g *ExitGuard) numTracked() int {
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	return len(g.direct)
++}
++
++// closed reports whether the far end sees the connection end soon, and how.
++func closed(far net.Conn) (bool, error) {
++	far.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
++	_, err := far.Read(make([]byte, 1))
++	var ne net.Error
++	if errors.As(err, &ne) && ne.Timeout() {
++		return false, nil
++	}
++	return err != nil, err
++}
++
++// The switch turned off, and this device itself: the very same connection.
++func TestTrackLeavesOthersAlone(t *testing.T) {
++	near, _ := tcpPair(t)
++	var off *ExitGuard
++	if c, err := off.Track(near, publicIP); c != near || err != nil {
++		t.Errorf("switch off: %v, %v; want the connection itself", c, err)
++	}
++	g := &ExitGuard{}
++	if c, err := g.Track(near, netip.MustParseAddr("127.0.0.1")); c != near || err != nil {
++		t.Errorf("loopback: %v, %v; want the connection itself", c, err)
++	}
++	if n := g.numTracked(); n != 0 {
++		t.Errorf("%d connections tracked", n)
++	}
++}
++
++// Selecting an exit node ends the direct connections that it forbids, with a
++// reset, and leaves the local network, if that is allowed, and the foreign
++// CGNAT range alone.
++func TestSelectingExitNodeClosesDirectConnections(t *testing.T) {
++	for _, tt := range []struct {
++		name         string
++		ip           string
++		lan, cgnat   bool
++		routeUp      bool
++		wantClosed   bool
++		closeOnLANOf bool // closed when LAN access is turned off afterwards
++	}{
++		{"public, no route", "203.0.113.5", true, false, false, true, false},
++		{"public, exit node up", "203.0.113.5", true, false, true, true, false},
++		{"public IPv6", "2001:db8::5", false, false, false, true, false},
++		{"LAN, not allowed", "192.168.1.5", false, false, false, true, false},
++		{"LAN, allowed", "192.168.1.5", true, false, false, false, true},
++		{"foreign CGNAT, allowed", "100.64.0.9", false, true, false, false, false},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			var closes, blocks int
++			g := &ExitGuard{AllowCGNAT: tt.cgnat, OnClose: func(n int) { closes += n }, OnBlock: func() { blocks++ }}
++			g.SetRoutes(func(netip.Addr) bool { return tt.routeUp }, up(tt.routeUp))
++			g.SetPrefs(false, tt.lan)
++			near, far := tcpPair(t)
++			c, err := g.Track(near, netip.MustParseAddr(tt.ip))
++			if err != nil {
++				t.Fatal(err)
++			}
++			g.SetPrefs(false, tt.lan) // nothing changes
++			if got, _ := closed(far); got {
++				t.Fatal("closed without an exit node")
++			}
++
++			g.SetPrefs(true, tt.lan)
++			got, how := closed(far)
++			if got != tt.wantClosed || (closes == 1) != tt.wantClosed {
++				t.Errorf("closed %v (%d reported), want %v", got, closes, tt.wantClosed)
++			}
++			if got && how == io.EOF {
++				t.Error("closed in order, not reset: buffered data could still be sent")
++			}
++			if got {
++				if _, err := c.Write([]byte("x")); !errors.Is(err, net.ErrClosed) {
++					t.Errorf("write after it was closed: %v, want net.ErrClosed", err)
++				}
++			}
++			if blocks != 0 {
++				t.Error("closing was reported as a missing exit node")
++			}
++			if tt.closeOnLANOf {
++				g.SetPrefs(true, false)
++				if got, _ := closed(far); !got {
++					t.Error("the LAN connection outlived LAN access")
++				}
++			}
++			c.Close() // also after it was closed
++			if n := g.numTracked(); n != 0 {
++				t.Errorf("%d connections still tracked", n)
++			}
++		})
++	}
++}
++
++// Data written just before the exit node is selected does not leave after.
++func TestSelectingExitNodeDropsBufferedData(t *testing.T) {
++	g := &ExitGuard{}
++	g.SetPrefs(false, false)
++	near, far := tcpPair(t)
++	c, err := g.Track(near, publicIP)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Far does not read, so this fills both sockets' buffers and then blocks.
++	var wrote atomic.Int64
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		for buf := make([]byte, 64<<10); ; {
++			n, err := c.Write(buf)
++			wrote.Add(int64(n))
++			if err != nil {
++				return
++			}
++		}
++	}()
++	for last := int64(-1); last != wrote.Load(); time.Sleep(100 * time.Millisecond) {
++		last = wrote.Load()
++	}
++	g.SetPrefs(true, false)
++	select {
++	case <-done:
++	case <-time.After(5 * time.Second):
++		t.Fatal("a blocked write was not released")
++	}
++	far.SetReadDeadline(time.Now().Add(5 * time.Second))
++	if _, err := io.Copy(io.Discard, far); err == nil {
++		t.Error("the far end saw an orderly end, so all buffered data was sent")
++	}
++}
++
++// An exit node selected while the dial is under way: the connection is never
++// handed out. Run many times, since either side may see the other first.
++func TestExitNodeSelectedDuringDial(t *testing.T) {
++	for range 300 {
++		g := &ExitGuard{}
++		g.SetRoutes(routedOnly(), up(false))
++		g.SetPrefs(false, false)
++		a, b := net.Pipe()
++		var c net.Conn
++		var err error
++		var wg sync.WaitGroup
++		wg.Go(func() { c, err = g.Track(a, publicIP) })
++		wg.Go(func() { g.SetPrefs(true, false) })
++		wg.Wait()
++		b.SetReadDeadline(time.Now().Add(time.Second))
++		if _, rerr := b.Read(make([]byte, 1)); rerr != io.EOF {
++			t.Fatalf("still open: Track = %v, %v; read %v", c, err, rerr)
++		}
++		if n := g.numTracked(); n != 0 {
++			t.Fatalf("%d connections still tracked", n)
++		}
++	}
++}
++
++// Through UserDial: what is dialed directly is closed and, over UDP, is still
++// a net.PacketConn; what netstack carries is neither wrapped nor closed.
++func TestUserDialTracksDirectConnections(t *testing.T) {
++	ctx := context.Background()
++	for _, network := range []string{"tcp", "udp"} {
++		var plain net.Conn
++		g := &ExitGuard{}
++		g.SetRoutes(routedOnly(), up(false))
++		g.SetPrefs(false, false)
++		d := &Dialer{UseNetstackForIP: routedOnly("192.0.2.1"), ExitGuard: g}
++		a, _ := net.Pipe()
++		d.NetstackDialTCP = func(context.Context, netip.AddrPort) (net.Conn, error) { return a, nil }
++		d.NetstackDialUDP = d.NetstackDialTCP
++		if c, err := d.UserDial(ctx, network, "192.0.2.1:80"); c != a || err != nil {
++			t.Errorf("%s through netstack: %v, %v; want the connection itself", network, c, err)
++		}
++		if n := g.numTracked(); n != 0 {
++			t.Errorf("%s through netstack: tracked", network)
++		}
++
++		// A direct dial, to a listener through the test's system dialer.
++		if network == "tcp" {
++			plain, _ = tcpPair(t)
++		} else {
++			pc, err := net.ListenPacket("udp", "127.0.0.1:0")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer pc.Close()
++			if plain, err = net.Dial("udp", pc.LocalAddr().String()); err != nil {
++				t.Fatal(err)
++			}
++		}
++		d.SetSystemDialerForTest(func(context.Context, string, string) (net.Conn, error) { return plain, nil })
++		d.SetRoutes(nil, []netip.Prefix{netip.MustParsePrefix("203.0.113.0/24")}) // take SystemDial
++		c, err := d.UserDial(ctx, network, "203.0.113.5:80")
++		if err != nil {
++			t.Fatalf("%s: %v", network, err)
++		}
++		if g.numTracked() != 1 {
++			t.Errorf("%s: a direct connection is not tracked", network)
++		}
++		g.SetPrefs(true, false)
++		if _, err := c.Write([]byte("x")); !errors.Is(err, net.ErrClosed) {
++			t.Errorf("%s: write after an exit node was selected: %v", network, err)
++		}
++		if _, err := d.UserDial(ctx, network, "203.0.113.5:80"); !errors.Is(err, ErrExitGuard) {
++			t.Errorf("%s: a new dial: %v", network, err)
++		}
++	}
++
++	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer pc.Close()
++	uc, err := net.Dial("udp", pc.LocalAddr().String())
++	if err != nil {
++		t.Fatal(err)
++	}
++	g := &ExitGuard{}
++	g.SetPrefs(false, false)
++	c, err := g.Track(uc, publicIP)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, ok := c.(net.PacketConn); !ok {
++		t.Error("a tracked UDP connection is no net.PacketConn: the Go resolver would take it for a stream")
++	}
++	near, _ := tcpPair(t)
++	if c, _ := g.Track(near, publicIP); c != nil {
++		if _, ok := c.(net.PacketConn); ok {
++			t.Error("a tracked TCP connection claims to be a net.PacketConn")
++		}
++		if _, ok := c.(interface{ CloseWrite() error }); !ok {
++			t.Error("a tracked TCP connection cannot be half-closed")
++		}
++	}
++}
+--- /dev/null
++++ tailscale_src/net/socks5/socks5_exit_guard_test.go
+@@ -0,0 +1,129 @@
++package socks5
++
++import (
++	"context"
++	"encoding/binary"
++	"errors"
++	"io"
++	"net"
++	"sync"
++	"testing"
++	"time"
++)
++
++// A UDP target closed from outside — by the exit node kill switch — costs the
++// association nothing: it is dialed again when that is allowed, and while it is
++// refused the other targets go on.
++func TestUDPTargetClosedFromOutside(t *testing.T) {
++	echo := func() string {
++		pc, err := net.ListenPacket("udp", "127.0.0.1:0")
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() { pc.Close() })
++		go func() {
++			buf := make([]byte, 2048)
++			for {
++				n, from, err := pc.ReadFrom(buf)
++				if err != nil {
++					return
++				}
++				pc.WriteTo(buf[:n], from)
++			}
++		}()
++		return pc.LocalAddr().String()
++	}
++	one, two := echo(), echo()
++
++	var mu sync.Mutex
++	conns := map[string][]net.Conn{}
++	refused := map[string]bool{}
++	srv := &Server{
++		Logf: t.Logf,
++		Dialer: func(ctx context.Context, network, addr string) (net.Conn, error) {
++			mu.Lock()
++			defer mu.Unlock()
++			if refused[addr] {
++				return nil, errors.New("refused")
++			}
++			c, err := net.Dial(network, addr)
++			if err == nil {
++				conns[addr] = append(conns[addr], c)
++			}
++			return c, err
++		},
++	}
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer ln.Close()
++	go srv.Serve(ln)
++
++	ctl, err := net.Dial("tcp", ln.Addr().String())
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer ctl.Close()
++	buf := make([]byte, 2048)
++	ctl.Write([]byte{5, 1, 0})
++	if _, err := io.ReadFull(ctl, buf[:2]); err != nil {
++		t.Fatal(err)
++	}
++	ctl.Write([]byte{5, 3, 0, 1, 0, 0, 0, 0, 0, 0})
++	if _, err := io.ReadFull(ctl, buf[:10]); err != nil || buf[1] != 0 || buf[3] != 1 {
++		t.Fatalf("UDP ASSOCIATE: %v, % x", err, buf[:10])
++	}
++	relay := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: int(binary.BigEndian.Uint16(buf[8:10]))}
++	uc, err := net.DialUDP("udp", nil, relay)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer uc.Close()
++
++	ask := func(target, text string) bool {
++		t.Helper()
++		ua, _ := net.ResolveUDPAddr("udp", target)
++		pkt := append([]byte{0, 0, 0, 1}, ua.IP.To4()...)
++		pkt = binary.BigEndian.AppendUint16(pkt, uint16(ua.Port))
++		uc.Write(append(pkt, text...))
++		b := make([]byte, 2048)
++		uc.SetReadDeadline(time.Now().Add(2 * time.Second))
++		n, err := uc.Read(b)
++		return err == nil && n > 10 && string(b[10:n]) == text
++	}
++	closeLast := func(addr string) {
++		mu.Lock()
++		defer mu.Unlock()
++		l := conns[addr]
++		l[len(l)-1].Close()
++	}
++
++	if !ask(one, "a1") || !ask(two, "b1") {
++		t.Fatal("no answer to begin with")
++	}
++	closeLast(one)
++	if !ask(one, "a2") {
++		t.Error("the closed target was not dialed again")
++	}
++	if !ask(two, "b2") {
++		t.Error("the other target stopped")
++	}
++
++	mu.Lock()
++	refused[one] = true
++	mu.Unlock()
++	closeLast(one)
++	if ask(one, "a3") {
++		t.Error("answered by a target that may not be dialed")
++	}
++	if !ask(two, "b3") {
++		t.Error("a refused target ended the association")
++	}
++	mu.Lock()
++	refused[one] = false
++	mu.Unlock()
++	if !ask(one, "a4") {
++		t.Error("the target did not come back once it was allowed")
++	}
 +}
 --- /dev/null
 +++ tailscale_src/net/dns/resolver/exit_guard_test.go
@@ -1408,7 +1975,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/exit_guard.go
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,166 @@
 +package main
 +
 +// TailSocks: the exit node kill switch, see net/tsdial/exit_guard.go. The
@@ -1476,6 +2043,9 @@
 +		Resolvers:  exitGuardResolvers(os.Getenv("TS_DNS_FALLBACK")),
 +	}
 +	g.OnDirectDNS = directDNSWarning(logf, sys)
++	g.OnClose = func(n int) {
++		logf("exit node kill switch: an exit node was selected, closed %d direct connection(s)", n)
++	}
 +	if os.Getenv("TS_EXIT_GUARD_EXPECT") == "1" {
 +		g.ExpectExitNode()
 +	}

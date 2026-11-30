@@ -103,3 +103,30 @@
  	defer cancel()
  	srv, err := c.srv.dial(
  		ctx,
+@@ -498,6 +551,26 @@
+ 	}
+ 
+ 	nn, err := targetConn.Write(data)
++	if errors.Is(err, net.ErrClosed) {
++		// TailSocks: the connection to this one target was closed from
++		// outside (the exit node kill switch). ErrClosed means to our caller
++		// that the client's own socket is gone, which would end the whole
++		// association without a word. Forget the target and dial it again:
++		// the dialer decides what is allowed now, and a refusal costs only
++		// this target.
++		targetConn.Close()
++		delete(c.udpTargetConns, req.addr)
++		targetConn, err = c.getOrDialTargetConn(ctx, clientConn, req.addr)
++		if err != nil {
++			return fmt.Errorf("dial target %s again fail: %w", req.addr, err)
++		}
++		if nn, err = targetConn.Write(data); errors.Is(err, net.ErrClosed) {
++			// Closed again at once; the next datagram tries anew.
++			targetConn.Close()
++			delete(c.udpTargetConns, req.addr)
++			return fmt.Errorf("target %s was closed again", req.addr)
++		}
++	}
+ 	if err != nil {
+ 		return fmt.Errorf("write to target %s fail: %w", req.addr, err)
+ 	}

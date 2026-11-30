@@ -104,7 +104,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/local_egress_test.go
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,270 @@
 +package netstack
 +
 +import (
@@ -282,6 +282,65 @@
 +	}
 +	if g.SetPrefs(false, false); !impl.isLocalEgress(p) {
 +		t.Error("without an exit node transparent mode is off")
++	}
++}
++
++// A connection transparent mode has dialled for the host is closed when an
++// exit node is selected; without the kill switch it is left alone.
++func TestLocalEgressConnectionClosedByExitGuard(t *testing.T) {
++	for _, on := range []bool{false, true} {
++		self4 := netip.MustParseAddr("100.64.1.2")
++		ln, err := net.Listen("tcp", "127.0.0.1:0")
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer ln.Close()
++		accepted := make(chan net.Conn, 1)
++		go func() {
++			c, _ := ln.Accept()
++			accepted <- c
++		}()
++		impl := makeNetstack(t, func(impl *Impl) {
++			impl.ProcessSubnets = false
++			impl.ProcessLocalIPs = false
++			impl.atomicIsLocalIPFunc.Store(func(a netip.Addr) bool { return a == self4 })
++		})
++		var g *tsdial.ExitGuard
++		if on {
++			g = &tsdial.ExitGuard{}
++			g.SetPrefs(false, false)
++		}
++		impl.dialer.ExitGuard = g
++		dialed := make(chan struct{})
++		impl.forwardDialFunc = func(context.Context, string, string) (net.Conn, error) {
++			c, err := net.Dial("tcp", ln.Addr().String())
++			close(dialed)
++			return c, err
++		}
++		impl.SetLocalEgress(true)
++		var p packet.Parsed
++		p.Decode(tcp4syn(t, self4, netip.MustParseAddr("203.0.113.7"), 40001, 443))
++		impl.handleLocalPackets(&p, impl.tundev, nil)
++		select {
++		case <-dialed:
++		case <-time.After(10 * time.Second):
++			t.Fatal("netstack never dialled the destination")
++		}
++		far := <-accepted
++		defer far.Close()
++		open := func() bool {
++			far.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
++			_, err := far.Read(make([]byte, 1))
++			ne, ok := err.(net.Error)
++			return ok && ne.Timeout()
++		}
++		if !open() {
++			t.Fatalf("kill switch %v: closed before an exit node was selected", on)
++		}
++		g.SetPrefs(true, false)
++		if got := open(); got == on {
++			t.Errorf("kill switch %v, exit node selected: still open %v", on, got)
++		}
 +	}
 +}
 +
