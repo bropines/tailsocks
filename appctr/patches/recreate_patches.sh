@@ -398,6 +398,16 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/net/tsdial/exit_path_test.go
 } > patches/32-http-proxy-exit-path.patch
 
+# 33-localhost.patch (creates net/tsdial/localhost.go and its test)
+# localhost is this device, always, and nobody is asked for it. UserDial looked
+# it up among the tailnet's devices first, so one of that name got what was
+# meant for this device; with the kill switch it could then go to DNS. The call
+# travels in 31 (tsdial.go).
+{
+    d /dev/null tailscale_src/net/tsdial/localhost.go
+    d /dev/null tailscale_src/net/tsdial/localhost_test.go
+} > patches/33-localhost.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

@@ -6,7 +6,8 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ### Fixed
 
-- Exit node kill switch: the proxies open `localhost` without a DNS lookup, so it works even if the system doesn't list that name.
+- The proxies always open `localhost` on this device, without DNS, even if a tailnet device has that name.
+- Proxies that only this device can reach on `::1` or a `127.x.x.x` address other than `127.0.0.1` no longer refuse `localhost`.
 
 ## [6.6.3] - 2026-11-30
 
