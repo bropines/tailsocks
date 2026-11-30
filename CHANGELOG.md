@@ -4,6 +4,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
+### Fixed
+
+- Headscale over `http://` connects when set by name or a `100.64.x.x` address, and reconnects: HTTP is always tried first.
+
 ### Security
 
 - The SOCKS5 proxy takes an app's UDP only from its IP address and port, so others can't intercept a session in use.

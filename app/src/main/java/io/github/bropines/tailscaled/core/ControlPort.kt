@@ -16,10 +16,10 @@ import android.content.Context
  * never crossed the network in the clear.
  *
  * On (the default) the daemon gets upstream's `TS_FORCE_NOISE_443` and goes
- * straight to TLS; it still dials port 80 for a control server that has no
- * HTTPS port, so a plain-http Headscale keeps working. Off is upstream's own
- * order, for the opposite network where TLS to the control server is what
- * breaks. The daemon reads the variable at start, so a change restarts it;
+ * straight to TLS. A control server given as `http://` is dialed over HTTP
+ * first either way (patch 35), so a plain-http Headscale works by name and by
+ * its tailnet address too. Off is upstream's own order, for the opposite
+ * network where TLS to the control server is what breaks. The daemon reads the variable at start, so a change restarts it;
  * Root Mode carries it in the env file.
  */
 object ControlPort {

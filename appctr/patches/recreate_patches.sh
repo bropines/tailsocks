@@ -426,6 +426,20 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/wgengine/netstack/proxy_udp_test.go
 } > patches/34-socks5-udp-sender.patch
 
+# 35-control-plain-http.patch (control/controlhttp, control/ts2021)
+# A control server given as http:// is dialed over HTTP first, and port 443 is
+# only the fallback. TS_FORCE_NOISE_443, which the app sets by default, left
+# only port 443 for those given by name or by a 100.64.0.0/10 address, as
+# upstream assumes HTTPS there. So did any dial of the last two minutes, and
+# each retry started them anew. Servers given as https:// are dialed as before.
+{
+    d orig/control/controlhttp/constants.go tailscale_src/control/controlhttp/constants.go
+    d orig/control/controlhttp/client.go tailscale_src/control/controlhttp/client.go
+    d orig/control/ts2021/client.go tailscale_src/control/ts2021/client.go
+    d /dev/null tailscale_src/control/controlhttp/plain_http_test.go
+    d /dev/null tailscale_src/control/ts2021/plain_http_test.go
+} > patches/35-control-plain-http.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and
