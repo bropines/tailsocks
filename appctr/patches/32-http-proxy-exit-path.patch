@@ -1,0 +1,170 @@
+--- /dev/null
++++ tailscale_src/net/tsdial/exit_path.go
+@@ -0,0 +1,72 @@
++package tsdial
++
++// TailSocks: the HTTP proxy keeps connections for reuse, and one made through
++// an exit node goes nowhere once that node carries the traffic no more: nothing
++// closes it, and the next request waits on it until the client gives up. So
++// the kept connections are dropped when the exit node changes.
++
++import (
++	"context"
++	"net"
++	"net/http"
++	"sync"
++	"time"
++
++	"tailscale.com/types/key"
++)
++
++// ExitPath is the peers carrying the IPv4 and IPv6 default routes, zero where
++// there is none.
++type ExitPath [2]key.NodePublic
++
++// SetExitPathFunc sets how the current [ExitPath] is looked up. It must be
++// what dials consult — the routes, not the prefs, which change first: in
++// between, a connection could still be made the old way and kept as a new one.
++func (d *Dialer) SetExitPathFunc(f func() ExitPath) { d.exitPath.Store(&f) }
++
++// ProxyTransport returns a transport that dials with dial and reuses
++// connections only while the exit node stays the same. Requests that are
++// under way when it changes are left alone.
++func (d *Dialer) ProxyTransport(dial func(ctx context.Context, network, addr string) (net.Conn, error)) http.RoundTripper {
++	return &exitPathTransport{d: d, dial: dial}
++}
++
++type exitPathTransport struct {
++	d    *Dialer
++	dial func(ctx context.Context, network, addr string) (net.Conn, error)
++
++	mu   sync.Mutex
++	path ExitPath        // of cur
++	cur  *http.Transport // or nil before the first request
++}
++
++func (t *exitPathTransport) RoundTrip(r *http.Request) (*http.Response, error) {
++	return t.transport().RoundTrip(r)
++}
++
++// transport returns the transport for the current exit node. A changed one
++// gets a new transport rather than the old one emptied: a request still under
++// way would put its connection back there for the next to take.
++func (t *exitPathTransport) transport() *http.Transport {
++	var path ExitPath
++	if f := t.d.exitPath.Load(); f != nil {
++		path = (*f)()
++	}
++	t.mu.Lock()
++	defer t.mu.Unlock()
++	if t.cur != nil && path == t.path {
++		return t.cur
++	}
++	if t.cur != nil {
++		t.cur.CloseIdleConnections()
++	}
++	t.path = path
++	t.cur = &http.Transport{
++		DialContext: t.dial,
++		// For a request that had the old transport in hand and got to use
++		// it only after it was emptied: what it leaves there is not kept
++		// for good.
++		IdleConnTimeout: 90 * time.Second,
++	}
++	return t.cur
++}
+--- /dev/null
++++ tailscale_src/net/tsdial/exit_path_test.go
+@@ -0,0 +1,92 @@
++package tsdial
++
++import (
++	"context"
++	"io"
++	"net"
++	"net/http"
++	"net/http/httptest"
++	"sync"
++	"sync/atomic"
++	"testing"
++
++	"tailscale.com/types/key"
++)
++
++func TestProxyTransportFollowsExitNode(t *testing.T) {
++	started, release := make(chan struct{}), make(chan struct{})
++	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		if r.URL.Path == "/slow" {
++			close(started)
++			<-release
++		}
++		io.WriteString(w, "ok")
++	}))
++	defer srv.Close()
++
++	var dials atomic.Int32
++	dial := func(ctx context.Context, network, addr string) (net.Conn, error) {
++		dials.Add(1)
++		return new(net.Dialer).DialContext(ctx, network, addr)
++	}
++	d := new(Dialer)
++	rt := d.ProxyTransport(dial)
++	get := func(path string) {
++		t.Helper()
++		req, _ := http.NewRequest("GET", srv.URL+path, nil)
++		res, err := rt.RoundTrip(req)
++		if err != nil {
++			t.Error(err)
++			return
++		}
++		b, err := io.ReadAll(res.Body)
++		res.Body.Close()
++		if string(b) != "ok" || err != nil {
++			t.Errorf("%s: got %q, %v", path, b, err)
++		}
++	}
++	want := func(when string, n int32) {
++		t.Helper()
++		if got := dials.Load(); got != n {
++			t.Fatalf("%s: %d connections made so far, want %d", when, got, n)
++		}
++	}
++
++	get("/")
++	get("/")
++	want("before the backend is there", 1)
++
++	var mu sync.Mutex
++	var path ExitPath
++	set := func(p ExitPath) { mu.Lock(); path = p; mu.Unlock() }
++	d.SetExitPathFunc(func() ExitPath { mu.Lock(); defer mu.Unlock(); return path })
++	get("/")
++	want("no exit node", 1)
++
++	a, b := key.NewNode().Public(), key.NewNode().Public()
++	set(ExitPath{a, a})
++	get("/")
++	get("/")
++	want("exit node selected, then kept", 2)
++	set(ExitPath{b, b})
++	get("/")
++	want("another exit node", 3)
++	set(ExitPath{b})
++	get("/")
++	want("its IPv6 gone", 4)
++
++	// A request under way when the exit node is cleared finishes, and the
++	// connection it used is not taken by the next one.
++	done := make(chan struct{})
++	go func() { defer close(done); get("/slow") }()
++	<-started
++	want("request under way, on the kept connection", 4)
++	set(ExitPath{})
++	get("/")
++	want("exit node cleared", 5)
++	close(release)
++	<-done
++	get("/")
++	get("/")
++	want("after the request under way finished", 5)
++}

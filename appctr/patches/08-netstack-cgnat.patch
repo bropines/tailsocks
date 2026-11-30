@@ -39,7 +39,7 @@
  	dialer.SetBus(sys.Bus.Get())
  	sys.Set(dialer)
  
-@@ -768,12 +779,16 @@
+@@ -768,12 +779,17 @@
  	if err != nil {
  		return nil, fmt.Errorf("ipnlocal.NewLocalBackend: %w", err)
  	}
@@ -54,10 +54,11 @@
  		}
  	}
 +	attachExitGuard(dialer.ExitGuard, lb)
++	dialer.SetExitPathFunc(lb.ExitPath) // TailSocks: for the HTTP proxy
  	lb.SetVarRoot(opts.VarRoot)
  	if logPol != nil {
  		lb.SetLogFlusher(logPol.Logtail.StartFlush)
-@@ -877,8 +892,11 @@
+@@ -877,8 +893,11 @@
  	sys.HealthTracker.Get().SetMetricsRegistry(sys.UserMetricsRegistry())
  
  	onlyNetstack = name == "userspace-networking"
@@ -70,7 +71,7 @@
  
  	if buildfeatures.HasBird && args.birdSocketPath != "" {
  		conf.BIRDSocket = args.birdSocketPath
-@@ -897,7 +915,11 @@
+@@ -897,7 +916,11 @@
  			}
  		}
  	} else {
@@ -83,7 +84,7 @@
  		if err != nil {
  			tstun.Diagnose(logf, name, err)
  			return false, fmt.Errorf("tstun.New(%q): %w", name, err)
-@@ -922,10 +944,16 @@
+@@ -922,10 +945,16 @@
  			netmon.SetTailscaleInterfaceProps(devName, 0)
  		}
  

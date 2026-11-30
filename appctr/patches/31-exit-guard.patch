@@ -1,6 +1,6 @@
 --- orig/net/tsdial/tsdial.go
 +++ tailscale_src/net/tsdial/tsdial.go
-@@ -78,6 +78,10 @@
+@@ -78,6 +78,12 @@
  	// If nil, it's not used.
  	NetstackDialUDP func(context.Context, netip.AddrPort) (net.Conn, error)
  
@@ -8,21 +8,20 @@
 +	// It must be set before the Dialer is used. See exit_guard.go.
 +	ExitGuard *ExitGuard
 +
++	exitPath atomic.Pointer[func() ExitPath] // TailSocks: or nil; see exit_path.go
++
  	peerClientOnce sync.Once
  	peerClient     *http.Client
  
-@@ -442,10 +446,22 @@
- 	host, port, err := splitHostPort(addr)
- 	if err != nil {
- 		// addr is malformed.
-+		return nil, err
-+	}
-+
-+	// TailSocks: no name leaves the device when its connection could not.
-+	if err := d.ExitGuard.checkResolve(host); err != nil {
+@@ -445,7 +451,19 @@
  		return nil, err
  	}
  
++	// TailSocks: no name leaves the device when its connection could not.
++	if err := d.ExitGuard.checkResolve(host); err != nil {
++		return nil, err
++	}
++
  	var r net.Resolver
 +	triedPublic := false
 +	if dial := d.guardedResolver(); dial != nil && exitDNSDoH == "" {
@@ -34,7 +33,7 @@
  	if buildfeatures.HasUseExitNode && buildfeatures.HasPeerAPIClient && exitDNSDoH != "" {
  		r.PreferGo = true
  		r.Dial = func(ctx context.Context, network, address string) (net.Conn, error) {
-@@ -458,7 +474,7 @@
+@@ -458,7 +476,7 @@
  		}
  	}
  
@@ -43,7 +42,7 @@
  	if err != nil {
  		return nil, err
  	}
-@@ -614,8 +630,27 @@
+@@ -614,8 +632,27 @@
  			return d.NetstackDialUDP(ctx, ipp)
  		}
  		return d.NetstackDialTCP(ctx, ipp)
@@ -71,7 +70,7 @@
  	if routes := d.routes.Load(); routes != nil {
  		if isTailscaleRoute, _ := routes.Lookup(ipp.Addr()); isTailscaleRoute {
  			return d.getPeerDialer().DialContext(ctx, network, ipp.String())
-@@ -705,6 +740,9 @@
+@@ -705,6 +742,9 @@
  		}
  		return d.NetstackDialTCP(ctx, ipp)
  	}
@@ -1697,7 +1696,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/ipn/ipnlocal/tailsocks_exit_guard.go
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,102 @@
 +package ipnlocal
 +
 +// TailSocks: what the exit node kill switch (net/tsdial/exit_guard.go) needs
@@ -1710,6 +1709,7 @@
 +
 +	"tailscale.com/ipn"
 +	"tailscale.com/net/tsaddr"
++	"tailscale.com/net/tsdial"
 +)
 +
 +// prefsSelectExitNode reports whether p selects an exit node, whether or not
@@ -1743,6 +1743,18 @@
 +	}
 +	_, ok := b.PeerForIP(ip)
 +	return ok
++}
++
++// ExitPath returns the peers that carry the default routes, which dials of
++// internet addresses follow.
++func (b *LocalBackend) ExitPath() (path tsdial.ExitPath) {
++	out := b.currentNode().routeMgr.Outbound()
++	for i, pfx := range tsaddr.ExitRoutes() {
++		if pr, ok := out.Get(pfx); ok && pr != nil {
++			path[i] = pr.Key
++		}
++	}
++	return path
 +}
 +
 +// privateTLDs end names that mean something only on a local network.

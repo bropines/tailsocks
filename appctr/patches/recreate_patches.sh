@@ -380,6 +380,17 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/net/exitblock/exitblock_test.go
 } > patches/31-exit-guard.patch
 
+# 32-http-proxy-exit-path.patch (creates net/tsdial/exit_path.go and its test)
+# The HTTP proxy's kept connections are dropped when the exit node changes: one
+# made through a node that no longer carries the traffic goes nowhere, and the
+# next request waited on it; a direct one went on past a newly selected node.
+# Not part of the kill switch. The Dialer's field and LocalBackend.ExitPath
+# travel in 31, the proxy's transport in 02 and the call that joins them in 08.
+{
+    d /dev/null tailscale_src/net/tsdial/exit_path.go
+    d /dev/null tailscale_src/net/tsdial/exit_path_test.go
+} > patches/32-http-proxy-exit-path.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and
