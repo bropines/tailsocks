@@ -459,6 +459,21 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/net/socks5/admit_test.go
 } > patches/36-proxy-peers.patch
 
+# 37-fresh-and-idle.patch (creates cmd/tailscaled/fresh.go, wgengine/netstack/udp_idle.go)
+# How old the tailnet-reach policy and remote management's switch are is not
+# counted by the wall clock: once that was set back, closing a port or turning
+# remote management off did nothing until it got there again. A UDP flow is
+# taken down once: a packet that was just being copied could extend its timer
+# after that, and the second time removed the proxy map's record of a new flow
+# on the same port. The rest is in 09 (netstack.go: forwardUDP), 22
+# (android_remote.go: keeps, look) and 23 (android_loopback.go: current).
+{
+    d /dev/null tailscale_src/cmd/tailscaled/fresh.go
+    d /dev/null tailscale_src/cmd/tailscaled/fresh_test.go
+    d /dev/null tailscale_src/wgengine/netstack/udp_idle.go
+    d /dev/null tailscale_src/wgengine/netstack/udp_idle_test.go
+} > patches/37-fresh-and-idle.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

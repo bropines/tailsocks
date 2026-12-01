@@ -125,13 +125,10 @@
  		// Self-addressed packet: deliver back into gVisor directly
  		// via the link endpoint's dispatcher, but only if the packet is not
  		// earmarked for the host. Neither the inbound path (fakeTUN Write is a
-@@ -1058,9 +1118,79 @@
- 		return outboundLoopback
- 	default:
- 		return outboundToWireGuard
-+	}
-+}
-+
+@@ -1061,6 +1121,76 @@
+ 	}
+ }
+ 
 +// isOwnServiceFlow reports whether pkt belongs to a connection netstack opened
 +// itself to an address it serves, with a real TUN beneath it.
 +//
@@ -186,10 +183,10 @@
 +		LocalPort:     dstPort,
 +		RemoteAddress: tcpip.AddrFromSlice(src.AsSlice()),
 +		RemotePort:    srcPort,
- 	}
++	}
 +	return ns.ipstack.FindTransportEndpoint(netProto, transProto, id, nicID) != nil
- }
- 
++}
++
 +// packetAddrs returns a packet's source and destination addresses, or zero
 +// values for a packet that is neither IPv4 nor IPv6.
 +func packetAddrs(pkt *stack.PacketBuffer) (src, dst netip.Addr) {
@@ -218,29 +215,29 @@
  	// Determine if the packet is from a service IP (100.100.100.100 or the
  	// IPv6 variant), in which case it needs to go back into the machine's
  	// network (inbound) instead of out.
-@@ -1257,6 +1393,12 @@
+@@ -1255,6 +1391,12 @@
+ // node directly (but not a subnet-routed IP).
+ func (ns *Impl) isLocalIP(ip netip.Addr) bool {
  	return ns.atomicIsLocalIPFunc.Load()(ip)
- }
- 
++}
++
 +// isLocalToNetstack reports whether ip is handled locally by this netstack instance
 +// (either as a node local IP, service IP, or VIP service IP).
 +func (ns *Impl) isLocalToNetstack(ip netip.Addr) bool {
 +	return ns.isLocalIP(ip) || ip == serviceIP || ip == serviceIPv6 || ns.isVIPServiceIP(ip)
-+}
-+
+ }
+ 
  // isVIPServiceIP reports whether ip is an IP address that's
- // assigned to a VIP service.
- func (ns *Impl) isVIPServiceIP(ip netip.Addr) bool {
-@@ -1353,6 +1495,9 @@
+@@ -1355,6 +1497,9 @@
+ 	if ns.ProcessSubnets && !isLocal {
  		return true
  	}
- 	if ns.ProcessSubnets && !isLocal {
++	if isLocal && p.IPProto == ipproto.TCP && ns.ProcessLocalTCPPort != nil && ns.ProcessLocalTCPPort(p.Dst.Port()) {
 +		return true
 +	}
-+	if isLocal && p.IPProto == ipproto.TCP && ns.ProcessLocalTCPPort != nil && ns.ProcessLocalTCPPort(p.Dst.Port()) {
- 		return true
- 	}
  	if isLocal && ns.CheckLocalTransportEndpoints {
+ 		// Handle packets to registered listeners and replies to outbound
+ 		// connections by checking if gVisor has a registered endpoint.
 @@ -1849,6 +1994,15 @@
  		ns.logf("netstack: could not connect to local backend server at %s: %v", dialAddr.String(), err)
  		return
@@ -257,6 +254,25 @@
  	defer backend.Close()
  
  	backendLocalAddr := backend.LocalAddr().(*net.TCPAddr)
+@@ -2193,7 +2347,7 @@
+ 		// wait a few seconds (or zero, really)
+ 		idleTimeout = 30 * time.Second
+ 	}
+-	timer := time.AfterFunc(idleTimeout, func() {
++	extend := afterIdle(idleTimeout, func() { // TailSocks: once
+ 		if isLocal {
+ 			ns.pm.UnregisterIPPortIdentity("udp", backendLocalIPPort)
+ 		}
+@@ -2202,9 +2356,6 @@
+ 		client.Close()
+ 		backendConn.Close()
+ 	})
+-	extend := func() {
+-		timer.Reset(idleTimeout)
+-	}
+ 	startPacketCopy(ctx, cancel, client, net.UDPAddrFromAddrPort(clientAddr), backendConn, ns.logf, extend)
+ 	startPacketCopy(ctx, cancel, backendConn, backendRemoteAddr, client, ns.logf, extend)
+ 	if isLocal {
 --- /dev/null
 +++ tailscale_src/wgengine/netstack/own_flow_test.go
 @@ -0,0 +1,174 @@

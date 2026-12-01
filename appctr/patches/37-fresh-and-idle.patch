@@ -1,0 +1,237 @@
+--- /dev/null
++++ tailscale_src/cmd/tailscaled/fresh.go
+@@ -0,0 +1,29 @@
++package main
++
++import (
++	"sync/atomic"
++	"time"
++)
++
++// TailSocks: how old what the datapath remembers of a file of the app is (the
++// tailnet-reach policy, remote management's switch).
++//
++// It is not counted by the wall clock. Once that was set back, what had been
++// read before passed for new until the clock got there again, for as long as
++// it had been set back, and closing a proxy to the tailnet did nothing. The
++// monotonic clock may stop while the device sleeps, so after that the last
++// read still counts for at most what was left of its time.
++
++var freshBase = time.Now()
++
++// freshNow is the time on the monotonic clock since the process started, and
++// never 0, which stands for "not yet".
++func freshNow() int64 { return int64(time.Since(freshBase)) + 1 }
++
++// fresh reports whether what was read at readAt, a freshNow from before the
++// read, is younger than ttl. A time that is still to come is not.
++func fresh(readAt *atomic.Int64, ttl time.Duration) bool {
++	at := readAt.Load()
++	age := freshNow() - at
++	return at != 0 && age >= 0 && age < int64(ttl)
++}
+--- /dev/null
++++ tailscale_src/cmd/tailscaled/fresh_test.go
+@@ -0,0 +1,122 @@
++//go:build !ts_omit_netstack
++
++package main
++
++import (
++	"os"
++	"path/filepath"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"tailscale.com/types/ipproto"
++)
++
++func TestFresh(t *testing.T) {
++	var at atomic.Int64
++	if fresh(&at, time.Hour) {
++		t.Error("fresh before the first read")
++	}
++	for _, tt := range []struct {
++		age  time.Duration
++		want bool
++	}{{0, true}, {time.Minute, true}, {time.Hour + time.Minute, false}, {-time.Minute, false}, {-24 * time.Hour, false}} {
++		at.Store(freshNow() - int64(tt.age))
++		if got := fresh(&at, time.Hour); got != tt.want {
++			t.Errorf("read %v ago, for an hour: got %v, want %v", tt.age, got, tt.want)
++		}
++	}
++	if a, b := freshNow(), freshNow(); a <= 0 || b < a {
++		t.Errorf("freshNow gave %d, then %d", a, b)
++	}
++}
++
++// What is remembered from a time that is still to come, as after the wall
++// clock was set back, is read again. Nor does a read by the wall clock pass
++// for new here: it would be decades ahead.
++func TestClosingWithTheClockSetBack(t *testing.T) {
++	for name, ahead := range map[string]int64{
++		"an hour ahead": freshNow() + int64(time.Hour), "the wall clock": time.Now().UnixNano(),
++	} {
++		t.Run(name, func(t *testing.T) {
++			dir := t.TempDir()
++			write := func(text string) {
++				if err := os.WriteFile(filepath.Join(dir, tailnetReachName), []byte(text), 0o600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			sock := filepath.Join(dir, "tailscaled.sock")
++			write("mode default\n")
++			a := newLoopbackAllow(t.Logf, sock, nil)
++			if !a.allow(ipproto.TCP, 48115) {
++				t.Fatal("policy: not open at first")
++			}
++			write("mode default\nclose tcp 48115\n")
++			a.readAt.Store(ahead)
++			if a.allow(ipproto.TCP, 48115) {
++				t.Error("policy: still open")
++			}
++
++			f := newRemoteForwarder(t.Logf, sock, true)
++			if err := os.MkdirAll(filepath.Dir(f.switchFile), 0o700); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(f.switchFile, nil, 0o600); err != nil {
++				t.Fatal(err)
++			}
++			if !f.keeps(remoteManagementPort) {
++				t.Fatal("remote management: not on at first")
++			}
++			if err := os.Remove(f.switchFile); err != nil {
++				t.Fatal(err)
++			}
++			f.readAt.Store(ahead)
++			if f.keeps(remoteManagementPort) {
++				t.Error("remote management: still on")
++			}
++		})
++	}
++}
++
++// Whatever reads at the same time, nobody gets the old policy once it has been
++// replaced and its time is over.
++func TestClosingWhileManyRead(t *testing.T) {
++	dir := t.TempDir()
++	file := filepath.Join(dir, tailnetReachName)
++	write := func(text string) {
++		if err := os.WriteFile(file+".new", []byte(text), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Rename(file+".new", file); err != nil {
++			t.Fatal(err)
++		}
++	}
++	write("mode default\n")
++	a := newLoopbackAllow(t.Logf, filepath.Join(dir, "tailscaled.sock"), nil)
++	stop := make(chan bool)
++	var wg sync.WaitGroup
++	for range 8 {
++		wg.Go(func() {
++			for {
++				select {
++				case <-stop:
++					return
++				default:
++					a.allow(ipproto.TCP, 48115)
++				}
++			}
++		})
++	}
++	time.Sleep(50 * time.Millisecond)
++	write("mode default\nclose tcp 48115\n")
++	time.Sleep(tailnetReachTTL + 500*time.Millisecond)
++	for range 1000 {
++		if a.allow(ipproto.TCP, 48115) {
++			t.Error("still open")
++			break
++		}
++	}
++	close(stop)
++	wg.Wait()
++}
+--- /dev/null
++++ tailscale_src/wgengine/netstack/udp_idle.go
+@@ -0,0 +1,33 @@
++package netstack
++
++import (
++	"sync"
++	"time"
++)
++
++// afterIdle calls end, once, when extend has not been called for d. TailSocks:
++// upstream's timer could be extended again once it had fired, by a packet that
++// was just being copied, and forwardUDP then took the flow down a second time
++// after another d. By then a new flow could have the same port, as netstack
++// takes the peer's own where it can. Its record in the proxy map was removed,
++// and the peer looked like a local app.
++func afterIdle(d time.Duration, end func()) (extend func()) {
++	var mu sync.Mutex
++	ended := false
++	t := time.AfterFunc(d, func() {
++		mu.Lock()
++		was := ended
++		ended = true
++		mu.Unlock()
++		if !was {
++			end()
++		}
++	})
++	return func() {
++		mu.Lock()
++		defer mu.Unlock()
++		if !ended {
++			t.Reset(d)
++		}
++	}
++}
+--- /dev/null
++++ tailscale_src/wgengine/netstack/udp_idle_test.go
+@@ -0,0 +1,41 @@
++package netstack
++
++import (
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++// A flow ends once it has been idle, and not again when a packet that was just
++// being copied extends it after that.
++func TestAfterIdle(t *testing.T) {
++	const d = 100 * time.Millisecond
++	var ends atomic.Int32
++	ended := make(chan bool, 4)
++	var extend func()
++	ready := make(chan bool)
++	extend = afterIdle(d, func() {
++		<-ready
++		ends.Add(1)
++		extend() // as startPacketCopy does when it is just copying
++		ended <- true
++	})
++	close(ready)
++	for range 5 { // not idle
++		time.Sleep(d / 4)
++		extend()
++	}
++	if n := ends.Load(); n != 0 {
++		t.Fatalf("ended %d times while it was extended", n)
++	}
++	select {
++	case <-ended:
++	case <-time.After(5 * time.Second):
++		t.Fatal("did not end")
++	}
++	extend()
++	time.Sleep(3 * d)
++	if n := ends.Load(); n != 1 {
++		t.Errorf("ended %d times, want 1", n)
++	}
++}

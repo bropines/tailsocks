@@ -1,6 +1,6 @@
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/android_remote.go
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,159 @@
 +//go:build !ts_omit_netstack
 +
 +package main
@@ -30,6 +30,7 @@
 +	"net/http"
 +	"os"
 +	"path/filepath"
++	"sync"
 +	"sync/atomic"
 +	"time"
 +
@@ -60,7 +61,9 @@
 +	everyPort bool
 +
 +	on     atomic.Bool
-+	readAt atomic.Int64 // UnixNano of the last look at the switch; 0 before the first
++	readAt atomic.Int64 // freshNow of the start of the last look at the switch; 0 before the first
++
++	looking sync.Mutex // held for a look
 +}
 +
 +// remoteForward is the forwarder of the running netstack, for the LocalAPI.
@@ -100,18 +103,24 @@
 +	if port != remoteManagementPort {
 +		return false
 +	}
-+	if at := f.readAt.Load(); at != 0 && time.Now().UnixNano()-at < int64(remoteSwitchTTL) {
++	if fresh(&f.readAt, remoteSwitchTTL) {
 +		return f.on.Load()
 +	}
 +	return f.look()
 +}
 +
-+// look reads the switch and remembers it for the datapath.
++// look reads the switch and remembers it for the datapath. One look at a time,
++// or a slow one could replace what a later one saw; what it saw is as old as
++// its start, and is there before its time is.
 +func (f *remoteForwarder) look() bool {
++	f.looking.Lock()
++	defer f.looking.Unlock()
++	at := freshNow()
 +	fi, err := os.Stat(f.switchFile)
 +	on := err == nil && fi.Mode().IsRegular()
-+	f.readAt.Store(time.Now().UnixNano())
-+	if f.on.Swap(on) != on && !f.everyPort {
++	was := f.on.Swap(on)
++	f.readAt.Store(at)
++	if was != on && !f.everyPort {
 +		if on {
 +			f.logf("remote management: on; netstack keeps TCP port %d of this node's addresses", remoteManagementPort)
 +		} else {

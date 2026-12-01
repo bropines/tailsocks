@@ -752,7 +752,7 @@
 +}
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/android_loopback.go
-@@ -0,0 +1,306 @@
+@@ -0,0 +1,315 @@
 +//go:build !ts_omit_netstack
 +
 +package main
@@ -811,6 +811,7 @@
 +	"slices"
 +	"strconv"
 +	"strings"
++	"sync"
 +	"sync/atomic"
 +	"time"
 +
@@ -909,8 +910,9 @@
 +	file   string           // "" without a socket path: the fail-safe for good
 +	remote *remoteForwarder // nil without a socket path
 +
-+	policy atomic.Pointer[reachPolicy] // nil before the first read
-+	readAt atomic.Int64                // UnixNano of the last read; 0 before the first
++	policy  atomic.Pointer[reachPolicy] // nil before the first read
++	readAt  atomic.Int64                // freshNow of the start of the last read; 0 before the first
++	reading sync.Mutex                  // held for a read
 +}
 +
 +// guardLoopback closes netstack's road to localhost down to the app's
@@ -949,20 +951,27 @@
 +
 +// current is the policy as of at most tailnetReachTTL ago.
 +func (a *loopbackAllow) current() *reachPolicy {
-+	if at := a.readAt.Load(); at != 0 && time.Now().UnixNano()-at < int64(tailnetReachTTL) {
-+		if p := a.policy.Load(); p != nil {
-+			return p
-+		}
++	if fresh(&a.readAt, tailnetReachTTL) {
++		return a.policy.Load()
 +	}
-+	return a.read()
++	a.reading.Lock()
++	defer a.reading.Unlock()
++	if fresh(&a.readAt, tailnetReachTTL) {
++		return a.policy.Load() // read while this waited
++	}
++	return a.readLocked()
 +}
 +
-+// read reads the policy and remembers it for the datapath; a change is
-+// logged, so a fail-safe that lasts is logged once.
-+func (a *loopbackAllow) read() *reachPolicy {
++// readLocked reads the policy and remembers it for the datapath; a change is
++// logged, so a fail-safe that lasts is logged once. a.reading must be held, or
++// a slow read could replace the policy of a later one. The policy is as old as
++// the start of its read, and it is there before its time is.
++func (a *loopbackAllow) readLocked() *reachPolicy {
++	at := freshNow()
 +	p := a.load()
-+	a.readAt.Store(time.Now().UnixNano())
-+	if old := a.policy.Swap(p); old == nil || !old.equal(p) {
++	old := a.policy.Swap(p)
++	a.readAt.Store(at)
++	if old == nil || !old.equal(p) {
 +		a.logf("tailnet: %v", p)
 +	}
 +	return p

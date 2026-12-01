@@ -15,6 +15,8 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - A connection to `localhost` that the HTTP proxy keeps for an app is no longer reused for a tailnet device.
 - The SOCKS5 proxy takes an app's UDP only from its IP address and port, so others can't intercept a session in use.
 - SOCKS5's UDP is protected from the tailnet, on by default: **Local proxies → Reachable from the tailnet**.
+- Closing a port to the tailnet or turning off remote management takes effect within about a second, even if the clock was set back.
+- A finished UDP connection no longer makes a new one from the tailnet look like a local app's.
 
 ## [6.6.4] - 2026-12-01
 
