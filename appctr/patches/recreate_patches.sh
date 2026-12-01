@@ -88,6 +88,8 @@ d orig/cmd/tailscaled/proxy.go tailscale_src/cmd/tailscaled/proxy.go > patches/0
 # Notify.IncomingFiles reports progress (upstream 1.84+ copies past the counter).
 # A PUT claims its name before it opens the file (a second one cut the file of
 # the transfer already running) and cuts off what a longer partial file left.
+# Rename tries the same name again if the earlier file was taken while the two
+# were compared; the sender got a 500 for a file that had all arrived.
 dr orig/feature/taildrop tailscale_src/feature/taildrop > patches/03-taildrop-monolithic-fs.patch
 
 # 05-localapi-cert.patch (ipn/localapi)
