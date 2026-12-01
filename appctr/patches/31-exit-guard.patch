@@ -147,7 +147,7 @@
  }
 --- /dev/null
 +++ tailscale_src/net/tsdial/exit_guard.go
-@@ -0,0 +1,481 @@
+@@ -0,0 +1,506 @@
 +package tsdial
 +
 +// TailSocks: the exit node kill switch.
@@ -625,13 +625,38 @@
 +	g.AskingDirectly()
 +	direct := &net.Resolver{PreferGo: true, Dial: resolverDial(servers, g.block,
 +		func(ctx context.Context, network string, ipp netip.AddrPort) (net.Conn, error) {
-+			return d.SystemDial(ctx, network, ipp.String())
++			c, err := d.SystemDial(ctx, network, ipp.String())
++			return keepPacketConn(c), err
 +		})}
 +	return direct.LookupIP(ctx, network, host)
 +}
++
++// sysPacketConn is a sysConn over UDP. Like [directPacketConn] it stays a
++// net.PacketConn for the Go resolver.
++type sysPacketConn struct {
++	sysConn
++	net.PacketConn
++}
++
++func (c sysPacketConn) Close() error                       { return c.sysConn.Close() }
++func (c sysPacketConn) LocalAddr() net.Addr                { return c.sysConn.LocalAddr() }
++func (c sysPacketConn) SetDeadline(t time.Time) error      { return c.sysConn.SetDeadline(t) }
++func (c sysPacketConn) SetReadDeadline(t time.Time) error  { return c.sysConn.SetReadDeadline(t) }
++func (c sysPacketConn) SetWriteDeadline(t time.Time) error { return c.sysConn.SetWriteDeadline(t) }
++
++// keepPacketConn makes what SystemDial returns a net.PacketConn again, if the
++// connection in it is one.
++func keepPacketConn(c net.Conn) net.Conn {
++	if sc, ok := c.(sysConn); ok {
++		if pc, ok := sc.Conn.(net.PacketConn); ok {
++			return sysPacketConn{sc, pc}
++		}
++	}
++	return c
++}
 --- /dev/null
 +++ tailscale_src/net/tsdial/exit_guard_test.go
-@@ -0,0 +1,419 @@
+@@ -0,0 +1,486 @@
 +package tsdial
 +
 +import (
@@ -1050,6 +1075,73 @@
 +		return
 +	}
 +	c.Write(append([]byte{byte(len(out) >> 8), byte(len(out))}, out...))
++}
++
++// A direct question goes out over UDP. The Go resolver writes it as over TCP,
++// with its length in front, unless it sees a net.PacketConn. No server answers
++// that. net.Pipe has no datagrams, so TestUserDialDirectDNS cannot see it.
++func TestDirectDNSOverUDP(t *testing.T) {
++	const name = "name.example"
++	pc, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer pc.Close()
++	broken := make(chan []byte, 100)
++	go func() {
++		buf := make([]byte, 2048)
++		for {
++			n, from, err := pc.ReadFromUDP(buf)
++			if err != nil {
++				return
++			}
++			var msg dnsmessage.Message
++			if err := msg.Unpack(buf[:n]); err != nil || len(msg.Questions) != 1 {
++				select {
++				case broken <- append([]byte(nil), buf[:min(n, 4)]...):
++				default:
++				}
++				continue
++			}
++			msg.Response, msg.RecursionAvailable, msg.Additionals = true, true, nil
++			msg.Answers = []dnsmessage.Resource{{
++				Header: dnsmessage.ResourceHeader{Name: msg.Questions[0].Name, Type: dnsmessage.TypeA, Class: dnsmessage.ClassINET, TTL: 60},
++				Body:   &dnsmessage.AResource{A: [4]byte{203, 0, 113, 5}},
++			}}
++			if out, err := msg.Pack(); err == nil {
++				pc.WriteToUDP(out, from)
++			}
++		}
++	}()
++
++	g := &ExitGuard{DirectDNS: true, Resolvers: []netip.AddrPort{pc.LocalAddr().(*net.UDPAddr).AddrPort()}}
++	g.SetPrefs(true, false)
++	g.SetRoutes(func(netip.Addr) bool { return true }, up(true))
++	g.SetPublicName(func(n string) bool { return n == name })
++	fails := func(context.Context, netip.AddrPort) (net.Conn, error) {
++		return nil, errors.New("test: the exit node does not answer")
++	}
++	d := &Dialer{
++		UseNetstackForIP: func(netip.Addr) bool { return true },
++		NetstackDialTCP:  fails, NetstackDialUDP: fails, ExitGuard: g,
++	}
++	d.SetSystemDialerForTest((&net.Dialer{}).DialContext)
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	ipps, err := d.userDialResolveAll(ctx, "tcp4", name+":80")
++	if err != nil || len(ipps) != 1 || ipps[0].Addr().String() != "203.0.113.5" {
++		t.Errorf("resolved to %v, %v", ipps, err)
++	}
++	select {
++	case b := <-broken:
++		t.Errorf("a datagram is no DNS message, it starts with %x", b)
++	default:
++	}
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	if n := len(d.activeSysConns); n != 0 {
++		t.Errorf("%d connections are still kept track of", n)
++	}
 +}
 --- /dev/null
 +++ tailscale_src/net/tsdial/exit_guard_track_test.go
