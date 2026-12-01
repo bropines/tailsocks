@@ -178,7 +178,23 @@ diff -N -r -u -x *.orig -x *.rej orig/drive/remote_unix.go tailscale_src/drive/r
  	err = startIPNServer(ctx, log.Printf, publicLogID, sys)
 --- orig/ipn/ipnlocal/local_test.go
 +++ tailscale_src/ipn/ipnlocal/local_test.go
-@@ -5471,7 +5471,7 @@
+@@ -597,6 +597,7 @@
+ 
+ 	pm := must.Get(newProfileManager(new(mem.Store), logf, health.NewTracker(sys.Bus.Get())))
+ 	pm.currentProfile = (&ipn.LoginProfile{ID: "id0"}).View()
++	pm.prefs = ipn.NewPrefs().View() // TailSocks: logged in, or the cache is not loaded
+ 	clb.pm = pm
+ 
+ 	// Start up the node. We can't actually log in, because we have no
+@@ -693,6 +694,7 @@
+ 
+ 	pm := must.Get(newProfileManager(new(mem.Store), logf, health.NewTracker(sys.Bus.Get())))
+ 	pm.currentProfile = (&ipn.LoginProfile{ID: "id0"}).View()
++	pm.prefs = ipn.NewPrefs().View() // TailSocks: logged in, or the cache is not loaded
+ 	clb.pm = pm
+ 	if err := clb.Start(ipn.Options{}); err != nil {
+ 		t.Fatalf("Start local backend: %v", err)
+@@ -5471,7 +5473,7 @@
  				self.CapMap = tailcfg.NodeCapMap{nodecap.TaildriveShare: nil}
  				nm.SelfNode = self.View()
  				b.currentNode().SetNetMap(nm)

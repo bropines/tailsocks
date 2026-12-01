@@ -81,7 +81,19 @@
  			LastSeen:        p.LastSeen().Get(),
  			Online:          p.Online().Get(),
  			ShareeNode:      hostinfo.ShareeNode(),
-@@ -4609,6 +4615,7 @@
+@@ -3232,7 +3238,10 @@
+ 	// As of 2026-03-25 we require the envknob set to read a cached netmap, with
+ 	// the envknob defaulted to true so we can use it as a safety override
+ 	// during rollout.
+-	if envknob.BoolDefaultTrue("TS_USE_CACHED_NETMAP") {
++	// TailSocks: not after a logout that was cut short. The cache is then
++	// still there, and loading it cleared LoggedOut below, as if it were a
++	// login.
++	if !loggedOut && envknob.BoolDefaultTrue("TS_USE_CACHED_NETMAP") {
+ 		if nm, ok := b.loadDiskCacheLocked(); ok {
+ 			logf("loaded netmap from disk cache; %d peers", len(nm.Peers))
+ 
+@@ -4609,6 +4618,7 @@
  func (b *LocalBackend) setAtomicValuesFromPrefsLocked(p ipn.PrefsView) {
  	b.sshAtomicBool.Store(p.Valid() && p.RunSSH() && envknob.CanSSHD())
  	b.setExposeRemoteWebClientAtomicBoolLocked(p)
@@ -89,7 +101,7 @@
  
  	if !p.Valid() {
  		b.containsViaIPFuncAtomic.Store(ipset.FalseContainsIPFunc())
-@@ -5507,6 +5514,7 @@
+@@ -5507,6 +5517,7 @@
  		b.logf("EditPrefs check error: %v", err)
  		return ipn.PrefsView{}, err
  	}

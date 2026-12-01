@@ -23,6 +23,12 @@ func syncSettings(ctx context.Context, opt *StartOptions) {
 			return
 		}
 
+		// The prefs below ask the daemon to run.
+		if !finishLogout() {
+			slog.Warn("syncSettings: a logout is not finished, settings not applied")
+			return
+		}
+
 		// Check backend status; skip PATCH /prefs if in NeedsLogin state to avoid resetting controlclient / interrupting interactive login
 		statusDataStr, err := GetStatusJSON(false)
 		if err == nil && len(statusDataStr) > 0 {
@@ -270,8 +276,9 @@ func ApplySettings(opt *StartOptions) {
 
 	if opt.DoReset {
 		slog.Info("Reset requested via Logout")
-		Logout()
-		consumeReset()
+		if !logoutFailed(Logout()) {
+			consumeReset()
+		}
 		return
 	}
 
@@ -318,6 +325,9 @@ func ReUp() {
 			return
 		}
 		if opt.AuthKey != "" {
+			if !finishLogout() {
+				return
+			}
 			// Ask the daemon what it is doing first, the way the no-key path
 			// below always has. Login here means POST /start, and Start drops
 			// the control client to build another one: the node re-registers

@@ -9,6 +9,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - SOCKS5 opened to the tailnet: other devices get an address they can send UDP to, instead of `127.0.0.1`.
 - Headscale over `http://` connects when set by name or a `100.64.x.x` address, and reconnects: HTTP is always tried first.
 - Taildrop: receiving a file no longer fails if an earlier one with the same name and size is moved or deleted meanwhile.
+- Logging out without a connection removes the account from this device, and says that the server did not confirm it.
 
 ### Security
 

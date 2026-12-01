@@ -600,6 +600,8 @@
     <string name="settings_full_restore_failed">Full restore failed: Invalid password or corrupted file</string>
     <string name="settings_error_format">Error: %1$s</string>
     <string name="settings_logged_out">Logged out successfully</string>
+    <string name="settings_logged_out_unconfirmed">Logged out on this device, but the server did not confirm it. If the device is still in the admin console, remove it there.</string>
+    <string name="settings_logout_failed_format">Could not log out: %1$s</string>
     <string name="settings_logout_confirm">Log Out</string>
     <string name="settings_sect_personalization">Personalization</string>
     <string name="settings_theme_system">System</string>

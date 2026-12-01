@@ -562,6 +562,8 @@
     <string name="settings_full_restore_failed">Ошибка восстановления: неверный пароль или поврежденный файл</string>
     <string name="settings_error_format">Ошибка: %1$s</string>
     <string name="settings_logged_out">Выход успешно выполнен</string>
+    <string name="settings_logged_out_unconfirmed">На этом устройстве выход выполнен, но сервер его не подтвердил. Если устройство осталось в панели администратора, удалите его там.</string>
+    <string name="settings_logout_failed_format">Не удалось выйти: %1$s</string>
     <string name="settings_logout_confirm">Выйти</string>
     <string name="settings_sect_personalization">Персонализация</string>
     <string name="settings_theme_system">Системная</string>

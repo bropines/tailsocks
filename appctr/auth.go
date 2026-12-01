@@ -217,9 +217,15 @@ func registerMachineWithAuthKey(ctx context.Context, opt *StartOptions) {
 		return
 	}
 
+	if !opt.DoReset && !finishLogout() {
+		return
+	}
+
 	if opt.DoReset {
 		slog.Info("LocalAPI: reset requested, logging out existing session")
-		Logout()
+		if logoutFailed(Logout()) {
+			return // the old session is still there; the next start tries again
+		}
 		// Once. A new profile carries this flag into its first start, and
 		// without clearing it here every trip back to the app logged the
 		// profile out again, seconds after the browser login had succeeded.
@@ -327,6 +333,11 @@ func registerMachineWithAuthKey(ctx context.Context, opt *StartOptions) {
 			case registerResume:
 				// Logged in but paused. Ask it to run; logging in again would
 				// throw away a working node key for no reason.
+				// Unless it is signed out of, which looks the same: look again
+				// at what that leaves.
+				if !finishLogout() || backendState() != "Stopped" {
+					break
+				}
 				slog.Info("Account is logged in but stopped, requesting WantRunning")
 				requestWantRunning()
 				return

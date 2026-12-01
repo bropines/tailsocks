@@ -100,6 +100,31 @@ type fakeState struct {
 	// registeredOn is the server an auth key was registered with.
 	registeredOn string
 	calls        []string
+
+	// The profile, and what happens to a logout: control does not answer, or
+	// the daemon cannot delete the profile either.
+	profile              string
+	loggedOut            bool
+	offline, undeletable bool
+	// resumed is set when the daemon was asked to run with the key of a
+	// profile that is signed out of, which logs it in again.
+	resumed bool
+	// afterRead runs once, with the lock, after the first answer with the
+	// status or the prefs.
+	afterRead func(*fakeDaemon)
+}
+
+func (d *fakeDaemon) wasRead() {
+	if f := d.afterRead; f != nil {
+		d.afterRead = nil
+		f(d)
+	}
+}
+
+// dropProfile replaces the profile with a new, empty one.
+func (d *fakeDaemon) dropProfile() {
+	d.haveNodeKey, d.prefURL, d.clientURL, d.authURL, d.wantRunning, d.state = false, "", defaultControlURL, "", false, "NeedsLogin"
+	d.profile, d.loggedOut = "", true
 }
 
 const (
@@ -114,6 +139,7 @@ func (d *fakeDaemon) linkOf(server string) string { return server + "/register/a
 func (d *fakeDaemon) login() {
 	if d.authKey != "" {
 		d.registeredOn, d.haveNodeKey, d.state, d.authURL = d.clientURL, true, "Running", ""
+		d.loggedOut = false
 		return
 	}
 	d.authURL = d.linkOf(d.clientURL)
@@ -126,8 +152,10 @@ func (d *fakeDaemon) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.Method + " " + r.URL.Path {
 	case "GET /localapi/v0/status":
 		json.NewEncoder(w).Encode(map[string]any{"BackendState": d.state, "AuthURL": d.authURL, "HaveNodeKey": d.haveNodeKey})
+		d.wasRead()
 	case "GET /localapi/v0/prefs":
-		json.NewEncoder(w).Encode(map[string]any{"ControlURL": d.prefURL, "WantRunning": d.wantRunning})
+		json.NewEncoder(w).Encode(map[string]any{"ControlURL": d.prefURL, "WantRunning": d.wantRunning, "LoggedOut": d.loggedOut})
+		d.wasRead()
 	case "PATCH /localapi/v0/prefs":
 		var p struct {
 			ControlURL     string
@@ -145,6 +173,9 @@ func (d *fakeDaemon) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			// The daemon logs in when WantRunning turns on, on the client it has.
 			if p.WantRunning && !d.wantRunning && d.state == "NeedsLogin" {
 				d.login()
+			}
+			if p.WantRunning && d.haveNodeKey && d.loggedOut {
+				d.resumed = true
 			}
 			d.wantRunning = p.WantRunning
 		}
@@ -170,8 +201,23 @@ func (d *fakeDaemon) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "POST /localapi/v0/logout":
 		// The profile is deleted; its successor has no login server of its own.
 		d.calls = append(d.calls, "logout")
-		d.haveNodeKey, d.prefURL, d.clientURL, d.authURL, d.wantRunning, d.state = false, "", defaultControlURL, "", false, "NeedsLogin"
+		if d.offline {
+			d.loggedOut, d.wantRunning, d.state = true, false, "Stopped"
+			http.Error(w, "no connection", http.StatusInternalServerError)
+			return
+		}
+		d.dropProfile()
 		w.Write([]byte("{}"))
+	case "GET /localapi/v0/profiles/current":
+		json.NewEncoder(w).Encode(map[string]any{"ID": d.profile})
+	case "PUT /localapi/v0/profiles/", "DELETE /localapi/v0/profiles/" + d.profile:
+		d.calls = append(d.calls, r.Method+" profile "+d.profile)
+		if d.undeletable {
+			http.Error(w, "cannot write", http.StatusInternalServerError)
+			return
+		}
+		d.dropProfile()
+		w.WriteHeader(http.StatusNoContent)
 	default:
 		http.NotFound(w, r)
 	}

@@ -65,10 +65,18 @@ internal fun SettingsLogoutDialog(env: SettingsPageEnv, state: SettingsAccountSt
                 confirmButton = {
                     Button(onClick = { 
                         scope.launch(Dispatchers.IO) {
-                            Appctr.logout()
-                            profilePrefs.edit().putBoolean("was_logged_in", false).apply()
+                            val result = LogoutResult.of(Appctr.logout())
+                            if (result !is LogoutResult.Failed) {
+                                profilePrefs.edit().putBoolean("was_logged_in", false).apply()
+                            }
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, context.getString(R.string.settings_logged_out), Toast.LENGTH_SHORT).show()
+                                val text = when (result) {
+                                    LogoutResult.Done -> context.getString(R.string.settings_logged_out)
+                                    LogoutResult.Unconfirmed -> context.getString(R.string.settings_logged_out_unconfirmed)
+                                    is LogoutResult.Failed -> context.getString(R.string.settings_logout_failed_format, result.reason)
+                                }
+                                val length = if (result == LogoutResult.Done) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
+                                Toast.makeText(context, text, length).show()
                             }
                         }
                         showResetDialog = false 

@@ -476,6 +476,16 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/wgengine/netstack/udp_idle_test.go
 } > patches/37-fresh-and-idle.patch
 
+# 38-logged-out-cache.patch (ipn/ipnlocal's test)
+# Start does not load the saved network map of a profile that was logged out
+# of. After a logout the control server did not answer, both are still there,
+# and loading the map cleared LoggedOut. The change is in 27 (local.go), and
+# two upstream tests that need a logged-in profile are in 07 (local_test.go).
+# The second test here is for what appctr/logout.go relies on.
+{
+    d /dev/null tailscale_src/ipn/ipnlocal/logged_out_cache_test.go
+} > patches/38-logged-out-cache.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

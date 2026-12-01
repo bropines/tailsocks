@@ -304,6 +304,9 @@ func Login(authKey string) string {
 	if !IsRunning() {
 		return "Error: " + errNotRunning.Error()
 	}
+	if !finishLogout() {
+		return "Error: a logout is not finished"
+	}
 	slog.Info("LocalAPI: [POST] /localapi/v0/start", "has_key", authKey != "")
 
 	stateMu.Lock()
@@ -369,26 +372,6 @@ func Login(authKey string) string {
 				_, _ = doLocalRequest("POST", "/localapi/v0/login-interactive", nil)
 			}
 		}
-	}
-	return "OK"
-}
-
-// Logout signs out via LocalAPI /logout.
-func Logout() string {
-	err := LogoutDaemon()
-
-	stateMu.Lock()
-	pc := PC
-	stateMu.Unlock()
-
-	if pc.State() != "" {
-		slog.Info("Wiping state directory after logout", "dir", pc.State())
-		_ = os.Remove(pc.State() + "/tailscaled.state")
-		_ = os.RemoveAll(pc.State() + "/profiles")
-	}
-
-	if err != nil {
-		return "Error: " + err.Error()
 	}
 	return "OK"
 }
