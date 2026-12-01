@@ -91,6 +91,10 @@ type StartOptions struct {
 	// ExitGuardCGNAT lets the kill switch pass 100.64.0.0/10 addresses that no
 	// device in the tailnet has: another network uses the range.
 	ExitGuardCGNAT bool
+	// ExitGuardAllow is the networks that are dialed directly under the kill
+	// switch, comma-separated (TS_EXIT_GUARD_ALLOW). Empty allows none. With a
+	// mistake in it the daemon does not start; see ExitGuardAllowProblem.
+	ExitGuardAllow string
 	// ControlPort80 lets the control connection try the plain port 80 upgrade
 	// first, as upstream does. The zero value sends it straight to TLS on port
 	// 443 (TS_FORCE_NOISE_443, see controlPortEnv).

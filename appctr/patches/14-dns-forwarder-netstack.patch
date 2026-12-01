@@ -53,7 +53,7 @@
  	if c, ok := f.dohClient[key]; ok {
  		return c, true
  	}
-@@ -593,7 +600,20 @@
+@@ -593,7 +600,23 @@
  		return nil, false
  	}
  
@@ -63,6 +63,9 @@
 +	baseDial := f.getDialerType()
 +	if g := f.exitGuard(); g != nil {
 +		baseDial = func(ctx context.Context, network, addr string) (net.Conn, error) {
++			// The connection is kept and would carry any later name, also one
++			// that must not be asked of an allowed server.
++			ctx = tsdial.WithoutAllow(ctx)
 +			if ipp, err := netip.ParseAddrPort(addr); err == nil {
 +				if err := g.CheckDial(ipp.Addr()); err != nil {
 +					return nil, err
@@ -75,7 +78,7 @@
  		SingleHost:             dohURL.Hostname(),
  		SingleHostStaticResult: allIPs,
  		Logf:                   f.logf,
-@@ -956,6 +976,27 @@
+@@ -956,6 +979,27 @@
  // dialUDP returns a UDP conn to ipp, over netstack if that's the only way to
  // reach it. Same dispatch as [tsdial.Dialer.dialOneUser].
  func (f *forwarder) dialUDP(ctx context.Context, ipp netip.AddrPort) (nettype.PacketConn, error) {
@@ -103,7 +106,7 @@
  	if f.dialer.UseNetstackForIP != nil && f.dialer.UseNetstackForIP(ipp.Addr()) {
  		if f.dialer.NetstackDialUDP == nil {
  			return nil, errors.New("dialer not initialized correctly: no NetstackDialUDP")
-@@ -979,14 +1020,118 @@
+@@ -979,14 +1023,118 @@
  	if ipp.Addr().Is6() {
  		udpFam = "udp6"
  	}
@@ -130,8 +133,8 @@
 +
 +func isDirectDNS(ctx context.Context) bool {
 +	return ctx.Value(directDNSKey{}) != nil
- }
- 
++}
++
 +const (
 +	// exitDNSWait is how long the upstreams, and then the rescue, may take
 +	// while a direct question may follow. Without that option neither is
@@ -189,8 +192,8 @@
 +		}
 +	}
 +	return nil
-+}
-+
+ }
+ 
 +// guardDoHKey keeps the DoH clients made while the exit node kill switch
 +// applies apart from the others: a client keeps its dialer and its idle
 +// connections, and one opened directly must not outlive an exit node being
@@ -222,7 +225,7 @@
  // netstackPacketConn presents a conn already connected to peer as a
  // [nettype.PacketConn].
  type netstackPacketConn struct {
-@@ -1036,6 +1181,11 @@
+@@ -1036,6 +1184,11 @@
  }
  
  func (f *forwarder) getDialerType() netx.DialFunc {
@@ -234,7 +237,7 @@
  	if ShouldUseRoutes(f.controlKnobs) {
  		return f.dialer.UserDial
  	}
-@@ -1060,7 +1210,19 @@
+@@ -1060,7 +1213,19 @@
  	ctx, cancel := context.WithTimeout(ctx, tcpQueryTimeout)
  	defer cancel()
  
@@ -255,7 +258,7 @@
  	if err != nil {
  		return nil, err
  	}
-@@ -1178,6 +1340,19 @@
+@@ -1178,6 +1343,19 @@
  
  // resolvers returns the resolvers to use for domain.
  func (f *forwarder) resolvers(domain dnsname.FQDN) []resolverAndDelay {
@@ -275,7 +278,7 @@
  	f.mu.Lock()
  	routes := f.routes
  	cloudHostFallback := f.cloudHostFallback
-@@ -1193,10 +1368,10 @@
+@@ -1193,10 +1371,10 @@
  		// route, fall through to the next matching route. If the resolvers
  		// were configured to be empty allow resolved to be empty.
  		if len(resolved) > 0 || len(route.Resolvers) == 0 {
@@ -288,12 +291,10 @@
  }
  
  // GetUpstreamResolvers returns the resolvers that would be used to resolve
-@@ -1267,8 +1442,256 @@
- 	// TODO(bradfitz): add race delay state:
- 	// mu sync.Mutex
+@@ -1269,6 +1447,254 @@
  	// ...
-+}
-+
+ }
+ 
 +// TailSocks: last-resort DNS rescue.
 +//
 +// While an exit node is selected, tailscaled forwards every query that no
@@ -493,7 +494,7 @@
 +				continue
 +			}
 +			metricDNSFwdRescueSuccess.Add(1)
-+			f.logRescue(domain, failed, r.addr, f.rescuePath(r.addr))
++			f.logRescue(domain, failed, r.addr, f.rescuePath(ctx, r.addr))
 +			return r.res
 +		case <-ctx.Done():
 +			f.logf("[v1] dns rescue for %q: %v", domain, ctx.Err())
@@ -502,8 +503,8 @@
 +	}
 +	f.logf("[v1] dns rescue for %q: no base resolver answered", domain)
 +	return nil
- }
- 
++}
++
 +// logRescue logs a successful rescue, at most once per dnsRescueLogPeriod, so
 +// the Logs screen shows why DNS suddenly started working through a different
 +// path without a line per query.
@@ -512,12 +513,12 @@
 +// so the query travels the tunnel and exits there — a DNS leak test then sees
 +// the base resolver, not the device's own network. Without an exit node the
 +// OS socket is used and the query leaves directly, as every other query would.
-+func (f *forwarder) rescuePath(addr string) string {
++func (f *forwarder) rescuePath(ctx context.Context, addr string) string {
 +	ipp, err := netip.ParseAddrPort(addr)
 +	if err != nil {
 +		return "directly"
 +	}
-+	if f.viaNetstack(ipp.Addr()) {
++	if f.viaNetstack(ipp.Addr()) && !f.exitGuard().AllowsDial(ctx, ipp.Addr()) {
 +		return "through the tunnel"
 +	}
 +	return "directly"
@@ -545,7 +546,7 @@
  // forwardWithDestChan forwards the query to all upstream nameservers
  // and waits for the first response.
  //
-@@ -1313,8 +1736,15 @@
+@@ -1313,8 +1739,15 @@
  
  	clampEDNSSize(query.bs, maxResponseBytes)
  
@@ -554,15 +555,30 @@
 +	// another peer) and split-DNS routes are deliberate choices and stay
 +	// where they were pointed.
 +	var rescueEligible bool
++	var suffix dnsname.FQDN // of the route taken, if any
  	if len(resolvers) == 0 {
 -		resolvers = f.resolvers(domain)
-+		var suffix dnsname.FQDN
 +		resolvers, suffix = f.resolversAndRoute(domain)
 +		rescueEligible = suffix == "."
  		if len(resolvers) == 0 {
  			// No upstream resolver for this name isn't a forwarder failure:
  			// it's split DNS / a name we weren't asked to handle. Count it
-@@ -1353,10 +1783,24 @@
+@@ -1338,6 +1771,14 @@
+ 		}
+ 	}
+ 
++	// TailSocks: a server in an allowed network is asked directly. While an
++	// exit node is selected, only for public names, and for those whose
++	// split-DNS route names that server.
++	split := suffix != "" && suffix != "."
++	if g := f.exitGuard(); g.Enforcing() && !split && !g.IsPublicName(string(domain)) {
++		ctx = tsdial.WithoutAllow(ctx)
++	}
++
+ 	fq := &forwardQuery{
+ 		txid:           getTxID(query.bs),
+ 		packet:         query.bs,
+@@ -1353,10 +1794,24 @@
  		f.logf("request(%d, %v, %d, %s) %d...", fq.txid, typ, len(domain), domainSig, len(fq.packet))
  	}
  
@@ -587,7 +603,7 @@
  			if rr.startDelay > 0 {
  				timer := time.NewTimer(rr.startDelay)
  				select {
-@@ -1388,6 +1832,15 @@
+@@ -1388,6 +1843,15 @@
  	for {
  		select {
  		case v := <-resc:
@@ -603,7 +619,7 @@
  			select {
  			case <-ctx.Done():
  				metricDNSFwdErrorContext.Add(1)
-@@ -1438,6 +1891,18 @@
+@@ -1438,6 +1902,18 @@
  					}
  					res = packet{rcodeErr.res, query.family, query.addr}
  				}
@@ -622,7 +638,7 @@
  				select {
  				case <-ctx.Done():
  					metricDNSFwdErrorContext.Add(1)
-@@ -1457,6 +1922,23 @@
+@@ -1457,6 +1933,23 @@
  				}
  				return firstErr
  			}

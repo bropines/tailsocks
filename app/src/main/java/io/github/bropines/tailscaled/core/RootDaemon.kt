@@ -214,6 +214,7 @@ internal object RootDaemon {
             env.append("export TS_EXIT_GUARD=${shQuote("1")}\n")
             if (spec.exitGuardDns) env.append("export TS_EXIT_GUARD_DNS=${shQuote("1")}\n")
             if (spec.exitGuardCgnat) env.append("export TS_EXIT_GUARD_CGNAT=${shQuote("1")}\n")
+            if (spec.exitGuardAllow.isNotEmpty()) env.append("export TS_EXIT_GUARD_ALLOW=${shQuote(spec.exitGuardAllow)}\n")
         }
         if (spec.controlTlsOnly) {
             env.append("export ${ControlPort.ENV}=${shQuote("true")}\n")

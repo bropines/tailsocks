@@ -180,10 +180,11 @@ object RootUtils {
         val netmapCache: Boolean = true,
         /** The resolver may fall back to the public DNS servers ([GlobalSettings.isDnsRescueEnabled]). */
         val dnsRescue: Boolean = true,
-        /** The exit node kill switch and its two exceptions: foreign 100.64.0.0/10 addresses, direct DNS ([ExitKillSwitch]). */
+        /** The exit node kill switch and its exceptions: foreign 100.64.0.0/10 addresses, direct DNS, allowed networks ([ExitKillSwitch]). */
         val exitGuard: Boolean = false,
         val exitGuardCgnat: Boolean = false,
         val exitGuardDns: Boolean = false,
+        val exitGuardAllow: String = "",
         /** The control connection goes straight to port 443 ([ControlPort]). */
         val controlTlsOnly: Boolean = true,
     )

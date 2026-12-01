@@ -684,6 +684,7 @@ object GlobalSettings {
         KEY_TAILDRIVE_SEEKABLE,
         // What an offline exit node does to the connection.
         "exit_node_auto_direct", ExitKillSwitch.KEY, ExitKillSwitch.KEY_ROOT, ExitKillSwitch.KEY_CGNAT, ExitKillSwitch.KEY_DNS,
+        ExitKillSwitch.KEY_ALLOW,
         // Appearance
         "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
         "ui_scale", AppIcons.PREF, KEY_QR_SHAPE, KEY_QR_PALETTE

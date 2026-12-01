@@ -46,6 +46,7 @@ class ExitKillSwitchTest {
         assertFalse(spec.exitGuard)
         assertFalse(spec.exitGuardCgnat)
         assertFalse(spec.exitGuardDns)
+        assertEquals("", spec.exitGuardAllow)
     }
 
     /** The routes the daemon writes (patch 31) are the ones the cleanup removes. */

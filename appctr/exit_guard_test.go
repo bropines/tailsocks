@@ -1,8 +1,11 @@
 package appctr
 
 import (
+	"io"
 	"net"
 	"slices"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -23,6 +26,8 @@ func TestExitGuardEnv(t *testing.T) {
 		{"on, direct DNS", &StartOptions{ExitGuard: true, ExitGuardDNS: true}, []string{"TS_EXIT_GUARD=1", "TS_EXIT_GUARD_DNS=1"}},
 		{"on, direct DNS, no way around the tailnet's DNS", &StartOptions{ExitGuard: true, ExitGuardDNS: true, DnsRescueOff: true}, []string{"TS_EXIT_GUARD=1"}},
 		{"on, foreign CGNAT", &StartOptions{ExitGuard: true, ExitGuardCGNAT: true}, []string{"TS_EXIT_GUARD=1", "TS_EXIT_GUARD_CGNAT=1"}},
+		{"off, allowed networks", &StartOptions{ExitGuardAllow: "192.0.2.0/24"}, nil},
+		{"on, allowed networks", &StartOptions{ExitGuard: true, ExitGuardAllow: "192.0.2.0/24, fd00:1::/64"}, []string{"TS_EXIT_GUARD=1", "TS_EXIT_GUARD_ALLOW=192.0.2.0/24, fd00:1::/64"}},
 	} {
 		if got := exitGuardEnv(tt.opt); !slices.Equal(got, tt.want) {
 			t.Errorf("%s: %v, want %v", tt.name, got, tt.want)
@@ -173,6 +178,138 @@ func TestExitGuardKeepsFallbackDNSInside(t *testing.T) {
 		case <-asked:
 		case <-time.After(2 * time.Second):
 			t.Errorf("SOCKS5 %q, switch off: the fallback server was not asked", proxyAddr)
+		}
+	}
+}
+
+// With allowed networks the proxy's fallback asks no server in them, no server
+// given by name and no DoH: through the SOCKS5 port the daemon would connect
+// directly, whatever the name in the question. The others are asked as before.
+func TestGuardedFallbackLeavesAllowedServersToTheDaemon(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	var mu sync.Mutex
+	var asked []string
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer c.Close()
+				head := make([]byte, 2)
+				if _, err := io.ReadFull(c, head); err != nil {
+					return
+				}
+				if _, err := io.ReadFull(c, make([]byte, head[1])); err != nil {
+					return
+				}
+				c.Write([]byte{5, 0})
+				req := make([]byte, 4)
+				if _, err := io.ReadFull(c, req); err != nil {
+					return
+				}
+				n := 4
+				switch req[3] {
+				case 4:
+					n = 16
+				case 3:
+					l := make([]byte, 1)
+					if _, err := io.ReadFull(c, l); err != nil {
+						return
+					}
+					n = int(l[0])
+				}
+				dst := make([]byte, n+2)
+				if _, err := io.ReadFull(c, dst); err != nil {
+					return
+				}
+				host := string(dst[:n])
+				if req[3] != 3 {
+					host = net.IP(dst[:n]).String()
+				}
+				mu.Lock()
+				asked = append(asked, host)
+				mu.Unlock()
+				c.Write([]byte{5, 5, 0, 1, 0, 0, 0, 0, 0, 0}) // refused
+			}()
+		}
+	}()
+
+	socks, user, pass, dns := GConfig.get()
+	GConfig.update(ln.Addr().String(), "", "", "")
+	defer GConfig.update(socks, user, pass, dns)
+	defer closeDoHClient()
+	defer storeExitGuard(nil)
+	stateMu.Lock()
+	oldOpt := lastOptions
+	stateMu.Unlock()
+	defer func() {
+		stateMu.Lock()
+		lastOptions = oldOpt
+		stateMu.Unlock()
+	}()
+
+	msg := dnsmessage.Message{Header: dnsmessage.Header{ID: 7}, Questions: []dnsmessage.Question{{
+		Name: dnsmessage.MustNewName("host.corp.example."), Type: dnsmessage.TypeA, Class: dnsmessage.ClassINET,
+	}}}
+	query, err := msg.Pack()
+	if err != nil {
+		t.Fatal(err)
+	}
+	servers := []string{"192.168.7.9:53", "192.0.2.53:53", "[fd00:1::9]:53", "[2001:db8::53]:53", "[::ffff:192.168.7.8]:53", "dns.example:53"}
+	all := []string{"192.168.7.9", "192.0.2.53", "fd00:1::9", "2001:db8::53", "192.168.7.8", "dns.example", "doh.example"}
+	for _, tt := range []struct {
+		name, allow string
+		want        []string
+	}{
+		{"empty list", "", all},
+		{"a list", "192.168.7.0/24, fd00:1::/64", []string{"192.0.2.53", "2001:db8::53"}},
+		{"a list with a mistake", "192.168.7.0/24,nonsense", nil},
+	} {
+		opt := &StartOptions{ExitNodeID: "n1", ExitGuard: true, ExitGuardAllow: tt.allow}
+		stateMu.Lock()
+		lastOptions = opt
+		stateMu.Unlock()
+		storeExitGuard(opt)
+		mu.Lock()
+		asked = nil
+		mu.Unlock()
+
+		before := slices.Clone(servers)
+		var out dnsmessage.Message
+		if err := out.Unpack(tryFallbackDNS(query, servers, "https://doh.example/dns-query")); err != nil || out.RCode != dnsmessage.RCodeServerFailure {
+			t.Errorf("%s: rcode %v, %v; want SERVFAIL", tt.name, out.RCode, err)
+		}
+		mu.Lock()
+		got := slices.Clone(asked)
+		mu.Unlock()
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("%s: asked %v, want %v", tt.name, got, tt.want)
+		}
+		if !slices.Equal(servers, before) {
+			t.Errorf("%s: the list of servers was changed: %v", tt.name, servers)
+		}
+		if got := mustAskDaemon(); got != (tt.allow != "") {
+			t.Errorf("%s: mustAskDaemon = %v", tt.name, got)
+		}
+	}
+}
+
+func TestExitGuardAllowProblem(t *testing.T) {
+	for list, want := range map[string]string{
+		"":                            "",
+		"192.0.2.0/24, 2001:db8::/32": "",
+		"192.0.2.7/24":                "did you mean 192.0.2.0/24",
+		"192.0.2.0/24\n10.0.0.0/8":    "not a network",
+		"0.0.0.0/0":                   "protect nothing",
+	} {
+		if got := ExitGuardAllowProblem(list); (got == "") != (want == "") || !strings.Contains(got, want) {
+			t.Errorf("%q: %q, want %q", list, got, want)
 		}
 	}
 }

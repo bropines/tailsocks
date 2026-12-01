@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AltRoute
+import androidx.compose.material.icons.filled.CallSplit
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.GppGood
 import androidx.compose.material.icons.filled.Lan
@@ -23,6 +24,10 @@ import io.github.bropines.tailscaled.core.TailscaledService
 /** Stores a switch of the kill switch; the daemon reads it at start, hence RESTART. */
 private fun save(context: Context, key: String, on: Boolean) {
     GlobalSettings.setBoolean(context, key, on)
+    restart(context)
+}
+
+private fun restart(context: Context) {
     if (ProxyState.isUserLetRunning(context)) {
         context.startService(Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
     }
@@ -36,6 +41,7 @@ internal data class ExitNodeLossSettings(
     val dnsRescue: Boolean = true,
     val directDns: Boolean = false,
     val cgnat: Boolean = false,
+    val allow: String = "",
     val autoDirect: Boolean = false,
 ) {
     companion object {
@@ -46,6 +52,7 @@ internal data class ExitNodeLossSettings(
             dnsRescue = GlobalSettings.isDnsRescueEnabled(context),
             directDns = GlobalSettings.getBoolean(context, ExitKillSwitch.KEY_DNS, false),
             cgnat = ExitKillSwitch.isCgnatAllowed(context),
+            allow = ExitKillSwitch.allowedNetworks(context),
             autoDirect = GlobalSettings.isExitNodeAutoDirect(context),
         )
     }
@@ -53,7 +60,7 @@ internal data class ExitNodeLossSettings(
 
 /**
  * What happens when the selected exit node cannot be used ([ExitKillSwitch]): the kill
- * switch of the proxy and VPN modes, its two exceptions, and going direct automatically,
+ * switch of the proxy and VPN modes, its exceptions, and going direct automatically,
  * which the kill switch overrules. In Root Mode the first row says where its switch is.
  */
 @Composable
@@ -65,6 +72,7 @@ internal fun ExitNodeLossRows(preview: ExitNodeLossSettings? = null) {
     // Outside the branch that shows them: they keep their values while it is not there.
     var directDns by remember { mutableStateOf(initial.directDns) }
     var cgnat by remember { mutableStateOf(initial.cgnat) }
+    var allow by remember { mutableStateOf(initial.allow) }
     var autoDirect by remember { mutableStateOf(initial.autoDirect) }
     val on = ExitKillSwitch.effective(rootMode, killSwitch, initial.rootSwitch)
 
@@ -99,6 +107,23 @@ internal fun ExitNodeLossRows(preview: ExitNodeLossSettings? = null) {
         ) {
             cgnat = it
             save(context, ExitKillSwitch.KEY_CGNAT, it)
+        }
+        val mistake = stringResource(R.string.settings_kill_switch_allow_mistake)
+        SettingsEditItem(
+            title = stringResource(R.string.settings_kill_switch_allow_title),
+            value = allow,
+            icon = Icons.Default.CallSplit,
+            placeholder = "192.168.1.0/24, fd00:1::/64",
+            description = stringResource(R.string.settings_kill_switch_allow_desc),
+            error = { list -> ExitKillSwitch.allowProblem(list)?.let { mistake.format(it) } },
+            note = stringResource(R.string.settings_kill_switch_allow_note)
+        ) {
+            val list = it.trim()
+            if (list != allow) {
+                allow = list
+                GlobalSettings.setString(context, ExitKillSwitch.KEY_ALLOW, list)
+                restart(context)
+            }
         }
     }
     SettingsSwitchItem(

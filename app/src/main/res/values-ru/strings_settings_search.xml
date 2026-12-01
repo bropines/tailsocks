@@ -64,4 +64,5 @@
     <string name="search_sum_kill_switch">Не пускать трафик в обход выходного узла</string>
     <string name="search_sum_kill_switch_root">Root Mode: не пускать трафик в обход выходного узла</string>
     <string name="search_sum_kill_switch_dns">С киллсвичем: прямой DNS-запрос, если иначе не получилось</string>
+    <string name="search_sum_kill_switch_allow">С киллсвичем: сети, доступные напрямую</string>
 </resources>

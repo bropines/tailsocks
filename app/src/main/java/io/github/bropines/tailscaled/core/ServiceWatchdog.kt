@@ -159,10 +159,28 @@ object ServiceWatchdog {
         postReviveNotification(context, R.string.coordinator_os_refused_title, R.string.coordinator_os_refused_text)
     }
 
+    /**
+     * The kill switch's list of allowed networks has a mistake, such as one restored from
+     * a file: the daemon would not start with it, and a part of it is never used.
+     */
+    fun noteKillSwitchListRefused(context: Context, problem: String) {
+        // Also with notifications turned off: a refused start must not look like nothing.
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(
+                context, context.getString(R.string.kill_switch_allow_refused_text, problem), android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+        postReviveNotification(
+            context, R.string.kill_switch_allow_refused_title, R.string.kill_switch_allow_refused_text,
+            context.getString(R.string.kill_switch_allow_refused_text, problem)
+        )
+    }
+
     private fun postReviveNotification(
         context: Context,
         titleRes: Int = R.string.revive_refused_title,
-        textRes: Int = R.string.revive_refused_text
+        textRes: Int = R.string.revive_refused_text,
+        text: String = context.getString(textRes)
     ) {
         try {
             val nm = NotificationManagerCompat.from(context)
@@ -184,8 +202,8 @@ object ServiceWatchdog {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val notification = NotificationCompat.Builder(context, NOTIF_CHANNEL)
                 .setContentTitle(context.getString(titleRes))
-                .setContentText(context.getString(textRes))
-                .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(textRes)))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setSmallIcon(R.drawable.ic_qs_tile)
                 .setAutoCancel(true)
                 .setContentIntent(

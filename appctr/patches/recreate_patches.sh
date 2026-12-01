@@ -357,8 +357,8 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/cmd/tailscaled/localapi_guard_other.go
 } > patches/30-android-localapi-callers.patch
 
-# 31-exit-guard.patch (net/tsdial/tsdial.go; creates net/tsdial/exit_guard.go,
-# net/exitblock, ipn/ipnlocal/tailsocks_exit_guard.go, cmd/tailscaled/exit_guard*.go
+# 31-exit-guard.patch (net/tsdial/tsdial.go, ipn/ipnlocal/node_backend.go; creates
+# net/tsdial/exit_guard.go, net/tsdial/exit_allow.go, net/exitallow, net/exitblock, ipn/ipnlocal/tailsocks_exit_guard.go, cmd/tailscaled/exit_guard*.go
 # and tests)
 # The exit node kill switch, off unless TS_EXIT_GUARD=1: while an exit node is
 # selected and has no route, the proxies dial nothing around it, look up no
@@ -374,8 +374,13 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
 # travel in 14, from local.go in 27, from tailscaled.go in 08, from
 # local_egress.go in 25 and from netstack.go in 09; the SOCKS5 UDP relay that
 # dials a closed target again is in 20 (whole-file diffs).
+# TS_EXIT_GUARD_ALLOW lists networks that are dialed directly (exit_allow.go);
+# empty, nothing changes. The tailnet's addresses come first, and a list with a
+# mistake stops the start. node_backend.go keeps whether subnet routes are
+# accepted, which says whose an address is.
 {
     d orig/net/tsdial/tsdial.go tailscale_src/net/tsdial/tsdial.go
+    d orig/ipn/ipnlocal/node_backend.go tailscale_src/ipn/ipnlocal/node_backend.go
     d /dev/null tailscale_src/net/tsdial/exit_guard.go
     d /dev/null tailscale_src/net/tsdial/exit_guard_test.go
     d /dev/null tailscale_src/net/tsdial/exit_guard_track_test.go
@@ -388,6 +393,13 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/cmd/tailscaled/exit_guard_other.go
     d /dev/null tailscale_src/net/exitblock/exitblock.go
     d /dev/null tailscale_src/net/exitblock/exitblock_test.go
+    d /dev/null tailscale_src/net/tsdial/exit_allow.go
+    d /dev/null tailscale_src/net/tsdial/exit_allow_test.go
+    d /dev/null tailscale_src/net/dns/resolver/exit_allow_test.go
+    d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_allow_test.go
+    d /dev/null tailscale_src/cmd/tailscaled/exit_guard_allow_test.go
+    d /dev/null tailscale_src/net/exitallow/exitallow.go
+    d /dev/null tailscale_src/net/exitallow/exitallow_test.go
 } > patches/31-exit-guard.patch
 
 # 32-http-proxy-exit-path.patch (creates net/tsdial/exit_path.go and its test)

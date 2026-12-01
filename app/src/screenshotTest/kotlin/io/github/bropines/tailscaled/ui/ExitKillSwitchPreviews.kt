@@ -49,6 +49,7 @@ fun ExitKillSwitchSettings() = Page {
 @Composable
 fun ExitKillSwitchOtherStates() = Page {
     State("on, fallback DNS off", ExitNodeLossSettings(killSwitch = true, directDns = true, dnsRescue = false))
+    State("on, allowed networks", ExitNodeLossSettings(killSwitch = true, allow = "192.168.1.0/24, fd00:1::/64"))
     State("Root Mode, its switch on", ExitNodeLossSettings(rootMode = true, rootSwitch = true))
     Text("Root card", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
     RootKillSwitchRow()

@@ -156,4 +156,5 @@
     <string name="search_kw_kill_switch_cgnat">cgnat, 100.64, оператор, другая сеть, исключение киллсвича</string>
     <string name="search_kw_kill_switch_root">киллсвич, kill switch, killswitch, утечка, утечка dns, блокировать трафик, рут, root, экспериментальный</string>
     <string name="search_kw_kill_switch_dns">запасной dns, прямой dns, утечка dns, dns выходного узла, dns не работает, киллсвич dns</string>
+    <string name="search_kw_kill_switch_allow">разрешённые сети, исключения, в обход выходного узла, локальная сеть, подсеть, cidr, другой vpn, исключение киллсвича</string>
 </resources>

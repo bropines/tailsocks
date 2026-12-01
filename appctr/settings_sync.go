@@ -237,6 +237,7 @@ func ApplySettings(opt *StartOptions) {
 		old.ExitGuard != opt.ExitGuard ||
 		old.ExitGuardCGNAT != opt.ExitGuardCGNAT ||
 		old.ExitGuardDNS != opt.ExitGuardDNS ||
+		old.ExitGuardAllow != opt.ExitGuardAllow ||
 		old.ControlPort80 != opt.ControlPort80 {
 		stateMu.Lock()
 		external := externalSocketPath != ""

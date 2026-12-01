@@ -519,6 +519,8 @@ fun SettingsEditItem(
     actionIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     /** What is wrong with a typed value, said under the field, or null: Save waits until nothing is. */
     error: ((String) -> String?)? = null,
+    /** What to know before saving, always in full above the field. */
+    note: String = "",
     onSave: (String) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
@@ -585,6 +587,10 @@ fun SettingsEditItem(
             title = { Text(title) },
             text = {
                 Column {
+                    if (note.isNotEmpty()) {
+                        Text(note, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                    }
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },

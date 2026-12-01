@@ -209,6 +209,7 @@ object SettingsCatalog {
         row("kill_switch", SettingsPage.ACCOUNT, R.string.settings_kill_switch_title, R.string.search_sum_kill_switch, R.string.search_kw_kill_switch, help = R.string.settings_kill_switch_desc)
         row("kill_switch_dns", SettingsPage.ACCOUNT, R.string.settings_kill_switch_dns_title, R.string.search_sum_kill_switch_dns, R.string.search_kw_kill_switch_dns, help = R.string.settings_kill_switch_dns_desc, needs = Need.KILL_SWITCH)
         row("kill_switch_cgnat", SettingsPage.ACCOUNT, R.string.settings_kill_switch_cgnat_title, R.string.settings_kill_switch_cgnat_desc, R.string.search_kw_kill_switch_cgnat, needs = Need.KILL_SWITCH)
+        row("kill_switch_allow", SettingsPage.ACCOUNT, R.string.settings_kill_switch_allow_title, R.string.search_sum_kill_switch_allow, R.string.search_kw_kill_switch_allow, help = R.string.settings_kill_switch_allow_desc, needs = Need.KILL_SWITCH)
         row("exit_guard_auto", SettingsPage.ACCOUNT, R.string.settings_exit_guard_auto_title, R.string.settings_exit_guard_auto_desc, R.string.search_kw_exit_guard_auto)
         row("exit_node_lan", SettingsPage.ACCOUNT, R.string.client_prefs_lan_title, R.string.client_prefs_lan_desc, R.string.search_kw_exit_node_lan)
         row("accept_routes", SettingsPage.ACCOUNT, R.string.settings_accept_subnet_routes_title, R.string.settings_accept_routes_desc, R.string.search_kw_accept_routes)

@@ -162,4 +162,5 @@
     <string name="search_kw_kill_switch_cgnat">cgnat, 100.64, carrier, other network, kill switch exception</string>
     <string name="search_kw_kill_switch_root">kill switch, killswitch, leak, dns leak, block traffic, root, unreachable, experimental</string>
     <string name="search_kw_kill_switch_dns">dns fallback, direct dns, dns leak, exit node dns, dns not working, kill switch dns</string>
+    <string name="search_kw_kill_switch_allow">allowed networks, exceptions, bypass exit node, split, local network, subnet, cidr, another vpn, kill switch exception</string>
 </resources>

@@ -2177,6 +2177,13 @@ class TailscaledService : Service() {
                 // manager and makes a JNI call — so it runs here, once, and not on
                 // the main thread as the restart check below used to.
                 val options = buildStartOptions()
+                // What runs now keeps its own list. Stopping it would let the traffic it
+                // carries out directly.
+                killSwitchListProblem(options)?.let { problem ->
+                    Log.e(TAG, "Settings not applied, the kill switch's allowed networks: $problem")
+                    ServiceWatchdog.noteKillSwitchListRefused(this@TailscaledService, problem)
+                    return@Thread
+                }
                 // The root daemon reads its listeners, credentials and switches at start,
                 // from what RootUtils launched it with. The bridge cannot restart a daemon
                 // it did not launch: asked to apply such a change it started a second one
@@ -2368,6 +2375,19 @@ class TailscaledService : Service() {
                 // that superseded us ran before that, so clean up here.
                 Log.i(TAG, "Start abandoned: stopped before the daemon was launched")
                 if (ownsCleanup()) shutdownDaemon()
+                return
+            }
+            // Before any launch, also the root daemon's: it would not start either, and
+            // only its log would say why. As for a failed root start below, the
+            // notification comes after stopMe().
+            val listProblem = killSwitchListProblem(options)
+            if (listProblem != null) {
+                Log.e(TAG, "Not starting, the kill switch's allowed networks: $listProblem")
+                refreshHandler.post {
+                    if (stale()) return@post
+                    stopMe()
+                    ServiceWatchdog.noteKillSwitchListRefused(this@TailscaledService, listProblem)
+                }
                 return
             }
             applicationContext.sendBroadcast(Intent("STARTING").setPackage(packageName))
@@ -2650,6 +2670,7 @@ class TailscaledService : Service() {
             exitGuard = ExitKillSwitch.isOn(this@TailscaledService)
             exitGuardCGNAT = ExitKillSwitch.isCgnatAllowed(this@TailscaledService)
             exitGuardDNS = ExitKillSwitch.isDirectDnsAllowed(this@TailscaledService)
+            exitGuardAllow = ExitKillSwitch.allowedNetworks(this@TailscaledService)
             // Read by the daemon at start (TS_FORCE_NOISE_443); see ControlPort.
             controlPort80 = !ControlPort.isTlsOnly(this@TailscaledService)
             // Remote management, off unless switched on on this device; the bridge gets
@@ -2686,6 +2707,10 @@ class TailscaledService : Service() {
         }
     }
 
+    /** What is wrong with the list of allowed networks, or null: it is fine, or the kill switch is off. */
+    private fun killSwitchListProblem(options: StartOptions): String? =
+        if (options.exitGuard) ExitKillSwitch.allowProblem(options.exitGuardAllow) else null
+
     /** The root daemon's launch parameters, the same for the app's start and the boot script. */
     private fun rootDaemonSpec(options: StartOptions): RootUtils.RootDaemonSpec {
         val logsDir = java.io.File(filesDir.parentFile ?: filesDir, "logs").absolutePath
@@ -2710,6 +2735,7 @@ class TailscaledService : Service() {
             exitGuard = options.exitGuard,
             exitGuardCgnat = options.exitGuardCGNAT,
             exitGuardDns = options.exitGuardDNS,
+            exitGuardAllow = options.exitGuardAllow,
             controlTlsOnly = !options.controlPort80,
         )
     }

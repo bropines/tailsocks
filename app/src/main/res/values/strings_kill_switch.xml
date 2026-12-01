@@ -16,6 +16,12 @@
     <string name="settings_kill_switch_dns_off_desc">Not available while fallback DNS is off: direct requests could bypass your DNS filter. To use this, turn on “Use fallback DNS when the tailnet\'s DNS fails” in DNS settings.</string>
     <string name="health_kill_switch_dns">DNS requests are going directly</string>
     <string name="health_kill_switch_dns_text">DNS didn\'t work through the exit node, so TailSocks asked from this device, as you allowed. The DNS server can see site names and this device\'s address. Connections to sites still won\'t go around the exit node. You can turn this off in the exit node settings.</string>
+    <string name="settings_kill_switch_allow_title">Networks allowed around the exit node</string>
+    <string name="settings_kill_switch_allow_desc">TailSocks connects to these networks directly, even while the exit node works. Separate them with commas. The list is empty by default.\n• Some DNS requests can go directly too, if their DNS server is in one of these networks. A public name with a search domain added may also be sent there.\n• Tailnet devices and accepted subnet routes always go through Tailscale, even if they are in the list.\n• It works for TailSocks\' proxies, its DNS and the hev-socks5-tunnel engine, but not for app traffic in the native VPN engine or Root Mode\'s system-wide tunnel. There, it only affects the proxies and DNS, and in Root Mode Android may still route them through the exit node.\n• With a list, TailSocks\' own DNS proxy doesn\'t use fallback DoH while an exit node is selected: its address could be in the list.\n• If the list has a mistake, TailSocks doesn\'t start and says why.\n• TailSocks reconnects when you change this.</string>
+    <string name="settings_kill_switch_allow_note">Connections to these networks will go around the exit node. So will some DNS requests if a DNS server is in one of them.</string>
+    <string name="settings_kill_switch_allow_mistake">Check the list: %1$s</string>
+    <string name="kill_switch_allow_refused_title">Check the kill switch\'s allowed networks</string>
+    <string name="kill_switch_allow_refused_text">The list has a mistake, so TailSocks didn\'t start with it or apply the new settings: %1$s. Fix it in the exit node settings.</string>
     <string name="main_exit_node_blocked_label">Traffic is blocked</string>
     <string name="main_exit_node_blocked_desc">No route through: %1$s</string>
 </resources>

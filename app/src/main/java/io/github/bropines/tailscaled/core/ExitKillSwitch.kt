@@ -1,6 +1,7 @@
 package io.github.bropines.tailscaled.core
 
 import android.content.Context
+import appctr.Appctr
 
 /**
  * The exit node kill switch: while an exit node is selected and there is no route through
@@ -22,6 +23,7 @@ object ExitKillSwitch {
     const val KEY_ROOT = "exit_kill_switch_root"
     const val KEY_CGNAT = "exit_kill_switch_cgnat"
     const val KEY_DNS = "exit_kill_switch_dns"
+    const val KEY_ALLOW = "exit_kill_switch_allow"
 
     /** Which of the two switches decides in the mode in use. */
     internal fun effective(rootMode: Boolean, switch: Boolean, rootSwitch: Boolean): Boolean =
@@ -46,6 +48,17 @@ object ExitKillSwitch {
         directDns(GlobalSettings.getBoolean(context, KEY_DNS, false), GlobalSettings.isDnsRescueEnabled(context))
 
     internal fun directDns(setting: Boolean, dnsRescue: Boolean): Boolean = setting && dnsRescue
+
+    /**
+     * Networks that are dialed directly under the kill switch (TS_EXIT_GUARD_ALLOW),
+     * comma-separated; empty by default, and nothing fills it but the person. Only what
+     * the daemon dials follows it: the proxies (and so the hev engine) and its DNS, not
+     * the native engine's and the system-wide tunnel's app traffic.
+     */
+    fun allowedNetworks(context: Context): String = GlobalSettings.getString(context, KEY_ALLOW, "").trim()
+
+    /** What is wrong with [list], by the daemon's own check, or null when the daemon takes it. */
+    fun allowProblem(list: String): String? = Appctr.exitGuardAllowProblem(list.trim()).ifEmpty { null }
 
     /** Whether an offline exit node may be taken off without asking. */
     fun autoDirect(context: Context): Boolean = autoDirect(GlobalSettings.isExitNodeAutoDirect(context), isOn(context))

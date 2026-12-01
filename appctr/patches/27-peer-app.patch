@@ -109,3 +109,13 @@
  
  	if p1.View().Equals(p0) {
  		return stripKeysFromPrefs(p0), nil
+@@ -6246,6 +6257,9 @@
+ 		}
+ 	}
+ 	b.e.SetPeerRoutes(native4, native6, routes)
++	if b.dialer != nil {
++		b.dialer.ExitGuard.TailnetChanged() // TailSocks
++	}
+ }
+ 
+ // shouldUseOneCGNATRoute reports whether we should prefer to make one big

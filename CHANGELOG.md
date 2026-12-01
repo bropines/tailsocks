@@ -4,6 +4,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
+### Added
+
+- Exit node kill switch: a list of networks for the proxies and DNS to reach directly. Empty by default.
+
 ### Fixed
 
 - SOCKS5 opened to the tailnet: other devices get an address they can send UDP to, instead of `127.0.0.1`.
