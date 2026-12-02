@@ -452,12 +452,16 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
 # only port 443 for those given by name or by a 100.64.0.0/10 address, as
 # upstream assumes HTTPS there. So did any dial of the last two minutes, and
 # each retry started them anew. Servers given as https:// are dialed as before.
+# A server on localhost or a private address has no HTTPS port at all: when
+# HTTP fails there, the dial ends at once with its reason instead of waiting out
+# the timeout (the desktop's 99m-no-https-port).
 {
     d orig/control/controlhttp/constants.go tailscale_src/control/controlhttp/constants.go
     d orig/control/controlhttp/client.go tailscale_src/control/controlhttp/client.go
     d orig/control/ts2021/client.go tailscale_src/control/ts2021/client.go
     d /dev/null tailscale_src/control/controlhttp/plain_http_test.go
     d /dev/null tailscale_src/control/ts2021/plain_http_test.go
+    d /dev/null tailscale_src/control/controlhttp/tailsocks_no_https_test.go
 } > patches/35-control-plain-http.patch
 
 # 36-proxy-peers.patch (creates cmd/tailscaled/proxy_peers.go; proxymap/proxymap.go)
@@ -516,6 +520,26 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/wgengine/magicsock/tailsocks_no_hostinfo_test.go
     d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_dns_test.go
 } > patches/39-no-hostinfo.patch
+
+# 40-proxy-password-log.patch (creates net/proxyurl; derphttp, netmon, tshttpproxy)
+# A control proxy over HTTP with a user name and password went into tailscaled's
+# log whole: the proxy in use, the network state at each start and change, a
+# refused CONNECT and the start of the Proxy-Authorization header. The log names
+# the proxy without either now (proxyurl.ForLog; url.Redacted keeps the name,
+# and some proxies take a token as the name). The bridge's own lines already
+# hid them (redactProxyURL). The desktop app's 90-proxy-password-log, as it is;
+# the Windows file is never built here and is kept so both stay the same.
+{
+    d /dev/null tailscale_src/net/proxyurl/proxyurl.go
+    d /dev/null tailscale_src/net/proxyurl/proxyurl_test.go
+    d orig/net/tshttpproxy/tshttpproxy.go tailscale_src/net/tshttpproxy/tshttpproxy.go
+    d orig/net/tshttpproxy/tshttpproxy_windows.go tailscale_src/net/tshttpproxy/tshttpproxy_windows.go
+    d /dev/null tailscale_src/net/tshttpproxy/tshttpproxy_log_test.go
+    d orig/net/netmon/state.go tailscale_src/net/netmon/state.go
+    d /dev/null tailscale_src/net/netmon/proxy_log_test.go
+    d orig/derp/derphttp/derphttp_client.go tailscale_src/derp/derphttp/derphttp_client.go
+    d /dev/null tailscale_src/derp/derphttp/derphttp_proxy_log_test.go
+} > patches/40-proxy-password-log.patch
 
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was

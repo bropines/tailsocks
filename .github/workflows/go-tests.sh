@@ -28,6 +28,7 @@ FLAGS=(-ldflags=-checklinkname=0 -count=1 -timeout 10m)
 go test "${FLAGS[@]}" \
   ./net/androidvpn/ \
   ./net/netmon/ \
+  ./net/proxyurl/ \
   ./net/netns/ \
   ./net/tstun/ \
   ./net/socks5/ \
@@ -47,6 +48,13 @@ go test "${FLAGS[@]}" \
 # magicsock's suite is slow and not ours; only the test for a peer without
 # Hostinfo (patch 39).
 go test "${FLAGS[@]}" -run TestPingWithoutHostinfo ./wgengine/magicsock/
+
+# A proxy's user name and password stay out of tailscaled's log (patch 40), and
+# an http:// control server without an HTTPS port fails at once (35). Only these
+# tests: the rest of tshttpproxy reads the runner's proxy environment.
+go test "${FLAGS[@]}" -run TestLog ./net/tshttpproxy/
+go test "${FLAGS[@]}" -run TestProxyErrorHasNoPassword ./derp/derphttp/
+go test "${FLAGS[@]}" -run 'TestNoHTTPSPortFailsAtOnce|PlainHTTP' ./control/controlhttp/
 
 # The kill switch adds no search domain to a name it asks directly. The test
 # replaces what Go read from /etc/resolv.conf, so it needs its own tag.

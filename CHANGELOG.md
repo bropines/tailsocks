@@ -16,6 +16,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - Logging out without a connection removes the account from this device, and says that the server did not confirm it.
 - Exit node kill switch: DNS questions asked from this device work over UDP; servers never answered them.
 - A device the control server sends without host details no longer crashes the service on Taildrop, ping or an exit node's DNS.
+- A control server at `http://` on this network or device that does not answer reports why at once, instead of after the timeout.
 
 ### Security
 
@@ -26,6 +27,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - Closing a port to the tailnet or turning off remote management takes effect within about a second, even if the clock was set back.
 - A finished UDP connection no longer makes a new one from the tailnet look like a local app's.
 - Exit node kill switch with direct DNS or a directly reachable DNS server: a name is asked there exactly as checked, without the system's search domains, which could send a longer name, such as one of the tailnet, past the exit node.
+- An HTTP control proxy's user name and password no longer go into the service log.
 
 ## [6.6.4] - 2026-12-01
 
