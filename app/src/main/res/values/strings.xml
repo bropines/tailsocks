@@ -279,6 +279,8 @@
     <!-- ======================== SettingsActivity ======================== -->
 
     <string name="settings_logout_title">Log out from Tailnet?</string>
+    <string name="settings_logout_delete_key">Also delete the saved auth key</string>
+    <string name="settings_logout_delete_key_desc">Otherwise TailSocks uses it to sign this device in again at the next start.</string>
     <string name="settings_logout_text">This will clear your current session and node state using native LocalAPI. You will need to re-authenticate. Continue?</string>
     <string name="settings_amoled_black_desc">Pure black background in dark mode</string>
     <string name="settings_backup_password_title">Backup Encryption Password</string>

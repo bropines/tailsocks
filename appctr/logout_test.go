@@ -205,3 +205,45 @@ func TestAResetThatFailsIsTriedAgain(t *testing.T) {
 		t.Errorf("not tried again: calls %q, reset %v", got.calls, opt.DoReset)
 	}
 }
+
+// With no daemon, the folder the app names is the one wiped: the last start's
+// is another account's once the app switched accounts without starting, and
+// there is none after the app's process was restarted.
+func TestLogoutStateWithoutADaemon(t *testing.T) {
+	last, open := t.TempDir(), t.TempDir()
+	stateMu.Lock()
+	PC = newPathControl("", filepath.Join(last, "d.sock"), last)
+	stateMu.Unlock()
+	t.Cleanup(func() {
+		stateMu.Lock()
+		PC = pathControl{}
+		stateMu.Unlock()
+	})
+	for _, dir := range []string{last, open} {
+		if err := os.WriteFile(filepath.Join(dir, "tailscaled.state"), []byte("{}"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if answer := LogoutState(open); !strings.HasPrefix(answer, logoutUnconfirmed) {
+		t.Errorf("LogoutState: %q", answer)
+	}
+	if _, err := os.Stat(filepath.Join(open, "tailscaled.state")); !os.IsNotExist(err) {
+		t.Errorf("the open account's session: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(last, "tailscaled.state")); err != nil {
+		t.Errorf("the other account's session is gone: %v", err)
+	}
+
+	stateMu.Lock()
+	PC = pathControl{}
+	stateMu.Unlock()
+	if err := os.WriteFile(filepath.Join(open, "tailscaled.state"), []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if answer := LogoutState(open); logoutFailed(answer) {
+		t.Errorf("LogoutState after a restart of the app: %q", answer)
+	}
+	if _, err := os.Stat(filepath.Join(open, "tailscaled.state")); !os.IsNotExist(err) {
+		t.Errorf("the session after a restart of the app: %v", err)
+	}
+}

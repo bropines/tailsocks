@@ -258,6 +258,8 @@
     <!-- ======================== SettingsActivity ======================== -->
 
     <string name="settings_logout_title">Выйти из Tailnet?</string>
+    <string name="settings_logout_delete_key">Удалить и сохранённый ключ авторизации</string>
+    <string name="settings_logout_delete_key_desc">Иначе при следующем запуске TailSocks снова войдёт с ним на этом устройстве.</string>
     <string name="settings_logout_text">Это очистит текущую сессию и состояние узла через LocalAPI. Потребуется повторная аутентификация. Продолжить?</string>
     <string name="settings_amoled_black_desc">Чисто чёрный фон в тёмном режиме</string>
     <string name="settings_backup_password_title">Пароль шифрования резервной копии</string>

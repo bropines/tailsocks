@@ -28,14 +28,24 @@ const logoutUnconfirmed = "Unconfirmed: "
 // Logout signs out, also when the control server does not answer. It returns
 // "OK", logoutUnconfirmed with the reason, or "Error: " with the reason when
 // the session could not be removed.
-func Logout() string {
+func Logout() string { return LogoutState("") }
+
+// LogoutState is Logout for the account whose state folder is stateDir, the
+// one wiped while no daemon runs. The last start's folder is another account's
+// once the app switched accounts without starting, and there is none after its
+// process was restarted. "" is that folder, as Logout has it.
+func LogoutState(stateDir string) string {
 	logoutMu.Lock()
 	defer logoutMu.Unlock()
 
 	var unconfirmed, failed error
 	pc := getPC()
 	dir := pc.State()
-	if IsRunning() {
+	running := IsRunning()
+	if !running && stateDir != "" {
+		dir = stateDir
+	}
+	if running {
 		// Asked first: only the profile that was signed out of may be deleted.
 		id, idErr := currentProfileID()
 		if unconfirmed = LogoutDaemon(); unconfirmed != nil {

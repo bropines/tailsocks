@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Label
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import appctr.Appctr
@@ -58,16 +60,48 @@ internal fun SettingsLogoutDialog(env: SettingsPageEnv, state: SettingsAccountSt
             val strSettingsLogoutText = stringResource(R.string.settings_logout_text)
             val strSettingsLogoutConfirm = stringResource(R.string.settings_logout_confirm)
             val strActionCancel = stringResource(R.string.action_cancel)
+            val strDeleteKey = stringResource(R.string.settings_logout_delete_key)
+            val strDeleteKeyDesc = stringResource(R.string.settings_logout_delete_key_desc)
+            // A saved auth key signs this device in again at the next start. Kept unless the
+            // box is ticked: it is there for exactly that.
+            val hasKey = authKey.isNotBlank()
+            var deleteKey by remember { mutableStateOf(false) }
             AppAlertDialog(
                 onDismissRequest = { showResetDialog = false },
                 title = { Text(strSettingsLogoutTitle) },
-                text = { Text(strSettingsLogoutText) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(strSettingsLogoutText)
+                        if (hasKey) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable { deleteKey = !deleteKey },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                // The row is the remote's stop; the box inside it would be a second one.
+                                Checkbox(checked = deleteKey, onCheckedChange = { deleteKey = it }, modifier = Modifier.tvNoFocus())
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(strDeleteKey, style = MaterialTheme.typography.bodyMedium)
+                                    Text(strDeleteKeyDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                },
                 confirmButton = {
                     Button(onClick = { 
+                        val wipeKey = hasKey && deleteKey
+                        // The open account's folder: with no daemon running, that is what is
+                        // wiped, not the last start's, which may be another account's.
+                        val stateDir = "${context.filesDir.absolutePath}/states/${activeAccount.id}"
                         scope.launch(Dispatchers.IO) {
-                            val result = LogoutResult.of(Appctr.logout())
+                            val result = LogoutResult.of(Appctr.logoutState(stateDir))
                             if (result !is LogoutResult.Failed) {
                                 profilePrefs.edit().putBoolean("was_logged_in", false).apply()
+                                if (wipeKey) {
+                                    profilePrefs.edit().remove("authkey").apply()
+                                    withContext(Dispatchers.Main) { authKey = "" }
+                                }
                             }
                             withContext(Dispatchers.Main) {
                                 val text = when (result) {

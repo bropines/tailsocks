@@ -8,6 +8,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 - Exit node kill switch: a list of networks for the proxies and DNS to reach directly. Empty by default.
 - The HTTP proxy can ask for the SOCKS5 user name and password: **Local proxies → HTTP proxy → Ask for a password**. Off by default.
+- Logging out can also delete the saved auth key, which would otherwise sign the device in again. Not ticked by default.
 
 ### Fixed
 
@@ -15,6 +16,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - Headscale over `http://` connects when set by name or a `100.64.x.x` address, and reconnects: HTTP is always tried first.
 - Taildrop: receiving a file no longer fails if an earlier one with the same name and size is moved or deleted meanwhile.
 - Logging out without a connection removes the account from this device, and says that the server did not confirm it.
+- Logging out while TailSocks is stopped signs out the account open in Settings, not the one that ran last.
 - Exit node kill switch: DNS questions asked from this device work over UDP; servers never answered them.
 - A device the control server sends without host details no longer crashes the service on Taildrop, ping or an exit node's DNS.
 - A control server at `http://` on this network or device that does not answer reports why at once, instead of after the timeout.
