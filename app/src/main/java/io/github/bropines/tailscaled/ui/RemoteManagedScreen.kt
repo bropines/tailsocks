@@ -82,7 +82,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import appctr.Appctr
@@ -285,15 +284,11 @@ fun RemoteManagedScreen(onBack: () -> Unit) {
                 }
             }
         }
+        // A code on show is withdrawn when the page is left, not when the app goes to the
+        // background: the code is often passed on through another app, and was withdrawn while it
+        // was being sent. It still ends with its time, or with its last allowed guess.
         DisposableEffect(lifecycle) {
-            val observer = LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_STOP) Appctr.remoteCancelPairing()
-            }
-            lifecycle.addObserver(observer)
-            onDispose {
-                lifecycle.removeObserver(observer)
-                Appctr.remoteCancelPairing()
-            }
+            onDispose { Appctr.remoteCancelPairing() }
         }
     }
 
