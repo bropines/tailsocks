@@ -261,6 +261,7 @@ object SettingsCatalog {
         val http = R.string.settings_sect_http
         row("http_enable", SettingsPage.PROXIES, R.string.settings_http_enable_title, R.string.settings_http_enable_desc, R.string.search_kw_http_enable, http)
         row("http_address", SettingsPage.PROXIES, R.string.settings_http_address_title, R.string.settings_http_desc, R.string.search_kw_http_address, http, needs = Need.HTTP_PROXY)
+        row("http_auth", SettingsPage.PROXIES, R.string.settings_http_auth_title, R.string.search_sum_http_auth, R.string.search_kw_http_auth, http, help = R.string.settings_http_auth_desc, needs = Need.HTTP_PROXY)
         row("lan_access", SettingsPage.PROXIES, R.string.settings_lan_access_title, R.string.settings_lan_access_desc, R.string.search_kw_lan_access, R.string.settings_sect_lan)
         val tailnetReach = R.string.tailnet_reach_card
         row("tailnet_socks5", SettingsPage.PROXIES, R.string.tailnet_reach_socks5, R.string.tailnet_reach_socks5_help, R.string.search_kw_tailnet_socks5, tailnetReach)

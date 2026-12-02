@@ -541,6 +541,19 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/derp/derphttp/derphttp_proxy_log_test.go
 } > patches/40-proxy-password-log.patch
 
+# 41-http-proxy-auth.patch (creates cmd/tailscaled/proxy_auth.go)
+# The HTTP proxy can ask for the SOCKS5 proxy's user name and password. Every
+# request is checked, after the peers' check (36) and before anything is
+# resolved or dialed, and the next handler never sees the header. The app's
+# switch is off by default: TS_HTTP_PROXY_AUTH=0 leaves the HTTP proxy as it
+# was, Android's own proxy settings cannot send a password, and the user name
+# is not checked then. Unset, it asks, as in the desktop app's
+# 60-http-proxy-auth, which this is. The handler chain is in 02 (proxy.go).
+{
+    d /dev/null tailscale_src/cmd/tailscaled/proxy_auth.go
+    d /dev/null tailscale_src/cmd/tailscaled/proxy_auth_test.go
+} > patches/41-http-proxy-auth.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

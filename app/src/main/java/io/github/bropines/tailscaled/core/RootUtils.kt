@@ -185,6 +185,8 @@ object RootUtils {
         val exitGuardCgnat: Boolean = false,
         val exitGuardDns: Boolean = false,
         val exitGuardAllow: String = "",
+        /** The HTTP proxy asks for the SOCKS5 credentials ([GlobalSettings.isHttpProxyAuthEnabled]). */
+        val httpAuth: Boolean = false,
         /** The control connection goes straight to port 443 ([ControlPort]). */
         val controlTlsOnly: Boolean = true,
     )

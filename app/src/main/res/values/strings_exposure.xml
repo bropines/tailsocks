@@ -128,7 +128,7 @@
     <string name="exposure_socks5">SOCKS5 proxy</string>
     <string name="exposure_socks5_help">Apps send their traffic into the tailnet through it, and out through the exit node. Whoever reaches it uses this device\'s connection; a username and a password keep others out.</string>
     <string name="exposure_http">HTTP proxy</string>
-    <string name="exposure_http_help">The same for apps that speak HTTP. It has no password: whoever reaches it can use it.</string>
+    <string name="exposure_http_help">The same for apps that speak HTTP. Unless it asks for a password (Local proxies → HTTP proxy), whoever reaches it can use it.</string>
     <string name="exposure_dns">DNS proxy</string>
     <string name="exposure_dns_help">Answers name lookups, MagicDNS names included: whoever reaches it can look up the tailnet\'s names.</string>
     <string name="exposure_web_ui">Web UI</string>

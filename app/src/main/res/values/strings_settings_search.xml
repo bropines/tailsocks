@@ -64,5 +64,6 @@
     <string name="search_sum_kill_switch">Don\'t go around the selected exit node</string>
     <string name="search_sum_kill_switch_root">Root Mode: don\'t go around the selected exit node</string>
     <string name="search_sum_kill_switch_dns">With the kill switch: a direct DNS request as a last resort</string>
+    <string name="search_sum_http_auth">The HTTP proxy asks for the SOCKS5 password</string>
     <string name="search_sum_kill_switch_allow">With the kill switch: networks to reach directly</string>
 </resources>

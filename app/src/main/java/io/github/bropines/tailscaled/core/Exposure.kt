@@ -181,6 +181,8 @@ data class ExposureFacts(
     val shieldsUp: Boolean = false,
     val socks5: String = "",
     val socks5Login: Boolean = false,
+    /** The HTTP proxy asks for the SOCKS5 credentials too ([GlobalSettings.isHttpProxyAuthEnabled]). */
+    val httpLogin: Boolean = false,
     val http: String = "",
     val dns: String = "",
     /** The local proxies opened to the tailnet (TailnetReach): SOCKS5, HTTP, DNS, Taildrive's. */
@@ -384,7 +386,7 @@ object Exposure {
         // ─── Local listeners ─────────────────────────────────────────────────────────────
         add(ExposureRow(ExposureItem.LAN_ACCESS, f.lanAccess, setOf(ExposureReach.LAN)))
         add(listener(ExposureItem.SOCKS5, f.socks5, guarded = f.socks5Login))
-        add(listener(ExposureItem.HTTP_PROXY, f.http, guarded = false))
+        add(listener(ExposureItem.HTTP_PROXY, f.http, guarded = f.httpLogin))
         add(listener(ExposureItem.DNS_PROXY, f.dns))
         add(listener(ExposureItem.WEB_UI, f.webUi))
         add(listener(ExposureItem.TAILDRIVE_PROXY, f.driveProxy, guarded = f.driveProxyLogin))
@@ -514,7 +516,7 @@ object Exposure {
             else -> Unit
         }
         when (row.item) {
-            ExposureItem.SOCKS5 -> add(if (row.guarded == true) "password" else "no password")
+            ExposureItem.SOCKS5, ExposureItem.HTTP_PROXY -> add(if (row.guarded == true) "password" else "no password")
             ExposureItem.TAILDRIVE_PROXY -> add(if (row.guarded == true) "login" else "no login")
             ExposureItem.TAILCAT_SERVER -> add(if (row.guarded == true) "client keys: ${row.count}" else "anyone with the address")
             ExposureItem.REMOTE -> add("paired: ${row.count}")

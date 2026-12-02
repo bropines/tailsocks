@@ -91,6 +91,8 @@ object ExposureRead {
             // Both fields or neither, in every part of the app.
             socks5Login = GlobalSettings.getString(ctx, "socks5_user", "").isNotEmpty() && GlobalSettings.getString(ctx, "socks5_pass", "").isNotEmpty(),
             http = GlobalSettings.getHttpProxyBindAddr(ctx),
+            httpLogin = GlobalSettings.isHttpProxyAuthEnabled(ctx) &&
+                GlobalSettings.getString(ctx, "socks5_user", "").isNotEmpty() && GlobalSettings.getString(ctx, "socks5_pass", "").isNotEmpty(),
             dns = GlobalSettings.getDnsProxyBindAddr(ctx),
             tailnetOpen = TailnetReach.opened(ctx).map { it.item }.toSet(),
             tailnetStrict = TailnetReach.isStrict(ctx),

@@ -83,6 +83,7 @@
     <string name="search_kw_socks5_password">авторизация прокси, секрет, пасс</string>
     <string name="search_kw_sagernet_link">nekobox, некобокс, ссылка на прокси, скопировать ссылку, socks5 url, v2rayng, импорт прокси</string>
     <string name="search_kw_http_enable">https-прокси, прокси для браузера, прокси wi-fi</string>
+    <string name="search_kw_http_auth">пароль http, логин http, авторизация прокси, basic auth, 407, имя пользователя</string>
     <string name="search_kw_http_address">порт http, 8080, порт, адрес прослушивания</string>
     <string name="search_kw_lan_access">локалка, lan, вай-фай, wi-fi, точка доступа, раздать прокси, 0.0.0.0, другие устройства, прокси для телевизора</string>
 

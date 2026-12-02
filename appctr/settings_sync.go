@@ -227,6 +227,7 @@ func ApplySettings(opt *StartOptions) {
 
 	if old.Socks5Server != opt.Socks5Server ||
 		old.HttpProxy != opt.HttpProxy ||
+		old.HttpProxyAuth != opt.HttpProxyAuth ||
 		old.ControlProxy != opt.ControlProxy ||
 		old.Socks5User != opt.Socks5User ||
 		old.Socks5Pass != opt.Socks5Pass ||

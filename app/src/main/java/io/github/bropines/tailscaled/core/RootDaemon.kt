@@ -194,6 +194,10 @@ internal object RootDaemon {
             env.append("export TS_SOCKS5_USER=${shQuote(spec.socksUser)}\n")
             env.append("export TS_SOCKS5_PASS=${shQuote(spec.socksPass)}\n")
         }
+        // Off only: unset, the daemon's HTTP proxy asks for them (patch 41).
+        if (!spec.httpAuth) {
+            env.append("export TS_HTTP_PROXY_AUTH=${shQuote("0")}\n")
+        }
         if (spec.honestHostinfo) {
             env.append("export TS_HONEST_HOSTINFO=${shQuote("1")}\n")
             env.append("export TS_HI_OS_VERSION=${shQuote(spec.osVersion)}\n")

@@ -40,13 +40,17 @@ type Closer interface {
 }
 
 type StartOptions struct {
-	ExecPath      string
-	SocketPath    string
-	StatePath     string
-	Socks5Server  string
-	Socks5User    string
-	Socks5Pass    string
-	HttpProxy     string
+	ExecPath     string
+	SocketPath   string
+	StatePath    string
+	Socks5Server string
+	Socks5User   string
+	Socks5Pass   string
+	HttpProxy    string
+	// HttpProxyAuth: the HTTP proxy asks for Socks5User and Socks5Pass too
+	// (patch 41). Off, TS_HTTP_PROXY_AUTH=0 keeps it as it was: Android's own
+	// proxy settings cannot send a password. The daemon reads it at start.
+	HttpProxyAuth bool
 	ControlProxy  string
 	LoginServer   string
 	CloseCallBack Closer

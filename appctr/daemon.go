@@ -146,6 +146,15 @@ func netmapCacheEnv(off bool) []string {
 // server given as http:// is still dialed over HTTP first (patch 35). The
 // switch back is for the opposite network, where TLS to the control server is
 // what breaks.
+// httpProxyAuthEnv: unset, the daemon's HTTP proxy asks for the SOCKS5
+// credentials (patch 41); the app's switch is off by default.
+func httpProxyAuthEnv(on bool) []string {
+	if on {
+		return nil
+	}
+	return []string{"TS_HTTP_PROXY_AUTH=0"}
+}
+
 func controlPortEnv(port80First bool) []string {
 	if port80First {
 		return nil

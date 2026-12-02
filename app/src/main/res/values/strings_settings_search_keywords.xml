@@ -89,6 +89,7 @@
     <string name="search_kw_socks5_password">pass, proxy auth, authentication, secret</string>
     <string name="search_kw_sagernet_link">nekobox, share link, socks link, copy link, socks5 url, v2rayng, import proxy</string>
     <string name="search_kw_http_enable">http proxy, https proxy, connect proxy, browser proxy, wi-fi proxy</string>
+    <string name="search_kw_http_auth">http password, http login, proxy authentication, basic auth, 407, user name</string>
     <string name="search_kw_http_address">http port, 8080, port, listen address</string>
     <string name="search_kw_lan_access">lan, wi-fi, hotspot, share proxy, tethering, 0.0.0.0, other devices, proxy for a tv</string>
 

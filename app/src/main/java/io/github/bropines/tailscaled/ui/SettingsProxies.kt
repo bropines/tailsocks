@@ -34,6 +34,7 @@ internal class SettingsProxiesState(context: Context, private val accountName: S
     var socks5User by mutableStateOf(GlobalSettings.getString(context, "socks5_user", ""))
     var socks5Pass by mutableStateOf(GlobalSettings.getString(context, "socks5_pass", ""))
     var httpProxy by mutableStateOf(GlobalSettings.getString(context, "httpproxy", ""))
+    var httpAuth by mutableStateOf(GlobalSettings.isHttpProxyAuthEnabled(context))
     var lanAccessEnabled by mutableStateOf(GlobalSettings.isLanAccessEnabled(context))
     // The local proxies opened to the tailnet (Local proxies → Reachable from the tailnet).
     var tailnetOpen by mutableStateOf(TailnetReach.opened(context))
@@ -183,6 +184,36 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 8.dp)
                 )
+                // The SOCKS5 card's user name and password, both or neither (patch 41). Off by
+                // default: Android's own proxy settings cannot send them.
+                val socksLogin = socks5User.isNotBlank() && socks5Pass.isNotBlank()
+                SettingsSwitchItem(
+                    title = stringResource(R.string.settings_http_auth_title),
+                    subtitle = stringResource(if (socksLogin || httpAuth) R.string.settings_http_auth_desc else R.string.settings_http_auth_needs_socks),
+                    icon = Icons.Default.Password,
+                    checked = httpAuth,
+                    enabled = socksLogin || httpAuth
+                ) { on ->
+                    httpAuth = on
+                    saveGlobalPref("httpproxy_auth", on)
+                }
+                if (httpAuth && !socksLogin) {
+                    Text(
+                        stringResource(R.string.settings_http_auth_needs_socks),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+                val authProblem = if (httpAuth && socksLogin) GlobalSettings.httpProxyAuthProblem(socks5User, socks5Pass) else null
+                if (authProblem != null) {
+                    Text(
+                        stringResource(R.string.settings_http_auth_mistake, stringResource(ServiceWatchdog.httpProxyAuthProblemText(authProblem))),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
             }
         }
 

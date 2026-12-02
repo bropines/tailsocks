@@ -201,6 +201,10 @@ class ExposureTest {
         assertEquals(LAN, rows.groupOf(ExposureItem.HTTP_PROXY))
         assertEquals(LAN, rows.groupOf(ExposureItem.DNS_PROXY))
         assertEquals(false, rows.of(ExposureItem.SOCKS5).guarded)
+        assertEquals(false, rows.of(ExposureItem.HTTP_PROXY).guarded)
+        // The HTTP proxy has a password only where it asks for SOCKS5's (patch 41).
+        val httpLogin = quiet.copy(lanAccess = true, http = "0.0.0.0:8080", socks5Login = true, httpLogin = true).rows()
+        assertEquals(true, httpLogin.of(ExposureItem.HTTP_PROXY).guarded)
         // In proxy mode the Wi-Fi reaches them and the tailnet does not.
         assertEquals(setOf(ExposureReach.LAN), rows.of(ExposureItem.SOCKS5).reach)
         assertEquals(ExposureSummary(internet = 0, tailnet = 2, lan = 4, device = 0), Exposure.summary(rows))

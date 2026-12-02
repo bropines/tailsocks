@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local proxies → HTTP proxy: it asks for the SOCKS5 user name and password (TS_HTTP_PROXY_AUTH, patch 41). -->
+<resources>
+    <string name="settings_http_auth_title">Ask for a password</string>
+    <string name="settings_http_auth_desc">The HTTP proxy asks for the SOCKS5 user name and password. Android\'s own Wi-Fi proxy setting can\'t send them, so apps that use it won\'t get through. TailSocks reconnects when you change this.</string>
+    <string name="settings_http_auth_needs_socks">Set the SOCKS5 user name and password first. The HTTP proxy uses the same ones.</string>
+    <string name="settings_http_auth_mistake">The HTTP proxy can\'t ask for this user name and password: %1$s</string>
+    <string name="http_auth_problem_colon">the user name has a colon</string>
+    <string name="http_auth_problem_control">the user name or password has a control character</string>
+    <string name="http_auth_refused_title">Check the HTTP proxy password</string>
+    <string name="http_auth_refused_text">The HTTP proxy can\'t ask for the SOCKS5 user name and password: %1$s. TailSocks didn\'t start or apply the new settings. Change them in Local proxies, or turn off the HTTP proxy\'s password.</string>
+</resources>

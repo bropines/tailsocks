@@ -2184,6 +2184,11 @@ class TailscaledService : Service() {
                     ServiceWatchdog.noteKillSwitchListRefused(this@TailscaledService, problem)
                     return@Thread
                 }
+                httpProxyAuthProblem(options)?.let { problem ->
+                    Log.e(TAG, "Settings not applied, the HTTP proxy cannot ask for this user name and password: $problem")
+                    ServiceWatchdog.noteHttpProxyAuthRefused(this@TailscaledService, problem)
+                    return@Thread
+                }
                 // The root daemon reads its listeners, credentials and switches at start,
                 // from what RootUtils launched it with. The bridge cannot restart a daemon
                 // it did not launch: asked to apply such a change it started a second one
@@ -2387,6 +2392,17 @@ class TailscaledService : Service() {
                     if (stale()) return@post
                     stopMe()
                     ServiceWatchdog.noteKillSwitchListRefused(this@TailscaledService, listProblem)
+                }
+                return
+            }
+            // The daemon would stop at once with only its log saying why (patch 41).
+            val authProblem = httpProxyAuthProblem(options)
+            if (authProblem != null) {
+                Log.e(TAG, "Not starting, the HTTP proxy cannot ask for this user name and password: $authProblem")
+                refreshHandler.post {
+                    if (stale()) return@post
+                    stopMe()
+                    ServiceWatchdog.noteHttpProxyAuthRefused(this@TailscaledService, authProblem)
                 }
                 return
             }
@@ -2620,6 +2636,8 @@ class TailscaledService : Service() {
             socks5User   = GlobalSettings.getString(this@TailscaledService, "socks5_user", "")
             socks5Pass   = GlobalSettings.getString(this@TailscaledService, "socks5_pass", "")
             httpProxy    = GlobalSettings.getHttpProxyBindAddr(this@TailscaledService)
+            // Read by the daemon at start (TS_HTTP_PROXY_AUTH, patch 41).
+            httpProxyAuth = GlobalSettings.isHttpProxyAuthEnabled(this@TailscaledService)
             controlProxy = if (byedpiEnabled && byedpiProxyAddress != null) {
                 "socks5://${byedpiProxyAddress!!.first}:${byedpiProxyAddress!!.second}"
             } else {
@@ -2711,6 +2729,14 @@ class TailscaledService : Service() {
     private fun killSwitchListProblem(options: StartOptions): String? =
         if (options.exitGuard) ExitKillSwitch.allowProblem(options.exitGuardAllow) else null
 
+    /**
+     * Why the HTTP proxy cannot ask for these credentials, or null: it asks for none, or they
+     * fit. Both or neither, as the bridge passes them (appctr/daemon.go).
+     */
+    private fun httpProxyAuthProblem(options: StartOptions): GlobalSettings.HttpAuthProblem? =
+        if (options.httpProxy.isEmpty() || !options.httpProxyAuth || options.socks5User.isEmpty() || options.socks5Pass.isEmpty()) null
+        else GlobalSettings.httpProxyAuthProblem(options.socks5User, options.socks5Pass)
+
     /** The root daemon's launch parameters, the same for the app's start and the boot script. */
     private fun rootDaemonSpec(options: StartOptions): RootUtils.RootDaemonSpec {
         val logsDir = java.io.File(filesDir.parentFile ?: filesDir, "logs").absolutePath
@@ -2720,6 +2746,7 @@ class TailscaledService : Service() {
             logFilePath = "$logsDir/tailscaled.log",
             socksAddr = options.socks5Server,
             httpAddr = options.httpProxy,
+            httpAuth = options.httpProxyAuth,
             socksUser = options.socks5User,
             socksPass = options.socks5Pass,
             controlProxy = options.controlProxy,

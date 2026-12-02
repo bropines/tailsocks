@@ -176,6 +176,24 @@ object ServiceWatchdog {
         )
     }
 
+    /**
+     * The HTTP proxy would ask for a user name and password that Basic authentication cannot
+     * carry, so the daemon would not start: said the same way as a refused kill switch list.
+     */
+    fun noteHttpProxyAuthRefused(context: Context, problem: GlobalSettings.HttpAuthProblem) {
+        val reason = context.getString(httpProxyAuthProblemText(problem))
+        val text = context.getString(R.string.http_auth_refused_text, reason)
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+        }
+        postReviveNotification(context, R.string.http_auth_refused_title, R.string.http_auth_refused_text, text)
+    }
+
+    fun httpProxyAuthProblemText(problem: GlobalSettings.HttpAuthProblem): Int = when (problem) {
+        GlobalSettings.HttpAuthProblem.COLON -> R.string.http_auth_problem_colon
+        GlobalSettings.HttpAuthProblem.CONTROL -> R.string.http_auth_problem_control
+    }
+
     private fun postReviveNotification(
         context: Context,
         titleRes: Int = R.string.revive_refused_title,

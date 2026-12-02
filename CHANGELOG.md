@@ -7,6 +7,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Added
 
 - Exit node kill switch: a list of networks for the proxies and DNS to reach directly. Empty by default.
+- The HTTP proxy can ask for the SOCKS5 user name and password: **Local proxies → HTTP proxy → Ask for a password**. Off by default.
 
 ### Fixed
 

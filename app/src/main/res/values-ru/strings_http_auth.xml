@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local proxies → HTTP proxy: it asks for the SOCKS5 user name and password (TS_HTTP_PROXY_AUTH, patch 41). -->
+<resources>
+    <string name="settings_http_auth_title">Запрашивать пароль</string>
+    <string name="settings_http_auth_desc">HTTP-прокси запрашивает имя пользователя и пароль SOCKS5. Прокси в настройках Wi-Fi Android передать их не может, поэтому приложения, которые его используют, не пройдут. При изменении TailSocks переподключится.</string>
+    <string name="settings_http_auth_needs_socks">Сначала задайте имя пользователя и пароль SOCKS5: HTTP-прокси использует их же.</string>
+    <string name="settings_http_auth_mistake">HTTP-прокси не может запрашивать такие имя пользователя и пароль: %1$s</string>
+    <string name="http_auth_problem_colon">в имени пользователя есть двоеточие</string>
+    <string name="http_auth_problem_control">в имени пользователя или пароле есть управляющий символ</string>
+    <string name="http_auth_refused_title">Проверьте пароль HTTP-прокси</string>
+    <string name="http_auth_refused_text">HTTP-прокси не может запрашивать такие имя пользователя и пароль SOCKS5: %1$s. TailSocks не запустился и не применил новые настройки. Измените их в «Локальных прокси» или выключите пароль HTTP-прокси.</string>
+</resources>

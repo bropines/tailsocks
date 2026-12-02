@@ -201,6 +201,25 @@ object GlobalSettings {
 
     fun getSocks5BindAddr(context: Context): String = bindAddr(context, "socks5", DEFAULT_SOCKS5)
     fun getHttpProxyBindAddr(context: Context): String = bindAddr(context, "httpproxy", "")
+
+    /**
+     * Whether the HTTP proxy asks for the SOCKS5 proxy's user name and password (patch 41,
+     * TS_HTTP_PROXY_AUTH). Off by default: Android's own proxy settings cannot send a password,
+     * and the HTTP proxy asked for none before. Only with both of them set, as everywhere.
+     */
+    fun isHttpProxyAuthEnabled(context: Context): Boolean = getBoolean(context, "httpproxy_auth", false)
+
+    /**
+     * Why HTTP's Basic authentication cannot carry this user name and password, or null. The
+     * daemon's own check (patch 41, checkProxyAuth): it would not start with them. SOCKS5 takes
+     * them as they are, so this matters only while the HTTP proxy asks for them.
+     */
+    fun httpProxyAuthProblem(user: String, pass: String): HttpAuthProblem? = when {
+        ':' in user -> HttpAuthProblem.COLON
+        (user + pass).any { Character.isISOControl(it) } -> HttpAuthProblem.CONTROL
+        else -> null
+    }
+    enum class HttpAuthProblem { COLON, CONTROL }
     fun getDnsProxyBindAddr(context: Context): String = bindAddr(context, "dns_proxy", DEFAULT_DNS_PROXY)
 
     fun parseProxyUri(uriStr: String): Map<String, String>? {
@@ -655,7 +674,7 @@ object GlobalSettings {
      */
     val EXPORTED_KEYS: Set<String> = setOf(
         // Local listeners
-        "socks5", "socks5_user", "socks5_pass", "httpproxy",
+        "socks5", "socks5_user", "socks5_pass", "httpproxy", "httpproxy_auth",
         "dns_proxy", "dns_fallbacks", "doh_url", "dns_rescue", "lan_access_enabled",
         // Daemon behaviour
         "accept_routes", "accept_dns", "extra_args_raw", "detailed_logs", "auto_refresh",
