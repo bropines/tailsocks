@@ -378,12 +378,18 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
 # empty, nothing changes. The tailnet's addresses come first, and a list with a
 # mistake stops the start. node_backend.go keeps whether subnet routes are
 # accepted, which says whose an address is.
+# A public name asked directly goes with a dot at the end, so Go adds none of
+# the system's search domains to it: only the name itself was checked, and the
+# longer one (name.<tailnet>) would leave on the device's own network. Its test
+# replaces what Go read from /etc/resolv.conf, hence a tag and the linkname flag:
+#   go test -tags tailsocks_fake_resolv -ldflags=-checklinkname=0 -run TestExitSearch ./net/tsdial
 {
     d orig/net/tsdial/tsdial.go tailscale_src/net/tsdial/tsdial.go
     d orig/ipn/ipnlocal/node_backend.go tailscale_src/ipn/ipnlocal/node_backend.go
     d /dev/null tailscale_src/net/tsdial/exit_guard.go
     d /dev/null tailscale_src/net/tsdial/exit_guard_test.go
     d /dev/null tailscale_src/net/tsdial/exit_guard_track_test.go
+    d /dev/null tailscale_src/net/tsdial/exit_search_test.go
     d /dev/null tailscale_src/net/socks5/socks5_exit_guard_test.go
     d /dev/null tailscale_src/net/dns/resolver/exit_guard_test.go
     d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_guard.go

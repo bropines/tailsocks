@@ -43,6 +43,10 @@ go test "${FLAGS[@]}" \
   ./util/osuser/ \
   ./wgengine/netstack/
 
+# The kill switch adds no search domain to a name it asks directly. The test
+# replaces what Go read from /etc/resolv.conf, so it needs its own tag.
+go test "${FLAGS[@]}" -tags tailsocks_fake_resolv -run TestExitSearch ./net/tsdial/
+
 # Taildrop's integration tests build cmd/tailscaled for the host, and the
 # patched daemon compiles only for Android (setAndroidNetMon); the rest runs.
 go test "${FLAGS[@]}" -skip Integration ./feature/taildrop/

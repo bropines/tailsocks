@@ -24,6 +24,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - SOCKS5's UDP is protected from the tailnet, on by default: **Local proxies → Reachable from the tailnet**.
 - Closing a port to the tailnet or turning off remote management takes effect within about a second, even if the clock was set back.
 - A finished UDP connection no longer makes a new one from the tailnet look like a local app's.
+- Exit node kill switch with direct DNS or a directly reachable DNS server: a name is asked there exactly as checked, without the system's search domains, which could send a longer name, such as one of the tailnet, past the exit node.
 
 ## [6.6.4] - 2026-12-01
 
