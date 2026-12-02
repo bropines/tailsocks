@@ -119,3 +119,13 @@
  }
  
  // shouldUseOneCGNATRoute reports whether we should prefer to make one big
+@@ -7999,6 +8013,9 @@
+ 	}
+ 	// If p.Cap is not populated (e.g. older control server), then do the old
+ 	// thing of searching through services.
++	if !p.Hostinfo().Valid() {
++		return false // TailSocks: Services would panic
++	}
+ 	services := p.Hostinfo().Services()
+ 	for _, s := range services.All() {
+ 		if s.Proto == tailcfg.PeerAPIDNS && s.Port >= 1 {

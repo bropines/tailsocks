@@ -41,7 +41,12 @@ go test "${FLAGS[@]}" \
   ./ipn/localapi/ \
   ./safesocket/ \
   ./util/osuser/ \
+  ./net/tsdial/ \
   ./wgengine/netstack/
+
+# magicsock's suite is slow and not ours; only the test for a peer without
+# Hostinfo (patch 39).
+go test "${FLAGS[@]}" -run TestPingWithoutHostinfo ./wgengine/magicsock/
 
 # The kill switch adds no search domain to a name it asks directly. The test
 # replaces what Go read from /etc/resolv.conf, so it needs its own tag.

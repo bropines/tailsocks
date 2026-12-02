@@ -504,6 +504,19 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/ipn/ipnlocal/logged_out_cache_test.go
 } > patches/38-logged-out-cache.patch
 
+# 39-no-hostinfo.patch (wgengine/magicsock, ipn/ipnlocal's test)
+# A control server may send a peer without Hostinfo, and reading a field of
+# the missing one panics. Pinging a peer that has no name either, and naming it
+# on magicsock's debug page, now give no name instead. The other places are in
+# 27 (local.go: peerCanProxyDNS, for an exit node without the capability
+# version) and 03 (feature/taildrop: isTVOS, with its test).
+{
+    d orig/wgengine/magicsock/magicsock.go tailscale_src/wgengine/magicsock/magicsock.go
+    d orig/wgengine/magicsock/debughttp.go tailscale_src/wgengine/magicsock/debughttp.go
+    d /dev/null tailscale_src/wgengine/magicsock/tailsocks_no_hostinfo_test.go
+    d /dev/null tailscale_src/ipn/ipnlocal/tailsocks_exit_dns_test.go
+} > patches/39-no-hostinfo.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

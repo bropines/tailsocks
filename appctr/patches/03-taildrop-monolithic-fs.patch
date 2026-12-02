@@ -20,6 +20,38 @@ diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/ext.go tailscale_src/feat
  	return e, nil
  }
  
+@@ -359,7 +364,7 @@
+ 	}
+ 	nb := e.nodeBackend()
+ 	peers := nb.AppendMatchingPeers(nil, func(p tailcfg.NodeView) bool {
+-		if !p.Valid() || p.Hostinfo().OS() == "tvOS" {
++		if !p.Valid() || isTVOS(p) {
+ 			return false
+ 		}
+ 		if self == p.User() {
+@@ -387,6 +392,13 @@
+ 	return ret, nil
+ }
+ 
++// isTVOS reports whether p runs tvOS. A peer may come without Hostinfo, and
++// its OS would panic then. (TailSocks)
++func isTVOS(p tailcfg.NodeView) bool {
++	hi := p.Hostinfo()
++	return hi.Valid() && hi.OS() == "tvOS"
++}
++
+ func (e *Extension) taildropTargetStatus(p tailcfg.NodeView, nb ipnext.NodeBackend) ipnstate.TaildropTargetStatus {
+ 	e.mu.Lock()
+ 	st := e.backendState
+@@ -407,7 +419,7 @@
+ 	if !p.Online().Get() {
+ 		return ipnstate.TaildropTargetOffline
+ 	}
+-	if p.Hostinfo().OS() == "tvOS" {
++	if isTVOS(p) {
+ 		return ipnstate.TaildropTargetUnsupportedOS
+ 	}
+ 	if selfUID != p.User() {
 diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/fileops_fs.go tailscale_src/feature/taildrop/fileops_fs.go
 --- orig/feature/taildrop/fileops_fs.go
 +++ tailscale_src/feature/taildrop/fileops_fs.go
@@ -245,6 +277,47 @@ diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/send.go tailscale_src/fea
  	}
  	if err := wc.Close(); err != nil {
  		return 0, m.redactAndLogError("Close", err)
+diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/tailsocks_no_hostinfo_test.go tailscale_src/feature/taildrop/tailsocks_no_hostinfo_test.go
+--- orig/feature/taildrop/tailsocks_no_hostinfo_test.go
++++ tailscale_src/feature/taildrop/tailsocks_no_hostinfo_test.go
+@@ -0,0 +1,37 @@
++// Copyright (c) Tailscale Inc & contributors
++// SPDX-License-Identifier: BSD-3-Clause
++
++package taildrop
++
++import (
++	"testing"
++
++	"tailscale.com/ipn"
++	"tailscale.com/ipn/ipnstate"
++	"tailscale.com/tailcfg"
++	"tailscale.com/tailcfg/peercap"
++)
++
++// A control server may send a peer without Hostinfo. It is no tvOS then, and
++// listing the targets or a peer's status must not panic. (TailSocks)
++func TestTargetsWithoutHostinfo(t *testing.T) {
++	online := true
++	peer := (&tailcfg.Node{ID: 1234, User: 2, Online: &online}).View()
++	nb := noCapNodeBackend{testNodeBackend{peers: []tailcfg.NodeView{peer}}}
++	e := &Extension{backendState: ipn.Running, capFileSharing: true, selfUID: 1, nodeBackendForTest: nb}
++
++	got, err := e.FileTargets()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(got) != 0 {
++		t.Errorf("another user's peer without the capability is a target: %v", got)
++	}
++	if st := e.taildropTargetStatus(peer, nb); st != ipnstate.TaildropTargetOwnedByOtherUser {
++		t.Errorf("status %v, want %v", st, ipnstate.TaildropTargetOwnedByOtherUser)
++	}
++}
++
++type noCapNodeBackend struct{ testNodeBackend }
++
++func (noCapNodeBackend) PeerHasCap(tailcfg.NodeView, peercap.Cap) bool { return false }
 diff -N -r -u -x *.orig -x *.rej orig/feature/taildrop/tailsocks_put_test.go tailscale_src/feature/taildrop/tailsocks_put_test.go
 --- orig/feature/taildrop/tailsocks_put_test.go
 +++ tailscale_src/feature/taildrop/tailsocks_put_test.go

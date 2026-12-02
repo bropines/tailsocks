@@ -15,6 +15,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - Taildrop: receiving a file no longer fails if an earlier one with the same name and size is moved or deleted meanwhile.
 - Logging out without a connection removes the account from this device, and says that the server did not confirm it.
 - Exit node kill switch: DNS questions asked from this device work over UDP; servers never answered them.
+- A device the control server sends without host details no longer crashes the service on Taildrop, ping or an exit node's DNS.
 
 ### Security
 
