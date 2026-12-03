@@ -23,7 +23,7 @@
 @@ -0,0 +1,71 @@
 +package dns
 +
-+// TailSocks (patch 39-own-dns): what tsdial needs to
++// TailSocks (patch 42-own-dns): what tsdial needs to
 +// look up a proxy's names with this resolver, see net/tsdial/own_dns.go.
 +
 +import (
@@ -148,7 +148,7 @@
 @@ -0,0 +1,253 @@
 +package tsdial
 +
-+// TailSocks (patch 39-own-dns): in userspace-networking
++// TailSocks (patch 42-own-dns): in userspace-networking
 +// mode a name that a user's connection gives, such as through the SOCKS5 or
 +// HTTP proxy, is looked up by tailscaled's own resolver, the one behind
 +// 100.100.100.100: MagicDNS, split DNS, the exit node's DNS and the configured
@@ -728,7 +728,7 @@
 @@ -0,0 +1,89 @@
 +package tsdial
 +
-+// TailSocks (patch 39-own-dns): a DNS-over-HTTPS
++// TailSocks (patch 42-own-dns): a DNS-over-HTTPS
 +// server, such as AdGuard's, for the names that a user's connection gives
 +// through the proxies, except for the tailnet's names. It is reached as a
 +// user's connection is, through UserDial: through the exit node and under its
@@ -820,7 +820,7 @@
 @@ -0,0 +1,31 @@
 +package main
 +
-+// TailSocks (patch 39-own-dns): in userspace-networking
++// TailSocks (patch 42-own-dns): in userspace-networking
 +// mode the proxies look names up with tailscaled's own resolver, never with the
 +// system's; see net/tsdial/own_dns.go.
 +//
