@@ -32,6 +32,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - A finished UDP connection no longer makes a new one from the tailnet look like a local app's.
 - Exit node kill switch with direct DNS or a directly reachable DNS server: a name is asked there exactly as checked, without the system's search domains, which could send a longer name, such as one of the tailnet, past the exit node.
 - An HTTP control proxy's user name and password no longer go into the service log.
+- In proxy mode, names asked through the SOCKS5 and HTTP proxies use Tailscale's DNS, split DNS included, instead of the phone's; they no longer go to the phone's DNS server.
 
 ## [6.6.4] - 2026-12-01
 

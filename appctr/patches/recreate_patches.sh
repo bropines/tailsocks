@@ -554,6 +554,30 @@ d orig/net/netmon/polling.go tailscale_src/net/netmon/polling.go > patches/21-ne
     d /dev/null tailscale_src/cmd/tailscaled/proxy_auth_test.go
 } > patches/41-http-proxy-auth.patch
 
+# 42-own-dns.patch (creates net/tsdial/own_dns.go, proxy_doh.go, net/dns/tailsocks_own.go, cmd/tailscaled/own_dns.go; net/dns/manager.go)
+# In userspace networking the proxies looked up every name that is not a
+# MagicDNS device's with the system's resolver: split DNS names did not resolve,
+# and the names went to the device's DNS. They go to quad-100's resolver now
+# (dns.Manager.Query, as LocalBackend.QueryDNS), with the tailnet's search
+# domains and never the system's, after the kill switch's check (31) and with
+# no fallback; a failure says why. A DNS server of TS_DNS_FALLBACK in an allowed
+# network keeps its public names under the kill switch. With the noop
+# configurator quad-100 gets a "." route where upstream left it to the OS: the
+# tailnet's resolvers, or TS_DNS_FALLBACK, whose ports noop.go (11) now keeps.
+# TS_PROXY_DNS_DOH=URL sends the names that are not the tailnet's to that DoH
+# server through UserDial; tailscaled does not start with a wrong one. Wired in
+# 08 (tailscaled.go: setOwnDNS) only with onlyNetstack: in VPN mode the OS DNS
+# is quad-100 already. From the desktop app's 99o-own-dns.
+{
+    d orig/net/dns/manager.go tailscale_src/net/dns/manager.go
+    d /dev/null tailscale_src/net/dns/tailsocks_own.go
+    d /dev/null tailscale_src/net/dns/tailsocks_own_test.go
+    d /dev/null tailscale_src/net/tsdial/own_dns.go
+    d /dev/null tailscale_src/net/tsdial/own_dns_test.go
+    d /dev/null tailscale_src/net/tsdial/proxy_doh.go
+    d /dev/null tailscale_src/cmd/tailscaled/own_dns.go
+} > patches/42-own-dns.patch
+
 # Guard: a zero-byte patch means its targets carry none of their changes any
 # more — the changes moved to another file, which is how 08-netstack-cgnat was
 # silently lost during the v1.102.1 bump (its old target still existed, and

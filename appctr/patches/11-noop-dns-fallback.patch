@@ -1,6 +1,6 @@
 --- orig/net/dns/noop.go
 +++ tailscale_src/net/dns/noop.go
-@@ -3,12 +3,48 @@
+@@ -3,12 +3,51 @@
  
  package dns
  
@@ -10,6 +10,7 @@
 +	"strings"
 +
 +	"tailscale.com/net/tsaddr"
++	"tailscale.com/types/dnstype"
 +)
 +
  type noopManager struct{}
@@ -24,6 +25,7 @@
 +	// Accepts comma-separated "1.2.3.4" or "1.2.3.4:53" entries.
 +	if ns := os.Getenv("TS_DNS_FALLBACK"); ns != "" {
 +		var nameservers []netip.Addr
++		var resolvers []*dnstype.Resolver // TailSocks: with their ports, for quad-100's "." route
 +		for _, s := range strings.Split(ns, ",") {
 +			s = strings.TrimSpace(s)
 +			var ip netip.Addr
@@ -41,9 +43,10 @@
 +				continue
 +			}
 +			nameservers = append(nameservers, ip)
++			resolvers = append(resolvers, &dnstype.Resolver{Addr: s})
 +		}
 +		if len(nameservers) > 0 {
-+			return OSConfig{Nameservers: nameservers}, nil
++			return OSConfig{Nameservers: nameservers, Resolvers: resolvers}, nil
 +		}
 +	}
  	return OSConfig{}, ErrGetBaseConfigNotSupported

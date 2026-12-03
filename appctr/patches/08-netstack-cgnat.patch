@@ -43,7 +43,19 @@
  	dialer.SetBus(sys.Bus.Get())
  	sys.Set(dialer)
  
-@@ -768,12 +783,17 @@
+@@ -739,6 +754,11 @@
+ 		}
+ 	}
+ 
++	if onlyNetstack {
++		if err := setOwnDNS(dialer, sys); err != nil { // TailSocks: see own_dns.go
++			return nil, err
++		}
++	}
+ 	if startProxy != nil {
+ 		go startProxy(logf, dialer)
+ 	}
+@@ -768,12 +788,17 @@
  	if err != nil {
  		return nil, fmt.Errorf("ipnlocal.NewLocalBackend: %w", err)
  	}
@@ -62,7 +74,7 @@
  	lb.SetVarRoot(opts.VarRoot)
  	if logPol != nil {
  		lb.SetLogFlusher(logPol.Logtail.StartFlush)
-@@ -877,8 +897,11 @@
+@@ -877,8 +902,11 @@
  	sys.HealthTracker.Get().SetMetricsRegistry(sys.UserMetricsRegistry())
  
  	onlyNetstack = name == "userspace-networking"
@@ -75,7 +87,7 @@
  
  	if buildfeatures.HasBird && args.birdSocketPath != "" {
  		conf.BIRDSocket = args.birdSocketPath
-@@ -897,7 +920,11 @@
+@@ -897,7 +925,11 @@
  			}
  		}
  	} else {
@@ -88,7 +100,7 @@
  		if err != nil {
  			tstun.Diagnose(logf, name, err)
  			return false, fmt.Errorf("tstun.New(%q): %w", name, err)
-@@ -922,10 +949,16 @@
+@@ -922,10 +954,16 @@
  			netmon.SetTailscaleInterfaceProps(devName, 0)
  		}
  

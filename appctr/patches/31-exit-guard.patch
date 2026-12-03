@@ -13,7 +13,17 @@
  	peerClientOnce sync.Once
  	peerClient     *http.Client
  
-@@ -421,6 +427,10 @@
+@@ -97,6 +103,9 @@
+ 	// implementation is [ipnlocal.LocalBackend.resolveMagicDNS],
+ 	// installed at construction time. It is read without holding mu.
+ 	resolveMagicDNS atomic.Pointer[func(hostname, network string) (_ netip.Addr, ok bool)]
++
++	ownDNS   atomic.Pointer[OwnResolver] // TailSocks: see own_dns.go
++	proxyDoH atomic.Pointer[proxyDoH]    // TailSocks: see proxy_doh.go
+ 
+ 	mu               syncs.Mutex
+ 	closed           bool
+@@ -421,6 +430,10 @@
  // happy eyeballs across address families. The returned slice is
  // non-empty on a nil-error return.
  func (d *Dialer) userDialResolveAll(ctx context.Context, network, addr string) ([]netip.AddrPort, error) {
@@ -24,15 +34,21 @@
  	d.mu.Lock()
  	exitDNSDoH := d.exitDNSDoHBase
  	d.mu.Unlock()
-@@ -445,9 +455,21 @@
- 		return nil, err
- 	}
- 
-+	// TailSocks: no name leaves the device when its connection could not.
-+	if err := d.ExitGuard.checkResolve(host); err != nil {
+@@ -442,12 +455,27 @@
+ 	host, port, err := splitHostPort(addr)
+ 	if err != nil {
+ 		// addr is malformed.
 +		return nil, err
 +	}
 +
++	// TailSocks: no name leaves the device when its connection could not.
++	if err := d.ExitGuard.checkResolve(host); err != nil {
+ 		return nil, err
+ 	}
++	if own := d.ownDNS.Load(); own != nil && !d.ExitGuard.asksAllowedResolver(host) {
++		return d.lookupOwn(ctx, *own, network, host, port) // TailSocks
++	}
+ 
  	var r net.Resolver
 -	if buildfeatures.HasUseExitNode && buildfeatures.HasPeerAPIClient && exitDNSDoH != "" {
 +	triedPublic := false
@@ -47,7 +63,7 @@
  		r.Dial = func(ctx context.Context, network, address string) (net.Conn, error) {
  			return &dohConn{
  				ctx:      ctx,
-@@ -458,7 +480,7 @@
+@@ -458,7 +486,7 @@
  		}
  	}
  
@@ -56,7 +72,7 @@
  	if err != nil {
  		return nil, err
  	}
-@@ -606,7 +628,8 @@
+@@ -606,7 +634,8 @@
  // dial (netstack, peer dialer, system dialer, or std dialer) based
  // on what kind of address ipp is.
  func (d *Dialer) dialOneUser(ctx context.Context, network string, ipp netip.AddrPort) (net.Conn, error) {
@@ -66,7 +82,7 @@
  		if d.NetstackDialTCP == nil || d.NetstackDialUDP == nil {
  			return nil, errors.New("Dialer not initialized correctly")
  		}
-@@ -616,6 +639,25 @@
+@@ -616,6 +645,25 @@
  		return d.NetstackDialTCP(ctx, ipp)
  	}
  
@@ -92,7 +108,7 @@
  	if routes := d.routes.Load(); routes != nil {
  		if isTailscaleRoute, _ := routes.Lookup(ipp.Addr()); isTailscaleRoute {
  			return d.getPeerDialer().DialContext(ctx, network, ipp.String())
-@@ -669,6 +711,9 @@
+@@ -669,6 +717,9 @@
  	if err != nil {
  		return netip.AddrPort{}, false, err
  	}
@@ -102,7 +118,7 @@
  	if d.UseNetstackForIP != nil && d.UseNetstackForIP(ipp.Addr()) {
  		return ipp, true, nil
  	}
-@@ -705,6 +750,13 @@
+@@ -705,6 +756,13 @@
  		}
  		return d.NetstackDialTCP(ctx, ipp)
  	}
