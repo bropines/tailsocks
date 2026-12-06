@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Fixed
+
+- Direct connections to devices on other networks when the network blocks STUN: the service now tells Tailscale where the router is, so it can open a port there over UPnP, NAT-PMP or PCP, as the official app does. Before, such peers stayed on a DERP relay.
+
 ## [6.7.0] - 2026-12-03
 
 ### Added

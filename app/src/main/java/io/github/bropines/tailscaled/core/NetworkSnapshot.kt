@@ -39,4 +39,16 @@ object NetworkSnapshot {
     /** The interface of the active network, as the platform names it, or "". */
     fun defaultRouteInterface(cm: ConnectivityManager): String =
         runCatching { cm.getLinkProperties(cm.activeNetwork)?.interfaceName }.getOrNull().orEmpty()
+
+    /**
+     * The IPv4 gateway of the active network's default route, or "". netmon's
+     * port mapper looks for the router there (UPnP, NAT-PMP, PCP); it cannot
+     * read it from the kernel, because Android keeps the default route in a
+     * table per network and the main table netmon reads has none.
+     */
+    fun defaultGateway(cm: ConnectivityManager): String = runCatching {
+        cm.getLinkProperties(cm.activeNetwork)?.routes
+            ?.firstOrNull { it.isDefaultRoute && it.gateway is java.net.Inet4Address && !it.gateway!!.isAnyLocalAddress }
+            ?.gateway?.hostAddress
+    }.getOrNull().orEmpty()
 }

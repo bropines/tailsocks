@@ -86,3 +86,10 @@ func init() {
 func setInProcessDefaultRoute(name string) {
 	netmon.UpdateLastKnownDefaultRouteInterface(name)
 }
+
+// setInProcessDefaultGateway tells them the default network's gateway, which
+// their port mapper looks for the router at; netmon cannot read it from the
+// kernel here (see SetDefaultGateway).
+func setInProcessDefaultGateway(gw string) {
+	netmon.UpdateLastKnownDefaultGateway(gw)
+}

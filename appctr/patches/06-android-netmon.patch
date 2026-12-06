@@ -1,6 +1,6 @@
 --- /dev/null
 +++ tailscale_src/cmd/tailscaled/fix_android_netmon.go
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,210 @@
 +//go:build android
 +// +build android
 +
@@ -125,6 +125,22 @@
 +		return
 +	}
 +	netmon.UpdateLastKnownDefaultRouteInterface(strings.TrimSpace(string(b)))
++	loadDefaultGateway(path + "-gateway")
++}
++
++// loadDefaultGateway hands netmon the default network's IPv4 gateway, which
++// the app writes next to the route file. It is how the port mapper finds the
++// router (UPnP, NAT-PMP, PCP): the official client passes it in-process, and
++// without it netmon falls back to /proc/net/route, the main table, where
++// Android keeps no default route — so no port mapping is ever tried, and a
++// network that blocks STUN leaves magicsock without a public endpoint. A
++// missing file (an app that predates it) leaves netmon as it was.
++func loadDefaultGateway(path string) {
++	b, err := os.ReadFile(path)
++	if err != nil {
++		return
++	}
++	netmon.UpdateLastKnownDefaultGateway(strings.TrimSpace(string(b)))
 +}
 +
 +// interfacesFromAnet reads the interfaces from the system. Returns nothing at

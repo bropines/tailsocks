@@ -346,6 +346,7 @@ class TailcatService : Service() {
         runCatching {
             networkReports.execute {
                 runCatching {
+                    Appctr.setDefaultGateway(NetworkSnapshot.defaultGateway(connectivity))
                     Appctr.setDefaultRouteInterface(NetworkSnapshot.defaultRouteInterface(connectivity))
                     val json = NetworkSnapshot.interfacesJson()
                     if (json != lastNetwork) {

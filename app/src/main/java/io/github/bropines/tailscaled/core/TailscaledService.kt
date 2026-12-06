@@ -1648,8 +1648,12 @@ class TailscaledService : Service() {
             scheduleRootRoutingReapply("the default network went away")
         }
 
-        /** The active network's interface, as the platform names it; null if it could not be read. */
+        /**
+         * The active network's interface, as the platform names it; null if it could not be read.
+         * Its gateway goes along, for the daemon's port mapper (see NetworkSnapshot.defaultGateway).
+         */
         private fun reportDefaultRoute(): String? = runCatching {
+            Appctr.setDefaultGateway(NetworkSnapshot.defaultGateway(connectivityManager))
             NetworkSnapshot.defaultRouteInterface(connectivityManager).also { Appctr.setDefaultRouteInterface(it) }
         }.getOrNull()
 
