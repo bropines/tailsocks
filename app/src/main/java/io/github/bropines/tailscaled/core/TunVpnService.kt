@@ -100,6 +100,10 @@ class TunVpnService : VpnService() {
         @Volatile private var builtTransparent = false
         @Volatile private var builtExclusions: List<TunRoutes.Cidr> = emptyList()
         @Volatile private var builtRoutes = ""
+        /** The DNS search domains the device was given, comma-separated (see [searchDomainsNow]). */
+        @Volatile private var builtSearchDomains = ""
+        /** The last search domains the daemon answered with, for a start while it cannot answer. */
+        @Volatile private var lastSearchDomains: List<String> = emptyList()
         @Volatile private var lastRouteCheckAt = 0L
         @Volatile private var lastRouteRebuildAt = 0L
         /** The routes revision ([DaemonEvents.revision]) the last check read. */
@@ -208,6 +212,25 @@ class TunVpnService : VpnService() {
             return cachedOfferedRoutes(context)
         }
 
+        /**
+         * The DNS search domains for the device: the MagicDNS suffix and the
+         * admin's search domains, while "Use Tailscale DNS" is on. Tailscale 1.106
+         * no longer answers a one-word name such as `nas` at 100.100.100.100 — the
+         * system is expected to add the search domain first, which it does only
+         * for domains the device was given (Appctr.getSearchDomains). Live from
+         * the daemon when it can answer, the last answer otherwise; null when the
+         * daemon runs but could not be asked, so a check leaves the device alone.
+         */
+        private fun searchDomainsNow(corpDns: Boolean): List<String>? {
+            if (!corpDns) return emptyList()
+            if (!Appctr.isRunning()) return lastSearchDomains
+            val live = runCatching {
+                Appctr.getSearchDomains().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            }.getOrNull() ?: return null
+            if (live.isNotEmpty()) lastSearchDomains = live
+            return live
+        }
+
         /** "Excluded IP ranges" that Android will actually apply: behind an exit node, on 13+. */
         private fun appliedExclusions(context: Context, fullTunnel: Boolean): List<TunRoutes.Cidr> {
             if (!fullTunnel || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return emptyList()
@@ -262,7 +285,11 @@ class TunVpnService : VpnService() {
             lastRouteCheckAt = now
             checkedRoutesRevision = revision
             routeRebuildHeld = false
-            val routeAll = routePrefs(context).first
+            val (routeAll, corpDns) = routePrefs(context)
+            val domains = searchDomainsNow(corpDns)?.joinToString(",")
+            if (domains != null && domains != builtSearchDomains) {
+                return "the DNS search domains changed ([$builtSearchDomains] -> [$domains])"
+            }
             if (!routeAll && builtRoutes.isEmpty()) return null
             val offered = if (routeAll) {
                 runCatching { TunRoutes.offeredRoutes(Appctr.getStatusFromAPI()) }.getOrNull() ?: return null
@@ -325,6 +352,8 @@ class TunVpnService : VpnService() {
         val tailscaleDns: Boolean,
         /** All traffic into the device without an exit node; see [wantTransparent]. */
         val transparent: Boolean = false,
+        /** DNS search domains for the device, see [searchDomainsNow]. */
+        val searchDomains: List<String> = emptyList(),
     ) {
         val fullTunnel get() = exitNodeId.isNotEmpty()
     }
@@ -340,6 +369,7 @@ class TunVpnService : VpnService() {
         TunRoutes.encode(plan.routes),
         plan.tailscaleDns.toString(),
         plan.transparent.toString(),
+        plan.searchDomains.joinToString(","),
     ).joinToString("|")
 
     // -------------------------------------------------------------------------
@@ -494,6 +524,7 @@ class TunVpnService : VpnService() {
             routes = TunRoutes.forDevice(offeredRoutesNow(this, routeAll), defaultV4, defaultV6, exclusions),
             tailscaleDns = engine != ENGINE_NATIVE || corpDns,
             transparent = transparent,
+            searchDomains = searchDomainsNow(corpDns) ?: lastSearchDomains,
         )
         val wantInputs = builderInputs(plan)
         var knownIps = nativeSelfIps
@@ -545,6 +576,7 @@ class TunVpnService : VpnService() {
         builtTransparent = transparent
         builtExclusions = exclusions
         builtRoutes = TunRoutes.encode(plan.routes)
+        builtSearchDomains = plan.searchDomains.joinToString(",")
     }
 
     /** hev-socks5-tunnel on a device with a private gateway address. Returns false when nothing was established. */
@@ -597,6 +629,7 @@ class TunVpnService : VpnService() {
 
         builder.addDnsServer(TUN_DNS_IP)
             .addRoute(TUN_DNS_IP, 32)  // route fake DNS IP through VPN
+        applySearchDomains(builder, plan.searchDomains)
 
         // Routing mode. Transparent mode takes everything too: the SOCKS5 proxy
         // dials what is not for the tailnet directly, as it does for any app.
@@ -654,6 +687,21 @@ class TunVpnService : VpnService() {
      * told its network costs money — downloads held for "Wi-Fi only", sync
      * deferred. Unmetered here means "as metered as the networks underneath".
      */
+    /**
+     * The tailnet's DNS search domains, so `nas` is asked as `nas.<tailnet>.ts.net`
+     * (see [searchDomainsNow]). A domain Android refuses is skipped, not the device.
+     */
+    private fun applySearchDomains(builder: Builder, domains: List<String>) {
+        for (domain in domains) {
+            try {
+                builder.addSearchDomain(domain)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "Search domain ignored: $domain (${e.message})")
+            }
+        }
+        if (domains.isNotEmpty()) Log.i(TAG, "DNS search domains on the device: ${domains.joinToString(" ")}")
+    }
+
     private fun applyCommon(builder: Builder) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             builder.setMetered(false)
@@ -818,6 +866,7 @@ class TunVpnService : VpnService() {
         if (plan.tailscaleDns) {
             builder.addDnsServer(TUN_DNS_IP)
             if (hasV6) builder.addDnsServer(TUN_DNS_IP_V6)
+            applySearchDomains(builder, plan.searchDomains)
         }
         if (fullTunnel || plan.transparent) {
             // The world's IPv6 only on request, behind an exit node and in
@@ -929,6 +978,7 @@ class TunVpnService : VpnService() {
         builtEngine = null
         builtSelfIps = emptyList()
         builtRoutes = ""
+        builtSearchDomains = ""
 
         // Stop the native tunnel first, then close the fd. The lwip task keeps
         // read()/write()ing the raw fd number until TProxyStopService joins its

@@ -128,21 +128,22 @@ func TestRemoteStateOnATUN(t *testing.T) {
 	r.want(r.call(rtFriend, "GET", "/v1/status", token, nil), 401, "unauthorized")
 }
 
-// The daemon's half of the port is a patch, compiled separately and never
-// imported here. These are the three things both halves must spell alike.
+// The daemon's half of the port is in the core (tailsocks-core,
+// cmd/tailscaled/android_remote.go), compiled separately and never imported
+// here. These are the three things both halves must spell alike.
 func TestRemoteForwardPatchAgrees(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("patches", "22-android-remote-port.patch"))
+	raw, err := os.ReadFile(filepath.Join("tailscale_src", "cmd", "tailscaled", "android_remote.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	patch := string(raw)
 	for what, line := range map[string]string{
-		"the port":             "+\tremoteManagementPort = " + strconv.Itoa(RemotePort) + "\n",
-		"the LocalAPI path":    "+\tlocalapi.Register(" + strconv.Quote(strings.TrimPrefix(remoteForwardPath, "/localapi/v0/")) + ", serveRemoteManagementPort)\n",
-		"the switch directory": "+\tremoteSwitchDir  = " + strconv.Quote(filepath.Base(filepath.Dir(remoteStorePath(&StartOptions{SocketPath: "/d/files/tailscaled.sock", StatePath: "/d/files/states/1"})))) + "\n",
+		"the port":             "\n\tremoteManagementPort = " + strconv.Itoa(RemotePort) + "\n",
+		"the LocalAPI path":    "\n\tlocalapi.Register(" + strconv.Quote(strings.TrimPrefix(remoteForwardPath, "/localapi/v0/")) + ", serveRemoteManagementPort)\n",
+		"the switch directory": "\n\tremoteSwitchDir  = " + strconv.Quote(filepath.Base(filepath.Dir(remoteStorePath(&StartOptions{SocketPath: "/d/files/tailscaled.sock", StatePath: "/d/files/states/1"})))) + "\n",
 	} {
 		if !strings.Contains(patch, line) {
-			t.Errorf("the daemon patch does not agree on %s: no line %q", what, line)
+			t.Errorf("the daemon does not agree on %s: no line %q", what, line)
 		}
 	}
 
@@ -152,15 +153,15 @@ func TestRemoteForwardPatchAgrees(t *testing.T) {
 		t.Skipf("the app's sources are not beside the bridge: %v", err)
 	}
 	for _, name := range []string{"remoteSwitchDir", "remoteSwitchName"} {
-		_, rest, ok := strings.Cut(patch, "+\t"+name)
+		_, rest, ok := strings.Cut(patch, "\n\t"+name)
 		value, _, _ := strings.Cut(rest, "\n")
 		value = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(value), "="))
 		if !ok || len(value) < 3 {
-			t.Errorf("the daemon patch names no %s", name)
+			t.Errorf("the daemon names no %s", name)
 			continue
 		}
 		if !strings.Contains(string(kt), "= "+value+"\n") {
-			t.Errorf("RemoteManage.kt has no constant equal to the patch's %s = %s", name, value)
+			t.Errorf("RemoteManage.kt has no constant equal to the daemon's %s = %s", name, value)
 		}
 	}
 }

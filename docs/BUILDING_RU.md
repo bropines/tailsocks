@@ -1,14 +1,13 @@
 # 🛠 Сборка TailSocks
 
-TailSocks использует высокоавтоматизированный и модульный конвейер сборки, исключающий технический долг, связанный с поддержкой громоздкого форка Tailscale.
+TailSocks собирает собственное ядро Tailscale: форк, где каждое изменение — отдельный коммит.
 
 ---
 
-## ⚙️ Конвейер Динамических Патчей (Dynamic Injection Pipeline)
+## ⚙️ Ядро: `tailsocks-core`
 
-Вместо постоянного разрешения конфликтов слияния (merge conflicts) скрипт сборки применяет патч-конвейер:
-1. **Загрузка Чистого Ядра:** Скачивается облегченный архив стабильного исходного кода Tailscale (версия закреплена в `appctr/TAILSCALE_VERSION`, сейчас `v1.104.5`; архив сверяется с `appctr/TAILSCALE_SHA256`).
-2. **Атомарное Внедрение Патчей:** Применяется серия модульных атомарных `.patch` файлов (из папки `appctr/patches/`) в алфавитном порядке для адаптации исходников под мобильные функции (поддержка SOCKS5 прокси, нативная файловая система для Taildrop, генерация сертификатов LocalAPI и мониторинг сети Android).
+1. **Форк:** [`bropines/tailsocks-core`](https://github.com/bropines/tailsocks-core), ветка `tailsocks` — Tailscale (сейчас `v1.106.4`) с изменениями TailSocks обычными коммитами (прокси SOCKS5 и HTTP, Taildrop и Taildrive на Android, киллсвич выходного узла, нативный движок TUN, наблюдение за сетью из процесса приложения…). Это подмодуль `appctr/tailscale_src`, закреплённый на одном коммите; обновление Tailscale — слияние тега upstream в `tailsocks` там, потом подмодуль передвигается здесь. До 6.7.x ядро было архивом выпуска Tailscale плюс `appctr/patches/`.
+2. **Собирается как есть:** `appctr/build.sh` собирает коммит, на который указывает подмодуль, и ничего в нём не меняет; результаты сборки пишутся в `appctr/tmp`.
 3. **Агрессивное Оптимизирование:** С помощью большого набора тегов сборки Go (`ts_omit_systray`, `ts_omit_kube`, `ts_omit_aws`, `ts_omit_bird`, `ts_omit_drive` и др.) из кода вырезаются неиспользуемые компоненты Linux, серверных систем и корпоративных модулей.
 4. **Результат:** Один `libtailscale.so` на каждую ABI — демон со встроенным CLI (`ts_include_cli`), быстро компилирующийся и минимально расходующий ресурсы в песочнице Android.
 
@@ -33,6 +32,7 @@ TailSocks использует высокоавтоматизированный 
 git clone --recurse-submodules https://github.com/bropines/tailsocks.git
 cd tailsocks
 ```
+Клон, сделанный до 6.8, получает ядро командой `git submodule update --init --recursive` (и повторяет её, когда pull передвигает подмодуль).
 
 ### 2. Компиляция нативного ядра Go (`appctr`):
 ```bash
@@ -40,7 +40,7 @@ cd appctr
 bash build.sh
 cd ..
 ```
-*Скрипт сборки автоматически скачает нужную версию Tailscale, применит патчи и скомпилирует бинарник PIE (`libtailscale.so`) под 4 архитектуры: `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. Он собран с апстримовским тегом `ts_include_cli` и потому заодно является CLI: работает как `tailscale`, когда его argv[0] — `tailscale` (ссылка приложения в каталоге данных) или когда задан `TS_BE_CLI=1` (обёртка Root-режима). До 4.9 CLI был отдельным `libtailscale_cli.so`; один файл вместо двух экономит около 12 МБ на ABI на устройстве. Устаревший `libtailscale_cli.so`, найденный в `jniLibs`, `build.sh` удаляет.*
+*Скрипт сборки скомпилирует ядро из подмодуля `appctr/tailscale_src` в бинарник PIE (`libtailscale.so`) под 4 архитектуры: `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. Он собран с апстримовским тегом `ts_include_cli` и потому заодно является CLI: работает как `tailscale`, когда его argv[0] — `tailscale` (ссылка приложения в каталоге данных) или когда задан `TS_BE_CLI=1` (обёртка Root-режима). До 4.9 CLI был отдельным `libtailscale_cli.so`; один файл вместо двух экономит около 12 МБ на ABI на устройстве. Устаревший `libtailscale_cli.so`, найденный в `jniLibs`, `build.sh` удаляет.*
 
 ### 3. Сборка Android APK:
 
@@ -66,12 +66,12 @@ org.gradle.configuration-cache=true
 `scripts/licenses/generate.py` передаёт `--no-configuration-cache` ради своего init-скрипта.
 
 #### Тесты
-JVM-тесты и, на Linux, Go-тесты моста (им нужно пропатченное дерево, которое `build.sh` оставляет в `appctr/tailscale_src`; на macOS мост не собирается под хост — `netmon.WakePollingMonitors` из патча 21 не собирается для darwin, — запускайте их в Linux-контейнере, например в образе `golang`, или оставьте CI):
+JVM-тесты и, на Linux, Go-тесты моста (им нужно ядро в `appctr/tailscale_src`; на macOS мост не собирается под хост — `netmon.WakePollingMonitors` ядра не собирается для darwin, — запускайте их в Linux-контейнере, например в образе `golang`, или оставьте CI):
 ```bash
 ./gradlew app:testDebugUnitTest
 (cd appctr && go test -count=1 .)
 ```
-CI запускает и те и другие — вместе с быстрыми тестами пропатченных пакетов Tailscale, debug APK одной ABI и lint-проверкой NewApi — на каждый push в `main` и каждый pull request (`.github/workflows/ci.yml`), а релизный workflow — перед публикацией тега. Вызов API выше `minSdk` роняет любую релизную сборку (`lintVital`, см. `app/build.gradle.kts`).
+CI запускает и те и другие — вместе с быстрыми тестами пакетов ядра, debug APK одной ABI и lint-проверкой NewApi — на каждый push в `main` и каждый pull request (`.github/workflows/ci.yml`), а релизный workflow — перед публикацией тега. Вызов API выше `minSdk` роняет любую релизную сборку (`lintVital`, см. `app/build.gradle.kts`).
 
 #### Release APK (нужен собственный keystore):
 С версии 4.0.0 сборка **отказывается подписывать релиз debug-ключом**: такой APK ставится один раз, а потом его нельзя обновить нормально подписанной сборкой (Android отвергает обновление с другим сертификатом, и остаётся только удалять приложение вместе с данными). Задайте все четыре переменные, иначе задача `packageRelease` завершится с понятной ошибкой:

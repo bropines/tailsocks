@@ -2,6 +2,21 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Changed
+
+- The core moved to Tailscale 1.106.4 (Go 1.27.4). Among upstream's changes: WireGuard handshakes between 1.106 devices are protected against future quantum computers (ML-KEM-768), a profile switch drops the old account's WireGuard peers, and Taildrop refuses a received file that would escape its folder through a symbolic link.
+- TailSocks' Tailscale is now its own fork, [tailsocks-core](https://github.com/bropines/tailsocks-core), with every change as a commit; the app builds it as a submodule instead of patching Tailscale's archive. Nothing changes for you, it makes updating Tailscale quicker.
+
+### Added
+
+- DERP relays over WebSocket when a proxy or DPI cuts DERP's own connection upgrade. Tried only after the usual connection fails.
+
+### Fixed
+
+- VPN mode: one-word names such as `nas` resolve again. Tailscale 1.106 no longer answers them at 100.100.100.100 and expects the system to add the tailnet's domain first, so the VPN now hands Android the MagicDNS suffix and the tailnet's search domains.
+
 ## [6.7.1] - 2026-12-07
 
 ### Fixed

@@ -469,7 +469,7 @@ val verifyReleaseNativeMethods by tasks.registering {
 // a stale bridge; a debug build warns.
 val verifyGoBridgeFresh by tasks.registering {
     group = "verification"
-    description = "Fails a release if appctr/tmp/appctr.aar is older than appctr/*.go or the patches"
+    description = "Fails a release if appctr/tmp/appctr.aar is older than appctr/*.go or built from another core commit"
     val appctrDir = layout.projectDirectory.dir("../appctr")
     // Keyed on the task graph, not on the text of the command. Reading
     // startParameter.taskNames only saw what the user typed, so `./gradlew build`
@@ -484,15 +484,32 @@ val verifyGoBridgeFresh by tasks.registering {
             return@doLast
         }
         // Tests are not in the APK; a new one must not fail a release.
-        val sources = (appctrDir.asFile.listFiles { f -> f.isFile && f.name.endsWith(".go") && !f.name.endsWith("_test.go") } ?: emptyArray()) +
-            (appctrDir.dir("patches").asFile.listFiles { f -> f.isFile } ?: emptyArray())
+        val sources = appctrDir.asFile.listFiles { f -> f.isFile && f.name.endsWith(".go") && !f.name.endsWith("_test.go") } ?: emptyArray()
         val newest = sources.maxByOrNull { it.lastModified() }
-        if (newest != null && newest.lastModified() > aar.lastModified()) {
-            val msg = "Go bridge is STALE: ${newest.relativeTo(appctrDir.asFile)} is newer than appctr/tmp/appctr.aar. " +
+        // The core is the tailsocks-core submodule: build.sh records the commit
+        // it built in tmp/core.commit, and moving the submodule makes that stale.
+        // Its HEAD is read from the submodule's git directory, without running git.
+        val builtCore = appctrDir.file("tmp/core.commit").asFile.takeIf { it.isFile }?.readText()?.trim()
+        val headCore = runCatching {
+            val gitLink = appctrDir.file("tailscale_src/.git").asFile
+            val gitDir = if (gitLink.isFile) {
+                gitLink.parentFile.resolve(gitLink.readText().trim().removePrefix("gitdir:").trim())
+            } else gitLink
+            gitDir.resolve("HEAD").readText().trim().takeIf { it.matches(Regex("[0-9a-f]{40}")) }
+        }.getOrNull()
+        val stale = when {
+            newest != null && newest.lastModified() > aar.lastModified() ->
+                "${newest.relativeTo(appctrDir.asFile)} is newer than appctr/tmp/appctr.aar"
+            builtCore != null && headCore != null && builtCore != headCore ->
+                "the core moved to ${headCore.take(9)}, the bridge was built from ${builtCore.take(9)}"
+            else -> null
+        }
+        if (stale != null) {
+            val msg = "Go bridge is STALE: $stale. " +
                 "Run appctr/build.sh (ANDROID_NDK_HOME set) before building; the APK would not contain the Go changes."
             if (releaseInGraph.get()) throw GradleException(msg) else logger.warn("-> WARNING: $msg")
         } else {
-            logger.lifecycle("-> Go bridge check: appctr.aar is newer than every Go source and patch")
+            logger.lifecycle("-> Go bridge check: appctr.aar is newer than every Go source and built from the core in appctr/tailscale_src")
         }
     }
 }

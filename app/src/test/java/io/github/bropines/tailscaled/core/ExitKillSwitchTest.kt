@@ -49,14 +49,16 @@ class ExitKillSwitchTest {
         assertEquals("", spec.exitGuardAllow)
     }
 
-    /** The routes the daemon writes (patch 31) are the ones the cleanup removes. */
+    /** The routes the daemon writes (the core's net/exitblock) are the ones the cleanup removes. */
     @Test
     fun `the cleanup and the daemon agree on the unreachable routes`() {
         assertEquals("2000000000", RootRouting.KILL_SWITCH_METRIC)
-        val patch = listOf(File("../appctr/patches/31-exit-guard.patch"), File("appctr/patches/31-exit-guard.patch"))
-            .first { it.isFile }.readText()
-        assertTrue(patch.contains("+\tTable = ${RootRouting.DAEMON_TABLE}\n"))
-        assertTrue(patch.contains("+\tMetric = ${RootRouting.KILL_SWITCH_METRIC}\n"))
+        val core = listOf(
+            File("../appctr/tailscale_src/net/exitblock/exitblock.go"),
+            File("appctr/tailscale_src/net/exitblock/exitblock.go"),
+        ).first { it.isFile }.readText()
+        assertTrue(core.contains("\n\tTable = ${RootRouting.DAEMON_TABLE}\n"))
+        assertTrue(core.contains("\n\tMetric = ${RootRouting.KILL_SWITCH_METRIC}\n"))
         val cleanup = RootUtils.routingCleanupScript()
         for (ip in listOf("ip", "ip -6")) {
             assertTrue(cleanup.contains("\n$ip route del unreachable default table 52 metric 2000000000 2>/dev/null || true\n"))

@@ -5,10 +5,10 @@
 #
 #   bash .github/workflows/go-tests.sh <appctr directory>
 #
-# Run after appctr/build.sh, which leaves the patched Tailscale tree in
-# appctr/tailscale_src and settles its module graph; with the Go build.sh used
-# (GOTOOLCHAIN from appctr/go.mod). Linux only: on darwin the bridge does not
-# compile for the host (patch 21's netmon.WakePollingMonitors is not built there).
+# Run after appctr/build.sh, with the Go it used (GOTOOLCHAIN from
+# appctr/go.mod). The core is the tailsocks-core submodule in
+# appctr/tailscale_src. Linux only: on darwin the bridge does not compile for
+# the host (the core's netmon.WakePollingMonitors is not built there).
 set -euo pipefail
 cd "$1"
 
@@ -17,12 +17,12 @@ cd "$1"
 go vet .
 go test -count=1 -timeout 10m .
 
-# The patched Tailscale packages, for the host. -checklinkname=0 as in the
+# The core's packages, for the host. -checklinkname=0 as in the
 # build: the vendored anet links into the standard library by name.
 cd tailscale_src
 FLAGS=(-ldflags=-checklinkname=0 -count=1 -timeout 10m)
 
-# Those our patches touch and that test in seconds — only those: a flaky
+# Those TailSocks changes and that test in seconds — only those: a flaky
 # upstream test elsewhere (compositedav's goroutine count) would block releases
 # for code we do not change.
 go test "${FLAGS[@]}" \

@@ -1,12 +1,11 @@
 # 🛠 Building TailSocks
 
-TailSocks employs a highly automated and modular build pipeline that avoids the technical debt of maintaining a massive git fork of Tailscale.
+TailSocks builds its own Tailscale core, kept as a fork with every change as a commit.
 
-## The Dynamic Injection Pipeline
+## The core: `tailsocks-core`
 
-Instead of resolving endless merge conflicts, our build script uses a dynamic code patch pipeline:
-1. **Fetch Fresh Core:** Downloads a lightweight archive of the official Tailscale source code at the version pinned in `appctr/TAILSCALE_VERSION` (currently `v1.104.5`), checked against `appctr/TAILSCALE_SHA256`.
-2. **Atomic Patch Injection:** Applies a series of modular, atomic `.patch` files (located under `appctr/patches/`) to adapt the Tailscale source code for mobile features (SOCKS5 proxy support, custom file systems for Taildrop, LocalAPI certificate generation, and Android-specific network monitoring).
+1. **The fork:** [`bropines/tailsocks-core`](https://github.com/bropines/tailsocks-core), branch `tailsocks` — Tailscale (currently `v1.106.4`) with TailSocks' changes as ordinary commits (SOCKS5 and HTTP proxies, Taildrop and Taildrive on Android, the exit node kill switch, the native TUN engine, network monitoring for an app process…). It is the submodule `appctr/tailscale_src`, pinned to one commit; a Tailscale update is a merge of the upstream tag into `tailsocks` there, then the submodule moves here. Up to 6.7.x the core was Tailscale's release archive plus `appctr/patches/`.
+2. **Built as it is:** `appctr/build.sh` builds the commit the submodule names and never edits it; its outputs go to `appctr/tmp`.
 3. **Aggressive Trimming:** Uses a massive array of Go build tags (`ts_omit_systray`, `ts_omit_kube`, `ts_omit_aws`, `ts_omit_bird`, `ts_omit_drive`, etc.) to strip out desktop Linux and enterprise features. 
 4. **Result:** One `libtailscale.so` per ABI — the daemon with the CLI linked in (`ts_include_cli`) — that compiles quickly and operates efficiently in the Android sandbox.
 
@@ -17,6 +16,7 @@ Instead of resolving endless merge conflicts, our build script uses a dynamic co
 git clone --recurse-submodules https://github.com/bropines/tailsocks.git
 cd tailsocks
 ```
+An existing clone from before 6.8 gets the core with `git submodule update --init --recursive` (again whenever a pull moves it).
 
 **2. Compile the Go core (`libtailscale.so`):**
 The daemon is a Position Independent Executable (PIE) that Android runs as a child process via `fork/exec`. It is built with upstream's `ts_include_cli` tag, so the same file is also the CLI: it runs as `tailscale` when its argv[0] is `tailscale` (the app's link in its data directory) or when `TS_BE_CLI=1` is set (the Root Mode wrapper). Up to 4.9 the CLI was a second binary, `libtailscale_cli.so`; one file instead of two saves about 12 MB per ABI on the device. `build.sh` deletes a stale `libtailscale_cli.so` it finds in `jniLibs`.
@@ -47,12 +47,12 @@ org.gradle.configuration-cache=true
 ```
 `scripts/licenses/generate.py` passes `--no-configuration-cache` for its own init script.
 
-*Tests* — the JVM unit tests, and the bridge's Go tests on Linux (they need the patched tree `build.sh` leaves in `appctr/tailscale_src`; on macOS the bridge does not compile for the host, since patch 21's `netmon.WakePollingMonitors` is not built for darwin — use a Linux container, e.g. the `golang` image, or leave them to CI):
+*Tests* — the JVM unit tests, and the bridge's Go tests on Linux (they need the core in `appctr/tailscale_src`; on macOS the bridge does not compile for the host, since the core's `netmon.WakePollingMonitors` is not built for darwin — use a Linux container, e.g. the `golang` image, or leave them to CI):
 ```bash
 ./gradlew app:testDebugUnitTest
 (cd appctr && go test -count=1 .)
 ```
-CI runs both — with the patched Tailscale packages' quick tests, a debug APK of one ABI and the NewApi lint — on every push to `main` and every pull request (`.github/workflows/ci.yml`), and the release workflow runs them before a tag is published. A call above `minSdk` fails every release build (`lintVital`, see `app/build.gradle.kts`).
+CI runs both — with the core packages' quick tests, a debug APK of one ABI and the NewApi lint — on every push to `main` and every pull request (`.github/workflows/ci.yml`), and the release workflow runs them before a tag is published. A call above `minSdk` fails every release build (`lintVital`, see `app/build.gradle.kts`).
 
 *Release build* — **requires your own signing keystore**. Since 4.0.0 the build refuses to fall back to the debug key: a release APK signed with a throwaway key installs once and can then never be updated by a properly signed build (Android rejects any update whose certificate differs, so the only way out is uninstalling and losing the app state). Provide all four variables, otherwise `packageRelease` fails with an explanatory error:
 ```bash

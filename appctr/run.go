@@ -157,6 +157,8 @@ func logWithFilter(text string) {
 			// "could not read packet header".
 			strings.Contains(lower, "socks5: client connection failed: eof") ||
 			strings.Contains(lower, "socks5: client connection failed: could not read packet header") ||
+			// And since 1.106, for a client that offered a password and left.
+			strings.Contains(lower, "socks5: client connection failed: could not read auth packet header") ||
 			strings.Contains(lower, "logtail") {
 			return
 		}

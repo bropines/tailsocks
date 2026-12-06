@@ -1,3 +1,7 @@
 [submodule "app/src/main/jni/hev-socks5-tunnel"]
 	path = app/src/main/jni/hev-socks5-tunnel
 	url = https://github.com/heiher/hev-socks5-tunnel.git
+[submodule "appctr/tailscale_src"]
+	path = appctr/tailscale_src
+	url = https://github.com/bropines/tailsocks-core.git
+	branch = tailsocks

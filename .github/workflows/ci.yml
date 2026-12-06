@@ -68,7 +68,10 @@ jobs:
       # below identical to android.yml's.
       - name: Name the Go cache
         id: go-key
-        run: echo "ndk=$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "ndk=$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
+          # The core is the tailsocks-core submodule: its commit names the tree.
+          echo "core=$(git -C appctr/tailscale_src rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # The same key as android.yml's, so the release build on a tag restores
       # what this job saves: a tag can read only its own caches and the default
@@ -81,7 +84,7 @@ jobs:
           path: |
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ steps.go-key.outputs.ndk }}-${{ hashFiles('appctr/go.mod', 'appctr/go.sum', 'appctr/TAILSCALE_VERSION', 'appctr/patches/*.patch') }}
+          key: ${{ runner.os }}-go-${{ steps.go-key.outputs.ndk }}-${{ steps.go-key.outputs.core }}-${{ hashFiles('appctr/go.mod', 'appctr/go.sum') }}
           restore-keys: |
             ${{ runner.os }}-go-
 
@@ -115,14 +118,14 @@ jobs:
           echo "ANDROID_NDK_HOME=$SDK/ndk/$NDK_VER" >> "$GITHUB_ENV"
 
       # The Go of appctr/go.mod and the gomobile of its x/mobile, as the release
-      # build uses (android.yml). It also leaves appctr/tailscale_src patched,
+      # build uses (android.yml). It also builds the core in appctr/tailscale_src,
       # which the Go tests below compile against.
       #
       # One ABI, except on the push to main that saves a new Go cache: that
       # one builds all four, because the tag that follows restores this entry
       # and compiles all four. Saved from an arm64 build, the cache spared a
       # release a quarter of its compiling. The key moves only with the
-      # modules, the patches, the Go and the NDK, so this is a rare push.
+      # modules, the core's commit, the Go and the NDK, so this is a rare push.
       # -trimpath keeps the build directory out of Go's cache keys, so what is
       # compiled here is what the release's /home/vagrant build looks up.
       - name: Build the native core
@@ -137,7 +140,7 @@ jobs:
           bash build.sh
 
       # The bridge's own tests (the live ones skip without their binaries),
-      # then the patched Tailscale packages that test in seconds.
+      # then the core's packages that test in seconds.
       - name: Go tests
         run: bash .github/workflows/go-tests.sh appctr
 

@@ -19,7 +19,10 @@ pointer, nothing more; the substance lives in the files it names.
    (`files/drive.sock`, patch 26; `appctr/drive_client.go`, `core/TaildriveBridge.kt`):
    the app speaks no HTTP and uses no SOCKS5 for it — keep it that way.
 4. Building: [`docs/BUILDING.md`](docs/BUILDING.md). Run `appctr/build.sh` after
-   any Go or patch change, or the APK will not contain it.
+   any Go or core change, or the APK will not contain it. The core is the
+   [`tailsocks-core`](https://github.com/bropines/tailsocks-core) submodule in
+   `appctr/tailscale_src` (Tailscale with our changes as commits; "patch NN"
+   is the commit `android: NN-name` there).
 5. Devices arrive over `adb connect` from the author, who writes in Russian —
    answer in Russian. Never `adb uninstall` without asking.
 6. Threat model. The device owner is trusted: what they type — a control or

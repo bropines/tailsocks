@@ -342,6 +342,20 @@ State as of 2026-10-14, at 5.0.0.
 - [ ] **Stable Material 3.** `1.5.0-alpha27` is in use for components 1.4.0 does not have, and it
       is still the latest — no stable release exists yet. When one appears it is one line in
       `gradle/libs.versions.toml`.
+- [x] **Update Tailscale to 1.106.4, on our own fork (2026-12-07, 6.8.0).** The core is now
+      [`tailsocks-core`](https://github.com/bropines/tailsocks-core), branch `tailsocks`: Tailscale
+      v1.104.5 with the 39 patches of 6.7.1 as commits (the tree matched `tailscale_src` byte for
+      byte, tag `android-v6.7.1`), the desktop app's patches, then a merge of v1.106.4 (Go 1.27.4).
+      It is the submodule `appctr/tailscale_src`; `build.sh` builds the pinned commit as it is, and
+      `appctr/patches`, `recreate_patches.sh`, `TAILSCALE_VERSION` and `TAILSCALE_SHA256` are gone.
+      Conflicts the merge resolved: 14 (the DNS forwarder's server race was rewritten upstream),
+      01 (SOCKS with netns off is upstream's now), 31/42 (tsdial), 03 (Taildrop reads through
+      `os.Root`). Upstream 0a1eb8c4d stopped answering single-label names at quad-100, so TUN now
+      gives Android the search domains (`Appctr.getSearchDomains`, LocalAPI `dns-config`). New in
+      the core: DERP over WebSocket as a fallback. **Verify on devices:** Root Mode SSH (tailssh
+      was reworked in 1.106), the kill switch, DNS (14/42), Taildrop, the device swap (24), port
+      mapping (#31), switching profiles. F-Droid's recipe needs srclib `go@go1.27.4` at the
+      release (it already builds submodules).
 - [x] **Update Tailscale to 1.104.5 (2026-11-08).** Mostly Tailscale SSH hardening (stricter
       environment and uid checks, a refusal to run a non-root session as root without the
       incubator, 0600 host keys), Serve no longer reaching the daemon's own socket, magicsock key

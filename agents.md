@@ -8,7 +8,7 @@ This document contains mandatory rules, architectural principles, engineering st
 
 TailSocks is a hybrid, multi-layer Android client for Tailscale operating in **userspace-networking mode**:
 
-1. **Core (Go Daemon)**: Patched `tailscaled` daemon (version pinned in `appctr/TAILSCALE_VERSION`, currently v1.104.5), compiled as the native shared library `libtailscale.so` (PIE). It is the CLI too: built with upstream's `ts_include_cli` tag, it runs as `tailscale` when its argv[0] is `tailscale` (the link in the data directory, `appctr/daemon.go`) or when `TS_BE_CLI=1` (the Root Mode wrapper). There is no `libtailscale_cli.so` any more; never start the binary under another name with CLI arguments — that is a second daemon.
+1. **Core (Go Daemon)**: TailSocks' `tailscaled` from the [`tailsocks-core`](https://github.com/bropines/tailsocks-core) fork (the `appctr/tailscale_src` submodule, branch `tailsocks`; Tailscale v1.106.4 with our changes as commits), compiled as the native shared library `libtailscale.so` (PIE). It is the CLI too: built with upstream's `ts_include_cli` tag, it runs as `tailscale` when its argv[0] is `tailscale` (the link in the data directory, `appctr/daemon.go`) or when `TS_BE_CLI=1` (the Root Mode wrapper). There is no `libtailscale_cli.so` any more; never start the binary under another name with CLI arguments — that is a second daemon.
 2. **Bridge (Go/Gomobile)**: The `appctr` module provides JNI bindings (`appctr.Appctr` in Kotlin) and handles LocalAPI v0 communication over Unix Domain Sockets (`tailscaled.sock`).
 3. **UI (Kotlin/Compose)**: High-density, no-scroll Material 3 dashboard implemented in Jetpack Compose.
 4. **TUN Engine**: System-wide transparent VPN routing, two engines (Settings → TUN → TUN engine; `tun_engine` is stored only when the user picks one, so an absent key means the default — `core/TunRoutes.kt`, `TunEngines`). The **native engine** is the default: `TunVpnService` establishes the tunnel and the bridge relaunches `tailscaled` with `--tun=android-vpn` on the inherited fd, so MagicDNS, split DNS and the exit node come from the daemon itself (patches 17–19, MTU 1280, shipped opt-in in 4.2.0). Its router is a no-op, so the Builder carries what the router would install — the node's addresses, the tailnet ranges, accepted subnet routes rebuilt from LocalAPI status (`TunRoutes`), the default route behind an exit node — and Android fixes those at `establish()`: a change rebuilds the device, and the service's refresh tick (`TunVpnService.rebuildReason`) notices the changes that come from the tailnet. A rebuild on the native engine establishes the new device beside the old one and moves the running daemon onto it in place: the bridge hands the fd over `files/tun-swap.sock` (`SwapNativeTun`, `SCM_RIGHTS`, own UID only) and the engine's `androidvpn.SwapDevice` takes it underneath (patch 24, asked for by the author on 2026-10-22). Any refusal falls back to relaunching the daemon on the new device — keep that fallback; "Rebuild the tunnel in place" (`tun_swap_in_place`, on) turns the swap off. **Transparent mode** (`tun_transparent`: off / lockdown, the default / always; `TunTransparent`): without an exit node the device takes `0.0.0.0/0` and netstack ends the host's TCP/UDP outside the tailnet that no peer routes, dialling it from the daemon (patch 25, `wgengine/netstack/local_egress.go`; the flag travels with the device — `TS_ANDROID_VPN_EGRESS` at launch, the swap request); on hev the SOCKS5 proxy dials it. "lockdown" follows `VpnService.isLockdownEnabled()`, which only the running service can ask. `::/0` stays on request (hev cannot fall back from an unreachable IPv6 after the connect). Never call `VpnService.prepare()` as a check — it takes the slot from another VPN app (`core/VpnConsent.kt`). `hev-socks5-tunnel` (C) is the compatibility engine (`tun_engine=hev`): it owns the device and pushes every packet into the daemon's SOCKS5 port. Keep both working. Switching engines still restarts the daemon by design, and `CallbackRouter` of [`docs/NATIVE_TUN_PLAN.md`](docs/NATIVE_TUN_PLAN.md) is not wanted.
@@ -22,7 +22,7 @@ TailSocks is a hybrid, multi-layer Android client for Tailscale operating in **u
 * **Root Mode is a guest on the device**: it routes *below* Android's own VPN plumbing, so every rule it writes can outrank another VPN client's. The tiering that keeps that honest is mandatory and is spelled out under *Root Mode Standards* below. Treat peer names and settings fields as untrusted before they reach a root shell (`RootUtils.shQuote`).
 * **Stateless Configuration (Reset-then-Apply)**: Every configuration update (Prefs, Serve/Funnel, Virtual Services) must be explicit. For Serve/Funnel, first POST an empty object `{}` to `/localapi/v0/serve/config` (Reset) to clear stale daemon state, then apply the new configuration.
 * **Account Isolation**: Strict filesystem and preference separation per profile. Independent accounts store state in `/files/states/{id}/` and preferences in `appctr_{id}`. Full daemon restart and re-initialization is required on profile switch.
-* **Tailscale Core Source Auditing**: ALWAYS inspect the original Tailscale source code (located in `appctr/tailscale_src/` or `appctr/orig/`) before modifying Go bridge code or creating/modifying patches. Design solutions based on native Tailscale patterns rather than guessing.
+* **Tailscale Core Source Auditing**: ALWAYS inspect the core's source (the `appctr/tailscale_src/` submodule; `git log`/`git diff upstream-tag..` there separates Tailscale's code from ours) before modifying Go bridge code or the core. Design solutions based on native Tailscale patterns rather than guessing.
 
 ---
 
@@ -57,17 +57,13 @@ these are the rules a change must not break.
 Modifications to native assets or core logic require executing the build pipeline:
 
 ### 1. Compile the Go Core (`appctr`)
-When Go code, bridge JNI bindings, or Tailscale patches are modified:
+When Go code, bridge JNI bindings, or the core are modified:
 ```bash
 cd appctr
 bash build.sh
 ```
-*   **Dynamic Patch Pipeline**: `build.sh` downloads clean Tailscale source code, applies the atomic patches in `appctr/patches/` in alphabetical order (`01-enable-socks-android` through `31-exit-guard`, 28 patches: numbers 04 and 10 were folded into 27 and 07, and 17, the finished TUN fd probe, was removed), and cross-compiles one native `libtailscale.so` (daemon and CLI, `ts_include_cli`) for 4 target architectures (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`).
-*   **Patch Management**: If code in `appctr/tailscale_src/` is modified, recreate the atomic patch files before committing:
-    ```bash
-    ./appctr/patches/recreate_patches.sh
-    ```
-    This diffs changes against clean sources in `appctr/orig/`. Never commit compiled binary `.so` files or unpatched sources.
+*   **The core is a submodule**: `appctr/tailscale_src` is [`bropines/tailsocks-core`](https://github.com/bropines/tailsocks-core), branch `tailsocks` — Tailscale with every TailSocks change as a commit (the former patches 01–42 are the commits `android: NN-name`). `build.sh` builds exactly the commit the submodule names, never edits it, and cross-compiles one native `libtailscale.so` (daemon and CLI, `ts_include_cli`) for 4 target architectures (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`). A fresh clone needs `git submodule update --init --recursive`.
+*   **Changing the core**: commit in the submodule (or in the core's own clone), push that branch, then move the submodule here and commit the new pointer. A Tailscale update is a merge of the upstream tag into `tailsocks` there. Up to 6.7.x the core was Tailscale's release archive plus `appctr/patches/`; that pipeline is gone. Never commit compiled binary `.so` files.
 
 ### 2. Compile the Android APK
 ```bash
@@ -78,7 +74,7 @@ KEY_ALIAS=... KEY_PASSWORD=... ./gradlew app:assembleRelease
 # Debug/Dev Build (application id suffix .dev, no keystore needed)
 ./gradlew app:assembleDebug
 ```
-*   **The release build refuses two things**: signing with the debug key (all four `KEYSTORE_*` variables are required; keystore `tailsocks.jks` at the repo root), and a stale Go bridge — `verifyGoBridgeFresh` fails the build if `appctr/tmp/appctr.aar` is older than any `appctr/*.go` file or any patch. Run `appctr/build.sh` after *every* Go or patch change; without it an APK does not contain the change.
+*   **The release build refuses two things**: signing with the debug key (all four `KEYSTORE_*` variables are required; keystore `tailsocks.jks` at the repo root), and a stale Go bridge — `verifyGoBridgeFresh` fails the build if `appctr/tmp/appctr.aar` is older than any `appctr/*.go` file or was built from another core commit than the submodule names. Run `appctr/build.sh` after *every* Go or core change; without it an APK does not contain the change.
 *   **R8 is on** for release (`isMinifyEnabled`/`isShrinkResources`). Do not introduce reflection-based JSON (use `kotlinx.serialization` via `core/AppJson.kt`), `getIdentifier`, or dynamically named resources — they break silently in a shrunk build.
 *   **JNI keep check**: `verifyReleaseNativeMethods` runs after `minifyReleaseWithR8` and before `assembleRelease`/`bundleRelease`; it fails the build if any `external fun` is missing from R8's `seeds.txt` or a native member shows up in `usage.txt`. New `external fun`s need a plain `-keep` for `native <methods>` in `app/proguard-rules.pro`.
 *   **Backups are versioned** (`core/BackupFormat.kt`): bump `CURRENT_FORMAT_VERSION` only when the archive layout changes so that older builds can no longer read it; a restore refuses archives from a newer app version or format.
@@ -92,9 +88,7 @@ KEY_ALIAS=... KEY_PASSWORD=... ./gradlew app:assembleRelease
   * [`core/`](app/src/main/java/io/github/bropines/tailscaled/core/) — Background services, VPN tunnel, ByeDPI JNI, account storage, tasker receiver.
   * [`ui/`](app/src/main/java/io/github/bropines/tailscaled/ui/) — Jetpack Compose dashboards, settings, serve UI, and dialogs.
 * [`appctr/`](appctr/) — Go Gomobile bridge and core engine.
-  * [`patches/`](appctr/patches/) — Atomic Tailscale patch files (`01-*.patch` .. `42-*.patch`; 04, 10 and 17 are retired numbers).
-  * [`tailscale_src/`](appctr/tailscale_src/) — Active patched Tailscale source copy (git-ignored).
-  * [`orig/`](appctr/orig/) — Original clean Tailscale sources (git-ignored).
+  * [`tailscale_src/`](appctr/tailscale_src/) — The core: the `tailsocks-core` submodule (Tailscale with our commits).
 
 ---
 
@@ -188,7 +182,7 @@ KEY_ALIAS=... KEY_PASSWORD=... ./gradlew app:assembleRelease
 ## 🤝 Working agreements & handoffs between sessions
 
 * **Never run `git push`** — the author publishes, and only after he has tested the build and said so («пушь» / «все хорошо»). Commit locally as much as you like. Never run any other git command that writes to the remote.
-* **Every Go or patch change goes through `appctr/build.sh`** before an APK means anything; `verifyGoBridgeFresh` enforces it for releases.
-* **Daemon changes are patches**, regenerated from pristine upstream sources with `appctr/patches/recreate_patches.sh`; they must apply with `patch -p1 -F0`. Never hand-edit a `.patch`, never commit `appctr/tailscale_src/`, `appctr/orig/` or compiled `.so` files.
+* **Every Go or core change goes through `appctr/build.sh`** before an APK means anything; `verifyGoBridgeFresh` enforces it for releases.
+* **Daemon changes are commits in `tailsocks-core`** (branch `tailsocks`), one change per commit, then the submodule pointer moves here. The core's own session or clone may hold work in progress: never push it without the author's «пушь». Never commit compiled `.so` files.
 * **Where the work is written down**: `CHANGELOG.md`'s top section is the unreleased work — extend it in its own style whenever you change behaviour. [`docs/ROADMAP.md`](docs/ROADMAP.md) (with its `_RU` twin) carries what is planned and what is left over, including the open Root Mode device verification and the optional-CLI-binary decision. [`docs/NATIVE_TUN_PLAN.md`](docs/NATIVE_TUN_PLAN.md) is the design behind the native engine, which shipped by the short road (4.2.0) and is TUN's default since 2026-10; its fd swap, `CallbackRouter` and `SCM_RIGHTS` stay there for the record and are not wanted. Its research appendix is in `docs/research/`.
 * **When you pick up planned work**: read `CHANGELOG.md` (top section), `docs/BUILDING.md`, the plan document, then `git log --oneline -40`. Do not re-derive decisions the document records as decided; if you disagree, say so in the document instead of silently diverging. When a plan is finished or abandoned, update or delete it — a stale brief is worse than none.

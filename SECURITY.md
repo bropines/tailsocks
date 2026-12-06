@@ -11,7 +11,7 @@ Say which version (About), which mode, and how to reproduce it. TailSocks has on
 **In scope**
 
 - the app: its automation receiver and `tailsocks://` links, backups, the admin console lock;
-- the Go bridge (`appctr/`) and our patches to the Tailscale daemon (`appctr/patches/`);
+- the Go bridge (`appctr/`) and our changes to the Tailscale daemon (the [`tailsocks-core`](https://github.com/bropines/tailsocks-core) fork, the `appctr/tailscale_src` submodule);
 - remote management: pairing, owner and guest roles.
 
 **Out of scope**
@@ -33,7 +33,7 @@ Only the latest release is supported.
 **В области действия**
 
 - приложение: приёмник автоматизации и ссылки `tailsocks://`, резервные копии, блокировка консоли администратора;
-- Go-мост (`appctr/`) и наши патчи к демону Tailscale (`appctr/patches/`);
+- Go-мост (`appctr/`) и наши изменения демона Tailscale (форк [`tailsocks-core`](https://github.com/bropines/tailsocks-core), подмодуль `appctr/tailscale_src`);
 - удалённое управление: сопряжение, роли владельца и гостя.
 
 **Вне области действия**
