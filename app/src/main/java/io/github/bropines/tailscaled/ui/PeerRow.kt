@@ -286,6 +286,7 @@ internal fun PeerItem(
     isSelf: Boolean,
     ping: PeerPingState = PeerPingState.Idle,
     nowMillis: Long = System.currentTimeMillis(),
+    pingProgress: Int? = null,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     /** The row whose details the pane beside the list is showing; only a two-pane layout
@@ -310,9 +311,11 @@ internal fun PeerItem(
     }
     // The green dot said "online" in colour alone; this says it in words, with the path.
     val online = peer.online == true || isSelf
+    val progressLabel = pingProgress?.let { stringResource(R.string.peer_ping_progress, it, PEER_PING_SAMPLE_COUNT) }
     val spokenState = listOfNotNull(
         stringResource(if (online) R.string.peer_status_online else R.string.peer_status_offline),
-        pathWords.spoken(path, ago)
+        pathWords.spoken(path, ago),
+        progressLabel
     ).joinToString(", ")
     // Clipped before the click: a clickable on an unclipped modifier drew its ripple as a
     // rectangle spilling past the rounded corners. Not Surface(onClick), which has no long
@@ -359,16 +362,28 @@ internal fun PeerItem(
                 Column(Modifier.weight(1f)) {
                     val displayName = peer.getDisplayName()
                     val primaryIp = peer.getPrimaryIp()
-                    // Long names travel across the row rather than being cut off.
-                    Text(
-                        displayName,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
-                    )
-                    if (displayName != primaryIp) {
-                        PeerAddressLine(primaryIp, path, ago, ping, pathWords)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Long names travel across the row rather than being cut off.
+                        Text(
+                            displayName,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE)
+                        )
+                        if (progressLabel != null) {
+                            Text(
+                                progressLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                modifier = Modifier.clearAndSetSemantics {}
+                            )
+                        }
+                    }
+                    if (displayName != primaryIp || ping != PeerPingState.Idle) {
+                        val address = if (displayName == primaryIp) "" else primaryIp
+                        PeerAddressLine(address, path, ago, ping, pathWords)
                     }
                     if (!peer.tags.isNullOrEmpty()) {
                         Text(
@@ -407,11 +422,14 @@ internal fun PeerItem(
  */
 @Composable
 private fun PeerAddressLine(address: String, path: PeerPath, ago: String?, ping: PeerPingState, words: PeerPathWords) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val colors = MaterialTheme.colorScheme
+    val muted = colors.onSurfaceVariant
+    val routeColor = path.routeColor(colors) ?: muted
+    val measured = ping as? PeerPingState.Measured
     // Read from a sofa: two sp more.
     val size = if (isTv) 14.sp else 12.sp
     val variant: @Composable (PathLine?) -> Unit = { line ->
-        val (text, inline) = peerPathText(address, line, muted)
+        val (text, inline) = peerPathText(address, line, routeColor)
         Text(
             text,
             inlineContent = inline,
@@ -442,7 +460,7 @@ private fun PeerAddressLine(address: String, path: PeerPath, ago: String?, ping:
                 fontSize = size,
                 maxLines = 1,
                 softWrap = false,
-                color = if (ping is PeerPingState.Measured) MaterialTheme.colorScheme.primary else muted
+                color = if (measured == null) muted else measured.via?.routeColor(colors) ?: colors.primary
             )
         }
     }
@@ -459,15 +477,15 @@ private fun PeerAddressLine(address: String, path: PeerPath, ago: String?, ping:
 internal fun peerPathText(
     address: String,
     line: PathLine?,
-    iconTint: Color
+    pathColor: Color
 ): Pair<AnnotatedString, Map<String, InlineTextContent>> {
     val text = buildAnnotatedString {
         append(address)
         if (line != null) {
-            append(" ")
+            if (address.isNotEmpty()) append(" ")
             appendInlineContent(PEER_PATH_ICON, " ")
             if (line.word.isNotEmpty()) {
-                withStyle(SpanStyle(fontFamily = FontFamily.Default)) {
+                withStyle(SpanStyle(fontFamily = FontFamily.Default, color = pathColor)) {
                     append(" ")
                     append(line.word)
                 }
@@ -485,7 +503,7 @@ internal fun peerPathText(
     val inline = if (line == null) emptyMap() else mapOf(
         PEER_PATH_ICON to InlineTextContent(Placeholder(14.sp, 12.sp, PlaceholderVerticalAlign.TextCenter)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-                Icon(line.icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(12.dp))
+                Icon(line.icon, contentDescription = null, tint = pathColor, modifier = Modifier.size(12.dp))
             }
         }
     )

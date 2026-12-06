@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.DeviceHub
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.Modifier
@@ -29,6 +31,8 @@ import io.github.bropines.tailscaled.admin.PeerVersionSource
 import io.github.bropines.tailscaled.admin.api.ApiDerpMap
 import io.github.bropines.tailscaled.core.AppJson
 import io.github.bropines.tailscaled.models.PeerData
+import io.github.bropines.tailscaled.ui.theme.directPath
+import io.github.bropines.tailscaled.ui.theme.relayPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -73,6 +77,12 @@ sealed interface PeerPath {
 
     /** This device: no path to itself, only the DERP region it is reachable through. */
     data class Self(val home: String?, val homeCity: String?) : PeerPath
+}
+
+internal fun PeerPath.routeColor(colors: ColorScheme): Color? = when (this) {
+    is PeerPath.Direct -> colors.directPath
+    is PeerPath.Derp, is PeerPath.PeerRelay -> colors.relayPath
+    else -> null
 }
 
 /** "203.0.113.9:7777:vni:5" → "203.0.113.9:7777": the address the daemon's PeerRelay field

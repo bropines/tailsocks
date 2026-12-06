@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -32,6 +33,13 @@ import io.github.bropines.tailscaled.ui.RemoteNoticeSlot
 import io.github.bropines.tailscaled.ui.tvSafeArea
 import io.github.bropines.tailscaled.ui.rememberCapabilities
 import io.github.bropines.tailscaled.ui.rememberDeviceClass
+
+// Connection status colors retain their meaning across presets and dynamic color.
+internal val ColorScheme.directPath: Color
+    get() = if (surface.luminance() < 0.5f) Color(0xFF90D394) else Color(0xFF1E6428)
+
+internal val ColorScheme.relayPath: Color
+    get() = if (surface.luminance() < 0.5f) Color(0xFFFFB875) else Color(0xFF8C4400)
 
 // ==========================================
 // COLOR PRESETS SCHEMES DEFINITIONS (M3)

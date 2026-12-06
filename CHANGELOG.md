@@ -7,7 +7,9 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Fixed
 
 - Show idle peers as Idle and label the home screen’s DERP region as Home DERP.
-- Refresh routes after pinging, and show five ping measurements with their latency and route in peer details.
+- Refresh each peer’s route during and shortly after pinging.
+- Show per-peer progress and the latest latency while Ping all measures each peer.
+- Show five ping latencies in peer details, with direct paths in green and relays in orange.
 
 ## [6.7.1] - 2026-12-07
 

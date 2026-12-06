@@ -23,6 +23,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -404,6 +406,8 @@ internal fun PeerConnectionCard(
     val measured = ping as? PeerPingState.Measured
     val inFlight = pingInFlight || ping == PeerPingState.InFlight
     val measuredPath = measured?.via?.let { strings.path.spoken(it, null) }
+    val colors = MaterialTheme.colorScheme
+    val cardColor = if (measured != null) colors.secondaryContainer else colors.surfaceContainerHigh
     val figure = when {
         page.isSelf -> strings.pingSelf
         measured != null -> measured.latency
@@ -411,7 +415,10 @@ internal fun PeerConnectionCard(
     }
     val caption = when {
         page.isSelf -> strings.pingSelfCaption
-        inFlight -> listOfNotNull(strings.pinging, measuredPath).joinToString(" · ")
+        inFlight -> listOfNotNull(
+            strings.pingProgressFormat.format(samples.size, PEER_PING_SAMPLE_COUNT),
+            measuredPath
+        ).joinToString(" · ")
         measured != null -> measuredPath ?: strings.latency
         ping == PeerPingState.Failed -> strings.connPingFailed
         else -> strings.tapToMeasure
@@ -422,7 +429,7 @@ internal fun PeerConnectionCard(
     val description = if (page.isSelf) {
         "${strings.pingSelf}. ${strings.pingSelfCaption}"
     } else {
-        val standing = measured?.let {
+        val standing = if (inFlight) listOfNotNull(caption, measured?.latency).joinToString(" · ") else measured?.let {
             listOfNotNull(strings.pingResultFormat.format(it.latency), measuredPath).joinToString(" · ")
         } ?: caption
         "${strings.pingCardFormat.format(peer.getDisplayName())}. $standing"
@@ -435,8 +442,7 @@ internal fun PeerConnectionCard(
         // A measured round trip is the one number in the sheet worth looking at, so it gets
         // the accent container; before that the card is quieter, but still a step above the
         // cards under it rather than the same surface again.
-        containerColor = if (measured != null) MaterialTheme.colorScheme.secondaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = cardColor,
         modifier = modifier.semantics(mergeDescendants = true) {
             if (!page.isSelf) role = Role.Button
             contentDescription = description
@@ -464,7 +470,7 @@ internal fun PeerConnectionCard(
                     Text(
                         caption,
                         style = MaterialTheme.typography.labelMedium,
-                        color = LocalContentColor.current.copy(alpha = 0.75f)
+                        color = measured?.via?.routeColor(colors) ?: LocalContentColor.current.copy(alpha = 0.75f)
                     )
                 }
                 Spacer(Modifier.width(12.dp))
@@ -488,7 +494,7 @@ internal fun PeerConnectionCard(
             }
             Spacer(Modifier.height(10.dp))
             if (inFlight || samples.isNotEmpty()) {
-                PeerPingChart(samples, strings)
+                PeerPingChart(samples, strings.path, strings.connPingFailed)
                 Spacer(Modifier.height(10.dp))
             }
             Row(
@@ -525,37 +531,43 @@ internal fun PeerConnectionCard(
 }
 
 @Composable
-private fun PeerPingChart(samples: List<PeerPingState>, strings: PeerDetailsStrings) {
+internal fun PeerPingChart(samples: List<PeerPingState>, words: PeerPathWords, failure: String) {
     val latencies = samples.map { sample ->
-        (sample as? PeerPingState.Measured)?.latency?.substringBefore("ms")?.trim()?.toIntOrNull()
+        (sample as? PeerPingState.Measured)?.latency?.substringBefore("ms")?.trim()?.toFloatOrNull()
     }
-    val scale = latencies.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
+    val scale = latencies.filterNotNull().maxOrNull()?.coerceAtLeast(1f) ?: 1f
     val description = samples.joinToString(". ") { sample ->
         val measured = sample as? PeerPingState.Measured
-        if (measured == null) strings.connPingFailed
-        else listOfNotNull(measured.latency, measured.via?.let { strings.path.spoken(it, null) }).joinToString(" · ")
+        if (measured == null) failure
+        else listOfNotNull(measured.latency, measured.via?.let { words.spoken(it, null) }).joinToString(" · ")
     }
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraSmall
     Row(
-        modifier = Modifier.fillMaxWidth().height(32.dp).semantics { contentDescription = description },
-        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+            if (description.isNotEmpty()) contentDescription = description
+        },
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        repeat(PEER_DETAIL_PING_COUNT) { index ->
+        repeat(PEER_PING_SAMPLE_COUNT) { index ->
             val sample = samples.getOrNull(index)
-            if (sample == null) {
-                Spacer(Modifier.weight(1f))
-            } else {
-                val ms = latencies[index]
-                val color = when ((sample as? PeerPingState.Measured)?.via) {
-                    is PeerPath.Direct -> colors.primary
-                    is PeerPath.Derp -> colors.tertiary
-                    is PeerPath.PeerRelay -> colors.secondary
-                    else -> colors.outline
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                val measured = sample as? PeerPingState.Measured
+                val ms = latencies.getOrNull(index)
+                val routeColor = measured?.via?.routeColor(colors)
+                Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.BottomCenter) {
+                    if (sample != null) {
+                        val height = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
+                        Box(Modifier.fillMaxWidth().height(height).background(routeColor ?: colors.outline, shape))
+                    }
                 }
-                val height = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
-                Box(Modifier.weight(1f).height(height).background(color, shape))
+                Text(
+                    text = measured?.latency ?: if (sample == null) "" else "—",
+                    modifier = Modifier.padding(top = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = routeColor ?: LocalContentColor.current,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }

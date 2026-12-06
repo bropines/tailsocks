@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /*
@@ -43,6 +44,7 @@ private data class PingResult(
  *  not private: the exit-node sheet in MainActivity keeps its chips in the same raw form and
  *  reads them with [pingStateOf], so there is one parser for both. */
 internal const val PING_IN_FLIGHT = "Pinging..."
+internal const val PEER_PING_SAMPLE_COUNT = 5
 
 /** The millisecond figure in a plain `tailscale ping` line. Compiled once for the process:
  *  it is the fallback path of every ping the sheet parses. */
@@ -106,6 +108,18 @@ internal suspend fun pingPeer(ip: String): String = withContext(Dispatchers.IO) 
     (out.split("\n").find { it.contains("pong from") || it.contains("LatencyMs") } ?: out.ifBlank { "Failed" }).trim()
 }
 
+/** Publish each round trip before waiting to send the next one for this peer. */
+internal suspend fun measurePeerPingSeries(
+    intervalMillis: Long = 1_000,
+    measure: suspend () -> PeerPingState,
+    onSample: (Int, PeerPingState) -> Unit,
+) {
+    for (count in 1..PEER_PING_SAMPLE_COUNT) {
+        if (count > 1) delay(intervalMillis)
+        onSample(count, measure())
+    }
+}
+
 /**
  * Pings every address in [ips], writing each answer into [into] the moment it lands so the
  * rows fill in as the measurements arrive rather than all at the end. A few at a time: a
@@ -125,5 +139,20 @@ internal suspend fun pingAll(
         coroutineScope {
             batch.map { ip -> async { into[ip] = pingPeer(ip) } }.awaitAll()
         }
+    }
+}
+
+/** Read live routes while any ping is pending and for a short time after the last response. */
+internal suspend fun refreshPeerPathsDuringPing(
+    isPinging: () -> Boolean,
+    intervalMillis: Long = 2_000,
+    followUpReads: Int = 5,
+    refresh: suspend () -> Unit,
+) {
+    var readsRemaining = followUpReads
+    while (readsRemaining > 0) {
+        readsRemaining = if (isPinging()) followUpReads else readsRemaining - 1
+        refresh()
+        if (readsRemaining > 0) delay(intervalMillis)
     }
 }

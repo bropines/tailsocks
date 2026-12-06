@@ -65,8 +65,6 @@ private const val PEER_SWIPE_RESISTANCE = 0.25f
 private const val PEER_SWIPE_SETTLE_THRESHOLD_PX = 0.5f
 /** How long a copied row shows its tick before going back to the copy icon. */
 private const val PEER_COPIED_ACK_MS = 1500L
-internal const val PEER_DETAIL_PING_COUNT = 5
-private const val PEER_DETAIL_PING_INTERVAL_MS = 1_000L
 
 /** The narrowest a details card gets in a pane before the pane holds the cards in one column. */
 private val PEER_PANE_CARD_MIN_WIDTH = 340.dp
@@ -98,7 +96,7 @@ internal data class PeerDetailsStrings(
     val sendFile: String,
     val copyAs: String,
     val tooltipDismiss: String,
-    val pinging: String,
+    val pingProgressFormat: String,
     /** "Ping: %1$s" — formatted in the page with String.format, not with stringResource:
      *  two peers are composed at once during a turn and each carries its own figure. */
     val pingResultFormat: String,
@@ -195,7 +193,7 @@ fun PeerDetailsModal(
     /** Turn to a peer this sheet was handed. By the time this is called the page-turn has
      *  already carried that peer's content to the centre of the sheet. */
     onSelectPeer: (PeerData) -> Unit = {},
-    onPingFinished: () -> Unit = {},
+    onPingActivityChanged: (Boolean) -> Unit = {},
     /** Drawn as the detail pane beside the list (see ListDetailLayout) instead of as a sheet
      *  over it: the same pages and the same page-turn, filling the pane, and on a pane wide
      *  enough the cards in two columns. */
@@ -222,15 +220,18 @@ fun PeerDetailsModal(
     val peerAddress = peer.getPrimaryIp()
     var pingRequest by remember(peer.id, peerAddress) { mutableIntStateOf(0) }
     var pingSamples by remember(peer.id, peerAddress) { mutableStateOf<List<PeerPingState>>(emptyList()) }
-    val pingInFlight = pingRequest > 0 && pingSamples.size < PEER_DETAIL_PING_COUNT
-    val currentOnPingFinished by rememberUpdatedState(onPingFinished)
+    val pingInFlight = pingRequest > 0 && pingSamples.size < PEER_PING_SAMPLE_COUNT
+    val currentOnPingActivityChanged by rememberUpdatedState(onPingActivityChanged)
     LaunchedEffect(peer.id, peerAddress, pingRequest) {
         if (pingRequest == 0) return@LaunchedEffect
-        repeat(PEER_DETAIL_PING_COUNT) { index ->
-            if (index > 0) delay(PEER_DETAIL_PING_INTERVAL_MS)
-            pingSamples = pingSamples + pingStateOf(pingPeer(peerAddress))
+        currentOnPingActivityChanged(true)
+        try {
+            measurePeerPingSeries(measure = { pingStateOf(pingPeer(peerAddress)) }) { _, sample ->
+                pingSamples = pingSamples + sample
+            }
+        } finally {
+            currentOnPingActivityChanged(false)
         }
-        currentOnPingFinished()
     }
     // Which cards are open. Not keyed on the peer: both pages of a turn draw the same set,
     // so the arriving peer lands with the cards the finger left open and nothing jumps.
@@ -325,7 +326,7 @@ fun PeerDetailsModal(
         // Where nothing can be pasted, the button shows the forms instead of copying one.
         copyAs = stringResource(if (clipboardOffered) R.string.peer_copy_as else R.string.tv_peer_show_as),
         tooltipDismiss = stringResource(R.string.action_close),
-        pinging = stringResource(R.string.peer_pinging),
+        pingProgressFormat = stringResource(R.string.peer_ping_progress),
         pingResultFormat = stringResource(R.string.peer_ping_result),
         pingSelf = stringResource(R.string.peer_ping_self),
         pingSelfCaption = stringResource(R.string.peer_ping_self_caption),
