@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="peer_path_relay">реле</string>
+    <string name="peer_path_idle">Без трафика</string>
     <string name="peer_path_via">через</string>
     <string name="peer_state_peer_relay_format">через реле-узел %1$s</string>
 

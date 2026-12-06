@@ -117,6 +117,17 @@ class PeerPathTest {
     }
 
     @Test
+    fun anIdlePeerWithNoCurrentEndpointDoesNotUseItsHomeDerpAsAPath() {
+        val names = PeerPathNames(emptyList(), PeerPathFacts(derpCities = mapOf("fra" to "Frankfurt")))
+        val linked = nas.copy(lastWrite = "2026-10-12T05:00:00Z", active = true)
+
+        assertEquals(PeerPath.Derp("fra", "Frankfurt"), names.pathOf(linked, false))
+        val idle = linked.copy(active = false)
+        assertEquals(PeerPath.Idle, names.pathOf(idle, false))
+        assertEquals(PeerPath.Direct("192.168.1.20:41641"), names.pathOf(idle.copy(curAddr = "192.168.1.20:41641"), false))
+    }
+
+    @Test
     fun aPingFillsInOnlyAPeerWithNoPathYet() {
         val names = PeerPathNames(emptyList(), PeerPathFacts(derpCities = mapOf("ams" to "Amsterdam")))
         val idle = peer("e", "e", "100.1.1.5", lastWrite = "0001-01-01T00:00:00Z")

@@ -83,7 +83,9 @@ internal fun PeerDetailsPage(
     onCopyDetail: (PeerDetail) -> Unit,
     modifier: Modifier = Modifier,
     /** How many columns the cards stand in under the header; one in a sheet. */
-    columns: Int = 1
+    columns: Int = 1,
+    pingSamples: List<PeerPingState> = emptyList(),
+    pingInFlight: Boolean = false
 ) {
     val peer = page.peer
     // A cache, not state: the cards only change when the page does (the peer, or the version
@@ -306,7 +308,9 @@ internal fun PeerDetailsPage(
             ping = ping,
             strings = strings,
             onPing = onPing,
-            modifier = place
+            modifier = place,
+            samples = pingSamples,
+            pingInFlight = pingInFlight
         )
     }
     val infoCard: @Composable (PeerCard, Modifier) -> Unit = { card, place ->

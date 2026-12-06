@@ -2,6 +2,13 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Fixed
+
+- Show idle peers as Idle and label the home screen’s DERP region as Home DERP.
+- Refresh routes after pinging, and show five ping measurements with their latency and route in peer details.
+
 ## [6.7.1] - 2026-12-07
 
 ### Fixed

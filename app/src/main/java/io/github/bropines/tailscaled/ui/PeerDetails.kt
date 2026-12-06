@@ -65,6 +65,8 @@ private const val PEER_SWIPE_RESISTANCE = 0.25f
 private const val PEER_SWIPE_SETTLE_THRESHOLD_PX = 0.5f
 /** How long a copied row shows its tick before going back to the copy icon. */
 private const val PEER_COPIED_ACK_MS = 1500L
+internal const val PEER_DETAIL_PING_COUNT = 5
+private const val PEER_DETAIL_PING_INTERVAL_MS = 1_000L
 
 /** The narrowest a details card gets in a pane before the pane holds the cards in one column. */
 private val PEER_PANE_CARD_MIN_WIDTH = 340.dp
@@ -193,6 +195,7 @@ fun PeerDetailsModal(
     /** Turn to a peer this sheet was handed. By the time this is called the page-turn has
      *  already carried that peer's content to the centre of the sheet. */
     onSelectPeer: (PeerData) -> Unit = {},
+    onPingFinished: () -> Unit = {},
     /** Drawn as the detail pane beside the list (see ListDetailLayout) instead of as a sheet
      *  over it: the same pages and the same page-turn, filling the pane, and on a pane wide
      *  enough the cards in two columns. */
@@ -216,9 +219,19 @@ fun PeerDetailsModal(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberFullSheetState()
-    // Keyed on the peer: the sheet deliberately stays composed across a peer change (see
-    // swipeOffset below), so an unkeyed pingResult would show peer A's latency on peer B.
-    var pingResult by remember(peer.id) { mutableStateOf<String?>(null) }
+    val peerAddress = peer.getPrimaryIp()
+    var pingRequest by remember(peer.id, peerAddress) { mutableIntStateOf(0) }
+    var pingSamples by remember(peer.id, peerAddress) { mutableStateOf<List<PeerPingState>>(emptyList()) }
+    val pingInFlight = pingRequest > 0 && pingSamples.size < PEER_DETAIL_PING_COUNT
+    val currentOnPingFinished by rememberUpdatedState(onPingFinished)
+    LaunchedEffect(peer.id, peerAddress, pingRequest) {
+        if (pingRequest == 0) return@LaunchedEffect
+        repeat(PEER_DETAIL_PING_COUNT) { index ->
+            if (index > 0) delay(PEER_DETAIL_PING_INTERVAL_MS)
+            pingSamples = pingSamples + pingStateOf(pingPeer(peerAddress))
+        }
+        currentOnPingFinished()
+    }
     // Which cards are open. Not keyed on the peer: both pages of a turn draw the same set,
     // so the arriving peer lands with the cards the finger left open and nothing jumps.
     val cardsOpenAtFirst = LocalPeerCardsOpen.current
@@ -299,10 +312,7 @@ fun PeerDetailsModal(
     // answer is yes. Never of this device, and of an offline peer only what is on disk.
     val manage = rememberRemoteManage(peer, page.isSelf)
 
-    // Once per answer, not once per recomposition: incomingStep is read in composition and
-    // the settle flips it several times per page turn, and this parses JSON and matches a
-    // regex.
-    val pingState = remember(pingResult) { pingStateOf(pingResult) }
+    val pingState = pingSamples.lastOrNull() ?: if (pingInFlight) PeerPingState.InFlight else PeerPingState.Idle
     // The list's names for the paths — a relay's node, a region's city — read here, in the
     // parent composition, and handed to both pages of a turn.
     val pathNames = LocalPeerPathNames.current
@@ -553,14 +563,18 @@ fun PeerDetailsModal(
             strings = strings,
             pathNames = pathNames,
             ping = pingState,
+            pingSamples = pingSamples,
+            pingInFlight = pingInFlight,
             selfAddress = selfAddress,
             expanded = expandedGroups,
             copied = copiedDetail,
             manage = manage,
             onToggleGroup = onToggleGroup,
             onPing = {
-                pingResult = PING_IN_FLIGHT
-                scope.launch { pingResult = pingPeer(peer.getPrimaryIp()) }
+                if (!pingInFlight) {
+                    pingSamples = emptyList()
+                    pingRequest++
+                }
             },
             onSendFileClick = { onSendFileClick(peer) },
             onCopyAsClick = onCopyAsClick?.let { { it(peer) } },

@@ -433,7 +433,7 @@ internal class MapWords(
 @Composable
 internal fun mapWords(): MapWords = MapWords(
     path = peerPathWords(),
-    idle = stringResource(R.string.tailnet_map_group_idle),
+    idle = stringResource(R.string.peer_path_idle),
     linked = stringResource(R.string.tailnet_map_group_linked),
     derp = stringResource(R.string.tailnet_map_kind_derp),
     peerRelay = stringResource(R.string.tailnet_map_kind_peer_relay),
@@ -590,6 +590,7 @@ internal val MapPathFilter.label: Int
         MapPathFilter.DIRECT -> R.string.peer_status_direct
         MapPathFilter.DERP -> R.string.tailnet_map_kind_derp
         MapPathFilter.PEER_RELAY -> R.string.tailnet_map_kind_peer_relay
+        MapPathFilter.IDLE -> R.string.peer_path_idle
         MapPathFilter.NOT_YET -> R.string.tailnet_map_filter_not_yet
     }
 
@@ -628,9 +629,9 @@ private fun FilteredOutState(total: Int, onReset: () -> Unit, modifier: Modifier
 }
 
 /** The kinds of link the legend explains. */
-private val LEGEND = listOf(MapLinkKind.DIRECT, MapLinkKind.DERP, MapLinkKind.PEER_RELAY)
+private val LEGEND = listOf(MapLinkKind.DIRECT, MapLinkKind.DERP, MapLinkKind.PEER_RELAY, MapLinkKind.IDLE)
 
-/** The tailnet's rate now, and what the three kinds of line mean. Wraps instead of cutting at a large font. */
+/** The tailnet's rate now and its link legend. Wraps instead of cutting at a large font. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MapHeader(total: TrafficRate, words: PeerPathWords) {
@@ -667,6 +668,7 @@ private fun MapHeader(total: TrafficRate, words: PeerPathWords) {
                     when (kind) {
                         MapLinkKind.DIRECT -> words.direct
                         MapLinkKind.DERP -> words.relay
+                        MapLinkKind.IDLE -> words.idle
                         else -> words.peerRelay
                     },
                     style = MaterialTheme.typography.labelMedium,
@@ -1131,6 +1133,7 @@ private fun pathLabel(path: PeerPath, words: PeerPathWords): String? = when (pat
     is PeerPath.Direct -> words.direct
     is PeerPath.Derp -> path.region
     is PeerPath.PeerRelay -> path.node ?: words.peerRelay
+    PeerPath.Idle -> words.idle
     is PeerPath.NotYet, is PeerPath.Offline, is PeerPath.Self -> null
 }
 

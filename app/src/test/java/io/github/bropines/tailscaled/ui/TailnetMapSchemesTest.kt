@@ -408,6 +408,18 @@ class TailnetMapSchemesTest {
     }
 
     @Test
+    fun anIdleDeviceHasItsOwnMapFilter() {
+        val inactive = peer("desktop", PeerPath.Idle)
+        val includeIdle = MapFilter(paths = setOf(MapPathFilter.IDLE))
+
+        assertEquals(MapTier.IDLE, inactive.tier)
+        assertEquals(MapLinkKind.IDLE, MapLinkKind.of(inactive.path))
+        assertTrue(includeIdle.matches(inactive))
+        assertFalse(includeIdle.matches(derp("macbook", "ams")))
+        assertFalse(includeIdle.matches(idle("exit-hel")))
+    }
+
+    @Test
     fun filtersByWhatADeviceIs() {
         val tailnet = listOf(
             peer("phone", data = PeerData(id = "phone", hostName = "phone", os = "android", userID = 1, tailscaleIPs = listOf("100.64.0.1"))),
