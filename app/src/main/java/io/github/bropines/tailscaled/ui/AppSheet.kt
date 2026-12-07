@@ -16,6 +16,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -108,9 +109,12 @@ fun AppModalSheet(
 private fun BoundedSheetContent(content: @Composable ColumnScope.() -> Unit) {
     // Material measures a sheet's content with no ceiling (a weight is ignored there), so the
     // ceiling is the window's own height, short of the room the handle and the edge take.
+    // The status bar is taken off too: in landscape a sheet as tall as its content allowed
+    // rose under it, the clock over its handle.
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize.height
-    val ceiling = with(density) { window.toDp() } - SHEET_TOP_ROOM
+    val statusBar = WindowInsets.statusBars.getTop(density)
+    val ceiling = with(density) { (window - statusBar).toDp() } - SHEET_TOP_ROOM
     Column(if (window > 0) Modifier.heightIn(max = ceiling) else Modifier, content = content)
 }
 

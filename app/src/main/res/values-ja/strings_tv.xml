@@ -3,7 +3,7 @@
     <!-- テレビ: 設定 → 外観 → インターフェース。通常のインターフェースとテレビ用インターフェースの切り替え -->
     <string name="tv_interface_title">インターフェース</string>
     <string name="tv_interface_auto">自動</string>
-    <string name="tv_interface_handheld">スマートフォンとタブレット</string>
+    <string name="tv_interface_handheld">スマホ・タブレット</string>
     <string name="tv_interface_tv">テレビ</string>
-    <string name="tv_interface_desc">「自動」では、テレビにはテレビ用インターフェースが、それ以外の機器には通常のインターフェースが使われます。テレビ用は手動でどの機器でもオンにできます。リモコンのフォーカスを示す枠、画面の端からの余白、テレビでできないことの非表示が行われます。「スマートフォンとタブレット」にすると、テレビでもテレビ用が無効になります。</string>
+    <string name="tv_interface_desc">「自動」では、テレビにはテレビ用インターフェースが、それ以外の機器には通常のインターフェースが使われます。テレビ用は手動でどの機器でもオンにできます。リモコンのフォーカスを示す枠、画面の端からの余白、テレビでできないことの非表示が行われます。「スマホ・タブレット」にすると、テレビでもテレビ用が無効になります。</string>
 </resources>

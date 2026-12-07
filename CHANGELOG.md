@@ -14,12 +14,15 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Added
 
 - DERP relays over WebSocket when a proxy or DPI cuts DERP's own connection upgrade. Tried only after the usual connection fails.
-- Links can open in a sheet over the app: your browser in a partial tab, half the screen, pulled up for more or swiped away to come back. **Appearance → Open links** chooses a sheet (the default), a full tab or the browser app; a browser without sheets opens a tab, and a device without a browser still shows the address and its QR code.
+- Links can open in a sheet over the app: your browser in a partial tab, half the screen, pulled up for more or swiped away to come back. **Appearance → Open links** chooses a sheet (the default), a full tab or the browser app; a browser without sheets opens a tab, and a device without a browser still shows the address and its QR code. A tap above the sheet puts it away, as under the app's own sheets, instead of pressing what is beneath.
 - A device's ping: a tap on its connection card measures a series (3 round trips by default), holding it measures until you let go, with a tick when it begins; the card shows up to 20 bars, the oldest leaving at the left, and under many of them the fastest, average and slowest. **Appearance → Ping of a device** sets how many round trips and how far apart, for Ping all too, and the look: bars, lines, dashes or a graph, with a preview. Bars are coloured by latency, green, amber or red in the theme's own tones, and a bar of a relayed answer is hatched.
-- The app in Japanese, and complete in Traditional and Simplified Chinese: every screen, the first in all three made with machine translation. Corrections are welcome on Weblate (see docs/TRANSLATING.md). Japanese can be picked in Appearance and in Android's per-app language settings.
+- The app in Japanese and Korean, and complete in Traditional and Simplified Chinese: every screen, the first in all four made with machine translation. Corrections are welcome on Weblate (see docs/TRANSLATING.md). Japanese and Korean can be picked in Appearance and in Android's per-app language settings.
 
 ### Fixed
 
+- Japanese: the "Phone & tablet" tab no longer runs onto a second line; a tab whose label is too long in any language now shrinks it to fit.
+- Bottom sheets held sideways: they stay below the status bar, What's new opens whole instead of halfway, and About gives its list the room its Close row took — Close is now a filled button beside the title.
+- Changing the language no longer blanks the screen for a moment: the screens are rebuilt by the app, which keeps the old picture until the new one is drawn, instead of by Android, which tore them down first.
 - VPN mode: one-word names such as `nas` resolve again. Tailscale 1.106 no longer answers them at 100.100.100.100 and expects the system to add the tailnet's domain first, so the VPN now hands Android the MagicDNS suffix and the tailnet's search domains.
 - "What's new" shows a link as its text and opens it on a tap, instead of showing `[text](address)`.
 - Show idle peers as Idle and label the home screen’s DERP region as Home DERP.

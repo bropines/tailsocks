@@ -61,7 +61,9 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
     // The changelog list's ceiling on a phone: the screen less the handle, the title and the
     // buttons above it. Fixed for the sheet's whole life (see the list below).
     val listCeiling = (configuration.screenHeightDp - 240).coerceAtLeast(200).dp
-    val sheetState = if (isTv) rememberFullSheetState() else rememberBottomSheetState(
+    // Halfway is the title and a line on a phone held sideways: there it opens whole.
+    val short = configuration.screenHeightDp < 520
+    val sheetState = if (isTv || short) rememberFullSheetState() else rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
     )

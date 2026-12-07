@@ -724,6 +724,7 @@ data class SegmentedChipItem(
 @Composable
 private fun SegmentedChipLabel(item: SegmentedChipItem, isSelected: Boolean, contentColor: androidx.compose.ui.graphics.Color) {
     Row(
+        modifier = Modifier.padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -735,10 +736,15 @@ private fun SegmentedChipLabel(item: SegmentedChipItem, isSelected: Boolean, con
                 tint = contentColor
             )
         }
+        // One line, smaller where it does not fit: a chip is a fifth of a phone's width, and a
+        // longer label (Japanese "Phone & tablet") wrapped onto a second line out of the pill.
         Text(
             text = item.title,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-            fontSize = 13.sp,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 13.sp),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
             color = contentColor
         )
         if (item.count != null) {

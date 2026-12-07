@@ -11,6 +11,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -122,10 +123,18 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
     AppModalSheet(onDismissRequest = onDismiss) {
         CompositionLocalProvider(LocalContext provides aboutContext, LocalConfiguration provides aboutConfiguration, LocalResources provides aboutResources) {
             Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp)) {
+                // Close beside the title, not in a row of its own under the list: that row was
+                // the bulk of the sheet's bottom, and in landscape it left the list a sliver.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(12.dp))
-                    Text(dlgTitle, style = MaterialTheme.typography.titleLarge)
+                    Text(dlgTitle, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalButton(
+                        onClick = onDismiss,
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        modifier = Modifier.heightIn(min = 36.dp).height(36.dp)
+                    ) { Text(dlgClose) }
                 }
                 Spacer(Modifier.height(16.dp))
                     Column(
@@ -134,7 +143,7 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
                             // A height of its own, from the screen: taller than the window, the
                             // column took whatever room the sheet gave it, which changes while it
                             // is dragged, and the sheet, measuring again, stuttered (as What's new did).
-                            .heightIn(max = (aboutConfiguration.screenHeightDp - 200).coerceAtLeast(200).dp)
+                            .heightIn(max = (aboutConfiguration.screenHeightDp - 140).coerceAtLeast(160).dp)
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -401,10 +410,6 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text(dlgClose) }
-                }
             }
         }
     }
