@@ -1,3 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="tv_interface_title">인터페이스</string>
+    <string name="tv_interface_auto">자동</string>
+    <string name="tv_interface_handheld">휴대폰 &amp; 태블릿</string>
+    <string name="tv_interface_tv">TV</string>
+    <string name="tv_interface_desc">자동은 TV에 TV 인터페이스를, 다른 기기에는 일반 인터페이스를 적용합니다. TV는 어디에서나 직접 켤 수 있으며, 리모컨이 가리키는 항목 주위에 테두리를 표시하고 화면 가장자리에 여백을 두며, TV에서 할 수 없는 기능은 숨깁니다. 휴대폰 &amp; 태블릿은 TV에서 TV 인터페이스를 끕니다.</string>
+</resources>

@@ -1,3 +1,285 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's configuration tabs: policy file, DNS, webhooks, tailnet settings. --><resources>
-    </resources>
+<!-- The admin console's configuration tabs: policy file, DNS, webhooks, tailnet settings. -->
+<resources>
+    <string name="admin_cfg_tab_policy">정책</string>
+    <string name="admin_cfg_apply">적용</string>
+    <string name="admin_cfg_reset">초기화</string>
+    <string name="admin_cfg_scope_missing">이 자격 증명으로는 변경할 수 없습니다. %1$s 범위가 필요합니다.</string>
+    <string name="admin_cfg_scope_needed">%1$s 범위 필요</string>
+    <string name="admin_cfg_confirm_phrase">확인하려면 «%1$s»을(를) 입력하세요</string>
+    <string name="admin_cfg_confirm_phrase_label">문구</string>
+
+    <!-- Policy file: the viewer -->
+    <string name="admin_cfg_policy_title">정책 파일</string>
+    <string name="admin_cfg_policy_version">버전 %1$s</string>
+    <plurals name="admin_cfg_policy_lines">
+        <item quantity="other">%d줄</item>
+    </plurals>
+    <string name="admin_cfg_policy_help">테일넷에서 누가 무엇에 접근할 수 있는지를 SSH 규칙, 태그, 테스트와 함께 서버가 보관하는 그대로(주석 포함) 보여 줍니다. 변경 사항은 여기와 서버에서 검사되며, 이 버전과 비교해 그사이 아무도 파일을 바꾸지 않았을 때만 전송됩니다.</string>
+    <string name="admin_cfg_policy_edit">편집</string>
+    <string name="admin_cfg_policy_search">정책 검색</string>
+    <string name="admin_cfg_policy_search_clear">검색 지우기</string>
+    <string name="admin_cfg_policy_search_count">%2$d줄 중 %1$d줄</string>
+    <string name="admin_cfg_policy_search_none">찾을 수 없음</string>
+    <string name="admin_cfg_policy_search_prev">이전 일치 항목</string>
+    <string name="admin_cfg_policy_search_next">다음 일치 항목</string>
+    <string name="admin_cfg_policy_revert">이전 버전</string>
+    <string name="admin_cfg_policy_revert_help">정책을 마지막으로 바꾸기 전에 이 휴대폰에 저장된 버전입니다(%1$s). 되돌리기도 변경과 같은 모든 검사를 거칩니다.</string>
+    <string name="admin_cfg_policy_revert_action">되돌리기</string>
+    <string name="admin_cfg_policy_ro_external_title">콘솔 밖에서 관리됨</string>
+    <string name="admin_cfg_policy_ro_external_text">테일넷 설정에 따르면 정책은 GitOps나 Terraform 같은 외부에서 옵니다. 여기서 편집하면 덮어쓰이므로 읽기 전용입니다. 관리되는 곳에서 변경하세요.</string>
+    <string name="admin_cfg_policy_ro_scope_title">읽기 전용 정책</string>
+    <string name="admin_cfg_policy_ro_scope_text">이 자격 증명은 정책 파일을 읽을 수 있지만 변경할 수는 없습니다. 변경하려면 policy_file 범위가 필요합니다.</string>
+
+    <!-- Policy file: the editor -->
+    <string name="admin_cfg_policy_editor">정책 편집</string>
+    <string name="admin_cfg_policy_revert_editor">정책 되돌리기</string>
+    <string name="admin_cfg_policy_editor_base">버전 %1$s 기준</string>
+    <string name="admin_cfg_policy_review">검토</string>
+    <string name="admin_cfg_policy_local_ok">정책 파일로 읽힙니다. 검토할 때 서버가 다시 확인합니다.</string>
+    <string name="admin_cfg_policy_goto">%1$d번째 줄</string>
+    <string name="admin_cfg_policy_discard_title">편집한 내용을 버릴까요?</string>
+    <string name="admin_cfg_policy_discard_text">아무것도 전송되지 않았으며, 정책은 그대로 유지됩니다.</string>
+    <string name="admin_cfg_policy_discard">버리기</string>
+    <string name="admin_cfg_policy_keep_editing">계속 편집</string>
+
+    <string name="admin_cfg_issue_string">%1$d번째 줄: 문자열이 닫히지 않았습니다.</string>
+    <string name="admin_cfg_issue_comment">%1$d번째 줄: /* 주석이 닫히지 않았습니다.</string>
+    <string name="admin_cfg_issue_unclosed">%2$d번째 줄에서 연 %1$s이(가) 닫히지 않았습니다.</string>
+    <string name="admin_cfg_issue_mismatched">%1$d번째 줄: %2$s이(가) %3$d번째 줄에서 연 것을 닫지 않습니다.</string>
+    <string name="admin_cfg_issue_end">%1$d번째 줄: 파일이 너무 일찍 끝났습니다.</string>
+    <string name="admin_cfg_issue_unexpected">%1$d번째 줄: 여기에 %2$s이(가) 올 수 없습니다.</string>
+    <string name="admin_cfg_issue_colon">%1$d번째 줄: 키 뒤에 콜론이 없습니다.</string>
+    <string name="admin_cfg_issue_comma">%1$d번째 줄: 이 앞에 쉼표가 없습니다.</string>
+    <string name="admin_cfg_issue_not_object">정책은 중괄호로 묶인 객체 하나여야 합니다.</string>
+    <string name="admin_cfg_issue_empty">파일이 비어 있습니다.</string>
+
+    <!-- Policy file: the review -->
+    <string name="admin_cfg_review_title">변경 검토</string>
+    <string name="admin_cfg_review_counts">+%1$d −%2$d줄</string>
+    <string name="admin_cfg_review_apply">정책 적용…</string>
+    <string name="admin_cfg_review_apply_revert">정책 되돌리기…</string>
+    <string name="admin_cfg_review_apply_help">다음에 «%1$s»을(를) 입력하고 잠금을 해제하세요. 그런 다음 파일이 시작했던 버전 그대로일 때만 전송됩니다.</string>
+    <string name="admin_cfg_review_not_sent">적용되지 않음</string>
+    <string name="admin_cfg_step_local">이 휴대폰에서 읽기</string>
+    <string name="admin_cfg_step_server">서버 검사(테스트 포함)</string>
+    <string name="admin_cfg_step_diff">현재 버전과 비교</string>
+    <string name="admin_cfg_step_risks">새로 열리는 접근</string>
+    <string name="admin_cfg_step_access">이 휴대폰의 자체 접근</string>
+    <string name="admin_cfg_step_waiting">대기 중</string>
+    <string name="admin_cfg_step_running">검사 중</string>
+    <string name="admin_cfg_step_passed">통과</string>
+    <string name="admin_cfg_step_warned">아래 참고</string>
+    <string name="admin_cfg_step_failed">실패</string>
+    <string name="admin_cfg_step_local_failed">파일을 정책으로 읽을 수 없습니다</string>
+    <string name="admin_cfg_step_server_failed">서버가 거부했습니다</string>
+    <string name="admin_cfg_step_server_unreachable">서버가 검사할 수 없었습니다</string>
+    <string name="admin_cfg_risks_title">새로 열리는 접근</string>
+    <string name="admin_cfg_risks_none">이 검사가 위험하다고 알고 있는 항목은 새로 생기지 않았습니다.</string>
+    <string name="admin_cfg_diff_title">변경 내용</string>
+    <string name="admin_cfg_diff_none">텍스트가 현재 버전과 같습니다. 보낼 것이 없습니다.</string>
+    <plurals name="admin_cfg_diff_folded">
+        <item quantity="other">⋯ 변경되지 않은 %d줄</item>
+    </plurals>
+    <string name="admin_cfg_access_title">이 휴대폰의 접근</string>
+    <string name="admin_cfg_access_kept">미리 보기로 확인할 수 있는 범위에서, 이 휴대폰은 기존 접근 권한을 그대로 유지합니다.</string>
+    <string name="admin_cfg_access_lost_user">%1$s 자격으로는 이 휴대폰에 더 이상 닿을 수 없습니다: %2$s</string>
+    <string name="admin_cfg_access_lost_ipport">%1$s 주소의 이 휴대폰에는 더 이상 접근할 수 없습니다: %2$s</string>
+    <string name="admin_cfg_access_skipped">이 휴대폰은 이 테일넷의 노드가 아니므로 자체 접근은 확인하지 않았습니다.</string>
+    <string name="admin_cfg_access_failed">접근 검사를 실행할 수 없습니다: %1$s</string>
+    <string name="admin_cfg_access_help">서버는 현재 정책과 새 정책에서 어떤 규칙이 이 휴대폰의 사용자와 22, 443 포트 주소에 해당하는지 미리 보여 줍니다. 그다음 해당 규칙을 기기 목록과 대조합니다. 문구만 바뀐 규칙은 그렇다고 표시되고, 손실이 있으면 잃는 기기와 포트를 밝힙니다.</string>
+
+    <string name="admin_cfg_risk_wildcard_src">모든 사람이 출발지</string>
+    <string name="admin_cfg_risk_wildcard_src_help">출발지로 “*”를 쓰면 테일넷의 모든 사용자와 기기가 이 규칙을 사용할 수 있습니다.</string>
+    <string name="admin_cfg_risk_wildcard_dst">모든 기기가 목적지</string>
+    <string name="admin_cfg_risk_wildcard_dst_help">목적지로 “*”를 쓰면 이 포트들로 테일넷의 모든 기기에 닿습니다.</string>
+    <string name="admin_cfg_risk_danger_all_help">다른 테일넷에서 공유된 사용자와 기기를 포함한 모든 사람입니다.</string>
+    <string name="admin_cfg_risk_ssh_wildcard">와일드카드 SSH</string>
+    <string name="admin_cfg_risk_ssh_wildcard_help">SSH 규칙의 출발지, 목적지, 사용자 중 하나에 “*”가 있으면 한 호스트나 그룹보다 훨씬 넓게 셸이 열립니다.</string>
+    <string name="admin_cfg_risk_ssh_root">검사 없는 root SSH</string>
+    <string name="admin_cfg_risk_ssh_root_help">“accept”이면 이 사용자들이 재인증 없이 root로 로그인할 수 있습니다. “check”이면 다시 인증을 요구합니다.</string>
+    <string name="admin_cfg_risk_autoapprover">넓은 자동 승인</string>
+    <string name="admin_cfg_risk_autoapprover_help">이 그룹의 누구든 알린 라우트나 출구 노드는 관리자가 검토하지 않아도 자동으로 승인됩니다.</string>
+    <string name="admin_cfg_risk_wide_route">넓은 라우트가 자동 승인됨</string>
+    <string name="admin_cfg_risk_wide_route_help">/8 이상(IPv6는 /32) 라우트는 인터넷 전체까지 포함할 수 있는데, 이것이 자동으로 승인됩니다.</string>
+    <string name="admin_cfg_risk_funnel">모두를 위한 Funnel</string>
+    <string name="admin_cfg_risk_funnel_help">Funnel은 서비스를 공용 인터넷에 게시합니다. 이 설정은 모든 구성원과 기기가 이를 켤 수 있게 합니다.</string>
+    <string name="admin_cfg_risk_tests">테스트 감소</string>
+    <string name="admin_cfg_risk_tests_help">테스트는 서버가 모든 정책 변경을 대조하는 기준입니다. 이를 제거하면 그 보호도 사라집니다.</string>
+
+    <!-- Policy file: the write -->
+    <string name="admin_cfg_policy_change_title">정책 파일 적용</string>
+    <string name="admin_cfg_policy_revert_title">정책 파일 되돌리기</string>
+    <string name="admin_cfg_policy_change_effect">모든 기기가 몇 초 안에 새 규칙을 따릅니다. 대체되는 버전은 되돌리기를 위해 이 휴대폰에 남습니다.</string>
+    <string name="admin_cfg_policy_phrase">정책 적용</string>
+    <string name="admin_cfg_policy_lines_label">정책 파일</string>
+    <plurals name="admin_cfg_policy_more">
+        <item quantity="other">…위험 %d개 더</item>
+    </plurals>
+    <string name="admin_cfg_policy_rejected">서버가 다시 검사하면서 거부했습니다: %1$s</string>
+    <string name="admin_cfg_policy_conflict_unread">다른 곳에서 변경됐고, 새 버전을 읽을 수 없습니다: %1$s</string>
+    <string name="admin_cfg_conflict_title">다른 곳에서 변경됨</string>
+    <string name="admin_cfg_conflict_text">여신 뒤에 정책 파일이 변경되어 편집 내용은 전송되지 않았습니다. 아직 누구의 변경도, 당신의 편집도 잃지 않았습니다.</string>
+    <string name="admin_cfg_conflict_mergeable">편집 내용과 상대의 변경이 서로 다른 줄을 건드렸습니다. 당신의 편집을 상대 버전 위에 적용해 다시 검토할 수 있습니다.</string>
+    <string name="admin_cfg_conflict_overlap">편집 내용과 상대의 변경이 같은 곳(약 %1$s번째 줄 부근)을 건드렸습니다.</string>
+    <string name="admin_cfg_conflict_reapply">내 편집을 상대 버전에 적용</string>
+    <string name="admin_cfg_conflict_edit">상대 버전 기준으로 편집</string>
+    <string name="admin_cfg_conflict_discard">내 편집 버리기</string>
+
+    <!-- Who can reach -->
+    <string name="admin_cfg_reach_open">누가 접근할 수 있나요…</string>
+    <string name="admin_cfg_reach_title">누가 접근할 수 있나요…</string>
+    <string name="admin_cfg_reach_help">서버가 저장된 정책에서 트래픽을 통과시키는 규칙을 보여 줍니다. 특정 포트의 기기로 가거나 특정 사용자에서 오는 트래픽이 대상입니다. 아무것도 바뀌지 않습니다.</string>
+    <string name="admin_cfg_reach_by_device">기기</string>
+    <string name="admin_cfg_reach_by_user">사용자</string>
+    <string name="admin_cfg_reach_pick_device">기기 선택</string>
+    <string name="admin_cfg_reach_this_phone">이 휴대폰</string>
+    <string name="admin_cfg_reach_port">포트</string>
+    <string name="admin_cfg_reach_port_invalid">1부터 65535 사이의 포트입니다.</string>
+    <string name="admin_cfg_reach_user">사용자 로그인</string>
+    <string name="admin_cfg_reach_choose">선택</string>
+    <string name="admin_cfg_reach_check">확인</string>
+    <string name="admin_cfg_reach_result_ipport">%1$s에 닿을 수 있게 하는 규칙</string>
+    <string name="admin_cfg_reach_result_user">%1$s에 적용되는 규칙</string>
+    <string name="admin_cfg_reach_none_ipport">이 포트로 누구도 접근할 수 있게 하는 규칙이 없습니다.</string>
+    <string name="admin_cfg_reach_none_user">이 사용자가 무엇에든 접근할 수 있게 하는 규칙이 없습니다.</string>
+    <string name="admin_cfg_reach_from">출발</string>
+    <string name="admin_cfg_reach_to">도착</string>
+    <string name="admin_cfg_reach_rule_line">%1$d번째 줄의 규칙</string>
+
+    <!-- DNS -->
+    <string name="admin_cfg_dns_preferences">환경설정</string>
+    <string name="admin_cfg_dns_magic_help">모든 기기는 테일넷에서 host.tailnet.ts.net 같은 이름을 받으며, 다른 기기들이 이 이름을 해석합니다.</string>
+    <string name="admin_cfg_dns_magic_needs_ns">전역 네임서버가 없습니다. 서버가 네임서버 없이는 MagicDNS를 거부할 수 있습니다.</string>
+    <string name="admin_cfg_dns_magic_off_effect">host.tailnet.ts.net 같은 이름이 모든 기기에서 더 이상 해석되지 않습니다. 기기들은 주소로만 서로에게 닿으며, 이름으로 설정된 것은 모두 깨집니다.</string>
+    <string name="admin_cfg_dns_override">로컬 DNS 재정의</string>
+    <string name="admin_cfg_dns_override_help">기기는 자신의 네트워크가 제공하는 DNS 대신, 모든 이름에 대해 아래의 전역 네임서버를 사용합니다.</string>
+    <string name="admin_cfg_dns_override_needs_ns">먼저 전역 네임서버를 추가하세요. 없으면 기기에 리졸버가 없게 됩니다.</string>
+    <string name="admin_cfg_dns_legacy_only">이 서버에는 이전 DNS API만 있어서 이 설정을 할 수 없습니다.</string>
+    <string name="admin_cfg_dns_override_on">로컬 DNS 재정의</string>
+    <string name="admin_cfg_dns_override_off">로컬 DNS 재정의 중지</string>
+    <string name="admin_cfg_dns_override_on_effect">모든 기기가 자신의 네트워크 DNS를 무시하고, 모든 이름을 전역 네임서버로 해석합니다.</string>
+    <string name="admin_cfg_dns_override_off_effect">기기는 테일넷 밖의 이름에 대해 다시 자신의 네트워크 DNS를 사용합니다.</string>
+    <string name="admin_cfg_dns_ns_help">테일넷 밖 이름을 위한 리졸버입니다. IPv4 또는 IPv6 주소, 또는 DNS-over-HTTPS URL을 입력합니다. “출구 노드”는 기기가 출구 노드를 거치는 동안에도 이 리졸버를 계속 사용하게 합니다.</string>
+    <string name="admin_cfg_dns_ns_placeholder">1.1.1.1 또는 https://…</string>
+    <string name="admin_cfg_dns_exit_chip">출구 노드</string>
+    <string name="admin_cfg_dns_exit_label">출구 노드와 함께 이것도 사용</string>
+    <string name="admin_cfg_dns_with_exit">%1$s(출구 노드 사용 시)</string>
+    <string name="admin_cfg_dns_remove">%1$s 제거</string>
+    <string name="admin_cfg_dns_ns_none_magic_effect">마지막 전역 네임서버가 제거되면서 서버가 MagicDNS도 함께 끕니다. MagicDNS를 다시 켤 때까지 host.tailnet.ts.net 같은 이름이 해석되지 않습니다.</string>
+    <string name="admin_cfg_dns_ns_none_override_effect">로컬 DNS 재정의가 켜져 있습니다. 전역 네임서버가 없으면 테일넷 밖의 이름에 대해 기기에 리졸버가 없게 됩니다.</string>
+    <string name="admin_cfg_dns_split_help">특정 도메인 아래의 이름은 그 도메인의 전용 리졸버로 보냅니다. 예를 들어 서브넷 라우터를 거쳐 닿는 사무실 DNS가 있습니다.</string>
+    <string name="admin_cfg_dns_split_change">%1$s의 리졸버 변경</string>
+    <string name="admin_cfg_dns_search_help">짧은 이름은 이 도메인들 아래에서 시도됩니다. 예: “wiki”는 wiki.example.com이 됩니다.</string>
+    <string name="admin_cfg_dns_err_empty">값을 입력하세요.</string>
+    <string name="admin_cfg_dns_err_resolver">IPv4 또는 IPv6 주소, 또는 https:// DoH URL이어야 합니다.</string>
+    <string name="admin_cfg_dns_err_doh">DNS-over-HTTPS URL은 https://로 시작하고 호스트가 있어야 합니다.</string>
+    <string name="admin_cfg_dns_err_domain">도메인은 점으로 구분된 레이블에 문자, 숫자, 하이픈을 쓴 형식이어야 합니다.</string>
+    <string name="admin_cfg_dns_err_duplicate">이미 목록에 있습니다.</string>
+
+    <!-- Webhooks -->
+    <string name="admin_cfg_wh_help">Tailscale은 일이 일어나는 대로 이 주소들에 이벤트를 보냅니다. 승인할 새 기기, 곧 만료될 키 등이 그 예입니다. 휴대폰은 받을 수 없으므로 채팅이나 서버용입니다.</string>
+    <string name="admin_cfg_wh_created">%1$s에 만듦</string>
+    <string name="admin_cfg_wh_creator">만든 사람</string>
+    <string name="admin_cfg_wh_created_label">만든 날짜</string>
+    <string name="admin_cfg_wh_modified_label">마지막 변경</string>
+    <string name="admin_cfg_wh_events">이벤트</string>
+    <string name="admin_cfg_wh_events_none">이벤트를 하나 이상 선택하세요.</string>
+    <string name="admin_cfg_wh_save_events">이벤트 저장</string>
+    <string name="admin_cfg_wh_test">테스트 이벤트 보내기</string>
+    <string name="admin_cfg_wh_test_help">즉시 대기열에 들어갑니다. 엔드포인트는 몇 초 안에 “test” 유형의 이벤트를 받습니다.</string>
+    <string name="admin_cfg_wh_test_sent">%1$s용 테스트 이벤트가 대기열에 들어갔습니다.</string>
+    <string name="admin_cfg_wh_rotate">비밀키 교체</string>
+    <string name="admin_cfg_wh_rotate_help">새 서명 비밀키가 만들어지며 한 번만 표시됩니다. 이전 비밀키는 즉시 작동을 멈춥니다.</string>
+    <string name="admin_cfg_wh_delete">웹훅 삭제</string>
+    <string name="admin_cfg_wh_create">만들기</string>
+    <string name="admin_cfg_wh_url_help">https, 443 또는 80 포트, 인터넷에서 접근 가능한 주소여야 합니다.</string>
+    <string name="admin_cfg_wh_url_empty">엔드포인트의 주소를 입력하세요.</string>
+    <string name="admin_cfg_wh_url_bad">Tailscale이 이벤트를 보낼 수 없는 주소입니다.</string>
+    <string name="admin_cfg_wh_url_https">주소는 https://로 시작해야 합니다.</string>
+    <string name="admin_cfg_wh_url_port">Tailscale은 443 또는 80 포트로만 보냅니다.</string>
+    <string name="admin_cfg_wh_url_credentials">주소에 사용자 이름이나 비밀번호를 넣지 마세요. 대신 비밀키가 각 이벤트에 서명합니다.</string>
+    <string name="admin_cfg_wh_create_effect">지금부터 이벤트가 %1$s(으)로 전송됩니다. 서명 비밀키는 다음 화면에 한 번만 표시됩니다.</string>
+    <string name="admin_cfg_wh_update_title">%1$s의 이벤트 변경</string>
+    <string name="admin_cfg_wh_update_effect">선택한 이벤트만 이 엔드포인트로 전송됩니다.</string>
+    <string name="admin_cfg_wh_rotate_title">%1$s의 비밀키 교체</string>
+    <string name="admin_cfg_wh_rotate_effect">새 서명 비밀키가 만들어져 한 번만 표시되며, 이전 키는 작동을 멈춥니다.</string>
+    <string name="admin_cfg_wh_rotate_warning">엔드포인트가 새 비밀키를 갖기 전까지는 모든 이벤트를 위조된 것으로 거부합니다.</string>
+    <string name="admin_cfg_wh_secret">서명 비밀키</string>
+    <string name="admin_cfg_wh_secret_current">현재</string>
+    <string name="admin_cfg_wh_secret_new">새 키, 한 번만 표시됨</string>
+    <string name="admin_cfg_wh_group_devices">기기</string>
+    <string name="admin_cfg_wh_group_lock">Tailnet Lock</string>
+    <string name="admin_cfg_wh_group_users">사용자</string>
+    <string name="admin_cfg_wh_group_policy">정책</string>
+    <string name="admin_cfg_wh_group_routing">라우팅</string>
+    <string name="admin_cfg_wh_ev_node_created">기기가 추가됨</string>
+    <string name="admin_cfg_wh_ev_node_needs_approval">기기 승인 필요</string>
+    <string name="admin_cfg_wh_ev_node_approved">기기가 승인됨</string>
+    <string name="admin_cfg_wh_ev_node_key_expiring">기기 키가 하루 안에 만료됨</string>
+    <string name="admin_cfg_wh_ev_node_key_expired">기기 키가 만료됨</string>
+    <string name="admin_cfg_wh_ev_node_deleted">기기가 제거됨</string>
+    <string name="admin_cfg_wh_ev_node_signed">기기에 서명됨</string>
+    <string name="admin_cfg_wh_ev_node_needs_signature">기기에 서명 필요</string>
+    <string name="admin_cfg_wh_ev_policy_update">정책 파일이 변경됨</string>
+    <string name="admin_cfg_wh_ev_user_created">사용자가 가입함</string>
+    <string name="admin_cfg_wh_ev_user_needs_approval">사용자 승인 필요</string>
+    <string name="admin_cfg_wh_ev_user_suspended">사용자가 정지됨</string>
+    <string name="admin_cfg_wh_ev_user_restored">사용자가 복구됨</string>
+    <string name="admin_cfg_wh_ev_user_deleted">사용자가 삭제됨</string>
+    <string name="admin_cfg_wh_ev_user_approved">사용자가 승인됨</string>
+    <string name="admin_cfg_wh_ev_user_role_updated">사용자의 역할이 변경됨</string>
+    <string name="admin_cfg_wh_ev_subnet_forwarding">서브넷 라우터의 IP 포워딩이 꺼져 있음</string>
+    <string name="admin_cfg_wh_ev_exit_forwarding">출구 노드의 IP 포워딩이 꺼져 있음</string>
+
+    <!-- Tailnet settings -->
+    <string name="admin_cfg_set_network">네트워크</string>
+    <string name="admin_cfg_set_logging">로깅 및 ID</string>
+    <string name="admin_cfg_set_policy">정책 파일</string>
+    <string name="admin_cfg_set_unreadable">이 자격 증명으로는 읽을 수 없습니다(%1$s 필요).</string>
+    <string name="admin_cfg_set_regional_routing">지역 라우팅: %1$s. 라우트 선택 방식을 따릅니다.</string>
+    <string name="admin_cfg_set_devices_approval_help">새 기기는 연결하기 전에 관리자의 승인을 기다립니다.</string>
+    <string name="admin_cfg_set_users_approval_help">새 사용자는 가입하기 전에 관리자의 승인을 기다립니다.</string>
+    <string name="admin_cfg_set_key_duration_help">기기가 다시 인증하기 전까지 로그인 상태를 유지하는 기간입니다. 1일에서 180일 사이로 설정합니다.</string>
+    <string name="admin_cfg_set_external_help">초대받은 다른 테일넷에 참여할 수 있는 사용자를 정합니다.</string>
+    <string name="admin_cfg_set_auto_updates_help">지원하는 기기에서 Tailscale이 스스로 업데이트됩니다.</string>
+    <string name="admin_cfg_set_https_help">기기가 Serve와 Funnel이 쓰는 테일넷 이름의 TLS 인증서를 받을 수 있습니다. 인증서가 발급된 이름은 모두 공개 Certificate Transparency 로그에 게시됩니다.</string>
+    <string name="admin_cfg_set_route_selection_help">여러 서브넷 라우터가 제공하는 라우트를 하나로 고르는 방식입니다.</string>
+    <string name="admin_cfg_set_flow_logs_help">Tailscale은 기기 사이의 모든 연결을 기록합니다. 누가, 누구에게, 언제, 얼마나 보냈는지입니다.</string>
+    <string name="admin_cfg_set_posture_help">기기가 일련번호 같은 식별자를 기기 상태 연동 서비스에 보고합니다.</string>
+    <string name="admin_cfg_set_acls_external">외부에서 관리됨</string>
+    <string name="admin_cfg_set_acls_external_help">정책이 다른 곳(GitOps, Terraform)에서 관리된다고 표시합니다. 콘솔은 편집을 멈추며, 이 앱도 마찬가지입니다.</string>
+    <string name="admin_cfg_set_acls_link">관리되는 위치</string>
+    <string name="admin_cfg_set_acls_link_help">콘솔이 정책이 실제로 있는 곳으로 연결하는 링크입니다. https이거나 비워 둡니다.</string>
+    <string name="admin_cfg_set_acls_link_bad">호스트가 있는 https:// 링크이거나 비워 두세요.</string>
+    <string name="admin_cfg_set_acls_link_edit">링크 편집</string>
+    <string name="admin_cfg_set_devices_approval_off">새 기기는 관리자 승인 없이 연결됩니다. 로그인할 수 있거나 인증 키를 가진 누구나 즉시 기기를 추가할 수 있습니다.</string>
+    <string name="admin_cfg_set_devices_approval_on">새 기기는 관리자의 승인을 기다립니다. 이미 있는 기기는 그대로 유지됩니다.</string>
+    <string name="admin_cfg_set_users_approval_off">새 사용자는 관리자 승인 없이 가입합니다.</string>
+    <string name="admin_cfg_set_users_approval_on">새 사용자는 관리자의 승인을 기다립니다. 이미 있는 사용자는 그대로 유지됩니다.</string>
+    <string name="admin_cfg_set_key_duration_up">기기가 다시 인증하기 전까지 더 오래 로그인 상태를 유지합니다. 분실되거나 도난당한 기기는 접근 권한을 더 오래 가지게 됩니다.</string>
+    <string name="admin_cfg_set_key_duration_down">기기는 다음 로그인부터 더 빨리 다시 인증합니다.</string>
+    <string name="admin_cfg_set_external_wider">더 많은 사용자가 자신의 기기를 가지고 다른 테일넷에 참여할 수 있습니다.</string>
+    <string name="admin_cfg_set_external_narrower">다른 테일넷에 참여할 수 있는 사용자가 줄어듭니다.</string>
+    <string name="admin_cfg_set_auto_updates_on">지원하는 모든 기기에서 Tailscale이 스스로 업데이트됩니다.</string>
+    <string name="admin_cfg_set_auto_updates_off">기기는 소유자가 직접 업데이트할 때만 업데이트됩니다.</string>
+    <string name="admin_cfg_set_https_on">기기가 인증서를 받을 수 있습니다. 인증서를 받은 모든 이름은 공개 Certificate Transparency 로그에 영구히 게시됩니다.</string>
+    <string name="admin_cfg_set_https_off">새 인증서가 발급되지 않습니다. 현재 인증서가 만료되면 HTTPS의 Serve와 Funnel이 작동을 멈춥니다.</string>
+    <string name="admin_cfg_set_route_selection_effect">모든 기기가 같은 라우트를 제공하는 서브넷 라우터 중에서 새 방식으로 고릅니다.</string>
+    <string name="admin_cfg_set_flow_logs_on">테일넷의 모든 연결이 기록되어 Tailscale에 보관됩니다. 누가, 누구에게, 언제, 얼마나 보냈는지입니다.</string>
+    <string name="admin_cfg_set_flow_logs_off">연결은 더 이상 기록되지 않습니다. 이미 보관된 로그는 자동으로 만료됩니다.</string>
+    <string name="admin_cfg_set_posture_on">기기가 일련번호 같은 식별자를 상태 연동 서비스에 보고하기 시작합니다.</string>
+    <string name="admin_cfg_set_posture_off">기기가 ID 보고를 멈춥니다. 이에 의존하는 상태 규칙은 더 이상 맞지 않을 수 있습니다.</string>
+    <string name="admin_cfg_set_acls_external_on">이제 정책은 콘솔이나 여기서 편집할 수 없습니다. 외부 파이프라인에서 오는 것으로 예상됩니다.</string>
+    <string name="admin_cfg_set_acls_external_off">이제 콘솔에서 정책을 다시 편집할 수 있습니다. 외부 파이프라인이 그 편집을 덮어쓸 수 있습니다.</string>
+    <string name="admin_cfg_set_acls_link_effect">콘솔은 이 주소를 정책이 관리되는 곳으로 연결합니다.</string>
+    <string name="admin_cfg_access_rewritten_user">%1$s 자격으로는 규칙의 문구가 바뀌었지만(%2$s), 테일넷의 기기는 아무것도 잃지 않습니다.</string>
+    <string name="admin_cfg_access_rewritten_ipport">%1$s 주소의 이 휴대폰에 접근할 수 있는 주체: 규칙의 문구가 바뀌었지만(%2$s), 어떤 기기도 접근을 잃지 않습니다.</string>
+    <string name="admin_cfg_access_ports_but">%1$s을(를) 제외한 모든 포트</string>
+    <plurals name="admin_cfg_access_ports">
+        <item quantity="other">포트 %1$s</item>
+    </plurals>
+    <plurals name="admin_cfg_access_more">
+        <item quantity="other">외 %1$d개</item>
+    </plurals>
+</resources>

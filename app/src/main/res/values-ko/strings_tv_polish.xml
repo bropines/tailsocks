@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Words a television is told instead of a phone's, where the phone's are worth keeping on a phone
-  (chosen at run time by isTv): a battery and a charger, a phone as the device in hand. And the
-  words the walk through the app in Russian found written into the code.
---><resources>
-    </resources>
+<resources>
+    <string name="client_prefs_relay_desc_tv">직접 서로 닿지 못하는 테일넷 기기끼리 DERP 서버 대신 UDP로 트래픽을 중계합니다.\n• 데이터를 사용합니다. 다른 기기의 연결이 이 기기를 거쳐 갑니다.\n• 테일넷의 접근 정책이 이 기기에 중계 사용을 허용한 경우에만 사용됩니다(tailscale.com/cap/relay). 관리 콘솔의 시각적 정책 편집기에서 이 권한을 추가할 수 있습니다.\n• 이동통신사 NAT 뒤에서는 다른 기기가 이 기기에 닿기 어렵습니다. 공유기에서 고정 포트를 포워딩하면 도움이 됩니다.\n• 공식 Tailscale 앱에서는 이 기능을 사용할 수 없지만, TailSocks는 자체 데몬을 실행하므로 가능합니다. 조정 서버는 이 기기에 대해 여전히 이를 끌 수 있으며, 이 행에 그렇게 표시됩니다.</string>
+    <string name="client_prefs_connector_desc_tv">테일넷이 앱 커넥터(SaaS 앱, 알려진 주소만 허용하는 사이트)를 통해 보내는 트래픽을 이 기기의 인터넷 연결로 내보냅니다.\n• 이 기기에 태그가 있어야 하며, 관리 콘솔(Apps)에 해당 태그의 앱 커넥터가 있고 이를 허용하는 접근 규칙이 있어야 합니다.\n• 데이터를 사용합니다. 해당 트래픽이 이 기기를 거쳐 나갑니다.</string>
+    <string name="tka_state_off_help_tv">아무것도 검사하지 않습니다. 참여 여부는 조정 서버만 결정합니다. 신뢰할 수 있는 기기에서 “tailscale lock init”으로 켭니다.</string>
+    <string name="first_start_chip_proxy">프록시 모드</string>
+    <string name="first_start_chip_vpn">VPN(TUN) 모드</string>
+    <string name="settings_diag_service_script">서비스 스크립트 경로</string>
+</resources>

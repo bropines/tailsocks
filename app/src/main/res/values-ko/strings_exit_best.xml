@@ -3,5 +3,16 @@
   The "best exit node" entry of the exit-node pickers: the node tailscaled
   recommends (LocalAPI suggest-exit-node), applied once. A file of its own so
   it lands without touching strings.xml.
---><resources>
-    </resources>
+-->
+<resources>
+    <string name="exit_best_title">최적의 출구 노드</string>
+    <!-- While the daemon is being asked. -->
+    <string name="exit_best_asking">Tailscale에 묻는 중…</string>
+    <!-- Content description of the mark beside the recommended node in the list. -->
+    <string name="exit_best_suggested_cd">Tailscale이 추천함</string>
+    <!-- Why there is no recommendation. One short line each. -->
+    <string name="exit_best_not_running">연결하면 사용할 수 있습니다</string>
+    <string name="exit_best_no_relay">릴레이를 아직 측정하지 않았습니다</string>
+    <string name="exit_best_none_recommended">온라인 상태의 추천 출구 노드가 없습니다</string>
+    <string name="exit_best_failed">Tailscale이 응답하지 않았습니다</string>
+</resources>

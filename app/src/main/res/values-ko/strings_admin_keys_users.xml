@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's Keys and Users tabs: keys, OAuth clients, users, invites, device shares. --><resources>
+<!-- The admin console's Keys and Users tabs: keys, OAuth clients, users, invites, device shares. -->
+<resources>
     <!-- Keys tab -->
     <string name="admin_k_tab">키</string>
     <string name="admin_k_none">키 없음</string>
@@ -20,4 +21,217 @@
     <string name="admin_k_revoke">무효화</string>
     <string name="admin_k_created">%1$s을(를) 만듦</string>
     <string name="admin_k_revoked_at">%1$s을(를) 무효화함</string>
+    <string name="admin_k_never_expires">만료되지 않음</string>
+    <string name="admin_k_expired">%1$s에 만료됨</string>
+    <string name="admin_k_expires_soon">곧 만료: %1$s</string>
+    <string name="admin_k_expires">%1$s 만료 · %2$s</string>
+    <string name="admin_k_in">%1$s 후</string>
+    <string name="admin_k_ago">%1$s 전</string>
+    <plurals name="admin_k_span_days">
+        <item quantity="other">%d일</item>
+    </plurals>
+    <plurals name="admin_k_span_hours">
+        <item quantity="other">%d시간</item>
+    </plurals>
+    <plurals name="admin_k_span_minutes">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <string name="admin_k_single_use">일회용</string>
+    <string name="admin_k_ephemeral">임시</string>
+    <string name="admin_k_preauthorized">사전 승인됨</string>
+
+    <!-- New auth key, new OAuth client -->
+    <string name="admin_k_create_auth_title">새 인증 키</string>
+    <string name="admin_k_create_client_title">새 OAuth 클라이언트</string>
+    <string name="admin_k_create">만들기</string>
+    <string name="admin_k_desc_required">설명 (필수)</string>
+    <string name="admin_k_desc_placeholder">홈랩 서버</string>
+    <string name="admin_k_desc_too_long">최대 %1$d자까지 입력할 수 있습니다.</string>
+    <string name="admin_k_desc_bad_chars">영문자, 숫자, 공백, 하이픈만 사용할 수 있습니다.</string>
+    <string name="admin_k_desc_missing">설명을 입력해야 합니다.</string>
+    <string name="admin_k_expiry">만료 기간</string>
+    <string name="admin_k_expiry_custom">직접 입력</string>
+    <string name="admin_k_expiry_days">일</string>
+    <string name="admin_k_expiry_days_range">1에서 %1$d 사이로 입력하세요.</string>
+    <string name="admin_k_tags">태그</string>
+    <string name="admin_k_tags_required">태그 (필수)</string>
+    <string name="admin_k_tags_help">태그가 지정된 기기는 사용자가 아닌 태그에 속합니다. 칩은 정책에 정의된 태그입니다.</string>
+    <string name="admin_k_tags_scoped_help">OAuth 클라이언트가 만드는 키에는 해당 클라이언트의 태그(%1$s) 또는 그 태그의 소유 태그가 있어야 합니다.</string>
+    <string name="admin_k_client_tags_help">클라이언트가 만드는 기기와 키에 이 태그가 붙습니다. 기기나 인증 키를 쓸 수 있으면 필수입니다.</string>
+    <string name="admin_k_tags_loading">정책의 태그를 읽는 중…</string>
+    <string name="admin_k_tags_unreadable">정책의 태그를 읽을 수 없습니다. 아래에 직접 입력하세요. %1$s</string>
+    <string name="admin_k_tags_none">정책의 tagOwners에 정의된 태그가 없습니다.</string>
+    <string name="admin_k_tags_other">다른 태그</string>
+    <string name="admin_k_tags_bad">태그가 아닙니다: %1$s</string>
+    <string name="admin_k_create_client_help">스크립트와 통합을 위한 인증입니다. 권한이 제한되고, 테일넷이 소유하며, 만료되지 않습니다. 필요한 권한만 부여하세요.</string>
+    <string name="admin_k_scopes">권한 범위</string>
+    <string name="admin_k_scope_off">끔</string>
+    <string name="admin_k_scope_read">읽기</string>
+    <string name="admin_k_scope_write">쓰기</string>
+    <string name="admin_k_scope_all">전체</string>
+    <string name="admin_k_scope_devices">기기</string>
+    <string name="admin_k_scope_routes">경로</string>
+    <string name="admin_k_scope_posture">포스처 속성</string>
+    <string name="admin_k_scope_device_invites">기기 공유</string>
+    <string name="admin_k_scope_auth_keys">인증 키</string>
+    <string name="admin_k_scope_oauth_keys">OAuth 클라이언트</string>
+    <string name="admin_k_scope_api_tokens">API 토큰</string>
+    <string name="admin_k_scope_federated">연합 인증</string>
+    <string name="admin_k_scope_policy">정책 파일</string>
+    <string name="admin_k_scope_users">사용자</string>
+    <string name="admin_k_scope_webhooks">웹훅</string>
+    <string name="admin_k_scope_audit_logs">구성 로그</string>
+    <string name="admin_k_scope_network_logs">네트워크 흐름 로그</string>
+    <string name="admin_k_scope_log_streaming">로그 스트리밍</string>
+    <string name="admin_k_scope_feature_settings">기능 설정</string>
+    <string name="admin_k_scope_networking_settings">네트워킹 설정</string>
+    <string name="admin_k_scope_account_settings">계정 설정</string>
+    <string name="admin_k_scope_services">서비스</string>
+
+    <!-- Key changes, as the safety gates show them -->
+    <string name="admin_k_create_auth_effect">이 키로 기기가 테일넷에 연결됩니다: %1$s. 키는 %2$s 후 만료됩니다.</string>
+    <string name="admin_k_warn_reusable_preauth">재사용 가능하고 사전 승인된 키입니다. 키를 가진 누구나 만료될 때까지 검토 없이 원하는 만큼 기기를 추가할 수 있습니다.</string>
+    <string name="admin_k_warn_untagged">태그가 없으면 이 키로 추가된 기기는 키를 만든 사람의 소유가 됩니다.</string>
+    <string name="admin_k_change_client_create">OAuth 클라이언트 만들기</string>
+    <string name="admin_k_change_client_create_effect">아래 권한을 가진 새 인증입니다. 시크릿은 한 번만 표시됩니다.</string>
+    <string name="admin_k_warn_client_writes">변경할 수 있는 항목: %1$s.</string>
+    <string name="admin_k_warn_client_never_expires">만료되지 않습니다. 무효화하기 전까지 계속 작동합니다.</string>
+    <string name="admin_k_revoke_effect_credential">이 인증으로 로그인한 모든 대상에서 즉시 작동을 멈춥니다.</string>
+    <string name="admin_k_warn_revoke_reusable">재사용 가능한 키는 주로 CI나 프로비저닝 스크립트에서 쓰입니다. 이 스크립트들은 기기를 추가하지 못하게 됩니다.</string>
+    <string name="admin_k_warn_revoke_client">이 클라이언트를 쓰는 모든 통합의 접근이 끊기며, 발급된 토큰도 작동을 멈춥니다.</string>
+    <string name="admin_k_warn_revoke_federated">이 ID로 로그인하는 워크로드(CI 작업, 클라우드 서비스)의 접근이 끊깁니다.</string>
+    <string name="admin_k_warn_revoke_api">이 토큰을 쓰는 스크립트와 도구가 작동을 멈춥니다.</string>
+
+    <!-- The secret, shown once -->
+    <string name="admin_k_reveal_auth_title">새 인증 키</string>
+    <string name="admin_k_reveal_auth_text">이 키로 기기에 로그인합니다. QR 코드를 다른 기기의 카메라로 스캔하면 키가 전달됩니다.</string>
+    <string name="admin_k_reveal_client_title">새 OAuth 클라이언트</string>
+    <string name="admin_k_reveal_client_text">클라이언트 ID: %1$s. 아래 시크릿은 스크립트가 로그인할 때 쓰는 값입니다.</string>
+    <string name="admin_k_reveal_qr_description">시크릿의 QR 코드</string>
+    <string name="admin_k_reveal_qr_show">QR 코드</string>
+    <string name="admin_k_reveal_qr_hide">QR 숨기기</string>
+    <string name="admin_k_reveal_share">공유</string>
+
+    <!-- Users tab -->
+    <string name="admin_u_search">사용자 검색</string>
+    <string name="admin_u_search_clear">검색 지우기</string>
+    <string name="admin_u_filter_role">역할</string>
+    <string name="admin_u_filter_status">상태</string>
+    <string name="admin_u_filter_any">전체</string>
+    <string name="admin_u_none_match">일치하는 사용자가 없습니다.</string>
+    <string name="admin_u_clear_filters">필터 지우기</string>
+    <string name="admin_u_online">온라인</string>
+    <string name="admin_u_last_seen">%1$s에 확인됨</string>
+    <string name="admin_u_type">유형</string>
+    <string name="admin_u_devices">기기</string>
+    <string name="admin_u_presence">활동</string>
+    <string name="admin_u_joined">가입일</string>
+    <string name="admin_u_approve">승인</string>
+    <string name="admin_u_change_role">역할 변경</string>
+    <string name="admin_u_suspend">일시 중지</string>
+    <string name="admin_u_restore">복원</string>
+    <string name="admin_u_delete">사용자 삭제</string>
+    <string name="admin_u_role_pick">%1$s의 역할</string>
+    <string name="admin_u_cannot_write">이 인증으로는 사용자를 변경할 수 없습니다.</string>
+    <string name="admin_u_lock_own">본인 사용자입니다. 이 인증이 동작하는 사용자이거나 이 휴대폰의 사용자입니다. Tailscale은 토큰이 자신의 사용자를 변경하지 못하게 합니다. 다른 관리자 계정에서 변경하세요.</string>
+    <string name="admin_u_lock_shared">다른 테일넷의 사용자로, 이 테일넷의 기기를 공유받았습니다. 역할과 상태는 해당 테일넷에서 관리합니다. 접근을 끊으려면 기기 공유를 삭제하세요.</string>
+    <string name="admin_u_lock_owner">소유자는 관리 콘솔에서 소유권을 이전할 때만 바뀝니다.</string>
+    <string name="admin_u_owner_transfer">소유자 역할은 제공되지 않습니다. 소유권은 관리 콘솔에서 이전합니다.</string>
+    <string name="admin_u_open_console">관리 콘솔 열기</string>
+
+    <string name="admin_u_role_owner_short">관리자 권한과 결제 및 테일넷 자체 관리</string>
+    <string name="admin_u_role_admin_short">관리 콘솔의 모든 기능</string>
+    <string name="admin_u_role_network_admin_short">정책, DNS, 네트워크 설정</string>
+    <string name="admin_u_role_it_admin_short">사용자와 기기</string>
+    <string name="admin_u_role_billing_admin_short">결제 관리, 나머지 읽기</string>
+    <string name="admin_u_role_auditor_short">모두 읽기, 변경 불가</string>
+    <string name="admin_u_role_member_short">테일넷 사용만 가능</string>
+    <string name="admin_u_role_owner_help">관리자가 할 수 있는 모든 작업과 결제 소유, 테일넷 삭제 권한이 있습니다. 테일넷마다 한 명입니다.</string>
+    <string name="admin_u_role_admin_help">기기, 사용자, 정책, 설정, 결제를 포함한 관리 콘솔 전체 권한이 있습니다.</string>
+    <string name="admin_u_role_network_admin_help">정책 파일, DNS, 네트워크 설정을 관리합니다. 사용자와 결제는 관리할 수 없습니다.</string>
+    <string name="admin_u_role_it_admin_help">사용자와 기기를 관리합니다. 정책 파일과 네트워크 설정은 변경할 수 없습니다.</string>
+    <string name="admin_u_role_billing_admin_help">결제를 관리하며, 나머지 관리 콘솔은 읽을 수만 있습니다.</string>
+    <string name="admin_u_role_auditor_help">로그를 포함한 관리 콘솔 전체를 읽을 수 있지만 변경은 할 수 없습니다.</string>
+    <string name="admin_u_role_member_help">테일넷을 사용합니다. 관리 콘솔에는 접근할 수 없습니다.</string>
+    <string name="admin_u_role_unknown_help">이 앱이 알지 못하는 역할입니다.</string>
+    <string name="admin_u_status_active_help">최근 28일 이내에 확인되었습니다.</string>
+    <string name="admin_u_status_idle_help">28일 넘게 확인되지 않았습니다.</string>
+    <string name="admin_u_status_suspended_help">복원하기 전까지 테일넷에 접근할 수 없습니다.</string>
+    <string name="admin_u_status_needs_approval_help">관리자가 승인하기 전까지 테일넷에 참여할 수 없습니다.</string>
+    <string name="admin_u_status_over_billing_limit_help">요금제의 사용자 수를 늘리기 전까지 참여할 수 없습니다.</string>
+    <string name="admin_u_status_unknown_help">이 앱이 알지 못하는 상태입니다.</string>
+
+    <!-- User changes, as the safety gates show them -->
+    <string name="admin_u_change_role_effect">%1$s: %2$s</string>
+    <string name="admin_u_warn_role_up">관리 콘솔에 대한 관리자 권한이 부여됩니다.</string>
+    <string name="admin_u_warn_role_down">관리자 권한이 회수됩니다.</string>
+    <plurals name="admin_u_warn_suspend_devices">
+        <item quantity="other">이 사용자의 기기 %d대도 접근할 수 없게 됩니다.</item>
+    </plurals>
+    <plurals name="admin_u_warn_delete_devices">
+        <item quantity="other">이 사용자의 기기 %d대도 함께 제거됩니다.</item>
+    </plurals>
+
+    <!-- Invites to the tailnet -->
+    <string name="admin_u_invites">초대</string>
+    <plurals name="admin_u_invites_open">
+        <item quantity="other">%d개 대기 중</item>
+    </plurals>
+    <string name="admin_u_invites_unavailable">사용할 수 없음</string>
+    <string name="admin_u_invites_loading">불러오는 중…</string>
+    <string name="admin_u_invites_title">테일넷 초대</string>
+    <string name="admin_u_invites_help">초대를 수락한 사람은 해당 역할로 테일넷에 참여합니다. 수락된 초대는 이 목록에서 사라지며, 그 사람은 사용자 목록에 나타납니다.</string>
+    <string name="admin_u_invites_need_token">초대하려면 개인 API 토큰이 필요합니다. Tailscale은 사용자 본인의 키만 사람을 초대하거나 기기를 공유할 수 있게 하며, OAuth 클라이언트는 허용하지 않습니다.</string>
+    <string name="admin_u_invites_none">대기 중인 초대가 없습니다.</string>
+    <string name="admin_u_invite_new">사용자 초대</string>
+    <string name="admin_u_invite_create">초대 만들기</string>
+    <string name="admin_u_invite_email">이메일 (선택)</string>
+    <string name="admin_u_invite_email_help">이메일을 입력하지 않으면 직접 전달할 수 있는 링크가 만들어집니다.</string>
+    <string name="admin_u_invite_email_bad">이메일 주소 형식이 아닙니다.</string>
+    <string name="admin_u_invite_link">초대 링크</string>
+    <string name="admin_u_invite_link_only">링크 초대 %1$s</string>
+    <string name="admin_u_invite_sent">%1$s에게 이메일을 보냈습니다</string>
+    <string name="admin_u_copy_link">링크 복사</string>
+    <string name="admin_u_resend">다시 보내기</string>
+    <string name="admin_u_invite_delete">삭제</string>
+    <string name="admin_u_reveal_invite_title">초대 링크</string>
+    <string name="admin_u_reveal_invite_text">이 링크를 여는 사람은 초대된 역할로 테일넷에 참여합니다. 대상자에게만 전달하세요.</string>
+    <string name="admin_u_change_invite_create">테일넷에 초대</string>
+    <string name="admin_u_change_invite_email_effect">%1$s에게 초대장이 전송됩니다. 수락하면 %2$s 역할로 참여합니다.</string>
+    <string name="admin_u_change_invite_link_effect">링크가 만들어집니다. 이 링크를 여는 사람은 %1$s 역할로 참여합니다.</string>
+    <string name="admin_u_warn_invite_role">수락한 사람은 관리 콘솔에서 %1$s 역할을 받습니다.</string>
+    <string name="admin_u_warn_invite_link">링크를 가진 누구나 수락할 수 있습니다.</string>
+    <string name="admin_u_change_invite_resend">%1$s에게 초대장 다시 보내기</string>
+    <string name="admin_u_change_invite_resend_effect">이메일을 다시 보냅니다. Tailscale은 1분에 한 번만 보낼 수 있습니다.</string>
+    <string name="admin_u_change_invite_delete">%1$s의 초대 삭제</string>
+    <string name="admin_u_change_invite_delete_effect">초대와 링크가 작동을 멈추며, 누구도 이 초대로 참여할 수 없게 됩니다.</string>
+
+    <!-- Device shares -->
+    <string name="admin_u_share_device">기기 공유</string>
+    <string name="admin_u_share_device_sub">외부 사용자와 공유</string>
+    <string name="admin_u_share_pick">공유할 기기</string>
+    <string name="admin_u_share_title">%1$s 공유</string>
+    <string name="admin_u_share_help">공유를 받은 사람은 다른 테일넷에서 이 기기 하나에만 접근할 수 있습니다. 각 초대는 이메일 또는 링크로 보냅니다.</string>
+    <string name="admin_u_share_none">아무와도 공유하지 않았습니다.</string>
+    <string name="admin_u_share_new">새 공유 초대</string>
+    <string name="admin_u_share_create">초대 만들기</string>
+    <string name="admin_u_share_email_help">이메일을 입력하지 않으면 직접 전달할 수 있는 링크가 만들어집니다.</string>
+    <string name="admin_u_share_multi">여러 번 사용</string>
+    <string name="admin_u_share_multi_help">링크를 한 번이 아니라 최대 1,000번까지 수락할 수 있습니다.</string>
+    <string name="admin_u_share_exit">출구 노드 허용</string>
+    <string name="admin_u_share_exit_help">이 기기가 출구 노드로 제공될 때, 상대방이 이 기기를 통해 트래픽을 보낼 수 있습니다.</string>
+    <string name="admin_u_share_accepted">수락됨</string>
+    <string name="admin_u_share_pending">아직 수락되지 않음</string>
+    <string name="admin_u_share_created">%1$s에 만듦</string>
+    <string name="admin_u_share_delete">삭제</string>
+    <string name="admin_u_reveal_share_title">%1$s 공유 링크</string>
+    <string name="admin_u_reveal_share_text">이 링크를 여는 사람은 자신의 테일넷에 이 기기를 추가하게 됩니다. 대상자에게만 전달하세요.</string>
+    <string name="admin_u_change_share_create">%1$s 공유</string>
+    <string name="admin_u_change_share_email_effect">이 기기에 대한 초대장이 %1$s에게 전송됩니다.</string>
+    <string name="admin_u_change_share_link_effect">전달할 수 있는 이 기기의 링크가 만들어집니다.</string>
+    <string name="admin_u_warn_share_multi">링크를 가진 누구나 최대 1,000번까지 수락할 수 있습니다.</string>
+    <string name="admin_u_warn_share_exit">상대방이 이 기기를 출구 노드로 사용할 수 있습니다.</string>
+    <string name="admin_u_change_share_delete">%1$s 공유 삭제</string>
+    <string name="admin_u_change_share_delete_effect">초대와 링크가 작동을 멈춥니다.</string>
+    <string name="admin_u_warn_share_accepted">%1$s님이 이미 수락했습니다. 삭제하면 이 기기에 대한 접근이 끊길 수 있습니다.</string>
 </resources>

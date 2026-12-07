@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Sharing & access → Storage: what another app gets when it opens a Taildrive file (ui/TaildriveSeekSetting.kt). -->
+    <string name="taildrive_seek_title">다른 앱에서 탐색</string>
+    <string name="taildrive_seek_desc_off">끄기: 다른 앱은 Taildrive 파일을 스트림으로 받습니다. 복사는 최대 속도로 되지만, 플레이어는 처음부터 재생되며 탐색할 수 없습니다. TailSocks 자체 브라우저는 프록시가 켜져 있으면 영화와 음악을 Taildrive 프록시 링크로 플레이어에 전달하며, 이 링크에서는 탐색이 가능합니다.</string>
+    <string name="taildrive_seek_desc_on">켜기: 다른 앱에서 Taildrive로 연 영화에서 플레이어가 원하는 위치로 이동할 수 있습니다. 모든 읽기 작업이 TailSocks를 거치므로 파일 복사가 느려집니다. TailSocks가 화면에 없을 때는 훨씬 더 느려집니다.</string>
+    <string name="search_sum_taildrive_seek">다른 앱이 Taildrive 파일에서 탐색할 수 있는지, 또는 최대 속도로 복사할 수 있는지 여부</string>
+    <string name="search_kw_taildrive_seek">탐색, 찾기, 되감기, 영화, 동영상, 플레이어, 스트림, 복사 속도, 파일 관리자, 문서, 다른 앱, taildrive</string>
+</resources>

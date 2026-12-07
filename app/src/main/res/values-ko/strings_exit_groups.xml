@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exit_groups_locations">위치</string>
+    <string name="exit_groups_search">이름, 국가 또는 도시로 검색</string>
+    <string name="exit_groups_no_match">일치하는 항목이 없습니다</string>
+    <string name="exit_groups_best_in">%1$s에서 가장 좋음</string>
+    <string name="exit_groups_best_node">현재: %1$s</string>
+    <string name="exit_groups_expanded">펼침</string>
+    <string name="exit_groups_collapsed">접힘</string>
+    <plurals name="exit_groups_nodes">
+        <item quantity="other">노드 %d개</item>
+    </plurals>
+    <plurals name="exit_groups_cities">
+        <item quantity="other">도시 %d개</item>
+    </plurals>
+</resources>

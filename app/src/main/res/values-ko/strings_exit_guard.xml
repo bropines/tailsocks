@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exit-node guard: the selected exit node went offline (core/ExitNodeGuard.kt). -->
+<resources>
+    <string name="exitguard_channel">출구 노드 알림</string>
+    <string name="exitguard_offline_title">출구 노드 %1$s이(가) 오프라인입니다</string>
+    <string name="exitguard_offline_text">출구 노드가 돌아올 때까지 이 기기는 인터넷을 사용할 수 없습니다. 그동안 직접 연결로 전환하세요. %1$s이(가) 돌아오면 출구 노드는 자동으로 다시 켜집니다.</string>
+    <string name="exitguard_action_direct">복구될 때까지 직접 연결</string>
+    <string name="exitguard_action_off">출구 노드 끄기</string>
+    <string name="exitguard_paused_title">직접 연결 중: %1$s이(가) 오프라인입니다</string>
+    <string name="exitguard_paused_text">출구 노드 없이 트래픽이 나갑니다. %1$s이(가) 다시 온라인이 되면 곧바로 그곳을 통해 전송됩니다.</string>
+    <string name="exitguard_action_forget">복원하지 않음</string>
+    <string name="exitguard_restored_title">출구 노드 %1$s이(가) 돌아왔습니다</string>
+    <string name="exitguard_restored_text">트래픽이 다시 이 노드를 통해 전송됩니다.</string>
+    <string name="main_exit_node_paused_label">출구 노드 일시 중지됨</string>
+    <string name="settings_exit_guard_auto_title">출구 노드가 오프라인이면 자동으로 직접 연결</string>
+    <string name="settings_exit_guard_auto_desc">이 설정이 꺼져 있으면 알림으로 먼저 묻습니다. 켜져 있으면 출구 노드가 끊기는 즉시 트래픽이 직접 나가며, 이 기기의 실제 주소가 보입니다. 출구 노드가 돌아오면 다시 켜집니다.</string>
+</resources>

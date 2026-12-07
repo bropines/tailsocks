@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Strings for the peers list's filter tabs and its search, which a pull at the
-  top of the list or the top bar's search button brings out. A file of its own
-  so it lands without touching strings.xml.
---><resources>
-    </resources>
+<resources>
+    <string name="peers_tab_all">전체</string>
+    <string name="peers_tab_online">온라인</string>
+    <string name="peers_tab_offline">오프라인</string>
+    <string name="peers_tab_mine">내 기기</string>
+    <string name="peers_tab_tagged">태그됨</string>
+    <string name="peers_tab_exit_nodes">출구 노드</string>
+    <string name="peers_search_open">검색</string>
+    <string name="peers_search_close">검색 닫기</string>
+</resources>

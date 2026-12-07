@@ -1,7 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The Taildrop page of the Files screen — inbox, send-to-device list, history — and its
-  sheets. A file of its own so it lands without touching strings.xml; Android merges every
-  values/*.xml into one table.
---><resources>
-    </resources>
+<resources>
+    <string name="taildrop_section_inbox">받은 파일함</string>
+    <string name="taildrop_section_send">기기로 보내기</string>
+    <string name="taildrop_section_history">기록</string>
+    <string name="taildrop_send_empty">지금은 파일을 받을 수 있는 기기가 없습니다</string>
+    <string name="taildrop_all_devices_format">모든 기기 · %1$d</string>
+    <plurals name="taildrop_refused_more">
+        <item quantity="other">파일을 받을 수 없는 기기 %d개 더</item>
+    </plurals>
+    <string name="taildrop_devices_no_match">일치하는 기기가 없습니다</string>
+    <plurals name="taildrop_send_files_to">
+        <item quantity="other">파일 %d개를 다음 기기에 보내기…</item>
+    </plurals>
+    <string name="taildrop_all_history_format">전체 기록 · %1$d</string>
+    <string name="taildrop_to_format">받는 기기: %1$s</string>
+    <string name="taildrop_from_format">보낸 기기: %1$s</string>
+    <string name="taildrop_unknown_device">알 수 없는 기기</string>
+    <string name="taildrop_result_sent">보냄</string>
+    <string name="taildrop_result_received">받음</string>
+    <string name="taildrop_result_failed">실패</string>
+    <string name="taildrop_history_search">파일 또는 기기로 검색…</string>
+    <string name="taildrop_history_no_match">일치하는 항목이 없습니다</string>
+    <string name="taildrop_filter_all">전체</string>
+    <string name="taildrop_filter_sent">보냄</string>
+    <string name="taildrop_filter_received">받음</string>
+    <string name="taildrop_filter_failed">실패</string>
+    <string name="taildrop_history_export">CSV로 내보내기</string>
+    <string name="taildrop_history_export_chooser">Taildrop 기록 공유</string>
+    <string name="taildrop_history_export_failed_format">내보내지 못했습니다: %1$s</string>
+    <string name="taildrop_history_clear">기록 지우기</string>
+    <string name="taildrop_history_clear_title">기록을 지울까요?</string>
+    <plurals name="taildrop_history_clear_text">
+        <item quantity="other">항목 %d개가 모두 삭제됩니다. 파일 자체는 그대로 남습니다.</item>
+    </plurals>
+    <string name="taildrop_entry_delete">항목 삭제</string>
+    <string name="taildrop_details_file">파일</string>
+    <string name="taildrop_details_device">기기</string>
+    <string name="taildrop_details_transfer">전송</string>
+    <string name="taildrop_details_on_phone">이 기기에서</string>
+    <string name="taildrop_details_size">크기</string>
+    <string name="taildrop_details_type">종류</string>
+    <string name="taildrop_details_name">이름</string>
+    <string name="taildrop_details_ip">Tailscale IP</string>
+    <string name="taildrop_details_os">OS</string>
+    <string name="taildrop_details_node_id">노드 ID</string>
+    <string name="taildrop_details_time">날짜</string>
+    <string name="taildrop_details_duration">소요 시간</string>
+    <string name="taildrop_details_speed">평균 속도</string>
+    <string name="taildrop_details_route">경로</string>
+    <string name="taildrop_details_attempt">시도</string>
+    <string name="taildrop_details_http">HTTP 상태</string>
+    <string name="taildrop_details_error">오류</string>
+    <string name="taildrop_details_source">보낸 위치</string>
+    <string name="taildrop_details_saved_to">저장 위치</string>
+    <string name="taildrop_details_deleted">삭제됨</string>
+    <string name="taildrop_route_direct_format">직접 · %1$s</string>
+    <string name="taildrop_route_peer_relay_format">기기 릴레이 · %1$s</string>
+    <string name="taildrop_route_derp_format">DERP 릴레이 · %1$s</string>
+    <string name="taildrop_source_files">파일 화면</string>
+    <string name="taildrop_source_share">공유 시트</string>
+    <string name="taildrop_source_peers">기기 화면</string>
+    <string name="taildrop_duration_seconds_format">%1$.1f초</string>
+    <string name="taildrop_duration_minutes_format">%1$d분 %2$d초</string>
+    <string name="taildrop_speed_format">%1$s/초</string>
+    <string name="taildrop_error_unreadable">파일을 읽을 수 없습니다</string>
+    <string name="taildrop_saved_to_format">%1$s에 저장됨</string>
+    <string name="taildrop_show_in_folder">폴더에서 보기</string>
+    <string name="taildrop_copy_folder_path">폴더 경로 복사</string>
+    <string name="taildrop_folder_path_copied_format">경로 복사됨: %1$s</string>
+    <string name="taildrop_hide">숨기기</string>
+    <string name="taildrop_folder_unavailable_format">이 기기에 폴더를 여는 앱이 없습니다. 파일 위치: %1$s</string>
+    <string name="taildrop_save_failed">자동으로 저장하지 못해 여기서 대기합니다</string>
+    <string name="taildrop_details_save_error">저장되지 않음</string>
+    <string name="taildrop_notif_not_saved_format">%1$s에 저장하지 못했습니다. 파일은 Taildrop 받은 파일함에 있습니다</string>
+    <string name="taildrop_folder_hint">폴더를 고르면 받은 파일이 자동으로 그곳에 저장됩니다. 그 전까지는 앱 안에서 저장을 기다립니다.</string>
+    <string name="taildrop_folder_hint_choose">폴더 선택</string>
+    <string name="taildrop_folder_hint_dismiss">안내 숨기기</string>
+    <string name="taildrop_folder_chosen_format">받은 파일은 %1$s에 저장됩니다</string>
+    <string name="settings_taildrop_folder_set_format">%1$s. 받은 파일은 자동으로 여기에 저장됩니다.</string>
+    <string name="settings_taildrop_folder_none">선택되지 않음. 폴더를 고르면 받은 파일이 자동으로 그곳에 저장됩니다. 고르지 않으면 저장할 때까지 앱 안에 남습니다.</string>
+</resources>

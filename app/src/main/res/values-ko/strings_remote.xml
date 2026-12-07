@@ -1,3 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Remote management (beta): one device's TailSocks managed from another over the tailnet -->
+    <string name="remote_title">원격 관리</string>
+    <string name="remote_beta">베타</string>
+    <string name="remote_role_owner">소유자</string>
+    <string name="remote_role_guest">게스트</string>
+    <string name="remote_dur_days">%1$d일</string>
+    <string name="remote_dur_hours">%1$d시간</string>
+    <string name="remote_dur_minutes">%1$d분</string>
+    <plurals name="remote_hours">
+        <item quantity="other">%d시간</item>
+    </plurals>
+
+    <!-- The managed device's own screen -->
+    <string name="remote_switch_title">원격 관리 허용</string>
+    <string name="remote_switch_failed">이 기기에서 설정을 저장할 수 없었습니다.</string>
+    <string name="remote_reach_closing">끄는 중입니다. TailSocks가 연결을 닫을 때까지는 페어링된 기기가 여전히 접속할 수 있습니다.</string>
+    <string name="remote_reach_title">지금은 다른 기기가 연결할 수 없습니다</string>
+    <string name="remote_reach_not_running">TailSocks가 연결되어 있지 않습니다. 다른 기기는 이 기기와 페어링할 수 있지만, TailSocks가 연결된 동안에만 관리할 수 있습니다.</string>
+    <string name="remote_reach_not_forwarded">실행 중인 데몬이 원격 관리로 연결을 전달하지 않습니다. TailSocks를 다시 연결하세요. 루트 모드에서는 데몬도 다시 시작하세요.</string>
+    <string name="remote_reach_port">%1$d 포트를 다른 앱이 사용 중이라 아무것도 연결할 수 없습니다. 그 앱을 닫은 다음 TailSocks를 다시 연결하세요.</string>
+    <string name="remote_unsaved">마지막 변경 사항이 아직 저장되지 않았습니다. TailSocks가 계속 시도합니다.</string>
+
+    <string name="remote_pair_title">기기 페어링</string>
+    <string name="remote_pair_show">페어링 코드 보기</string>
+    <string name="remote_pair_new">새 코드</string>
+    <string name="remote_pair_hide">코드 숨기기</string>
+    <string name="remote_pair_hint">다른 기기에서 피어 목록의 이 기기를 열고 “이 기기 관리”를 선택한 다음 코드를 입력하거나 스캔하세요. 코드는 한 번만 사용할 수 있습니다.</string>
+    <string name="remote_pair_left">%1$s 동안 유효</string>
+    <plurals name="remote_pair_attempts">
+        <item quantity="other">잘못된 시도 %d회 남음</item>
+    </plurals>
+    <string name="remote_pair_wrong">%2$s에 %1$s에서 온 잘못된 코드입니다.</string>
+    <string name="remote_pair_wrong_login">%3$s에 %1$s(%2$s)에서 온 잘못된 코드입니다.</string>
+    <string name="remote_pair_failed">코드를 만들 수 없습니다. TailSocks가 연결되어 있는지 확인하세요.</string>
+    <string name="remote_pair_qr">QR 코드로 된 페어링 코드</string>
+    <string name="remote_outcome_owner">%1$s이(가) 소유자로 페어링되었습니다.</string>
+    <string name="remote_outcome_guest">%1$s이(가) 게스트로 페어링되었습니다.</string>
+    <string name="remote_outcome_expired">마지막 코드가 만료되었습니다.</string>
+    <string name="remote_outcome_locked">잘못된 시도가 너무 많아 마지막 코드가 철회되었습니다. 마지막 시도는 %1$s에서 왔습니다.</string>
+
+    <string name="remote_paired_title">페어링된 기기</string>
+    <string name="remote_paired_empty">페어링된 기기가 없습니다.</string>
+    <string name="remote_paired_help">이 기기와 같은 계정으로 로그인한 기기는 소유자로 페어링되며, 해제할 때까지 유지됩니다.\n• 그 밖의 기기는 게스트입니다. 상태를 보고 출구 노드를 고를 수 있지만, 그 이상은 할 수 없습니다.\n• 게스트의 페어링은 %1$s 뒤에 스스로 끝납니다.</string>
+    <string name="remote_paired_tagged">이 기기에는 태그가 있어 소유자가 없습니다. 모든 기기가 게스트로 페어링됩니다.</string>
+    <string name="remote_paired_until_revoked">해제할 때까지</string>
+    <string name="remote_paired_expires_in">%1$s 남음</string>
+    <string name="remote_paired_last_used">%1$s에 사용됨</string>
+    <string name="remote_paired_never_used">아직 사용되지 않음</string>
+    <string name="remote_revoke">해제</string>
+    <string name="remote_revoke_named">%1$s 해제</string>
+    <string name="remote_revoke_all">모두 해제</string>
+    <string name="remote_revoke_all_title">모든 기기를 해제할까요?</string>
+    <string name="remote_revoke_all_text">페어링된 모든 기기가 즉시 접근 권한을 잃습니다. 각 기기는 다시 페어링하려면 새 코드가 필요합니다.</string>
+    <string name="remote_revoke_not_saved">해제되었지만 아직 저장하지 못했습니다. 저장될 때까지 앱을 다시 시작하면 기기가 되살아날 수 있습니다.</string>
+
+    <string name="remote_log_title">최근 원격 변경</string>
+    <string name="remote_log_empty">원격으로 변경된 내용이 없습니다.</string>
+    <string name="remote_log_failed">수행되지 않음</string>
+    <string name="remote_op_paired">페어링됨</string>
+    <string name="remote_op_pair_failed">잘못된 코드</string>
+    <string name="remote_op_pair_locked">코드 철회됨</string>
+    <string name="remote_op_unpaired">스스로 페어링 해제함</string>
+    <string name="remote_op_revoked">해제됨</string>
+    <string name="remote_op_revoked_all">모두 해제됨</string>
+    <string name="remote_op_expired">페어링 만료됨</string>
+    <string name="remote_op_reset">페어링 삭제됨</string>
+    <string name="remote_op_exit_node">출구 노드</string>
+    <string name="remote_op_setting">설정</string>
+    <string name="remote_op_action">동작</string>
+    <string name="remote_op_file_deleted">파일 삭제됨</string>
+    <string name="remote_op_denied">거부됨</string>
+
+    <!-- The managing device: the entry in a peer's details, pairing, the management sheet -->
+    <string name="remote_manage_button">이 기기 관리</string>
+    <string name="remote_loading">%1$s에 묻는 중…</string>
+    <string name="remote_pair_enter">%1$s에 표시된 여섯 자리 숫자를 입력하세요.</string>
+    <string name="remote_pair_where">그 기기에 아직 코드가 없나요? 그 기기에서 설정 → 고급 → 원격 관리를 열고 페어링 코드를 표시하세요.</string>
+    <string name="remote_pair_code_label">페어링 코드</string>
+    <string name="remote_pair_action">페어링</string>
+    <string name="remote_pair_scan">코드 스캔</string>
+    <plurals name="remote_pair_err_wrong">
+        <item quantity="other">잘못된 코드입니다. 남은 시도 %d회.</item>
+    </plurals>
+    <string name="remote_pair_err_wrong_plain">잘못된 코드입니다.</string>
+    <string name="remote_pair_err_locked">잘못된 코드가 너무 많습니다. 기기에서 새 코드를 표시하세요.</string>
+    <string name="remote_pair_err_closed">기기가 코드를 표시하고 있지 않습니다. 그 기기에서 코드를 표시한 뒤 다시 시도하세요.</string>
+    <string name="remote_pair_err_used">이미 사용된 코드입니다. 기기에서 새 코드를 표시하세요.</string>
+    <string name="remote_pair_err_not_allowed">그 기기는 이 기기의 페어링을 허용하지 않습니다.</string>
+    <string name="remote_pair_err_full">그 기기는 페어링을 더 추가할 수 없습니다. 먼저 그 기기에서 하나를 해제하세요.</string>
+    <string name="remote_pair_err_slow">시도가 너무 많습니다. 몇 초 기다리세요.</string>
+    <string name="remote_pair_err_not_stored">이 기기에 페어링을 저장할 수 없어 취소되었습니다.</string>
+    <string name="remote_pair_err_other">페어링이 되지 않았습니다.</string>
+    <string name="remote_pair_err_other_device">그 코드는 다른 기기의 것입니다: %1$s.</string>
+    <string name="remote_pair_err_not_code">페어링 코드가 아닙니다.</string>
+
+    <string name="remote_problem_not_connected">이 기기의 TailSocks가 연결되어 있지 않습니다.</string>
+    <string name="remote_problem_no_peer">이 기기에서 %1$s이(가) 보이지 않습니다.</string>
+    <string name="remote_problem_offline">%1$s이(가) 오프라인입니다.</string>
+    <string name="remote_problem_not_accepting">%1$s은(는) 온라인이지만 지금은 관리를 받지 않습니다. 그 기기에서 꺼져 있거나 연결할 수 있는 모드가 아닙니다.</string>
+    <string name="remote_problem_revoked">%1$s은(는) 이 페어링을 더 이상 받지 않습니다. 그 기기에서 해제되었습니다.</string>
+    <string name="remote_problem_expired">%1$s에 대한 게스트 접근이 끝났습니다.</string>
+    <string name="remote_problem_owner_only">소유자만 이 작업을 할 수 있습니다.</string>
+    <string name="remote_problem_gone">더 이상 존재하지 않습니다.</string>
+    <string name="remote_problem_refused">%1$s이(가) 변경을 거부했습니다.</string>
+    <string name="remote_problem_refused_why">%1$s이(가) 변경을 거부했습니다: %2$s.</string>
+    <string name="remote_problem_slow">요청이 너무 많습니다. 몇 초 기다리세요.</string>
+    <string name="remote_problem_busy">%1$s의 TailSocks가 바쁩니다. 아무것도 바뀌지 않았습니다.</string>
+    <string name="remote_problem_failed">%1$s이(가) 오류로 응답했습니다.</string>
+    <string name="remote_action_pair_again">다시 페어링</string>
+    <string name="remote_action_ok">확인</string>
+
+    <string name="remote_status_running">연결됨</string>
+    <string name="remote_status_not_running">연결 안 됨</string>
+    <string name="remote_state_needs_login">로그인 필요</string>
+    <string name="remote_state_needs_approval">승인 대기 중</string>
+    <string name="remote_state_starting">시작 중</string>
+    <string name="remote_state_stopped">중지됨</string>
+    <string name="remote_status_version">Tailscale %1$s</string>
+    <string name="remote_status_health_ok">보고된 문제 없음</string>
+    <string name="remote_exit_node">출구 노드</string>
+    <string name="remote_exit_none">없음</string>
+    <string name="remote_exit_offline">%1$s(오프라인)</string>
+    <string name="remote_exit_offline_tag">오프라인</string>
+    <string name="remote_exit_pick_title">%1$s의 출구 노드</string>
+    <string name="remote_exit_empty">이 기기에는 고를 수 있는 출구 노드가 없습니다.</string>
+    <string name="remote_setting_accept_dns">MagicDNS</string>
+    <string name="remote_setting_accept_routes">서브넷 라우트 수락</string>
+    <string name="remote_setting_lan">출구 노드 사용 시 LAN 접근</string>
+    <string name="remote_setting_unknown">기기가 알려 주지 않음</string>
+    <string name="remote_guest_left">게스트 · %1$s 남음</string>
+    <string name="remote_reconnect">다시 연결</string>
+    <string name="remote_reconnecting">다시 연결하는 중입니다. %1$s은(는) 몇 초 동안 접근할 수 없습니다.</string>
+    <string name="remote_files_title">받은 파일</string>
+    <string name="remote_files_empty">받은 파일이 없습니다.</string>
+    <plurals name="remote_files_more">
+        <item quantity="other">파일 %d개 더</item>
+    </plurals>
+    <string name="remote_file_delete">%1$s 삭제</string>
+    <string name="remote_file_confirm">기기에서 %1$s을(를) 삭제할까요?</string>
+    <string name="remote_forget">이 기기 잊기</string>
+    <string name="remote_forget_confirm">%1$s을(를) 잊을까요? 다시 관리하려면 기기 화면에 표시된 새 코드가 필요합니다.</string>
+    <string name="remote_forget_action">잊기</string>
+    <string name="remote_forget_local">여기서 잊었습니다. %1$s에는 알리지 못했으며, 그쪽에서 해제할 때까지 이 기기가 목록에 남아 있을 수 있습니다.</string>
+</resources>

@@ -1,3 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- TUN mode: the engine picker on the TUN settings page -->
+    <string name="tun_engine_title">TUN 엔진</string>
+    <string name="tun_engine_native">네이티브</string>
+    <string name="tun_engine_hev" translatable="false">hev-socks5-tunnel</string>
+    <string name="tun_engine_native_short">권장: tailscaled가 터널을 실행</string>
+    <string name="tun_engine_hev_short">호환성: 로컬 SOCKS5 프록시 경유</string>
+    <string name="tun_engine_native_desc">네이티브: tailscaled가 터널을 직접 실행합니다. MagicDNS, 분할 DNS, 출구 노드가 데몬에서 바로 제공됩니다.\n• 출구 노드를 켜거나 끄거나, 허용된 서브넷 경로가 바뀌면 터널이 제자리에서 다시 만들어집니다. 이것이 실패한 경우에만 데몬을 몇 초 동안 다시 실행합니다.\n• MTU 1280. 이 기기에서 문제가 있으면 hev-socks5-tunnel로 전환하세요.</string>
+    <string name="tun_engine_hev_desc">hev-socks5-tunnel, 호환성 엔진입니다. 모든 패킷이 로컬 SOCKS5 프록시를 거칩니다.\n• 네이티브 엔진에 이 기기에서 문제가 있으면 사용하세요.\n• 엔진을 전환하면 데몬이 몇 초 동안 다시 실행됩니다.</string>
+    <!-- Root Mode with the native TUN: the same excluded ranges, as throw routes in the daemon's table -->
+    <string name="settings_root_excluded_cidrs_desc">출구 노드가 켜져 있는 동안 실제 네트워크에 남아 있을 서브넷을 쉼표로 구분해 입력합니다. VPN 모드의 목록과 같습니다. 링크-로컬 주소는 항상 실제 네트워크를 사용합니다.</string>
+    <!-- TUN mode on, the VPN slot taken by another VPN app (TunVpnService.isDisplaced) -->
+    <string name="main_tun_displaced_desc">다른 VPN 앱이 VPN 슬롯을 차지했습니다. TailSocks는 프록시로 계속 실행됩니다. 슬롯을 되찾으려면 다시 연결하세요.</string>
+    <!-- TUN card: the native engine's in-place device swap (patch 24) -->
+    <string name="settings_tun_swap_title">터널을 제자리에서 다시 만들기</string>
+    <string name="settings_tun_swap_desc">출구 노드를 켜거나 끄거나 새 서브넷 경로를 설정하면 실행 중인 데몬이 새 터널로 옮겨갑니다. 끄면 대신 데몬이 몇 초 동안 다시 시작됩니다.</string>
+    <!-- TUN card: transparent mode (TunTransparent, patch 25) -->
+    <string name="settings_tun_transparent_title">투명 모드</string>
+    <string name="settings_tun_transparent_off">끄기</string>
+    <string name="settings_tun_transparent_lockdown">Android 잠금 모드에서</string>
+    <string name="settings_tun_transparent_always">항상</string>
+    <string name="settings_tun_transparent_off_short">출구 노드가 없으면 tailnet 트래픽만 VPN을 거칩니다</string>
+    <string name="settings_tun_transparent_lockdown_short">Android 잠금 모드가 켜져 있을 때만</string>
+    <string name="settings_tun_transparent_always_short">출구 노드 여부와 관계없이 모든 트래픽이 TailSocks를 거침</string>
+    <string name="settings_tun_transparent_off_desc">끄기. 출구 노드가 없으면 tailnet 트래픽만 VPN을 거칩니다. Android의 “VPN 없이 연결 차단”이 켜져 있으면 인터넷이 연결되지 않습니다.</string>
+    <string name="settings_tun_transparent_lockdown_desc">Android의 “VPN 없이 연결 차단”이 켜져 있고 출구 노드가 없으면, TailSocks가 모든 트래픽을 받아 tailnet용이 아닌 트래픽을 직접 내보내므로 인터넷이 계속 동작합니다. 직접 연결보다 느리며, ping은 이 경로를 거치지 않습니다.</string>
+    <string name="settings_tun_transparent_always_desc">항상: 출구 노드가 없어도 모든 트래픽이 TailSocks를 거치며, tailnet용이 아닌 트래픽은 직접 나갑니다. 직접 연결보다 느리며, ping은 이 경로를 거치지 않습니다.</string>
+</resources>

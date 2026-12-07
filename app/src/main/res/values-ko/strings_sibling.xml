@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sibling_title_dev">TailSocks dev가 이미 실행 중입니다</string>
+    <string name="sibling_title_release">TailSocks가 이미 실행 중입니다</string>
+    <string name="sibling_text_same_node">두 앱이 같은 기기로 로그인되어 있습니다. 한쪽의 백업을 다른 쪽으로 복원한 경우입니다. 같은 기기 ID를 가진 앱 두 개는 서로를 테일넷에서 밀어냅니다.</string>
+    <string name="sibling_text_root_tun">두 앱 모두 tailscale0 인터페이스를 사용하는 루트 모드를 쓰고 있습니다. 경로와 규칙을 공유하므로 시작할 때마다 서로의 설정이 깨집니다.</string>
+    <string name="sibling_text_vpn_slot">한 앱이 VPN 연결을 점유하고 있으며 Android는 하나만 허용합니다. 여기서 시작하면 다른 앱의 VPN 연결이 해제됩니다.</string>
+    <string name="sibling_text_ports">이미 같은 SOCKS5, HTTP 또는 DNS 프록시 포트를 사용 중이므로 이번 시작은 포트를 가져올 수 없습니다. 둘 중 한 앱에서 포트를 바꾸세요.</string>
+    <string name="sibling_action_open">열기</string>
+    <string name="sibling_action_start_anyway">그래도 시작</string>
+</resources>

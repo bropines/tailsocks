@@ -1,3 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="remote_netfiles_title">파일에 대한 네트워크 접근</string>
+    <string name="remote_netfiles_help">전체 권한이 있는 페어링된 기기가 이 기기의 저장소를 찾아보고 파일을 가져가고, 공유 폴더를 보고 편집하고, 로그와 진단 보고서를 읽을 수 있게 합니다.\n• 꺼져 있으면 전체 제어 설정과 관계없이 원격으로 이 중 어떤 것도 허용되지 않습니다.\n• 일시적으로 전체 권한을 받은 게스트는 부여 당시 이 설정이 켜져 있었던 경우에만 파일에 접근할 수 있습니다.\n• 이 설정은 이 기기에서만, 여기에서만 켤 수 있습니다.</string>
+    <string name="remote_netfiles_confirm_title">이 기기의 파일을 네트워크에 공개할까요?</string>
+    <string name="remote_netfiles_confirm_text">전체 권한이 있는 페어링된 기기는 이 기기 저장소에 있는 모든 파일의 이름을 볼 수 있고, 그 파일을 자신에게 보내도록 요청할 수 있습니다. 또한 공유 폴더를 보고, 추가하고, 삭제할 수 있으며, 앱의 로그와 진단 보고서를 읽을 수 있습니다.\n\n로그의 비밀 정보는 제거되지만, 필터는 완벽하지 않습니다. 그러한 기기를 가진 사람은 이 모든 것을 갖게 됩니다.</string>
+    <string name="remote_netfiles_confirm_lock">다음으로 이 기기의 화면 잠금으로 확인하세요.</string>
+    <string name="remote_netfiles_confirm_no_lock">이 기기에는 화면 잠금이 없으므로, 이 응답이 유일한 확인 수단입니다.</string>
+    <string name="remote_netfiles_confirm_yes">파일 열기</string>
+    <string name="remote_netfiles_prompt_title">파일을 네트워크에 열기</string>
+    <string name="remote_netfiles_lock_failed">이 기기의 화면 잠금을 확인할 수 없어 파일은 닫힌 상태로 유지됩니다.</string>
+    <string name="remote_netfiles_lockout">시도가 너무 많아 잠금이 잠시 차단되었습니다. 파일은 닫힌 상태로 유지됩니다.</string>
+    <string name="remote_access_with_files">파일에 대한 네트워크 접근이 꺼져 있는 동안 닫힘</string>
+    <string name="remote_never_files_on">파일에 대한 네트워크 접근 켜기</string>
+    <string name="remote_elevate_files_closed">파일은 닫힌 상태로 유지됩니다. 이 기기에서 파일에 대한 네트워크 접근이 꺼져 있으므로, 이 권한에는 이 기기의 저장소, 공유 폴더, 로그, 보고서가 포함되지 않습니다. 나중에 켜더라도 마찬가지입니다.</string>
+    <string name="remote_elevate_full_help_no_files">이 게스트에게 이번 한 번만 이 기기를 출구 노드 또는 라우터로 제공합니다.</string>
+    <string name="remote_denied_op_needs_files">파일에 대한 네트워크 접근이 꺼져 있으며, 이 작업(%1$s)에 필요합니다</string>
+    <string name="remote_denied_setting_needs_files">%1$s — 파일에 대한 네트워크 접근이 꺼져 있습니다</string>
+    <string name="rmanage_files_closed">%1$s에서 파일이 닫혀 있습니다</string>
+    <string name="rmanage_files_closed_short">파일 닫힘</string>
+    <string name="rmanage_files_closed_hint">해당 기기에서 열 수 있습니다: 원격 관리 → 파일에 대한 네트워크 접근.</string>
+    <string name="rmanage_files_closed_hint_full">해당 기기에서 열 수 있습니다: 원격 관리 → 전체 제어 및 파일에 대한 네트워크 접근.</string>
+    <string name="rmanage_files_closed_rights">해당 기기에 부여된 전체 권한에는 파일이 포함되지 않습니다.</string>
+    <string name="rmanage_lock_files_closed">해당 기기에서 파일에 대한 네트워크 접근이 꺼져 있습니다.</string>
+    <string name="rmanage_files_unlock_title">%1$s의 파일</string>
+    <string name="rmanage_files_unlock_subtitle">본인인지 확인하세요</string>
+    <string name="rmanage_shares_show">공유 폴더 보기</string>
+    <string name="rmanage_files_lock_help">먼저 이 기기의 화면 잠금을 요구합니다. 이후 이 페이지가 열려 있는 동안 5분간 유지됩니다.</string>
+    <string name="rmanage_files_no_lock">이 기기에는 화면 잠금이 없으므로, 이 기기를 사용하는 누구나 %1$s의 파일을 열 수 있습니다.</string>
+    <string name="rmanage_files_unlock_failed">여기서 화면 잠금을 확인할 수 없어 아무것도 열리지 않았습니다.</string>
+    <string name="rmanage_files_unlock_lockout">시도가 너무 많아 잠금이 잠시 차단되었습니다.</string>
+</resources>

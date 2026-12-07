@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The map view of the exit-node picker (ui/ExitNodeWorldMap.kt): the same choice as the
+  list, drawn on a world outline. A file of its own so it lands without touching strings.xml.
+-->
+<resources>
+    <!-- The switch in the picker's header; each names the view it leads to. -->
+    <string name="exit_map_show_map">지도에서 보기</string>
+    <string name="exit_map_show_list">목록으로 보기</string>
+    <!-- The button that returns the map to the view it opened with. -->
+    <string name="exit_map_reset">모든 출구 노드 보기</string>
+    <!-- Under the map while no dot has been tapped. -->
+    <string name="exit_map_hint">점을 눌러 해당 위치의 출구 노드를 확인하세요.</string>
+    <!-- Heading over nodes that carry no location and are drawn at their DERP relay. %1$s: the relay's city. -->
+    <string name="exit_map_near_relay">%1$s 릴레이 근처(대략적 위치)</string>
+    <!-- Under the map when it has such nodes: what a hollow dot means. -->
+    <string name="exit_map_approximate_note">빈 점은 추정 위치입니다. 해당 노드는 위치 정보를 보고하지 않으며 릴레이 위치에 표시됩니다.</string>
+    <!-- The way back to the list for nodes the map cannot place. %1$d: how many. -->
+    <string name="exit_map_unplaced">위치를 알 수 없는 출구 노드: %1$d개</string>
+    <!-- Spoken for a dot. %1$s: the place, %2$d: how many exit nodes are there. -->
+    <string name="exit_map_marker_cd">%1$s, 출구 노드: %2$d개</string>
+    <!-- Spoken for a numbered circle that stands for several places. %1$d: how many exit nodes. -->
+    <string name="exit_map_area_cd">이 지역의 출구 노드: %1$d개</string>
+</resources>

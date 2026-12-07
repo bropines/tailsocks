@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Taildrive on a television and the way into the other devices' shares (ui/TaildriveActivity.kt,
-     ui/TaildriveParts.kt). Kept apart from strings.xml; Android merges every file under values/. --><resources>
-    </resources>
+<resources>
+    <string name="taildrive_enable_needs_access_tv">아직 파일에 접근할 수 없습니다. 허용하려면 확인을 누르세요</string>
+
+    <string name="taildrive_browse_title">다른 기기의 공유 둘러보기</string>
+    <string name="taildrive_browse_desc">다른 기기가 이 기기와 공유한 폴더를 열고 파일을 재생합니다.</string>
+
+    <string name="taildrive_add_browse_title">폴더 선택</string>
+    <string name="taildrive_add_browse_desc">이 기기의 저장소를 탐색합니다</string>
+    <string name="taildrive_pick_title">공유할 폴더 선택</string>
+    <string name="taildrive_pick_confirm">이 폴더 공유</string>
+
+    <string name="taildrive_address_title">WebDAV 주소</string>
+    <string name="taildrive_address_login_hidden">프록시가 로그인을 요구합니다.</string>
+    <string name="taildrive_address_show_login">로그인 정보 보기</string>
+    <string name="taildrive_address_hide_login">로그인 정보 숨기기</string>
+    <string name="taildrive_address_qr">휴대폰이나 노트북으로 스캔하면 해당 기기에서 주소가 열립니다.</string>
+    <string name="taildrive_address_qr_login">코드에 로그인 정보가 포함되어 있습니다.</string>
+
+    <string name="taildrive_remove_title">“%1$s” 공유를 중지할까요?</string>
+    <string name="taildrive_remove_body">폴더는 이 기기에 그대로 남습니다. 다른 기기는 더 이상 이 폴더를 열 수 없습니다.</string>
+    <string name="taildrive_remove_confirm">공유 중지</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrop_out_to_format">받는 기기: %1$s</string>
+    <string name="taildrop_out_started_format">%1$s에 보내는 중…</string>
+    <plurals name="taildrop_out_sending_files">
+        <item quantity="other">파일 %d개 보내는 중</item>
+    </plurals>
+    <string name="taildrop_out_preparing">준비 중…</string>
+    <string name="taildrop_out_queued">차례를 기다리는 중</string>
+    <string name="taildrop_out_cancelled">취소됨</string>
+    <string name="taildrop_out_cancel_one">보내기 취소</string>
+    <plurals name="taildrop_out_sent_files">
+        <item quantity="other">파일 %d개 보냄</item>
+    </plurals>
+    <string name="taildrop_out_failed_title">보내지 못함</string>
+    <string name="taildrop_out_partly_title">%2$d개 중 %1$d개 보냄</string>
+</resources>

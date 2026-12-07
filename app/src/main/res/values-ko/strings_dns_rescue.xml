@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → DNS: the daemon resolver's rescue to the fallback servers (TS_DNS_RESCUE, patch 14). -->
+<resources>
+    <string name="settings_dns_rescue_title">테일넷 DNS가 실패하면 대체 DNS 사용</string>
+    <string name="settings_dns_rescue_desc">테일넷의 DNS 서버가 거부하거나 응답하지 않으면, 위의 대체 서버에 이름을 묻습니다. 그래서 장애가 나도 휴대폰에 DNS가 남습니다. 테일넷의 DNS가 우회되어서는 안 되는 필터(NextDNS, Pi-hole, AdGuard Home)라면 끄세요.</string>
+</resources>

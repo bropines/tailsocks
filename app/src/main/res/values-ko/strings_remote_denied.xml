@@ -1,3 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="remote_denied_wrong_token">페어링 키가 이 기기가 준 키와 다릅니다</string>
+    <string name="remote_denied_user_changed">기기가 이제 다른 계정에 속해 있습니다</string>
+    <string name="remote_denied_class_lost_owner">소유자로 페어링되었지만 더 이상 소유자가 아닙니다. 다시 페어링해야 합니다</string>
+    <string name="remote_denied_class_lost_guest">이제 게스트는 들어올 수 없습니다</string>
+    <string name="remote_denied_op_needs_full">전체 제어가 꺼져 있습니다. 이 작업(%1$s)에는 전체 제어가 필요합니다</string>
+    <string name="remote_denied_op_not_allowed">%1$s 권한이 없습니다</string>
+    <string name="remote_denied_to_see">%1$s 보기</string>
+    <string name="remote_denied_to_do">%1$s 변경</string>
+    <string name="remote_denied_setting_only_at_device">%1$s — 이 방향으로는 기기 자체에서만 변경됩니다</string>
+    <string name="remote_denied_setting_needs_full">%1$s — 전체 제어가 꺼져 있습니다</string>
+    <string name="remote_denied_setting_unknown">원격으로 변경할 수 있는 설정이 없습니다: %1$s</string>
+    <string name="remote_denied_action_unknown">원격으로 실행할 수 있는 동작이 없습니다: %1$s</string>
+    <string name="remote_denied_permission_unknown">원격으로 요청할 수 있는 권한이 없습니다: %1$s</string>
+    <string name="remote_denied_file_outside_storage">이 기기의 저장소 밖에 있는 파일: %1$s</string>
+</resources>

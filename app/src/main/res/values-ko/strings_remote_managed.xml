@@ -1,3 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Remote management, the managed device's own page (ui/RemoteManagedScreen.kt): the two switches
+         beyond the main one, what a paired device may do, and the newer lines of the log -->
+    <string name="remote_managed_switch_help">이 화면에서 발급한 코드로 페어링된 기기는 이 TailSocks를 보고, tailnet을 통해 일부 설정을 변경할 수 있습니다. 자세한 내용은 “페어링된 기기가 할 수 있는 작업”에 나열되어 있습니다.</string>
+
+    <!-- Full control -->
+    <string name="remote_full_title">전체 제어</string>
+    <string name="remote_full_help">그러면 이 계정의 페어링된 기기가 이 기기를 출구 노드 또는 라우터로 제안할 수 있습니다. 파일 접근 권한도 켜면, 이 기기 저장소에 있는 모든 파일의 이름을 보고 원하는 파일을 자기 기기로 보내고, 공유 폴더를 추가하고, 민감한 정보를 가린 앱 로그를 읽을 수 있습니다.\n• 이 설정은 여기에서만 켤 수 있습니다. 페어링된 기기는 끄기만 할 수 있습니다.\n• 게스트는 여기서 일정 시간 동안 전체 권한을 부여받은 경우에만 이 기능을 사용할 수 있습니다.</string>
+    <string name="remote_full_confirm_title">전체 제어를 켤까요?</string>
+    <string name="remote_full_confirm_text">이 계정의 페어링된 모든 기기가 이 기기를 출구 노드 또는 라우터로 제안할 수 있게 됩니다. 파일 접근 권한도 켜면, 이 기기 저장소에 있는 모든 파일의 이름을 보고 원하는 파일을 자기 기기로 보내고, 공유 폴더를 추가하고, 앱 로그를 읽을 수 있습니다.\n\n페어링된 휴대폰을 가진 사람은 이 모든 기능을 갖게 됩니다.</string>
+    <string name="remote_full_confirm_yes">켜기</string>
+
+    <!-- Guests -->
+    <string name="remote_guests_title">다른 사람의 기기가 게스트로 페어링하도록 허용</string>
+    <string name="remote_guests_help_lasts">게스트는 상태를 보고 출구 노드를 선택할 수 있으며, 페어링은 %1$s 후 자동으로 끝납니다.</string>
+    <string name="remote_guests_help_plain">게스트는 상태를 보고 출구 노드를 선택할 수 있습니다.</string>
+    <string name="remote_guests_help_off">• 끄기: 이 계정의 기기만 페어링할 수 있으며, 이미 페어링된 게스트는 다시 켜기 전까지 거부됩니다.</string>
+    <string name="remote_guests_help_off_tagged">• 이 기기에는 태그가 지정되어 있어 소유자가 없습니다. 이 설정을 끄면 아무도 페어링할 수 없으며, 이미 페어링된 게스트는 다시 켜기 전까지 거부됩니다.</string>
+    <string name="remote_paired_help_owners">지금은 이 기기와 같은 계정에 로그인된 기기만 페어링할 수 있습니다. 게스트는 들어올 수 없습니다. 소유자로 페어링되며 해제할 때까지 유지됩니다.</string>
+    <string name="remote_paired_nobody">지금은 아무도 페어링할 수 없습니다. 이 기기에 태그가 지정되어 소유자가 없고 게스트도 들어올 수 없습니다.</string>
+    <string name="remote_paired_guest_refused">게스트 허용이 꺼져 있어 거부됨</string>
+    <!-- %1$s is "3 days ago", "just now" -->
+    <string name="remote_paired_since">%1$s에 페어링됨</string>
+
+    <!-- What a paired device may do: every line is put together from the bridge's own lists.
+         The names in a list are joined with remote_access_list_more, and, in a sentence, the last
+         one with remote_access_list_last. -->
+    <string name="remote_access_title">페어링된 기기가 할 수 있는 작업</string>
+    <string name="remote_access_guest">게스트</string>
+    <string name="remote_access_owner">소유자</string>
+    <string name="remote_access_owner_full">소유자, 전체 제어 켜짐</string>
+    <string name="remote_access_full">전체 제어 포함</string>
+    <string name="remote_access_never">어떤 경우에도 불가</string>
+    <string name="remote_access_not_applied">TailSocks가 실행 중이 아니어서 위의 설정이 아직 적용되지 않았습니다. TailSocks가 실행되면 이 목록이 설정을 따릅니다.</string>
+    <string name="remote_access_list_more">%1$s, %2$s</string>
+    <string name="remote_access_list_last">%1$s 및 %2$s</string>
+    <string name="remote_access_guests_off">페어링도 관리도 불가: 게스트는 들어올 수 없습니다</string>
+    <string name="remote_access_like_guest">게스트가 할 수 있는 모든 작업</string>
+    <string name="remote_access_see">%1$s 보기</string>
+    <string name="remote_access_set">변경: %1$s</string>
+    <string name="remote_access_set_guarded">변경(확인하지 않으면 되돌림): %1$s</string>
+    <string name="remote_access_set_on_only">켜기만 가능, 끄기는 불가: %1$s</string>
+    <string name="remote_access_set_off_only">끄기만 가능, 켜기는 불가: %1$s</string>
+    <string name="remote_access_set_needs_full">끄기(켜려면 전체 제어 필요): %1$s</string>
+    <string name="remote_access_set_with_full">켜기: %1$s</string>
+    <string name="remote_access_permissions">권한 화면을 여기에 표시하도록 요청(권한 부여는 사용자가 결정): %1$s</string>
+
+    <!-- What can be seen: fits after remote_access_see -->
+    <string name="remote_can_status">상태</string>
+    <string name="remote_can_exit_nodes">출구 노드</string>
+    <string name="remote_can_settings">설정</string>
+    <string name="remote_can_files">받은 파일 목록</string>
+    <string name="remote_can_folders">공유 폴더와 경로</string>
+    <string name="remote_can_storage_list">이 기기 저장소에 있는 모든 파일의 이름</string>
+    <string name="remote_can_diag_report">진단 보고서</string>
+    <string name="remote_can_diag_log">민감한 정보를 가린 앱 로그</string>
+    <!-- What can be done: each begins a line or follows a comma -->
+    <string name="remote_can_exit_node_set">출구 노드 선택</string>
+    <string name="remote_can_settings_set">설정 변경</string>
+    <string name="remote_can_action">작업 실행</string>
+    <string name="remote_can_files_delete">받은 파일 삭제</string>
+    <string name="remote_can_unpair">자기 자신을 페어링 해제</string>
+    <string name="remote_can_permission_request">권한 화면을 여기에 표시하도록 요청</string>
+    <string name="remote_can_confirm">자신이 한 변경 확인</string>
+    <string name="remote_can_identify">이 화면에 자신의 이름 표시</string>
+    <string name="remote_can_shares_remove">폴더 공유 중지</string>
+    <string name="remote_can_shares_add">다른 폴더 공유</string>
+    <string name="remote_can_storage_send">저장소의 파일을 자기 기기로 보내기</string>
+    <string name="remote_can_act_reconnect">다시 연결</string>
+    <string name="remote_can_act_reconnect_relays">릴레이 서버에 다시 연결</string>
+    <string name="remote_can_act_receive_folder_default">작동을 멈춘 받기 폴더 초기화</string>
+    <string name="remote_can_act_save_received">대기 중인 파일을 받기 폴더에 저장</string>
+    <!-- Settings: each follows a colon, in a list -->
+    <string name="remote_can_set_accept_dns" translatable="false">MagicDNS</string>
+    <string name="remote_can_set_accept_routes">서브넷 경로 수락</string>
+    <string name="remote_can_set_exit_node_lan_access">출구 노드 사용 시 LAN 접근</string>
+    <string name="remote_can_set_tun_mode">TUN 모드</string>
+    <string name="remote_can_set_auto_reconnect">자동 재연결</string>
+    <string name="remote_can_set_auto_start">재부팅 후 자동 시작</string>
+    <string name="remote_can_set_keep_awake">연결 유지(절전 방지)</string>
+    <string name="remote_can_set_taildrive_enabled">폴더 공유(Taildrive)</string>
+    <string name="remote_can_set_taildrive_proxy_enabled">Taildrive 프록시</string>
+    <string name="remote_can_set_advertise_exit_node">이 기기를 출구 노드로 제안</string>
+    <string name="remote_can_set_advertise_routes">제안하는 서브넷 경로</string>
+    <string name="remote_can_set_full_control">전체 제어</string>
+    <string name="remote_can_set_exit_node">출구 노드</string>
+    <!-- A permission is named by the Permissions screen's own strings (RemotePromptRules.title); the VPN consent has no row there -->
+    <string name="remote_perm_vpn">VPN 연결</string>
+    <!-- What nobody may: each begins the line or follows a comma -->
+    <string name="remote_never_stop">TailSocks를 영구적으로 중지</string>
+    <string name="remote_never_sign_out">로그아웃</string>
+    <string name="remote_never_account">계정 또는 로그인 서버 변경</string>
+    <string name="remote_never_credentials">비밀번호나 키 읽기 또는 설정</string>
+    <string name="remote_never_control_proxy">제어 플레인 프록시 또는 검열 우회 변경</string>
+    <string name="remote_never_root_mode">Root 모드 조작</string>
+    <string name="remote_never_grant_permission">권한 부여</string>
+    <string name="remote_never_full_control_on">전체 제어 켜기</string>
+
+    <!-- The log: the lines of the newer operations -->
+    <string name="remote_log_permission">권한 요청: %1$s</string>
+    <string name="remote_log_confirmed">확인됨: %1$s</string>
+    <string name="remote_log_reverted">되돌림: %1$s</string>
+    <string name="remote_log_reverted_unconfirmed">되돌림: %1$s(확인되지 않음)</string>
+    <string name="remote_log_reverted_none">출구 노드 제거됨: 변경이 확인되지 않아 이전 노드도 사라졌습니다</string>
+    <string name="remote_log_identify">이 화면에 이름 표시를 요청함</string>
+    <string name="remote_log_share_added">폴더 공유됨</string>
+    <string name="remote_log_share_removed">폴더 공유 중지됨</string>
+    <string name="remote_log_file_sent">파일이 전송됨</string>
+    <string name="remote_log_browse">저장소를 탐색함</string>
+    <string name="remote_log_diag">진단</string>
+    <string name="remote_log_diag_log">앱 로그를 읽음</string>
+    <string name="remote_log_diag_report">진단 보고서를 읽음</string>
+    <!-- "%1$s (%2$s)": a setting and its value, a request and what came of it -->
+    <string name="remote_log_with_note" translatable="false">%1$s (%2$s)</string>
+    <string name="remote_log_on">켜짐</string>
+    <string name="remote_log_off">꺼짐</string>
+    <string name="remote_log_none">없음</string>
+    <string name="remote_log_result_shown">화면에 표시됨</string>
+    <string name="remote_log_result_notified">알림이 표시됨</string>
+    <string name="remote_log_result_waiting">TailSocks를 열 때까지 대기</string>
+    <string name="remote_log_result_unseen">표시할 수 없었음</string>
+    <!-- What the bridge remarks on a line when the app did not simply do as asked -->
+    <string name="remote_log_remark_pending">앱이 아직 응답하지 않음</string>
+    <string name="remote_log_remark_late">늦게 적용됨</string>
+    <string name="remote_log_remark_failed_late">늦게 실패함</string>
+    <string name="remote_log_remark_not_asked">앱에 요청하지 않음</string>
+    <string name="remote_log_remark_bad_answer">앱의 응답을 이해할 수 없음</string>
+    <string name="remote_log_remark_not_put_back">앱이 되돌리기를 거부함</string>
+</resources>

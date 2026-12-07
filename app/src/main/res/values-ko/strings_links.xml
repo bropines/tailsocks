@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_links_title">링크 열기</string>
+    <string name="settings_links_sheet">시트</string>
+    <string name="settings_links_tab">탭</string>
+    <string name="settings_links_browser">브라우저</string>
+    <string name="settings_links_sheet_desc">TailSocks 위에 시트 형태로 브라우저를 표시합니다. 위로 당겨 더 많이 보고, 아래로 밀어 닫으면 돌아옵니다. 시트를 표시할 수 없는 브라우저는 탭으로 열립니다.</string>
+    <string name="settings_links_tab_desc">TailSocks 위에 전체 탭으로 브라우저를 표시합니다. 뒤로 가기를 누르면 여기로 돌아옵니다.</string>
+    <string name="settings_links_browser_desc">페이지가 브라우저 앱에서 열립니다.</string>
+    <string name="search_kw_links">링크, 브라우저, 시트, 탭, 커스텀 탭, 웹 페이지, 열기</string>
+    <string name="settings_ping_title">기기 핑</string>
+    <string name="settings_ping_desc">기기의 연결 카드를 한 번 누르면 이 횟수만큼 왕복을 측정하며, 길게 누르면 손을 뗄 때까지 측정합니다. 모든 기기 핑은 각 기기를 같은 방식으로 측정합니다.</string>
+    <string name="settings_ping_count">왕복 횟수</string>
+    <string name="settings_ping_interval">왕복 사이 간격</string>
+    <string name="settings_ping_seconds">%1$s초</string>
+    <string name="search_kw_ping">핑, 지연 시간, 왕복, 간격, 횟수, 피어</string>
+    <string name="settings_ping_style">표시 방식</string>
+    <string name="settings_ping_style_bars">막대</string>
+    <string name="settings_ping_style_lines">선</string>
+    <string name="settings_ping_style_dashed">점선</string>
+    <string name="settings_ping_style_graph">그래프</string>
+</resources>

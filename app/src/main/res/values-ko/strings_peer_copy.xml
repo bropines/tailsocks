@@ -1,3 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="peer_copy_as">다음으로 복사…</string>
+    <string name="peer_copy_as_title">%1$s 복사 방식…</string>
+    <string name="peer_copy_short_name">MagicDNS 이름</string>
+    <string name="peer_copy_full_name">전체 MagicDNS 이름</string>
+    <string name="peer_copy_ipv4">IPv4 주소</string>
+    <string name="peer_copy_ipv6">IPv6 주소</string>
+    <string name="peer_copy_web">웹</string>
+    <string name="peer_copy_web_service">웹 · %1$s</string>
+    <string name="peer_copy_ping">핑</string>
+    <string name="peer_copy_tailscale_ping">Tailscale 핑</string>
+</resources>

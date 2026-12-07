@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The reading screens on a television (logs, console, peers, licences, the live state card):
-  what a remote needs said in words where a phone has a gesture or an icon. A file of its own
-  so it lands without touching strings.xml.
---><resources>
-    </resources>
+<resources>
+    <string name="tv_text_size">글자 %1$d%%</string>
+    <string name="tv_logs_logcat">Logcat</string>
+    <string name="tv_logs_unfold_long">긴 항목 펼치기</string>
+    <string name="tv_logs_fold_long">긴 항목 접기</string>
+    <string name="tv_logs_folded_more">… %1$d줄 더 (긴 항목 펼치기)</string>
+    <string name="tv_logs_to_start">맨 위로</string>
+    <string name="tv_logs_save_title">로그를 저장할 폴더</string>
+    <string name="tv_logs_save_here">여기에 저장</string>
+    <string name="tv_logs_saved_title">로그 저장됨</string>
+    <string name="tv_logs_saved_where">파일 위치:</string>
+    <string name="tv_console_wrap">줄 바꿈</string>
+    <string name="tv_console_edit_title">명령</string>
+    <string name="tv_console_insert_cd">명령 입력란에 %1$s 넣기</string>
+    <string name="tv_console_delete_cd">%1$s 삭제</string>
+    <string name="tv_peer_show_as">표시 방식…</string>
+    <string name="tv_peer_press_to_measure">측정하려면 확인을 누르세요</string>
+    <string name="tv_value_show">크게 보기</string>
+    <string name="tv_value_scan">휴대폰 카메라를 코드에 맞추세요</string>
+    <string name="tv_licenses_help">TailSocks는 아래에 나열된 오픈소스 소프트웨어를 기반으로 만들어졌으며, 각 소프트웨어는 고유한 라이선스를 따릅니다. 구성 요소를 선택하면 라이선스를 볼 수 있습니다. 화살표로 텍스트를 스크롤하세요.</string>
+    <string name="tv_diag_live_help">이 페이지가 열려 있는 동안 2초마다 새로고침됩니다. 빨간색은 문제가 있는 항목입니다. 화살표로 카드를 스크롤하고, SOCKS5 확인은 포트를 다시 검사합니다.</string>
+    <string name="tv_diag_live_recheck">SOCKS5 확인</string>
+</resources>

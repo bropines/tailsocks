@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dns_header_magic_on">MagicDNS 켜짐</string>
+    <string name="dns_header_magic_off">MagicDNS 꺼짐</string>
+    <string name="dns_header_no_split">분할 DNS 경로 없음</string>
+    <string name="dns_cd_copy_name">DNS 이름 복사</string>
+    <string name="dns_error_title">DNS 상태를 확인할 수 없습니다</string>
+
+    <string name="dns_section_tools">도구</string>
+    <string name="dns_section_split">분할 DNS</string>
+
+    <string name="dns_local_test_desc">데몬 또는 로컬 DNS 프록시를 통해 이름을 확인합니다</string>
+    <string name="dns_lookup_desc">데몬에 이름의 A 레코드를 요청합니다</string>
+    <string name="dns_test_not_run">아직 테스트하지 않음</string>
+    <string name="dns_test_ok_latency_format">성공, %1$d ms</string>
+
+    <string name="dns_route_ping_format">핑: %1$d ms</string>
+
+    <string name="dns_split_empty">분할 DNS 경로 없음</string>
+    <string name="dns_split_empty_desc">테일넷의 DNS 설정에서 특정 도메인을 전용 리졸버로 보내면 여기에 표시됩니다.</string>
+
+    <plurals name="dns_split_domains">
+        <item quantity="other">전용 리졸버를 가진 도메인 %1$d개</item>
+    </plurals>
+    <plurals name="dns_resolvers">
+        <item quantity="other">리졸버 %1$d개</item>
+    </plurals>
+    <string name="dns_test_all">모두 테스트</string>
+</resources>

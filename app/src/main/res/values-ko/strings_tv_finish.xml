@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  What the last pass over the television work added: the dialog a field in a page opens on a
-  television (ui/PageTextField.kt), and the Advanced page where every device has one — a phone's
-  holds only what is still an experiment.
---><resources>
-    </resources>
+<resources>
+    <string name="tv_field_done">완료</string>
+    <string name="settings_remote_entry_desc">이 기기가 표시하는 코드로 페어링하면, 테일넷에 있는 다른 TailSocks 기기가 이 기기를 관리할 수 있습니다</string>
+    <string name="tv_add_account_authkey_hint">키를 입력하면 기기가 처음 시작할 때 스스로 등록합니다. 휴대폰용 코드로 로그인하려면 비워 두세요.</string>
+</resources>

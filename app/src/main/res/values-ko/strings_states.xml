@@ -4,5 +4,37 @@
   service stopped, a list with nothing in it, a search that matches nothing;
   and for the path and last-seen reading on a peer row. A file of its own so
   it lands without touching strings.xml.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- One line over the Start button on a screen that needs the daemon. -->
+    <string name="state_stopped_title">TailSocks가 중지되어 있습니다</string>
+    <!-- Peers. -->
+    <string name="state_nothing_found">찾은 항목이 없습니다</string>
+    <string name="state_clear_search">검색 지우기</string>
+    <string name="state_peers_alone">테일넷에 이 기기만 있습니다</string>
+    <!-- Logs. %1$s is a category chip's name: ERROR, CORE, TAILSCALE… -->
+    <string name="state_logs_empty">아직 로그가 없습니다</string>
+    <string name="state_logs_category_empty">%1$s에 항목이 없습니다</string>
+    <string name="state_show_all">모두 보기</string>
+    <!-- Peer row: how the traffic goes, after the address. A DERP relay shows
+         its region code instead, as the daemon reports it (fra, ams). -->
+    <string name="peer_path_direct">직접</string>
+    <string name="peer_path_peer_relay">피어 릴레이</string>
+    <!-- The details sheet's route chip and card caption for a peer relay. -->
+    <string name="peer_via_peer_relay">피어 릴레이 경유</string>
+    <!-- The row as a screen reader states it: "Online, direct". -->
+    <string name="peer_state_relay_format">릴레이 %1$s 경유</string>
+    <string name="peer_state_peer_relay">피어 릴레이 경유</string>
+    <string name="peer_state_last_seen_format">마지막 접속 %1$s</string>
+    <!-- How long ago an offline peer was last seen. -->
+    <string name="ago_just_now">방금 전</string>
+    <string name="ago_minutes">%d분 전</string>
+    <string name="ago_hours">%d시간 전</string>
+    <plurals name="ago_days">
+        <item quantity="other">%d일 전</item>
+    </plurals>
+    <string name="ago_months">%d개월 전</string>
+    <plurals name="ago_years">
+        <item quantity="other">%d년 전</item>
+    </plurals>
+</resources>

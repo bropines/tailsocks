@@ -1,4 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The visual policy editor's frame: the switch between the views, undo, the page navigation,
-     the states of the whole editor, and the Network page. --><resources>
-    </resources>
+<resources>
+    <string name="admin_pv_shell_to_json">JSON으로 편집</string>
+    <string name="admin_pv_shell_to_visual">시각적으로 편집</string>
+    <string name="admin_pv_shell_undo">실행 취소</string>
+    <string name="admin_pv_shell_redo">다시 실행</string>
+    <string name="admin_pv_shell_edit_json">JSON 편집</string>
+    <string name="admin_pv_shell_edit_visual">시각적으로 편집</string>
+    <string name="admin_pv_shell_view_rules">규칙 보기</string>
+    <string name="admin_pv_shell_view_title">정책 규칙</string>
+    <string name="admin_pv_shell_refused">이 변경은 여기서 할 수 없습니다. JSON으로 편집하세요.</string>
+
+    <string name="admin_pv_shell_unparsable_title">파일을 정책으로 읽을 수 없습니다</string>
+    <string name="admin_pv_shell_unparsable_text">이 화면들은 읽을 수 있는 파일이 필요합니다. JSON에서 문제를 고치면 다시 표시됩니다.</string>
+    <string name="admin_pv_shell_open_json_at">%1$d번째 줄에서 JSON 열기</string>
+    <string name="admin_pv_shell_undo_last">마지막 변경 실행 취소</string>
+    <string name="admin_pv_shell_duplicate_title">두 번 작성됨: %1$s</string>
+    <string name="admin_pv_shell_duplicate_text">마지막 항목만 적용되므로 여기서의 편집이 잘못된 항목에 반영될 수 있습니다. JSON에서 이를 고치기 전까지 화면에서는 정책만 표시합니다.</string>
+    <string name="admin_pv_shell_refusal_title">서버가 이 정책을 거부했습니다</string>
+    <plurals name="admin_pv_shell_refusal_places">
+        <item quantity="other">카드 %d개에 표시됨</item>
+    </plurals>
+    <string name="admin_pv_shell_refusal_unplaced">메시지가 이 화면의 규칙을 지정하지 않습니다.</string>
+    <string name="admin_pv_shell_refusal_stale">이후에 편집되었습니다. 다시 검토해 확인하세요.</string>
+    <string name="admin_pv_shell_show_one">보기</string>
+    <string name="admin_pv_shell_refusal_prev">이전 카드</string>
+    <string name="admin_pv_shell_refusal_next">다음 카드</string>
+
+    <string name="admin_pv_shell_short_approvers">승인</string>
+    <string name="admin_pv_shell_short_hosts">호스트</string>
+    <string name="admin_pv_shell_short_attributes">속성</string>
+    <string name="admin_pv_shell_short_posture">포스처</string>
+    <string name="admin_pv_shell_short_network">네트워크</string>
+
+    <string name="admin_pv_shell_mark_error">서버가 거부함</string>
+    <string name="admin_pv_shell_mark_risk">새로운 위험</string>
+
+    <string name="admin_pv_shell_el_acl">액세스 규칙 %1$d</string>
+    <string name="admin_pv_shell_el_grant">Grant %1$d</string>
+    <string name="admin_pv_shell_el_ssh">SSH 규칙 %1$d</string>
+    <string name="admin_pv_shell_el_attr">속성 규칙 %1$d</string>
+    <string name="admin_pv_shell_el_test">테스트 %1$d</string>
+    <string name="admin_pv_shell_el_ssh_test">SSH 테스트 %1$d</string>
+    <string name="admin_pv_shell_show">보기: %1$s</string>
+
+    <string name="admin_pv_net_options">연결 옵션</string>
+    <string name="admin_pv_net_random_port">무작위 클라이언트 포트</string>
+    <string name="admin_pv_net_random_port_help">일부 방화벽이 요구하는 41641 대신 기기가 무작위 UDP 포트를 사용합니다. 기기 속성 randomize-client-port는 선택한 기기에만 같은 동작을 적용합니다.</string>
+    <string name="admin_pv_net_no_ipv4">IPv4 주소 없음</string>
+    <string name="admin_pv_net_no_ipv4_help">기기는 100.x 주소 없이 IPv6 테일넷 주소만 받습니다. 기기 속성 disable-ipv4는 선택한 기기에 이를 적용하며, 현재 권장되는 방법입니다.</string>
+    <string name="admin_pv_net_cgnat">Mac에서 테일넷 경로 설정</string>
+    <string name="admin_pv_net_cgnat_help">Mac이 100.64.0.0/10을 라우팅하는 방식입니다. 자동: Mac의 다른 네트워크가 이 범위를 쓰지 않는 한 전체 범위에 경로 하나를 둡니다.</string>
+    <string name="admin_pv_net_cgnat_auto">자동</string>
+    <string name="admin_pv_net_cgnat_always">전체 범위에 경로 하나</string>
+    <string name="admin_pv_net_cgnat_never">기기마다 경로 하나</string>
+    <string name="admin_pv_net_cgnat_other">작성된 값: %1$s</string>
+    <string name="admin_pv_net_odd_value">이 화면이 알지 못하는 값으로 작성되어 있습니다.</string>
+    <string name="admin_pv_net_other">기타 섹션</string>
+    <string name="admin_pv_net_other_help">작성된 그대로 유지됩니다. 시각적 편집기는 이를 건드리지 않습니다.</string>
+    <string name="admin_pv_net_line">%1$d번째 줄</string>
+    <plurals name="admin_pv_net_fields">
+        <item quantity="other">필드 %d개</item>
+    </plurals>
+    <plurals name="admin_pv_net_items">
+        <item quantity="other">항목 %d개</item>
+    </plurals>
+</resources>

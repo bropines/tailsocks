@@ -1,3 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The visual policy editor's shared parts: selector chips, the selector picker, element cards. --><resources>
-    </resources>
+<resources>
+    <string name="admin_pv_sel_any">모두</string>
+    <string name="admin_pv_sel_any_help">공유받은 기기를 포함한 테일넷의 모든 기기와 사용자.</string>
+    <string name="admin_pv_ag_member">모든 구성원</string>
+    <string name="admin_pv_ag_member_help">테일넷의 모든 직접 구성원이 소유한 기기. 공유받은 기기와 태그가 붙은 기기는 제외합니다.</string>
+    <string name="admin_pv_ag_tagged">태그가 붙은 기기</string>
+    <string name="admin_pv_ag_tagged_help">태그가 붙은 모든 기기.</string>
+    <string name="admin_pv_ag_self">자신의 기기</string>
+    <string name="admin_pv_ag_self_help">각 사용자가 소유한 기기. 목적지로만 사용하며, 출처는 사용자와 그룹만 가능합니다.</string>
+    <string name="admin_pv_ag_internet">인터넷</string>
+    <string name="admin_pv_ag_internet_help">출구 노드를 통한 공용 인터넷. 목적지로만 사용합니다.</string>
+    <string name="admin_pv_ag_nonroot">root를 제외한 모든 사용자</string>
+    <string name="admin_pv_ag_nonroot_help">목적지 기기의 모든 로그인 이름(root 제외).</string>
+    <string name="admin_pv_ag_shared">기기를 공유받은 사용자</string>
+    <string name="admin_pv_ag_shared_help">이 테일넷에서 기기 공유를 수락한 사용자.</string>
+    <string name="admin_pv_ag_admin">관리자</string>
+    <string name="admin_pv_ag_owner">소유자</string>
+    <string name="admin_pv_ag_it_admin">IT 관리자</string>
+    <string name="admin_pv_ag_network_admin">네트워크 관리자</string>
+    <string name="admin_pv_ag_billing_admin">결제 관리자</string>
+    <string name="admin_pv_ag_auditor">감사자</string>
+    <string name="admin_pv_ag_role_help">테일넷에서 이 역할을 가진 사용자가 소유한 기기.</string>
+    <string name="admin_pv_ag_danger_all">누구든지</string>
+    <string name="admin_pv_ag_danger_all_help">테일넷 밖의 누구나 포함합니다. 출처로만 사용하며, 거의 원하지 않는 설정입니다.</string>
+    <string name="admin_pv_group_everyone">모든 사용자와 자동 그룹</string>
+    <string name="admin_pv_group_groups">그룹</string>
+    <string name="admin_pv_group_tags">태그</string>
+    <string name="admin_pv_group_users">사용자</string>
+    <string name="admin_pv_group_hosts">호스트</string>
+    <string name="admin_pv_group_ipsets">IP 집합</string>
+    <string name="admin_pv_group_postures">기기 보안 상태</string>
+    <string name="admin_pv_picker_search">검색하거나 이름이나 주소를 입력하세요</string>
+    <string name="admin_pv_picker_use">“%1$s” 사용</string>
+    <string name="admin_pv_picker_none">일치하는 항목이 없습니다</string>
+    <string name="admin_pv_picker_done">완료</string>
+    <string name="admin_pv_tag_undefined">아직 tagOwners에 없음</string>
+    <plurals name="admin_pv_devices">
+        <item quantity="other">기기 %d개</item>
+    </plurals>
+    <string name="admin_pv_problem_empty">비어 있음</string>
+    <string name="admin_pv_problem_not_here">여기에서는 허용되지 않음</string>
+    <string name="admin_pv_problem_undefined">이 정책에 정의되지 않음</string>
+    <string name="admin_pv_problem_headscale">Headscale이 이를 허용하지 않습니다</string>
+    <string name="admin_pv_problem_ports">포트 목록이 아닙니다: 22, 80,443, 1000-2000 또는 *</string>
+    <string name="admin_pv_problem_one_port">테스트에는 포트 번호 하나가 필요합니다</string>
+    <string name="admin_pv_problem_unknown">사용자, 그룹, 태그, 호스트 또는 주소가 아닙니다</string>
+    <string name="admin_pv_add">추가</string>
+    <string name="admin_pv_remove">%1$s 제거</string>
+    <string name="admin_pv_edit_in_json">JSON으로 편집</string>
+    <string name="admin_pv_more_in_json">JSON에서 더 보기: %1$s</string>
+    <string name="admin_pv_read_only">작성된 그대로 표시됩니다. JSON에서 편집하세요.</string>
+    <string name="admin_pv_issue_list">필드에 이름 목록이 아닌 값이 들어 있습니다.</string>
+    <string name="admin_pv_issue_duplicate">필드가 두 번 작성되었습니다. 마지막 값만 적용됩니다.</string>
+    <string name="admin_pv_issue_case">필드 이름의 철자가 문서에 나온 이름과 다릅니다.</string>
+    <string name="admin_pv_issue_legacy">이전 필드(users, ports 또는 allow)가 일부를 지정합니다.</string>
+    <string name="admin_pv_section_access">접근</string>
+    <string name="admin_pv_section_ssh">SSH</string>
+    <string name="admin_pv_section_approvers">자동 승인</string>
+    <string name="admin_pv_section_tests">테스트</string>
+    <string name="admin_pv_section_groups">그룹</string>
+    <string name="admin_pv_section_tags">태그</string>
+    <string name="admin_pv_section_hosts">호스트 및 IP 집합</string>
+    <string name="admin_pv_section_attributes">기기 속성</string>
+    <string name="admin_pv_section_posture">기기 보안 상태</string>
+    <string name="admin_pv_section_network">네트워크 및 기타</string>
+</resources>

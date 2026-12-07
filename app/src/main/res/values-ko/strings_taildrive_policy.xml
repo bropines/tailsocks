@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the tailnet's policy lets this device do with Taildrive, where a person looks: the
-     Taildrive screen (ui/TaildriveActivity.kt), the share browser (ui/TaildriveBrowser.kt) and the
-     document picker (core/TailsocksFileProvider.kt). The verdicts are worded like the netmap
-     cache's (core_netmap_cache_status_*). --><resources>
-    </resources>
+<resources>
+    <string name="taildrive_verdict_share_allowed">서버가 이 기기의 폴더 공유를 허용합니다.</string>
+    <string name="taildrive_verdict_share_denied">서버가 이 기기의 폴더 공유를 허용하지 않습니다.</string>
+    <string name="taildrive_verdict_access_allowed">서버가 이 기기에서 다른 기기의 폴더를 여는 것을 허용합니다.</string>
+    <string name="taildrive_verdict_access_denied">서버가 이 기기에서 다른 기기의 폴더를 여는 것을 허용하지 않습니다.</string>
+    <string name="taildrive_verdict_unknown">연결하면 서버가 허용하는지 확인할 수 있습니다.</string>
+    <string name="taildrive_verdict_share_help">Taildrive는 테일넷 정책에서 켜져 있어야 합니다. 기기에 drive:share 속성이 필요하고, 부여(grant)로 다른 기기가 이 기기의 폴더에 접근할 수 있어야 합니다. 그때까지 아래 폴더는 보관되지만 아무도 볼 수 없습니다.</string>
+    <string name="taildrive_verdict_access_help">테일넷 정책이 이 기기에 drive:access 속성을 주어야 합니다. 없으면 다른 기기의 폴더가 여기서 열리지 않습니다.</string>
+    <string name="taildrive_shares_not_live">보관되어 있지만, 서버가 허용하지 않는 동안에는 공유되지 않습니다.</string>
+    <string name="taildrive_fix_policy">정책에서 허용</string>
+    <string name="taildrive_fix_policy_help">정책 편집기가 내 기기 사이의 Taildrive 규칙을 미리 채워서 엽니다. 저장하기 전에 검토할 수 있습니다.</string>
+    <string name="taildrive_browser_error_not_permitted">이 기기는 공유를 열 수 없습니다</string>
+    <string name="taildrive_browser_error_not_permitted_help">테일넷 정책이 이 기기에 drive:access 속성을 주어야 합니다. 관리자가 정책에서 허용할 수 있습니다.</string>
+    <string name="taildrive_browser_error_no_answer">Taildrive가 응답하지 않습니다</string>
+    <string name="taildrive_browser_error_no_answer_help">이 기기의 Taildrive가 연결을 닫았습니다. 테일넷이 아직 로드되지 않았거나, 정책이 이 기기에 Taildrive를 허용하지 않았을 수 있습니다. 연결한 뒤 다시 시도하세요.</string>
+    <string name="taildrive_unavailable_not_connected">사용할 수 없음 — TailSocks가 연결되어 있지 않습니다</string>
+    <string name="taildrive_unavailable_not_permitted">사용할 수 없음 — 테일넷 정책이 이 기기의 공유 열기를 허용하지 않습니다</string>
+    <string name="taildrive_unavailable_no_answer">사용할 수 없음 — Taildrive가 응답하지 않습니다. 연결한 뒤 다시 시도하세요</string>
+    <string name="taildrive_unavailable_timeout">사용할 수 없음 — 제시간에 응답이 없습니다</string>
+    <string name="taildrive_unavailable_failed">사용할 수 없음 — 나중에 다시 시도하세요</string>
+</resources>

@@ -1,3 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="signin_other_device">다른 기기에서 로그인</string>
+    <string name="signin_other_device_help">아무 휴대폰이나 컴퓨터에서 링크를 열어 로그인하세요. 이 기기는 자동으로 이어서 진행합니다. 로그인하는 사람이 기기가 참여할 테일넷을 정하므로, 링크는 테일넷 소유자에게만 보내세요.</string>
+    <string name="signin_share_message">“%1$s”(TailSocks) 로그인 링크: %2$s\n링크를 열어 로그인하면 기기가 테일넷에 연결됩니다.</string>
+    <string name="tv_signin_title">휴대폰에서 로그인</string>
+    <string name="tv_signin_step">휴대폰 카메라를 코드에 맞추고 로그인하세요. 이 화면은 자동으로 이어집니다.</string>
+    <string name="tv_signin_or_link">또는 아무 기기에서 여세요:</string>
+    <string name="tv_signin_preparing">코드를 받는 중…</string>
+    <string name="tv_signin_waiting">로그인을 기다리는 중…</string>
+    <string name="tv_signin_slow">로그인 서버가 응답하지 않습니다. 이 서버를 차단하는 네트워크라면 먼저 프록시나 우회 설정을 하세요.</string>
+    <string name="tv_signin_new_code">새 코드</string>
+    <string name="tv_signin_new_code_hint">새 코드: 휴대폰이 이 코드를 받아들이지 않을 때 사용하세요.</string>
+    <string name="tv_signin_new_code_failed">새 코드를 받지 못했습니다: %1$s</string>
+    <string name="tv_signin_not_ready">서비스가 아직 로그인을 기다리지 않습니다. 잠시 후 다시 시도하세요</string>
+    <string name="tv_signin_later">나중에</string>
+    <string name="tv_signin_open">로그인</string>
+    <string name="tv_home_start">확인을 눌러 시작</string>
+    <string name="tv_home_active">서비스 실행 중 • 확인을 눌러 중지</string>
+    <string name="tv_home_active_root">시스템이 tailscale0을 통해 경로를 지정 중 • 확인을 눌러 중지</string>
+    <string name="tv_home_active_root_yielded">테일넷만 사용 — 다른 VPN이 기기를 점유 중 • 확인을 눌러 중지</string>
+    <string name="tv_home_active_root_shared">다른 VPN이 제외한 앱을 전달 중 • 확인을 눌러 중지</string>
+    <string name="tv_home_degraded">%1$s • 확인을 눌러 중지</string>
+    <string name="tv_home_needs_login">아래에서 로그인 • 확인을 눌러 중지</string>
+    <string name="tv_home_exit_node_none">확인을 눌러 출구 노드 선택</string>
+    <string name="tv_stop_title">TailSocks를 중지할까요?</string>
+    <string name="tv_stop_text">다시 시작할 때까지 테일넷 연결이 끊어집니다.</string>
+    <string name="tv_onboarding_login_desc">로그인에는 휴대폰이 필요합니다. 서비스가 시작되면 이 화면에 휴대폰 카메라용 코드가 표시됩니다. 인증 키는 다른 방법이며, 나중에 해도 됩니다.</string>
+    <string name="tv_signin_key_refused">인증 키가 허용되지 않았습니다.</string>
+    <string name="tv_signin_key_refused_reason">인증 키가 허용되지 않았습니다: %1$s</string>
+</resources>

@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="settings_update_beta_title">베타 버전 받기</string>
+    <string name="settings_update_beta_desc">업데이트 확인에서 베타도 제공합니다. 베타는 정식 출시 전에 테스트하도록 배포되는 다음 버전의 빌드입니다. 일부 기능이 작동하지 않을 수 있습니다. 되돌리려면 이 설정을 끄고, 정식 버전이 나오면 그 버전을 설치하세요.</string>
+    <string name="search_kw_update_beta">사전 출시, 프리릴리스, 테스트 빌드, 테스트, 얼리 액세스, 업데이트 채널, 불안정, 나이틀리, 인사이더</string>
+    <string name="main_about_beta_name">%1$s 베타</string>
+</resources>

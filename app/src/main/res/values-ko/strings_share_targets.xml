@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Sharing & access → Share with your tailnet (core/ShareTargets.kt). -->
+    <string name="settings_share_targets_title">공유 메뉴의 기기</string>
+    <string name="settings_share_targets_desc">테일넷 기기가 시스템 공유 메뉴에 나타나며, 한 번 탭하면 파일을 보냅니다. Android 10 이상.</string>
+    <!-- Settings → Sharing & access → Choose devices (ui/ShareTargetsSheet.kt). -->
+    <string name="share_targets_pick_row">기기 선택</string>
+    <string name="share_targets_pick_summary_auto">자동: 최근 기기와 온라인 기기</string>
+    <string name="share_targets_pick_summary">고정: %1$d · 숨김: %2$d</string>
+    <string name="share_targets_pick_title">공유 메뉴의 기기</string>
+    <string name="share_targets_pick_desc">자동은 기기가 온라인이거나 최근에 파일을 받았을 때 그 기기를 보여 줍니다. 고정한 기기는 항상 먼저 나오며, 숨긴 기기는 절대 나오지 않습니다. 최대 %1$d개가 메뉴에 들어가며, 시스템 시트에는 더 적게 보일 수 있습니다.</string>
+    <string name="share_targets_pick_over_capacity">고정한 기기가 들어갈 수 있는 수보다 많습니다. 처음 %1$d개만 메뉴에 들어갑니다.</string>
+    <string name="share_targets_pick_not_running">기기를 보려면 연결하세요.</string>
+    <string name="share_targets_pick_empty">이 테일넷의 어떤 기기도 파일을 받을 수 없습니다.</string>
+    <string name="share_targets_mode_auto">자동</string>
+    <string name="share_targets_mode_pinned">고정</string>
+    <string name="share_targets_mode_hidden">숨김</string>
+    <string name="share_targets_pin_all">모두 고정</string>
+    <string name="share_targets_reset">자동으로 되돌리기</string>
+    <string name="share_targets_online">온라인</string>
+    <string name="share_targets_offline">오프라인</string>
+</resources>

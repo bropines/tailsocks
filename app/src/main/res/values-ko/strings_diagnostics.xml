@@ -2,5 +2,55 @@
 <!-- The live state card at the top of Settings → Diagnostics. Kept apart from
      strings.xml so work on it does not collide with edits there; Android merges
      every file in values/. Values are short on purpose: they sit in one
-     monospace row each, next to a label. --><resources>
-    </resources>
+     monospace row each, next to a label. -->
+<resources>
+    <string name="diag_live_title">실시간 상태</string>
+    <string name="diag_live_help">이 페이지가 열려 있는 동안 2초마다 새로고침되며, 잘못된 항목은 빨간색으로 표시됩니다. SOCKS5를 누르면 포트를 다시 확인합니다. 복사하면 최근 오류를 포함한 전체 내용을 버그 보고용으로 복사합니다.</string>
+    <string name="diag_live_copy">실시간 상태 복사</string>
+    <string name="diag_live_copied">실시간 상태를 복사했습니다</string>
+    <string name="diag_live_collecting">수집 중…</string>
+
+    <string name="diag_live_process">프로세스</string>
+    <string name="diag_live_intent">의도</string>
+    <string name="diag_live_backend">백엔드</string>
+    <string name="diag_live_health">상태</string>
+    <string name="diag_live_relays">릴레이</string>
+    <string name="diag_live_traffic">트래픽</string>
+    <string name="diag_live_network">네트워크</string>
+    <string name="diag_live_socks" translatable="false">SOCKS5</string>
+    <string name="diag_live_http" translatable="false">HTTP</string>
+    <string name="diag_live_tun" translatable="false">TUN</string>
+    <string name="diag_live_errors">오류</string>
+
+    <string name="diag_live_alive">실행 중</string>
+    <string name="diag_live_alive_up">실행 중 · %1$s 동안 가동</string>
+    <string name="diag_live_alive_attached">실행 중 · %1$s 동안 연결됨</string>
+    <string name="diag_live_detached">실행 중 · 브리지가 연결되지 않음</string>
+    <string name="diag_live_not_running">실행되지 않음</string>
+    <string name="diag_live_intent_value">요청 %1$s · 현재 %2$s</string>
+    <string name="diag_live_on">켜짐</string>
+    <string name="diag_live_off">꺼짐</string>
+    <string name="diag_live_none">없음</string>
+    <string name="diag_live_relays_value">연결됨 %1$d · 재연결 %2$s 전</string>
+    <string name="diag_live_relays_never">연결됨 %1$d · 재연결한 적 없음</string>
+    <string name="diag_live_no_engine">엔진 상태 아직 없음</string>
+    <string name="diag_live_traffic_value">피어 %1$d · ↓%2$s ↑%3$s</string>
+    <string name="diag_live_validated">검증됨</string>
+    <string name="diag_live_not_validated">검증되지 않음</string>
+    <string name="diag_live_no_network">네트워크 없음</string>
+    <string name="diag_live_listening">수신 대기 중</string>
+    <string name="diag_live_not_listening">수신 대기하지 않음</string>
+    <string name="diag_live_taken">다른 앱이 사용 중</string>
+    <string name="diag_live_checked">%1$s 전에 확인</string>
+    <string name="diag_live_recheck">다시 확인</string>
+    <string name="diag_live_vpn_up">%1$s · VPN 켜짐</string>
+    <string name="diag_live_vpn_down">%1$s · VPN 꺼짐</string>
+    <string name="diag_live_root_tun">Root · 커널 TUN</string>
+    <string name="diag_live_root_no_tun">Root · TUN 없음</string>
+
+    <!-- The two largest units of a duration, e.g. "2h 14m". -->
+    <string name="diag_unit_d">%1$d일</string>
+    <string name="diag_unit_h">%1$d시간</string>
+    <string name="diag_unit_m">%1$d분</string>
+    <string name="diag_unit_s">%1$d초</string>
+</resources>

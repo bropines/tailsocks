@@ -1,5 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The share browser's downloads, its path bar and its link switch (ui/TaildriveBrowser.kt,
-     ui/TaildriveDownloadUi.kt, ui/TaildrivePathBar.kt, core/TaildriveDownloads.kt), and the
-     download folder of Settings (ui/TaildriveDownloadSetting.kt). --><resources>
-    </resources>
+<!-- The share browser's downloads, its path bar and its link switch, and the
+     download folder of Settings. -->
+<resources>
+    <!-- A row's button, the bar's button in selection mode. -->
+    <string name="taildrive_download">다운로드</string>
+    <!-- Content description of a file row's button. -->
+    <string name="taildrive_download_file">%1$s 다운로드</string>
+    <!-- The bar's way into selection mode where there is no long press: a television. -->
+    <string name="taildrive_select">선택</string>
+    <string name="taildrive_select_all">모두 선택</string>
+    <string name="taildrive_select_none">선택 해제</string>
+    <plurals name="taildrive_selected">
+        <item quantity="other">%d개 선택됨</item>
+    </plurals>
+
+    <!-- Asked before a download that holds folders. The numbers fill in as the folders are walked. -->
+    <string name="taildrive_download_folders_title">선택 항목에 폴더가 있습니다</string>
+    <string name="taildrive_download_folders_body">폴더는 안의 모든 항목과 함께 다운로드됩니다: %1$s — %2$s.</string>
+    <!-- The same while the folders are still being counted: %2$s ends in an ellipsis. -->
+    <string name="taildrive_download_folders_body_counting">폴더는 안의 모든 항목과 함께 다운로드됩니다: %1$s — %2$s</string>
+    <plurals name="taildrive_download_folders">
+        <item quantity="other">폴더 %d개</item>
+    </plurals>
+    <plurals name="taildrive_download_files">
+        <item quantity="other">파일 %d개</item>
+    </plurals>
+    <string name="taildrive_download_files_size" translatable="false">%1$s, %2$s</string>
+    <string name="taildrive_download_counting">세는 중…</string>
+    <string name="taildrive_download_counting_so_far">지금까지 %1$s, 세는 중…</string>
+    <string name="taildrive_download_all">모두 다운로드</string>
+    <string name="taildrive_download_files_only">파일만</string>
+
+    <!-- Choosing where a download goes. -->
+    <string name="taildrive_download_pick_title">저장 위치</string>
+    <string name="taildrive_download_pick_confirm">여기에 저장</string>
+    <string name="taildrive_download_folder_lost">다운로드 폴더를 더 이상 사용할 수 없습니다. 저장할 위치를 고르세요.</string>
+    <string name="taildrive_download_taildrop_unwritable">지금은 Taildrop 폴더에 쓸 수 없습니다. 저장할 위치를 고르세요.</string>
+
+    <!-- A download as it runs and ends: the page's panel and the notification. -->
+    <string name="taildrive_download_channel">Taildrive 다운로드</string>
+    <string name="taildrive_download_to">%1$s에 다운로드 중</string>
+    <plurals name="taildrive_download_saved">
+        <item quantity="other">%2$s에 파일 %1$d개를 저장했습니다</item>
+    </plurals>
+    <string name="taildrive_download_nothing_saved">다운로드된 항목이 없습니다</string>
+    <string name="taildrive_download_cancelled">다운로드를 취소했습니다</string>
+    <string name="taildrive_download_stopped">Taildrive가 중지되어 다운로드가 중간에 끊겼습니다.</string>
+    <plurals name="taildrive_download_missing">
+        <item quantity="other">%d개 다운로드되지 않음</item>
+    </plurals>
+    <string name="taildrive_download_failure" translatable="false">%1$s — %2$s</string>
+    <string name="taildrive_download_reason_not_found">찾을 수 없음</string>
+    <string name="taildrive_download_reason_denied">접근 권한 없음</string>
+    <string name="taildrive_download_reason_timeout">제시간에 응답 없음</string>
+    <string name="taildrive_download_reason_network">연결이 끊어짐</string>
+    <string name="taildrive_download_reason_incomplete">불완전하게 도착함</string>
+    <string name="taildrive_download_reason_write">여기에 쓸 수 없음</string>
+    <string name="taildrive_download_reason_unlisted">폴더를 읽을 수 없음</string>
+    <string name="taildrive_download_open_folder">폴더 열기</string>
+    <!-- After a download into a folder chosen for it. -->
+    <string name="taildrive_download_keep">항상 여기에 저장</string>
+    <string name="taildrive_download_keep_help">이제부터 묻지 않고 이 폴더로 다운로드합니다. 설정 → 공유 및 접근 → Taildrive 다운로드에서 바꿀 수 있습니다.</string>
+    <string name="taildrive_download_kept">이제 다운로드는 %1$s(으)로 저장됩니다</string>
+
+    <!-- Settings → Sharing & access → Storage. -->
+    <string name="taildrive_download_folder_title">Taildrive 다운로드</string>
+    <string name="taildrive_download_folder_ask">매번 묻기. 다른 기기의 공유에서 내려받은 파일은 다운로드할 때마다 원하는 곳에 저장됩니다.</string>
+    <string name="taildrive_download_folder_set_format">%1$s. 다른 기기의 공유에서 내려받은 파일은 여기에 저장됩니다.</string>
+    <string name="taildrive_download_folder_taildrop_format">Taildrop과 같음: %1$s</string>
+    <!-- The three choices of the row's dialog; the first is the default. -->
+    <string name="taildrive_download_mode_taildrop">Taildrop과 같음</string>
+    <string name="taildrive_download_folder_reset">매번 묻기</string>
+    <string name="taildrive_download_mode_ask_note">다운로드할 때마다 폴더를 고릅니다</string>
+    <string name="taildrive_download_mode_choose">폴더 선택</string>
+    <string name="taildrive_download_mode_choose_note">한 번 고르면 기억합니다</string>
+    <string name="taildrive_download_mode_picker_help">Android에서는 앱이 저장소 최상위나 Download 폴더 자체를 고를 수 없습니다. 그 안에서 폴더를 고르거나 새로 만드세요.</string>
+    <!-- What the settings search knows the row by (ui/SettingsCatalog.kt). -->
+    <string name="search_sum_taildrive_download_folder">Taildrive 공유에서 내려받은 파일이 저장되는 위치</string>
+    <string name="search_kw_taildrive_download_folder">download folder, 다운로드 폴더, 다운로드, 저장 위치, 다운로드 위치, 공유, 매번 묻기, Taildrop과 같음</string>
+
+    <!-- The path under the title: its names open their level; the field takes a typed one. -->
+    <string name="taildrive_path_edit">경로 입력</string>
+    <string name="taildrive_path_field">경로</string>
+    <string name="taildrive_path_placeholder">device/share/folder</string>
+    <string name="taildrive_path_go">이동</string>
+    <string name="taildrive_path_looking">찾는 중…</string>
+    <string name="taildrive_path_missing">%2$s에 “%1$s”이(가) 없습니다</string>
+    <string name="taildrive_path_go_to">%1$s(으)로 이동</string>
+    <string name="taildrive_path_failed">%1$s을(를) 읽을 수 없습니다</string>
+
+    <!-- The bar's link switch: what it does, said when it is pressed. -->
+    <string name="taildrive_link_on">플레이어가 직접 열지 못하거나 Android 7에서 탐색이 필요할 때 링크를 통해 파일을 엽니다</string>
+    <string name="taildrive_link_off">파일을 직접 엽니다</string>
+    <string name="taildrive_link_needs_proxy">링크에는 Taildrive 프록시가 필요합니다. 켤까요?</string>
+    <string name="taildrive_link_turn_on">켜기</string>
+    <!-- Content description and tooltip of the switch while it is on and the proxy is not there. -->
+    <string name="taildrive_link_proxy_off_desc">링크를 통해 파일 열기 — 프록시가 꺼져 있음</string>
+    <string name="taildrive_link_opened_directly">프록시가 꺼져 있어 직접 열었습니다</string>
+    <string name="taildrive_link_opened_directly_silent">프록시가 응답하지 않아 직접 열었습니다</string>
+    <string name="taildrive_link_opened_no_seek">프록시가 꺼져 있어 직접 열었습니다. 탐색에는 프록시가 필요합니다</string>
+    <string name="taildrive_link_opened_no_seek_silent">프록시가 응답하지 않아 직접 열었습니다. 탐색에는 프록시가 필요합니다</string>
+    <string name="taildrive_link_turn_on_proxy">프록시 켜기</string>
+</resources>

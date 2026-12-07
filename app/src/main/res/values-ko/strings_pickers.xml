@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Strings for the pickers that moved from dropdown menus to bottom sheets, and
-  for the Permissions screen. A file of its own so it lands without touching
-  strings.xml; Android merges every values/*.xml into one table.
---><resources>
-    </resources>
+<resources>
+    <plurals name="pickers_days">
+        <item quantity="other">%d일</item>
+    </plurals>
+    <string name="pickers_role_none">아무도 없음</string>
+    <string name="pickers_role_admin">관리자</string>
+    <string name="pickers_role_member">모든 구성원</string>
+    <string name="perm_unknown_note">Android는 앱에 이 권한이 허용됐는지 알려 주지 않으므로, 시스템 화면에서 직접 확인하세요.</string>
+</resources>

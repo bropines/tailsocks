@@ -1,3 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Remote management: full rights for a guest for a while (core/RemoteElevate.kt, ui/RemoteElevate*.kt). -->
+
+    <!-- The managed device's page: the switch, and a guest's row -->
+    <string name="remote_elevate_switch_title">게스트에게 잠시 전체 권한 허용</string>
+    <string name="remote_elevate_switch_help">그러면 게스트에게 이 기기에서 소유자의 기기가 할 수 있는 모든 작업을 15분에서 하루 사이 동안 허용할 수 있습니다. 허용은 이 기기 앞에 있는 사람이 화면 잠금으로 확인할 때만 이루어집니다. 게스트는 요청만 할 수 있으며, 원격으로 권한이 부여되지 않습니다.\n• 이 설정을 끄면 부여된 권한이 끝납니다.\n• TailSocks 중지, 로그아웃, 계정, 비밀번호, Root 모드와 전체 제어 켜기는 어떤 경우에도 이 기기에서만 설정할 수 있습니다.</string>
+    <string name="remote_elevate_give">잠시 전체 권한 부여…</string>
+    <string name="remote_elevate_give_named">%1$s에게 잠시 전체 권한 부여</string>
+    <string name="remote_elevate_take_back">권한 회수</string>
+    <string name="remote_elevate_take_back_named">%1$s의 전체 권한 회수</string>
+    <string name="remote_elevate_row">전체 권한 · %1$s까지</string>
+    <string name="remote_elevate_row_full">전체 권한 및 전체 제어 · %1$s까지</string>
+    <string name="remote_access_guest_elevate">이 기기 앞에 있는 사람이 승인하면, 소유자의 권한을 잠시 사용</string>
+    <string name="remote_can_elevate_request">잠시 동안 전체 권한을 요청</string>
+
+    <!-- The question that gives them -->
+    <string name="remote_elevate_title_give">%1$s에게 전체 권한을 부여할까요?</string>
+    <string name="remote_elevate_title_asked">%1$s이(가) 전체 권한을 요청합니다</string>
+    <string name="remote_elevate_help">이번 기간 동안 이 기기에서 소유자의 기기가 할 수 있는 작업을 할 수 있습니다. 그래도 TailSocks를 중지하거나, 로그아웃하거나, 계정을 변경하거나, 비밀번호를 볼 수는 없습니다. 권한은 언제든지 회수할 수 있습니다.</string>
+    <string name="remote_elevate_for_how_long">기간</string>
+    <string name="remote_elevate_len_15m">15분</string>
+    <string name="remote_elevate_len_1h">1시간</string>
+    <string name="remote_elevate_len_8h">8시간</string>
+    <string name="remote_elevate_len_pairing_left">페어링이 끝날 때까지(%1$s)</string>
+    <string name="remote_elevate_len_pairing">페어링이 끝날 때까지 남은 기간</string>
+    <string name="remote_elevate_asked_mark">%1$s · 요청함</string>
+    <string name="remote_elevate_full_title">전체 제어도 허용</string>
+    <string name="remote_elevate_full_help">이름으로 저장소 보기, 파일 보내기, 공유, 경로 및 진단 정보 접근을 포함합니다. 이 게스트에게 이번 기간 동안만 적용됩니다.</string>
+    <string name="remote_elevate_full_on">이 기기에서 전체 제어가 켜져 있으므로 권한에 함께 포함됩니다.</string>
+    <string name="remote_elevate_lock">이 기기의 화면 잠금(지문, 얼굴, PIN 또는 비밀번호)으로 확인합니다.</string>
+    <string name="remote_elevate_no_lock">이 기기에는 화면 잠금이 없어서 누가 확인하는지 검사할 수 없습니다. 이 기기 앞에 직접 있을 때만 전체 권한을 부여하세요.</string>
+    <string name="remote_elevate_confirm">전체 권한 부여</string>
+    <string name="remote_elevate_decline">거절</string>
+    <string name="remote_elevate_prompt_title">%1$s의 전체 권한</string>
+    <string name="remote_elevate_fail_lock">이 기기의 화면 잠금을 요청할 수 없어 아무것도 부여되지 않았습니다.</string>
+    <string name="remote_elevate_fail_lockout">시도 횟수가 너무 많아 잠금이 잠시 차단되었습니다. 아무것도 부여되지 않았습니다.</string>
+    <string name="remote_elevate_fail_not_proven">잠금이 확인되지 않았습니다. 아무것도 부여되지 않았습니다.</string>
+    <string name="remote_elevate_fail_not_saved">이 기기에 저장할 수 없어 아무것도 부여되지 않았습니다.</string>
+    <string name="remote_elevate_fail_off">이 기기에서는 게스트의 전체 권한이 꺼져 있습니다.</string>
+    <string name="remote_elevate_fail">%1$s에게 아무것도 부여되지 않았습니다. 다시 시도하세요.</string>
+    <string name="remote_elevate_given">%1$s은(는) %2$s까지 전체 권한을 가집니다</string>
+    <string name="remote_elevate_taken">%1$s은(는) 다시 게스트가 되었습니다</string>
+    <string name="remote_elevate_gone">해당 기기는 더 이상 이 기기의 게스트가 아니거나, 전체 권한이 꺼져 있습니다.</string>
+
+    <!-- A guest's request, as this device says it -->
+    <string name="remote_elevate_ask_text">%1$s 대상. 답하려면 열어 주세요. 이 기기의 화면 잠금이 필요합니다.</string>
+    <string name="remote_notice_elevate_ask">%1$s이(가) 전체 권한을 요청함</string>
+    <string name="remote_elevate_ask_toast">%1$s이(가) %2$s에 대한 전체 권한을 요청합니다. 답하려면 TailSocks를 여세요.</string>
+
+    <!-- While they last -->
+    <string name="remote_elevate_channel">부여된 전체 권한</string>
+    <string name="remote_elevate_notif_one">%1$s이(가) 전체 권한을 가집니다</string>
+    <plurals name="remote_elevate_notif_many">
+        <item quantity="other">기기 %d대가 전체 권한을 가집니다</item>
+    </plurals>
+    <string name="remote_elevate_until">%1$s까지</string>
+    <string name="remote_elevate_until_full">%1$s까지, 전체 제어 포함</string>
+    <string name="remote_elevate_holds" translatable="false">%1$s: %2$s</string>
+
+    <!-- The log of recent remote changes -->
+    <string name="remote_log_elevated">%1$s에게 전체 권한 부여됨</string>
+    <string name="remote_log_elevated_full">%1$s에게 전체 권한 및 전체 제어 부여됨</string>
+    <string name="remote_log_elevate_asked">%1$s의 전체 권한 요청됨</string>
+    <string name="remote_log_elevation_ended">전체 권한 종료됨</string>
+    <string name="remote_log_elevation_time">전체 권한 종료됨: 기간이 만료됨</string>
+    <string name="remote_log_elevation_taken_back">전체 권한 회수됨</string>
+    <string name="remote_log_elevation_switch_off">전체 권한 종료됨: 이 기기에서 꺼짐</string>
+    <string name="remote_log_elevation_guests_off">전체 권한 종료됨: 게스트 허용이 꺼져 있음</string>
+
+    <!-- The managing device -->
+    <string name="rmanage_rights_ask">전체 권한 요청</string>
+    <string name="rmanage_rights_ask_help">%1$s은(는) 이 기기에 소유자의 권한을 잠시 부여할 수 있습니다. 그쪽에 있는 사람이 화면 잠금으로 확인하며, 여기서는 아무것도 부여되지 않습니다.</string>
+    <string name="rmanage_rights_asked_shown">%1$s에 요청이 표시됩니다. 그쪽 사람이 확인하면 권한이 부여됩니다.</string>
+    <string name="rmanage_rights_asked_notified">그쪽 화면에 TailSocks가 표시되지 않아서 %1$s이(가) 알림을 표시했습니다. 누군가 확인하면 권한이 부여됩니다.</string>
+    <string name="rmanage_rights_asked_waiting">%1$s이(가) 요청을 받았습니다. 그쪽에서 TailSocks를 열면 표시됩니다.</string>
+    <string name="rmanage_rights_left">전체 권한 · %1$s 남음</string>
+    <string name="rmanage_fact_rights">전체 권한</string>
+    <string name="rmanage_rights_until">%1$s까지 · %2$s 남음</string>
+    <string name="rmanage_rights_until_full">%1$s까지 · %2$s 남음 · 전체 제어 포함</string>
+    <string name="rmanage_rights_help">%1$s에서 잠시 부여되었습니다. 이 기기는 그곳에서 소유자의 기기가 할 수 있는 작업을 할 수 있습니다. 기간이 끝나면 자동으로 종료되며, 그쪽에서 회수할 수도 있습니다.</string>
+    <string name="rmanage_rights_dialog_title">%1$s에 전체 권한 요청</string>
+    <string name="rmanage_rights_dialog_text">%1$s에 있는 사람이 화면 잠금으로 확인합니다. 그때까지는 아무것도 부여되지 않습니다.</string>
+    <string name="rmanage_rights_send">요청</string>
+</resources>

@@ -1,3 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home screen's dashboard on a large window (ui/MainDashboard.kt). --><resources>
-    </resources>
+<!-- The home screen's dashboard on a large window (ui/MainDashboard.kt). -->
+<resources>
+    <!-- The devices card: its way to the Peers screen -->
+    <string name="tablet_main_peers_all">모든 피어</string>
+    <!-- The devices card while the service is up and the tailnet's list has not come yet -->
+    <string name="tablet_main_peers_waiting">기기 목록을 기다리는 중…</string>
+    <!-- The devices card while the service is stopped, signed out or cut off -->
+    <string name="tablet_main_peers_offline">연결하면 여기에 기기가 표시됩니다</string>
+    <!-- The devices card on a tailnet with no device but this one -->
+    <string name="tablet_main_peers_none">이 테일넷에는 아직 다른 기기가 없습니다</string>
+</resources>

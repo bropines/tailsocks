@@ -1,3 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Settings → Appearance: how QR codes look (ui/QrStyle.kt) -->
+    <string name="qr_style_title">QR 코드</string>
+    <string name="qr_style_note">이 앱이 다른 카메라에 보여 주는 코드의 모양입니다. 어떤 모양이든 모서리 사각형은 채워진 상태로 유지되며, 코드는 밝은 바탕에 어둡게 그려져 어떤 카메라로도 읽을 수 있습니다.</string>
+    <string name="qr_style_sample">QR 코드 예시</string>
+    <string name="qr_style_squares">사각형</string>
+    <string name="qr_style_rounded">둥근 모양</string>
+    <string name="qr_style_dots">점</string>
+    <string name="qr_palette_theme">테마</string>
+    <string name="qr_palette_mono">흑백</string>
+</resources>

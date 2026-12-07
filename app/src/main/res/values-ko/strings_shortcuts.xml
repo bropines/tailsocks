@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="shortcut_toggle_short">켜기 / 끄기</string>
+    <string name="shortcut_toggle_long">TailSocks 켜기 또는 끄기</string>
+    <string name="shortcut_exit_node_short">출구 노드</string>
+    <string name="shortcut_exit_node_long">출구 노드 선택</string>
+    <string name="shortcut_tailcat_short">TailCat</string>
+    <string name="shortcut_tailcat_long">TailCat 열기</string>
+    <string name="shortcut_send_file_short">파일 보내기</string>
+    <string name="shortcut_send_file_long">Taildrop으로 파일 보내기</string>
+</resources>

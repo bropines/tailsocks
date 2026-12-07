@@ -1,3 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="admin_pvc_staged">%1$s (%2$s)</string>
+    <string name="admin_pvc_alpha">알파</string>
+    <string name="admin_pvc_beta">베타</string>
+
+    <string name="admin_pvc_cap_relay_help">규칙의 출발 기기가 직접 연결할 수 없을 때, 대상 기기를 피어 릴레이로 사용할 수 있게 합니다.</string>
+    <string name="admin_pvc_cap_webui">기기 웹 인터페이스</string>
+    <string name="admin_pvc_cap_secrets">시크릿 (setec)</string>
+    <string name="admin_pvc_cap_pam">권한 있는 액세스 (PAM)</string>
+    <string name="admin_pvc_cap_pam_help">Tailscale PAM: 출발 기기가 대상 서비스(데이터베이스, SSH, Kubernetes 또는 S3)에서 할 수 있는 작업입니다. 권한은 JSON으로 설정합니다.</string>
+    <string name="admin_pvc_cap_tailsql">TailSQL 쿼리</string>
+    <string name="admin_pvc_cap_golink">Golink 관리</string>
+
+    <string name="admin_pvc_node_groups">그룹 표시</string>
+    <string name="admin_pvc_node_groups_help">이 기기들은 자신에게 접근하는 사용자가 속한 그룹을 알게 됩니다. tsnet 또는 LocalAPI로 이 정보를 읽는 앱을 위한 기능입니다. 기기에 Tailscale 1.97.8 이상이 필요합니다.</string>
+    <string name="admin_pvc_node_connectors">앱 커넥터</string>
+    <string name="admin_pvc_node_connectors_help">이 기기들을 앱 커넥터로 만듭니다. 테일넷을 대신해 나열된 도메인에 접속합니다.</string>
+
+    <string name="admin_pvc_attr_cache">네트워크 맵 캐시</string>
+    <string name="admin_pvc_attr_cache_help">기기가 네트워크 맵을 디스크에 저장하고, 제어 서버가 응답하기 전 시작할 때 그 맵으로 연결합니다. 시작이 빨라지고, 제어 서버가 느릴 때도 피어에 연결할 수 있습니다. Tailscale 1.98 이상이 필요합니다.</string>
+    <string name="admin_pvc_attr_no_cache">네트워크 맵을 캐시하지 않음</string>
+    <string name="admin_pvc_attr_no_cache_help">Tailscale의 기본값을 무시하고 이 기기들의 캐시를 끕니다. ‘네트워크 맵 캐시’보다 우선합니다.</string>
+    <string name="admin_pvc_attr_cache_both">둘 다 켜져 있음: 캐시하지 않음이 우선하여 이 기기들은 캐시하지 않습니다</string>
+    <string name="admin_pvc_attr_no_effect">Headscale에서는 효과가 없습니다</string>
+
+    <string name="admin_pvc_on_failure_help">onFailure(베타)는 실패한 기기의 사용자에게 보이는 내용입니다. 콘솔의 배지, 클라이언트의 경고 또는 알림, 또는 직접 작성한 메시지가 해당합니다.</string>
+    <string name="admin_pvc_pa_title">확인할 속성</string>
+    <string name="admin_pvc_pa_summary">OS 및 클라이언트 버전, 국가, 공인 IP, MDM 및 EDR</string>
+    <string name="admin_pvc_pa_operators">연산자: ==, !=, IN, NOT IN, IS SET, NOT SET, 숫자와 버전에는 &lt;, &lt;=, &gt;=, &gt;를 사용합니다. 기기에 해당 속성이 없으면 연산자와 상관없이 일치하지 않습니다.</string>
+    <string name="admin_pvc_pa_from_device">기기가 보고함</string>
+    <string name="admin_pvc_pa_from_control">Tailscale이 확인함</string>
+    <string name="admin_pvc_pa_from_integration">MDM 및 EDR 연동에서 제공</string>
+    <string name="admin_pvc_pa_from_custom">사용자 지정</string>
+    <string name="admin_pvc_pa_use">%s(으)로 조건 시작</string>
+    <string name="admin_pvc_pa_os">운영체제</string>
+    <string name="admin_pvc_pa_os_help">macos, windows, linux, ios, android, freebsd, openbsd, illumos 또는 브라우저의 SSH 콘솔용 js.</string>
+    <string name="admin_pvc_pa_os_version">OS 버전</string>
+    <string name="admin_pvc_pa_os_version_help">따옴표로 묶은 버전이며, &lt;, &lt;=, &gt;=, &gt; 로 버전으로 비교합니다.</string>
+    <string name="admin_pvc_pa_ts_version">Tailscale 버전</string>
+    <string name="admin_pvc_pa_ts_version_help">따옴표로 묶은 클라이언트 버전이며, 버전으로 비교합니다.</string>
+    <string name="admin_pvc_pa_track">릴리스 트랙</string>
+    <string name="admin_pvc_pa_track_help">stable 또는 unstable.</string>
+    <string name="admin_pvc_pa_auto_update">자동 업데이트</string>
+    <string name="admin_pvc_pa_auto_update_help">Tailscale 자체 자동 업데이트를 사용할 때만 true입니다. 앱 스토어 업데이트는 false로 간주합니다.</string>
+    <string name="admin_pvc_pa_encrypted">암호화된 클라이언트 상태</string>
+    <string name="admin_pvc_pa_encrypted_help">클라이언트가 상태를 저장 시 암호화하는지 여부: true 또는 false.</string>
+    <string name="admin_pvc_pa_country">국가</string>
+    <string name="admin_pvc_pa_country_help">기기 공인 IP의 국가로, 대문자 두 글자(ISO 3166-1)입니다. Standard 요금제 이상.</string>
+    <string name="admin_pvc_pa_public_ip">공인 IP 주소</string>
+    <string name="admin_pvc_pa_public_ip_help">기기가 Tailscale에 접속할 때 쓰는 주소입니다. 주소, CIDR 또는 IP 세트와 ==, !=, IN, NOT IN으로 비교합니다. 베타 기능이므로 먼저 콘솔 설정에서 켜야 합니다. Standard 요금제 이상.</string>
+    <string name="admin_pvc_pa_integration_help">%2$s: 연동이 연결되면 %1$s이(가) 보고합니다. Standard 요금제 이상.</string>
+    <string name="admin_pvc_pa_custom">사용자 지정 속성</string>
+    <string name="admin_pvc_pa_custom_help">API 또는 기기 프로비저닝으로 custom: 아래에 설정합니다. Premium 요금제 이상.</string>
+
+    <string name="admin_pvc_ext_title">선언형 노드 공유</string>
+    <string name="admin_pvc_ext_help">정책을 통해 신뢰하는 테일넷 사이에서 기기를 공유하며, 양쪽 모두 동의해야 합니다. 아래의 각 테일넷은 이 파일이 신뢰하는 테일넷입니다. 여기의 grant는 그 그룹과 태그를 group://별칭/이름 형식으로 지정합니다. JSON으로 편집합니다.</string>
+    <string name="admin_pvc_ext_id">테일넷 ID: %s</string>
+    <string name="admin_pvc_ext_incoming_yes">이 테일넷의 연결을 허용함</string>
+    <string name="admin_pvc_ext_incoming_no">이 테일넷의 연결을 허용하지 않음</string>
+    <string name="admin_pvc_ext_refs">여기서 지정할 수 있는 항목: %s</string>
+    <string name="admin_pvc_ext_refs_none">이 테일넷에서 지정할 수 있는 항목 없음</string>
+    <plurals name="admin_pvc_ext_used">
+        <item quantity="other">grant %d개에서 지정됨</item>
+    </plurals>
+    <string name="admin_pvc_ext_selector">%2$s의 %1$s</string>
+</resources>

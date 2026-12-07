@@ -1,3 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- The Taildrop inbox folded to its heading: what the line offers, and its state for a screen reader. -->
+    <string name="taildrop_fold_show">보기</string>
+    <string name="taildrop_fold_hide">숨기기</string>
+    <string name="taildrop_fold_open">표시됨</string>
+    <string name="taildrop_fold_closed">숨겨짐</string>
+</resources>

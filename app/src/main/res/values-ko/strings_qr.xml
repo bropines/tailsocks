@@ -1,3 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- QR codes to show (ui/QrCode.kt) -->
+    <string name="qr_show">QR 코드 표시</string>
+    <string name="qr_image">QR 코드</string>
+    <string name="qr_too_long">QR 코드에 담기에는 너무 깁니다</string>
+    <string name="qr_share">공유</string>
+    <string name="qr_copied">복사됨</string>
+    <string name="qr_show_text">텍스트 보기</string>
+    <string name="qr_hide_text">텍스트 숨기기</string>
+
+    <!-- TailCat: the same code as a link or as the command -->
+    <string name="qr_tab_link">링크</string>
+    <string name="qr_tab_command">명령</string>
+    <string name="qr_tailcat_server_link_help">어떤 휴대폰 카메라로 스캔해도 이 휴대폰으로의 연결이 채워진 상태로 TailSocks에서 열립니다. 서버가 누구에게나 접속을 허용한다면 클라이언트에 필요한 것은 주소뿐입니다.</string>
+    <string name="qr_tailcat_connection_link_help">어떤 휴대폰 카메라로 스캔해도 이 연결이 채워진 상태로 TailSocks에서 열립니다. 프록시의 로그인 정보와 비밀번호는 이 휴대폰에만 남습니다.</string>
+
+    <!-- TailCat -->
+    <string name="qr_tailcat_server_title">이 휴대폰에 연결</string>
+    <string name="qr_tailcat_server_help">컴퓨터에서 tailcat CLI로 실행하는 줄입니다. TailSocks의 스캐너(TailCat의 QR 코드 스캔)도 이를 읽습니다. 서버가 누구에게나 접속을 허용한다면 클라이언트에 필요한 것은 주소뿐입니다.</string>
+    <string name="qr_tailcat_connection_help">이 연결을 위한 tailcat 명령으로, 컴퓨터에서 사용합니다. TailSocks의 스캐너도 이를 읽습니다. 프록시의 로그인 정보와 비밀번호는 이 휴대폰에만 남습니다.</string>
+
+    <!-- Serve -->
+    <string name="qr_serve_title">다른 기기에서 열기</string>
+    <string name="qr_serve_tailnet_help">tailnet의 기기에서만 열립니다.</string>
+    <string name="qr_serve_public_help">공개: Funnel을 통해 인터넷 어디에서나 열립니다.</string>
+</resources>

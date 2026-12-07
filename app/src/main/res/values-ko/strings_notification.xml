@@ -5,5 +5,36 @@
   one table. Where the main screen already has the words (Starting…, Connection
   problem, Sign-in needed, the health titles) the card reuses those, so the two
   never disagree; only what the card says and the screen does not lives here.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- The channel, as the system settings list it. -->
+    <string name="notif_channel_status">연결 상태</string>
+    <!-- The one action on the card. -->
+    <string name="notif_action_stop">중지</string>
+
+    <!-- Live states, read from the daemon on the refresh tick. -->
+    <string name="notif_connected">연결됨</string>
+    <string name="notif_connecting">연결 중…</string>
+    <string name="notif_needs_login_text">로그인하려면 TailSocks를 여세요</string>
+    <string name="notif_awaiting_approval">승인 대기 중</string>
+    <string name="notif_awaiting_approval_text">관리 콘솔에서 이 기기를 승인하세요</string>
+    <string name="notif_os_refused_text">로그아웃한 후 다시 로그인하거나, “실제 OS 보고”를 다시 끄세요</string>
+
+    <!-- Under "Connected" when no exit node is in use: how the tailnet reaches apps. -->
+    <string name="notif_mode_root">Root 모드</string>
+    <string name="notif_mode_tun">TUN 모드</string>
+    <!-- %1$s is the SOCKS5 listen address, e.g. 127.0.0.1:1055. -->
+    <string name="notif_mode_proxy">SOCKS5: %1$s</string>
+
+    <!-- The service's own moves: starting, stopping, recovering. -->
+    <string name="notif_stopping">중지하는 중…</string>
+    <string name="notif_restarting">다시 시작하는 중…</string>
+    <string name="notif_reconnecting">다시 연결하는 중…</string>
+    <string name="notif_reconnecting_text">연결을 복구하기 위해 데몬을 다시 시작하는 중</string>
+    <string name="notif_waiting_network">네트워크를 기다리는 중…</string>
+    <string name="notif_waiting_network_text">기기가 다시 온라인이 되면 재연결합니다</string>
+    <string name="notif_connection_lost">연결 끊김</string>
+    <string name="notif_connection_lost_text">데몬이 예기치 않게 중지되었습니다</string>
+    <string name="notif_root_failed">Root 데몬을 시작하지 못했습니다</string>
+    <string name="notif_root_failed_text">Root 모드가 데몬을 시작할 수 없어 연결이 꺼진 상태로 남았습니다. 로그의 ROOT 탭에 이유가 나와 있습니다.</string>
+</resources>

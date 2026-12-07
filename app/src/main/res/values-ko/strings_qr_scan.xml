@@ -1,3 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- The QR scanner (ui/QrScanActivity.kt) -->
+    <string name="qr_scan_action">QR 코드 스캔</string>
+    <string name="qr_scan_title">QR 코드 스캔</string>
+    <string name="qr_scan_hint">카메라를 QR 코드에 맞추세요</string>
+    <string name="qr_scan_hint_more">TailSocks 링크는 해당 화면을 열고, TailCat 주소는 새 연결을 만듭니다. 그 밖의 것은 표시만 합니다.</string>
+    <string name="qr_scan_gallery">갤러리에서</string>
+    <string name="qr_scan_torch_on">손전등 켜기</string>
+    <string name="qr_scan_torch_off">손전등 끄기</string>
+    <string name="qr_scan_not_found">이 사진에서 QR 코드를 찾지 못했습니다</string>
+
+    <!-- Camera access -->
+    <string name="qr_scan_camera_title">카메라 접근</string>
+    <string name="qr_scan_camera_text">카메라는 코드를 읽기 위해 이 화면이 열려 있는 동안에만 작동합니다. 어디에도 기록되거나 전송되지 않습니다.</string>
+    <string name="qr_scan_allow">카메라 허용</string>
+    <string name="qr_scan_denied_title">카메라 접근 없음</string>
+    <string name="qr_scan_denied_text">스캔하려면 카메라를 허용하거나, 갤러리에서 코드의 스크린샷이나 사진을 고르세요.</string>
+    <string name="qr_scan_blocked_title">카메라 접근이 꺼져 있습니다</string>
+    <string name="qr_scan_blocked_text">Android가 다시 묻지 않습니다. TailSocks의 앱 설정에서 카메라를 허용하거나, 갤러리에서 코드 사진을 고르세요.</string>
+    <string name="qr_scan_open_settings">설정 열기</string>
+    <string name="qr_scan_no_camera_title">카메라 없음</string>
+    <string name="qr_scan_no_camera_text">이 기기에는 카메라가 없습니다. 갤러리에서 코드의 스크린샷이나 사진을 고르세요.</string>
+    <string name="qr_scan_failed_title">카메라가 시작되지 않았습니다</string>
+    <string name="qr_scan_failed_text">다른 앱이 카메라를 쓰고 있을 수 있습니다. 다시 시도하거나 갤러리에서 코드 사진을 고르세요.</string>
+    <string name="qr_scan_retry">다시 시도</string>
+
+    <!-- What was read -->
+    <string name="qr_scan_result_title">QR 코드</string>
+    <string name="qr_scan_result_help">TailSocks 링크나 TailCat 주소가 아니므로 아무것도 열지 않았습니다.</string>
+    <string name="qr_scan_result_web_help">TailSocks 링크가 아닌 웹 링크이므로 아무것도 열지 않았습니다. 연결되는 곳을 신뢰할 때만 여세요.</string>
+    <string name="qr_scan_open">열기</string>
+    <string name="qr_scan_no_app">이 코드를 열 수 있는 앱이 없음</string>
+    <string name="qr_scan_no_tailcat">이 코드에는 TailCat 주소가 없습니다</string>
+</resources>

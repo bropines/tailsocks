@@ -1,3 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- About → credits -->
+    <string name="main_dev_claude">코딩 도움: Anthropic의 Claude</string>
+    <!-- A long press on that row -->
+    <string name="egg_vibe_question">바이브 코딩 배우는 중이에요, 포터?</string>
+    <string name="egg_vibe_answer">네. 그래서요?</string>
+</resources>

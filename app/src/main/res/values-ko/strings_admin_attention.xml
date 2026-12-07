@@ -1,3 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's "Needs attention" home and its background checks (4.9.0). --><resources>
-    </resources>
+<resources>
+    <string name="admin_attention_tab">확인 필요</string>
+
+    <plurals name="admin_attention_count">
+        <item quantity="other">확인이 필요한 항목 %d개</item>
+    </plurals>
+    <string name="admin_attention_empty_title">확인이 필요한 항목이 없습니다</string>
+    <string name="admin_attention_empty_text">승인을 기다리는 기기나 사용자가 없고, 일주일 안에 만료되는 키도 없습니다.</string>
+    <string name="admin_attention_not_checked">이 인증으로는 확인하지 않았습니다: %1$s</string>
+    <string name="admin_attention_source_users">사용자</string>
+    <string name="admin_attention_source_keys">인증 키</string>
+    <string name="admin_attention_scanning">각 기기의 경로를 읽는 중…</string>
+    <plurals name="admin_attention_scan_capped">
+        <item quantity="other">기기 %2$d대 중 %1$d대의 경로를 읽었습니다.</item>
+    </plurals>
+
+    <string name="admin_attention_section_approvals">승인 대기</string>
+    <string name="admin_attention_section_credential">이 콘솔</string>
+    <string name="admin_attention_section_expiry">만료 예정 키</string>
+    <string name="admin_attention_section_problems">문제</string>
+    <string name="admin_attention_section_routes">승인 대기 중인 경로</string>
+    <string name="admin_attention_section_updates">사용 가능한 업데이트</string>
+
+    <string name="admin_attention_device_approval">승인 대기 중인 기기</string>
+    <string name="admin_attention_user_approval">승인 대기 중인 사용자</string>
+    <string name="admin_attention_credential_refused">콘솔의 인증이 거부되었습니다</string>
+    <string name="admin_attention_credential_refused_short">거부됨: 만료되었거나 무효화되었습니다</string>
+    <string name="admin_attention_credential_refused_desc">인증이 만료되었거나 무효화되었습니다. 테일넷을 다시 읽으려면 프로필에서 인증을 교체하세요.</string>
+    <string name="admin_attention_credential_expiring">%1$s 만료</string>
+    <string name="admin_attention_credential_name">이 콘솔의 인증</string>
+    <string name="admin_attention_device_key_expiring">기기 키 %1$s 만료</string>
+    <string name="admin_attention_device_key_expired">기기 키가 %1$s에 만료됨</string>
+    <string name="admin_attention_auth_key_expiring">인증 키 %1$s 만료</string>
+    <string name="admin_attention_lock_error">테일넷 잠금 오류</string>
+    <string name="admin_attention_lock_error_desc">웹의 관리 콘솔에서 기기에 서명하거나 기기를 제거하세요: %1$s</string>
+    <string name="admin_attention_multiple">여러 기기가 이 기기의 키를 사용 중입니다</string>
+    <string name="admin_attention_multiple_desc">상태가 다른 기기에 복사된 것으로 보입니다. 기기를 확인하고, 복사본이 본인의 것이 아니라면 키를 만료시키세요.</string>
+    <string name="admin_attention_routes">아직 승인되지 않은 경로를 알리는 중</string>
+    <string name="admin_attention_exit_node">스스로 출구 노드로 제공 중</string>
+    <string name="admin_attention_exit_node_route">출구 노드</string>
+    <string name="admin_attention_update">%1$s 실행 중. 업데이트가 있습니다</string>
+    <string name="admin_attention_update_plain">업데이트가 있습니다</string>
+
+    <plurals name="admin_attention_in_days">
+        <item quantity="other">%d일 후</item>
+    </plurals>
+    <plurals name="admin_attention_in_hours">
+        <item quantity="other">%d시간 후</item>
+    </plurals>
+    <string name="admin_attention_within_hour">1시간 이내</string>
+    <plurals name="admin_attention_days_ago">
+        <item quantity="other">%d일 전</item>
+    </plurals>
+    <plurals name="admin_attention_hours_ago">
+        <item quantity="other">%d시간 전</item>
+    </plurals>
+    <string name="admin_attention_just_now">방금</string>
+
+    <string name="admin_attention_approve">승인</string>
+    <string name="admin_attention_reject">거부</string>
+    <string name="admin_attention_open">열기</string>
+    <string name="admin_attention_open_keys">키</string>
+    <string name="admin_attention_replace">교체</string>
+    <string name="admin_attention_reject_device">%1$s 거부</string>
+    <string name="admin_attention_reject_device_effect">Tailscale에는 거부 기능이 없으므로 기기가 삭제됩니다. 기기는 로그인하여 다시 참여를 요청할 수 있습니다.</string>
+    <string name="admin_attention_reject_user">%1$s 거부</string>
+    <string name="admin_attention_reject_user_effect">Tailscale에는 거부 기능이 없으므로 사용자가 삭제됩니다. 사용자는 다시 로그인하여 참여를 요청할 수 있습니다.</string>
+
+    <string name="admin_attention_checks_title">백그라운드에서 확인</string>
+    <string name="admin_attention_checks_desc">주기적으로 이 테일넷을 읽고, 승인을 기다리는 새 기기나 사용자, 곧 만료될 키마다 한 번씩 알려 줍니다. 읽기만 하며, 알림의 승인 및 거부는 여전히 잠금 해제가 필요합니다.</string>
+    <string name="admin_attention_checks_read_only">이 프로필은 읽기 전용이므로 알림을 누르면 콘솔만 열립니다.</string>
+    <string name="admin_attention_checks_interval">확인 주기</string>
+    <string name="admin_attention_interval_15">15분마다</string>
+    <string name="admin_attention_interval_60">1시간마다</string>
+    <string name="admin_attention_interval_360">6시간마다</string>
+    <string name="admin_attention_checks_notifications_off">TailSocks의 알림이 꺼져 있습니다. 확인은 실행되지만 아무것도 표시되지 않습니다.</string>
+    <string name="admin_attention_checks_allow">허용</string>
+
+    <string name="admin_attention_channel">관리 알림</string>
+    <string name="admin_attention_channel_desc">관리하는 테일넷에서 승인을 기다리는 기기와 사용자, 곧 만료될 키</string>
+    <plurals name="admin_attention_notif_expiry_title">
+        <item quantity="other">곧 만료되는 키 %d개</item>
+    </plurals>
+    <plurals name="admin_attention_notif_more">
+        <item quantity="other">외 %d개</item>
+    </plurals>
+    <string name="admin_attention_open_console">콘솔 열기</string>
+
+    <string name="admin_attention_action_checking">%1$s 확인 중…</string>
+    <string name="admin_attention_action_gone">%1$s은(는) 더 이상 테일넷에 없으므로 아무것도 변경되지 않았습니다.</string>
+    <string name="admin_attention_action_not_pending">%1$s은(는) 더 이상 승인을 기다리지 않으므로 아무것도 변경되지 않았습니다.</string>
+    <string name="admin_attention_action_read_failed">%1$s을(를) 확인할 수 없어 아무것도 변경되지 않았습니다: %2$s</string>
+    <string name="admin_attention_action_profile_gone">해당 관리 프로필이 더 이상 없습니다.</string>
+</resources>

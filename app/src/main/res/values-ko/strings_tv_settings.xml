@@ -3,5 +3,22 @@
   Settings where a device is not offered everything in its usual place (core/DeviceProfile.kt):
   the Advanced page a television's settings end with, saving and reading backups through the
   app's own file browser, and Tailnet Lock on a device that cannot sign.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- Settings → Advanced: the hub's last row, and the page behind it. -->
+    <string name="tv_settings_advanced">고급</string>
+    <string name="tv_settings_advanced_desc">테마, 루트 모드, 백업, 진단, 로그, 콘솔, DNS, Serve</string>
+    <string name="tv_settings_more">더 많은 설정</string>
+    <string name="tv_settings_theme">테마와 아이콘</string>
+    <string name="tv_settings_theme_desc">밝게 또는 어둡게, 색 팔레트, 앱 아이콘</string>
+    <string name="tv_settings_root">루트 모드</string>
+    <string name="tv_settings_root_desc">루팅된 기기용: 데몬이 su를 통해 실행되며 VPN 슬롯은 비워 둡니다</string>
+    <!-- Backups without the system\'s file picker. -->
+    <string name="tv_settings_backup_save_title">백업을 저장할 위치</string>
+    <string name="tv_settings_backup_save_here">여기에 저장</string>
+    <string name="tv_settings_backup_pick_title">백업 파일 선택</string>
+    <!-- Tailnet Lock on a device that cannot confirm a signature. -->
+    <string name="tka_waiting_other_device">서명은 화면 잠금으로 확인하는데 TV에는 화면 잠금이 없습니다. 신뢰하는 키를 가진 휴대폰이나 컴퓨터에서 이 노드들에 서명하세요.</string>
+    <string name="tka_key_help_show">Tailnet Lock에서 이 기기의 키입니다. 확인을 누르면 휴대폰 카메라로 읽을 수 있도록 QR 코드로 표시합니다.</string>
+    <string name="tka_sign_me_help_show">신뢰하는 키가 있는 기기에서 실행하면 이 기기가 들어올 수 있습니다. 확인을 누르면 휴대폰 카메라로 읽을 수 있도록 QR 코드로 표시합니다.</string>
+</resources>

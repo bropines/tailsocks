@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_queue_downloading">다운로드 중</string>
+    <plurals name="taildrive_queue_in_queue">
+        <item quantity="other">대기 %d개</item>
+    </plurals>
+    <plurals name="taildrive_queue_files_done">
+        <item quantity="other">파일 %2$d개 중 %1$d개</item>
+    </plurals>
+    <plurals name="taildrive_queue_files_done_counting">
+        <item quantity="other">지금까지 파일 %2$d개 중 %1$d개</item>
+    </plurals>
+    <string name="taildrive_queue_and_more">%1$s 외 %2$d개</string>
+    <plurals name="taildrive_queue_finished">
+        <item quantity="other">다운로드 %d개 완료</item>
+    </plurals>
+    <string name="taildrive_queue_clear">완료 항목 지우기</string>
+    <string name="taildrive_queue_show">모든 다운로드 보기</string>
+    <string name="taildrive_queue_hide">목록 숨기기</string>
+
+    <plurals name="taildrive_queue_notify_files">
+        <item quantity="other">파일 %d개 다운로드 중</item>
+    </plurals>
+    <plurals name="taildrive_queue_downloads">
+        <item quantity="other">다운로드 %d개</item>
+    </plurals>
+    <string name="taildrive_queue_cancel_all">모두 취소</string>
+
+    <string name="taildrive_parallel_title">동시 다운로드</string>
+    <plurals name="taildrive_parallel_desc">
+        <item quantity="other">한 번에 최대 파일 %1$d개를 다운로드합니다. 연결이 좋으면 많을수록 빠르고, 느리면 적을수록 부담이 적습니다.</item>
+    </plurals>
+    <string name="taildrive_parallel_one">한 번에 하나씩</string>
+    <string name="taildrive_parallel_two">느린 연결에서 가볍게</string>
+    <string name="taildrive_parallel_three">기본값</string>
+    <string name="taildrive_parallel_four">좋은 연결에서 가장 빠르게</string>
+    <string name="search_sum_taildrive_parallel">Taildrive 공유에서 동시에 다운로드할 파일 수</string>
+    <string name="search_kw_taildrive_parallel">동시, 병렬, 한꺼번에, 다운로드 대기열, 다운로드, 속도, 스레드, taildrive</string>
+    <string name="taildrive_queue_cancel_item">이 다운로드 취소</string>
+    <string name="taildrive_queue_dismiss_item">목록에서 제거</string>
+</resources>

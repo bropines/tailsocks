@@ -1,3 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="core_netmap_cache_section">서버 없이 시작</string>
+    <string name="core_netmap_cache_help">기기가 마지막 네트워크 맵을 저장해 두고, 조정 서버가 응답하기 전에도 시작 시 그 맵으로 기기에 연결할 수 있습니다. 서버가 차단되었거나 느려도 테일넷이 연결됩니다. 서버는 기기별로 cache-network-maps 노드 속성으로 이를 켜며, 테일넷 정책은 disable-cache-network-maps로 이를 막을 수 있습니다. 서버가 응답하기 전까지 기기는 저장된 맵만 알고 있으므로, 새로 추가되거나 삭제된 기기, 바뀐 접근 규칙, 온라인 상태는 그때에야 반영됩니다.</string>
+    <string name="core_netmap_cache_title">저장된 네트워크 맵으로 시작</string>
+    <string name="core_netmap_cache_desc">끄면 저장된 맵을 사용하지 않으며, 서버와 다음에 통신할 때 삭제됩니다. 이 설정을 바꾸면 연결이 다시 시작됩니다.</string>
+    <string name="core_netmap_cache_status_granted">서버가 이 기기에 맵 저장을 허용합니다.</string>
+    <string name="core_netmap_cache_status_withheld">서버가 이 기기의 맵 저장을 허용하지 않으므로, 맵 없이 시작합니다.</string>
+    <string name="core_netmap_cache_status_offline">조정 서버와 통신할 수 없어, 기기가 가진 맵으로 실행 중입니다.</string>
+    <string name="core_netmap_cache_status_unknown">연결하면 서버가 이를 허용하는지 확인합니다.</string>
+    <string name="core_netmap_cache_clear_title">네트워크 맵 캐시 지우기</string>
+    <string name="core_netmap_cache_clear_desc">모든 계정의 저장된 맵을 삭제합니다. 위 스위치가 켜져 있으면 서버에서 받은 다음 맵이 다시 저장됩니다.</string>
+    <string name="core_netmap_cache_cleared">네트워크 맵 캐시를 지웠습니다</string>
+    <string name="core_netmap_cache_clear_failed">캐시를 지울 수 없습니다: %1$s</string>
+    <string name="core_control_port_section">컨트롤 연결</string>
+    <string name="core_control_port_help">Tailscale은 보통 일반 80번 포트로 컨트롤 연결을 열고, 핸드셰이크가 끝나면 그 연결을 계속 사용합니다. 일부 네트워크는 핸드셰이크는 통과시킨 뒤 스트림을 조용히 차단합니다. 이 경우 기기는 로그인되지만 네트워크 맵을 받지 못해 앱이 “연결 중”에서 멈춥니다. 443번 포트를 사용하면 전체 통신이 TLS 안에서 이루어집니다.</string>
+    <string name="core_control_port_title">443번 포트만 사용</string>
+    <string name="core_control_port_desc">끄면 공식 클라이언트와 같이 80번 포트를 먼저 시도합니다. 네트워크에서 조정 서버의 443번 포트가 작동하지 않을 때만 끄세요. http://로 설정된 서버는 항상 HTTP를 먼저 사용합니다. 이 설정을 바꾸면 연결이 다시 시작됩니다.</string>
+</resources>

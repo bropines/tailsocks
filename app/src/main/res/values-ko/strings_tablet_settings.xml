@@ -1,3 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Large-window layouts of Settings, onboarding and the licenses (ui/AdaptivePanes.kt). --><resources>
-    </resources>
+<resources>
+    <string name="tablet_licenses_pane_empty">선택한 구성 요소의 라이선스가 여기에 표시됩니다</string>
+</resources>

@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A change made from afar is said in the words of the managed page's log: strings_remote.xml, strings_remote_managed.xml -->
+    <string name="remote_prompt_channel">페어링된 기기의 요청</string>
+    <string name="remote_prompt_someone">페어링된 기기</string>
+    <string name="remote_prompt_ask_title">%1$s: 권한 요청</string>
+    <string name="remote_prompt_ask_text">%1$s. 열어서 응답하세요.</string>
+    <string name="remote_prompt_ask_toast">%1$s: %2$s 권한 요청. 응답하려면 TailSocks를 여세요.</string>
+    <string name="remote_prompt_card_title">%1$s 요청: %2$s</string>
+    <string name="remote_prompt_card_note">원격에서는 아무것도 허용되지 않습니다. 이 기기에 있는 사람만 허용할 수 있습니다.</string>
+    <string name="remote_prompt_card_granted">허용됨. 여기서 더 할 일은 없습니다.</string>
+    <string name="remote_prompt_card_no_page">이 기기에는 이 항목의 설정 페이지가 없습니다.</string>
+    <string name="remote_prompt_perm_all_files">모든 파일 접근</string>
+    <string name="remote_prompt_perm_storage">저장공간</string>
+    <string name="remote_prompt_storage_reason">받은 파일을 원하는 폴더에 저장하고, 이 기기의 폴더를 공유하기 위해 필요합니다.</string>
+    <string name="remote_prompt_identify">%1$s에서 관리 중</string>
 </resources>

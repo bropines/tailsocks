@@ -1,3 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="admin_pv_derp_page">릴레이</string>
+    <string name="admin_pv_derp_page_short">릴레이</string>
+    <string name="admin_pv_derp_title">릴레이 서버 (DERP)</string>
+    <string name="admin_pv_derp_help">릴레이는 직접 연결할 수 없는 기기 사이의 트래픽을 중계하며, 엄격한 NAT나 방화벽 뒤에서도 직접 경로를 찾도록 돕습니다. 지역을 제외하는 것은 릴레이를 거치는 연결에만 영향을 줍니다. 해당 지역을 홈 릴레이로 쓰던 기기는 남은 가장 가까운 릴레이로 옮겨갑니다. 지연 시간은 기기가 마지막으로 보고한 값의 중앙값입니다.</string>
+    <string name="admin_pv_derp_in_use">사용 중인 Tailscale 지역: %2$d개 중 %1$d개</string>
+    <string name="admin_pv_derp_loading">Tailscale의 릴레이 목록을 불러오는 중…</string>
+    <string name="admin_pv_derp_failed_hint">Tailscale 목록이 없으면 파일에서 이미 제외된 지역만 표시됩니다.</string>
+    <string name="admin_pv_derp_none_left">남은 릴레이가 없습니다. 직접 연결할 수 없는 기기끼리는 서로 연결되지 않습니다.</string>
+    <string name="admin_pv_derp_omit">OmitDefaultRegions가 켜져 있습니다. Tailscale의 지역은 사용하지 않고 파일에 정의된 지역만 사용합니다.</string>
+    <string name="admin_pv_derp_headscale">Headscale은 정책이 아니라 자체 설정(config.yaml의 derp 섹션)에서 릴레이 맵을 가져옵니다. 아래는 파일의 내용이며, JSON으로 편집합니다.</string>
+    <string name="admin_pv_derp_lock_spelling">릴레이 맵이 \"%1$s\"(으)로 작성되어 있습니다. 서버는 이를 읽으며, 편집기는 JSON 편집에 맡깁니다.</string>
+    <string name="admin_pv_derp_lock_shape">릴레이 맵이 지역 객체로 작성되어 있지 않습니다. JSON으로 편집하세요.</string>
+    <string name="admin_pv_derp_lock_twice">지역 또는 지역 번호가 두 번 작성되어 있으며, 마지막 항목만 적용됩니다. JSON으로 편집하세요.</string>
+
+    <string name="admin_pv_derp_group_home">기기의 홈 릴레이</string>
+    <string name="admin_pv_derp_group_other">다른 지역</string>
+    <string name="admin_pv_derp_group_all">Tailscale 지역</string>
+    <string name="admin_pv_derp_group_file">파일에서 제외됨</string>
+    <string name="admin_pv_derp_group_own">파일에 정의된 지역</string>
+
+    <string name="admin_pv_derp_region">지역 %1$s</string>
+    <plurals name="admin_pv_derp_servers">
+        <item quantity="other">서버 %d&#160;대</item>
+    </plurals>
+    <plurals name="admin_pv_derp_home">
+        <item quantity="other">기기 %d&#160;대의 홈</item>
+    </plurals>
+    <string name="admin_pv_derp_latency">%1$d&#160;ms</string>
+    <plurals name="admin_pv_derp_latency_desc">
+        <item quantity="other">중앙값 지연 시간 %1$d ms, 기기 %2$d대 기준</item>
+    </plurals>
+    <string name="admin_pv_derp_used">사용 중</string>
+    <string name="admin_pv_derp_excluded">제외됨</string>
+    <string name="admin_pv_derp_replaced">파일의 지역으로 대체됨</string>
+    <string name="admin_pv_derp_unknown">Tailscale의 현재 목록에 없음</string>
+    <string name="admin_pv_derp_last">마지막 남은 릴레이이므로 제외할 수 없습니다</string>
+    <string name="admin_pv_derp_odd_entry">지역으로 작성되지 않았습니다. JSON을 확인하세요</string>
+
+    <string name="admin_pv_derp_confirm_title">%1$s을(를) 제외할까요?</string>
+    <plurals name="admin_pv_derp_confirm_homes">
+        <item quantity="other">기기 %1$d대의 홈 릴레이입니다: %2$s. 다른 릴레이로 옮겨가며, 보통은 남은 가장 가까운 릴레이입니다. 직접 연결에는 영향이 없습니다.</item>
+    </plurals>
+    <string name="admin_pv_derp_confirm_more">%1$s 외 %2$d개</string>
+    <string name="admin_pv_derp_confirm_only_own">파일에 정의된 지역 %1$d개만 남습니다. 이 지역이 작동하지 않으면 직접 연결할 수 없는 기기끼리 서로 연결되지 않습니다.</string>
+    <string name="admin_pv_derp_confirm_ok">제외</string>
+</resources>

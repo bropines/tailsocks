@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  How each peer is reached right now: directly, through a peer relay (another
-  node of the tailnet), or through one of Tailscale's DERP relays. Shared by
-  the Peers list, a peer's details and the large window's device rows; the
-  older words they also use live in strings.xml and strings_states.xml.
---><resources>
-    </resources>
+<resources>
+    <string name="peer_path_relay">릴레이</string>
+    <string name="peer_path_idle">유휴</string>
+    <string name="peer_path_via">경유</string>
+    <string name="peer_state_peer_relay_format">기기 릴레이 %1$s 경유</string>
+    <string name="peer_status_peer_relay_format">기기 릴레이: %1$s</string>
+    <string name="peer_status_home_relay_format">홈 릴레이: %1$s</string>
+    <string name="peer_route_direct_local">직접 연결, 로컬 네트워크</string>
+    <string name="peer_route_direct_internet">직접 연결, 인터넷 경유</string>
+    <string name="peer_route_relay_format">DERP 릴레이 경유 · %1$s</string>
+    <string name="peer_route_peer_relay_format">기기 릴레이 경유 · %1$s</string>
+    <string name="peer_route_home">이 기기의 홈 DERP 릴레이</string>
+    <string name="peer_route_home_format">이 기기의 홈 DERP 릴레이 · %1$s</string>
+    <string name="peer_route_not_yet">아직 트래픽 없음</string>
+    <string name="peer_route_not_yet_format">아직 트래픽 없음 · 홈 릴레이 %1$s</string>
+    <string name="peer_path_help">DERP 릴레이는 Tailscale의 서버이고, 기기 릴레이는 내 기기 중 하나입니다. 두 기기가 서로 직접 연결할 수 없을 때 둘 중 어느 쪽이든 트래픽을 전달하며, 종단간 암호화는 그대로 유지됩니다. 기기 릴레이는 보통 훨씬 빠릅니다. Tailscale은 직접 경로를 계속 찾고, 경로가 작동하면 즉시 그쪽으로 전환합니다.</string>
+    <string name="peer_ping_summary">가장 빠름 %1$d ms · 평균 %2$d ms · 가장 느림 %3$d ms</string>
+</resources>

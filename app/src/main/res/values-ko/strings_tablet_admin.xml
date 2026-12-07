@@ -1,3 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console on large windows: the tab rail and the detail panes (admin/AdminAdaptive.kt). --><resources>
-    </resources>
+<!-- The admin console on large windows: the tab rail and the detail panes (admin/AdminAdaptive.kt). -->
+<resources>
+    <!-- The narrow tab rail (840–1199dp) has about 80dp under each icon: the tabs whose names do not fit -->
+    <string name="tablet_admin_rail_attention">확인 필요</string>
+    <string name="tablet_admin_rail_users">사용자</string>
+    <string name="tablet_admin_rail_web">웹</string>
+    <!-- Two-pane, the detail pane when there is nothing in the list to show -->
+    <string name="tablet_admin_user_pane_empty">선택한 사용자의 상세 정보가 여기에 표시됩니다</string>
+    <string name="tablet_admin_service_pane_empty">선택한 서비스의 호스트가 여기에 표시됩니다</string>
+    <string name="tablet_admin_webhook_pane_empty">선택한 웹훅의 이벤트가 여기에 표시됩니다</string>
+    <string name="tablet_admin_log_pane_empty">선택한 이벤트가 변경한 내용이 여기에 표시됩니다</string>
+</resources>

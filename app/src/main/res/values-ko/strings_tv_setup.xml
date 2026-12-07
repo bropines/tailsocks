@@ -1,3 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Signing a television in with a key a phone sends it. tvkey_*: the television's screen; keysend_*: the phone's sheet, opened by scanning the television's code. -->
+
+    <!-- Television: the way in, on the sign-in screen -->
+    <string name="tvkey_entry">휴대폰의 키 사용</string>
+
+    <!-- Television: the code -->
+    <string name="tvkey_title">휴대폰의 키</string>
+    <string name="tvkey_opening">코드를 준비하는 중…</string>
+    <string name="tvkey_scan_line">휴대폰의 TailSocks로 이 코드를 스캔하세요</string>
+    <string name="tvkey_scan_help">스캐너는 앱 메인 화면 상단 막대에 있습니다. 휴대폰이 인증 키를 요청해 여기로 암호화하여 보냅니다. 두 기기가 같은 로컬 네트워크에 있으면 로컬 네트워크를 통해, 그렇지 않으면 내용을 읽을 수 없는 인터넷 릴레이를 통해 보냅니다. 이 화면에서 확인하기 전까지는 아무것도 사용되지 않습니다.</string>
+    <string name="tvkey_scan_help_lan">스캐너는 앱 메인 화면 상단 막대에 있습니다. 이 TV가 인터넷 릴레이에 닿지 못해서, 휴대폰이 같은 Wi-Fi나 유선 네트워크에 있어야 합니다. 휴대폰의 VPN이 방해할 수 있습니다. 휴대폰이 인증 키를 요청해 여기로 암호화하여 보냅니다. 이 화면에서 확인하기 전까지는 아무것도 사용되지 않습니다.</string>
+    <string name="tvkey_this_tv">휴대폰에서 이 TV는 %1$s · %2$s</string>
+    <string name="tvkey_this_tv_named">휴대폰에서 이 TV는 %1$s</string>
+    <string name="tvkey_any_network">휴대폰이 같은 네트워크에 있을 필요는 없습니다</string>
+    <string name="tvkey_same_network">이 코드는 이 TV의 네트워크에서만 작동합니다</string>
+    <string name="tvkey_waiting">휴대폰을 기다리는 중 · %1$s 남음</string>
+    <plurals name="tvkey_refused">
+        <item quantity="other">키가 아닌 요청 %d건이 거부되었습니다</item>
+    </plurals>
+
+    <!-- Television: a key arrived -->
+    <string name="tvkey_offer_title">키가 도착했습니다. 사용할까요?</string>
+    <string name="tvkey_offer_from">보낸 곳</string>
+    <string name="tvkey_offer_key">키</string>
+    <string name="tvkey_offer_server">서버</string>
+    <string name="tvkey_offer_relay">릴레이 경유</string>
+    <string name="tvkey_offer_relay_unnamed">릴레이 경유</string>
+    <string name="tvkey_kind_tailscale_auth">Tailscale 인증 키</string>
+    <string name="tvkey_kind_tailscale_client">Tailscale OAuth 클라이언트 비밀값</string>
+    <string name="tvkey_kind_headscale_auth">Headscale 사전 인증 키</string>
+    <string name="tvkey_kind_other">이 앱이 알지 못하는 종류의 키</string>
+    <string name="tvkey_server_same">그대로 유지됨: %1$s</string>
+    <string name="tvkey_server_new">이 TV가 지금 사용하는 서버가 아님</string>
+    <string name="tvkey_check_label">확인 코드</string>
+    <string name="tvkey_check_help">휴대폰에 같은 코드가 표시될 때만 확인하세요. 다른 코드가 보이거나 아무것도 보내지 않았다면 거부하세요.</string>
+    <string name="tvkey_offer_time">응답 대기 중 · %1$s 남음</string>
+    <string name="tvkey_reject">거부</string>
+
+    <!-- Television: after the answer -->
+    <string name="tvkey_signing_in">키로 로그인하는 중…</string>
+    <string name="tvkey_signed_in">로그인됨</string>
+    <string name="tvkey_new_code">새 코드</string>
+
+    <!-- Television: why there is no code and no key; one sentence each -->
+    <string name="tvkey_stop_no_network">이 TV는 로컬 네트워크에 없고 릴레이에도 닿지 못했습니다. Wi-Fi나 케이블에 연결하세요.</string>
+    <string name="tvkey_stop_cannot_listen">TV가 로컬 네트워크에서든 릴레이를 통해서든 휴대폰의 연결을 기다리기 시작하지 못했습니다.</string>
+    <string name="tvkey_stop_too_many">키가 아닌 요청이 너무 많이 들어와서 코드가 철회되었습니다.</string>
+    <string name="tvkey_stop_network_changed">TV의 네트워크가 바뀌어서 이 코드가 더 이상 TV로 이어지지 않습니다.</string>
+    <string name="tvkey_stop_service">TailSocks가 중지되었거나 다시 시작되어 코드도 함께 끝났습니다.</string>
+    <string name="tvkey_stop_expired">휴대폰이 키를 보내기 전에 코드의 유효 시간이 지났습니다.</string>
+    <string name="tvkey_stop_not_answered">제때 응답한 사람이 없어 키가 버려졌습니다.</string>
+    <string name="tvkey_stop_rejected">키가 거부되었습니다. 이 TV에서는 아무것도 바뀌지 않았습니다.</string>
+    <string name="tvkey_stop_key_gone">제때 받지 못해 키가 사라졌습니다. 휴대폰에서 다시 보내세요.</string>
+    <string name="tvkey_stop_not_signed_in">이 키로는 TV를 로그인시킬 수 없었습니다. 이미 사용되었거나, 만료되었거나, 다른 서버의 키일 수 있습니다. 키는 제거되었고 TV는 이전 상태 그대로입니다.</string>
+    <string name="tvkey_stop_unknown">코드에 문제가 생겼습니다.</string>
+
+    <!-- Phone: the form -->
+    <string name="keysend_title">이 TV에 키 보내기</string>
+    <string name="keysend_target">TV %1$s · %2$s에 보내기</string>
+    <string name="keysend_target_named">TV %1$s에 보내기</string>
+    <string name="keysend_road_lan">로컬 네트워크를 통해</string>
+    <string name="keysend_road_both">로컬 네트워크를 통해, 실패하면 릴레이를 통해</string>
+    <string name="keysend_road_relay">릴레이를 통해</string>
+    <string name="keysend_target_help">TV는 코드 옆에 같은 이름을, 주소가 있다면 같은 주소도 표시합니다. 다르다면 스캔한 코드는 그 TV의 것이 아닙니다. 보내지 마세요.</string>
+    <string name="keysend_key_label">인증 키</string>
+    <string name="keysend_key_help">테일넷의 관리 콘솔(설정 → 키)에서 받은 인증 키 또는 Headscale 사전 인증 키입니다. 한 번만 쓰는 미리 승인된 키가 가장 안전합니다. 이 TV가 그 키를 사용해 버립니다. 키는 암호화되어 TV로 보내며, 로컬 네트워크를 통하거나 내용을 읽을 수 없는 릴레이를 통합니다. 다시 표시되지 않으며 이 휴대폰에도 보관되지 않습니다.</string>
+    <string name="keysend_paste">붙여넣기</string>
+    <string name="keysend_paste_empty">클립보드에 텍스트가 없습니다</string>
+    <plurals name="keysend_key_chars">
+        <item quantity="other">글자 %d개</item>
+    </plurals>
+    <string name="keysend_key_bad">인증 키에는 공백이 없어야 합니다. 라틴 문자, 숫자, 구두점만 쓸 수 있습니다.</string>
+    <string name="keysend_key_long">인증 키로 쓰기에는 너무 깁니다.</string>
+    <string name="keysend_key_api">이것은 API 접근 토큰입니다. TV에는 인증 키가 필요합니다.</string>
+    <string name="keysend_key_unknown">Tailscale이나 Headscale 키처럼 보이지 않습니다. 그대로 보내집니다.</string>
+    <string name="keysend_server_label">로그인 서버(선택)</string>
+    <string name="keysend_server_help">직접 운영하는 서버(예: Headscale)의 키에만 입력하세요. 비워 두면 TV의 서버는 그대로 유지됩니다.</string>
+    <string name="keysend_server_bad">서버 주소는 https://example.com 같은 형식입니다.</string>
+
+    <!-- Phone: sent -->
+    <string name="keysend_sending">TV에 키를 보내는 중…</string>
+    <string name="keysend_sending_lan">로컬 네트워크로 키를 보내는 중…</string>
+    <string name="keysend_sending_relay">릴레이를 통해 키를 보내는 중입니다. 최대 30초 정도 걸릴 수 있습니다…</string>
+    <string name="keysend_compare">TV에 같은 코드가 표시되는지 확인한 다음 TV에서 확인하세요.</string>
+    <string name="keysend_compare_help">TV에 다른 코드가 나오면 다른 사람의 키가 먼저 도착한 것입니다. TV에서 거부하세요. 여기에서 보이지 않는 코드는 TV에서 절대 확인하지 마세요.</string>
+    <string name="keysend_sent_to">%1$s에 보냄</string>
+    <string name="keysend_sent_relay">릴레이를 통해 보냄</string>
+    <string name="keysend_stop_waiting">기다리기 중지</string>
+    <string name="keysend_done">완료</string>
+    <string name="keysend_rescan">새 코드 스캔</string>
+    <string name="keysend_edit">키 입력으로 돌아가기</string>
+    <string name="keysend_network_hint">이 코드에는 릴레이가 없습니다. TV가 인터넷에 연결되어 있지 않거나 릴레이에 닿지 못했다는 뜻입니다. 그래서 휴대폰이 TV 자체의 Wi-Fi나 유선 네트워크에 있어야 합니다. 이 휴대폰의 VPN이 방해할 수 있으며, 게스트 네트워크는 기기들을 서로 분리하는 경우가 많습니다.</string>
+
+    <!-- Phone: how it ended; a title and one or two sentences -->
+    <string name="keysend_end_confirmed_title">TV에서 확인됨</string>
+    <string name="keysend_end_confirmed_text">TV가 키를 받아 로그인하고 있습니다.</string>
+    <string name="keysend_end_rejected_title">TV에서 거부됨</string>
+    <string name="keysend_end_rejected_text">키가 사용되지 않았습니다.</string>
+    <string name="keysend_end_expired_title">TV에서 응답 없음</string>
+    <string name="keysend_end_expired_text">제때 확인한 사람이 없어서 TV가 키를 버렸습니다.</string>
+    <string name="keysend_end_cancelled_title">TV가 코드를 닫음</string>
+    <string name="keysend_end_cancelled_text">누구든 응답하기 전에 코드 화면이 사라져서 TV가 키를 버렸습니다.</string>
+    <string name="keysend_end_lost_title">연결 끊김</string>
+    <string name="keysend_end_lost_text">키는 TV에 도착했지만 응답이 돌아오지 않았습니다. TV 화면에 어떻게 끝났는지 나와 있습니다.</string>
+    <string name="keysend_end_taken_title">TV에 이미 키가 있음</string>
+    <string name="keysend_end_taken_text">다른 기기가 먼저 키를 보내서 이 키는 받아들여지지 않았습니다. 본인이 보낸 것이 아니라면 TV에서 그 키를 거부하세요.</string>
+    <string name="keysend_end_unsupported_title">TV가 이것을 사용할 수 없음</string>
+    <string name="keysend_end_unsupported_text">TV의 TailSocks가 다른 버전입니다. 두 기기 모두에서 앱을 업데이트하세요.</string>
+    <string name="keysend_end_closed_title">코드가 더 이상 작동하지 않음</string>
+    <string name="keysend_end_closed_text">TV는 있지만 더 이상 듣고 있지 않습니다. 코드가 사용되었거나, 만료되었거나, 닫혔습니다.</string>
+    <string name="keysend_end_unreachable_title">TV에 닿을 수 없음</string>
+    <string name="keysend_end_unreachable_text">로컬 네트워크에서도, 릴레이를 통해서도 응답하지 않았습니다. TV가 온라인이고 아직 이 코드를 표시하고 있는지 확인하세요.</string>
+    <string name="keysend_end_wrong_network_title">다른 네트워크</string>
+    <string name="keysend_end_wrong_network_text">이 휴대폰은 TV의 네트워크 중 어느 곳에도 없습니다.</string>
+    <string name="keysend_end_relay_unavailable_title">릴레이에 닿을 수 없음</string>
+    <string name="keysend_end_relay_unavailable_text">이 휴대폰의 네트워크에서 TV를 찾지 못했고, 휴대폰도 릴레이에 닿지 못합니다. 휴대폰의 인터넷 연결과 VPN을 확인하거나 TV와 같은 네트워크에 연결하세요.</string>
+    <string name="keysend_end_no_answer_title">TV가 응답하지 않음</string>
+    <string name="keysend_end_no_answer_text">키는 나갔지만 돌아온 응답이 없습니다. TV가 지금 키를 묻고 있다면 거부한 뒤 다시 시도하세요.</string>
+    <string name="keysend_end_invalid_code_title">코드가 손상됨</string>
+    <string name="keysend_end_invalid_code_text">TV 설정 코드처럼 생겼지만 읽을 수 없습니다. 다시 스캔하세요.</string>
+    <string name="keysend_end_newer_code_title">더 새로운 TailSocks의 코드</string>
+    <string name="keysend_end_newer_code_text">그 TV에 키를 보내려면 이 휴대폰의 앱을 업데이트하세요.</string>
+    <string name="keysend_end_invalid_key_title">키를 보낼 수 없음</string>
+    <string name="keysend_end_invalid_server_title">서버 주소를 보낼 수 없음</string>
+    <string name="keysend_end_busy_title">아직 보내는 중</string>
+    <string name="keysend_end_busy_text">앞서 보낸 키가 아직 전송 중입니다. 잠시 후 다시 시도하세요.</string>
+    <string name="keysend_end_unknown_title">문제가 생겼습니다</string>
+    <string name="keysend_end_unknown_text">키가 도착했는지는 TV 화면에 표시됩니다.</string>
+</resources>

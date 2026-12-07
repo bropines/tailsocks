@@ -3,5 +3,15 @@
   Serve rules published as a Tailscale Service (svc:name): where each service
   this node serves stands in the tailnet, and the editor's explanation. The
   older service strings live in strings.xml.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- Under a service's heading on the Serve screen, while the service does not answer yet. -->
+    <string name="serve_svc_status_approved">승인됨. 테일넷이 주소를 할당하기를 기다리는 중</string>
+    <string name="serve_svc_status_approved_auto">자동 승인됨. 테일넷이 주소를 할당하기를 기다리는 중</string>
+    <string name="serve_svc_status_awaiting">테일넷에 정의되어 있음. 이 노드가 호스트로서 승인되기를 기다리는 중</string>
+    <string name="serve_svc_status_not_defined">아직 테일넷에 정의되지 않음</string>
+    <!-- Approves this node as the service's host through the Admin API, after unlocking. -->
+    <string name="serve_svc_approve_button">승인…</string>
+    <!-- The rule editor, under the This device / Service choice; folded to two lines. -->
+    <string name="serve_svc_help">서비스는 svc:name 형태의, 테일넷 안에서 자체 주소를 가진 별도의 이름입니다. 태그가 붙은 노드 하나 이상이 제공합니다. 관리 콘솔에서 정의되고 이 노드가 호스트로 승인되어야만 응답합니다. 정책의 자동 승인 규칙은 호스트를 스스로 승인합니다. Funnel은 서비스에 닿지 않습니다.</string>
+</resources>

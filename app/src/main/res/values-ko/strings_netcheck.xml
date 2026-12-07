@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Network diagnostics. Kept apart from strings.xml so work on this screen does
-     not collide with edits there; Android merges every file in values/. --><resources>
-    </resources>
+<resources>
+    <string name="netcheck_home_derp">홈 DERP: %1$s</string>
+    <string name="netcheck_home_derp_latency">홈 DERP: %1$s · %2$d ms</string>
+    <string name="netcheck_latency_ms">%1$s ms</string>
+    <string name="netcheck_no_home_derp">홈 DERP 없음</string>
+    <string name="netcheck_no_home_derp_help">직접 경로가 실패하면 다른 기기는 홈 릴레이를 통해 이 기기에 연결합니다. 홈 DERP가 없으면 직접 연결만 작동합니다. DERP 서버에 HTTPS로 접속할 수 없거나 네트워크 맵이 아직 도착하지 않았기 때문입니다.</string>
+    <string name="netcheck_report_home_derp">홈 DERP: %1$s\n</string>
+    <string name="netcheck_report_no_home_derp">홈 DERP: ❌ 없음 (직접 연결만 작동)\n</string>
+    <string name="netcheck_starting_service">서비스를 시작하는 중…</string>
+    <string name="netcheck_starting_service_desc">연결되면 진단을 실행합니다.</string>
+    <string name="netcheck_service_stopped">서비스가 시작하지 못하고 중지되었습니다. 원인은 로그에 나와 있습니다.</string>
+    <string name="netcheck_confirming">연결 중</string>
+    <string name="netcheck_confirming_desc">조정 서버가 아직 이 기기를 확인하지 않았습니다.</string>
+</resources>

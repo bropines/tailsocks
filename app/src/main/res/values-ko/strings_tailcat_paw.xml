@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="tailcat_paw_show_cd">“U I I A I”로 빙글빙글 도는 고양이</string>
+    <plurals name="aside_count_spins">
+        <item quantity="other">고양이를 %1$d번 빙글 돌렸습니다. U I I A I.</item>
+    </plurals>
+</resources>

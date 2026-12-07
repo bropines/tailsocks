@@ -3,5 +3,55 @@
   The in-app file browser (ui/FileBrowser.kt), which picks files and folders where the system
   has no picker. A file of its own so it lands without touching strings.xml; Android merges
   every values/*.xml into one table. The caller may pass its own title and confirm label.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- Default titles. -->
+    <string name="file_browser_title_files">파일 선택</string>
+    <string name="file_browser_title_file">파일 하나 선택</string>
+    <string name="file_browser_title_folder">폴더 선택</string>
+    <plurals name="file_browser_selected_format">
+        <item quantity="other">파일 %d개 선택됨</item>
+    </plurals>
+    <!-- Places to start from. -->
+    <string name="file_browser_places">저장소</string>
+    <string name="file_browser_internal">내부 저장소</string>
+    <string name="file_browser_downloads">다운로드</string>
+    <string name="file_browser_removable">이동식 저장소</string>
+    <!-- Rows and buttons. -->
+    <string name="file_browser_up">위로</string>
+    <string name="file_browser_choose_folder">이 폴더 선택</string>
+    <plurals name="file_browser_choose_files">
+        <item quantity="other">파일 %d개 선택</item>
+    </plurals>
+    <string name="file_browser_hidden_show">숨김 파일 표시</string>
+    <string name="file_browser_hidden_hide">숨김 파일 숨기기</string>
+    <string name="file_browser_read_only">앱이 이 폴더에 쓸 수 없습니다</string>
+    <string name="file_browser_file_format">%1$s · %2$s</string>
+    <!-- The side panel. -->
+    <string name="file_browser_current_folder">현재 폴더</string>
+    <string name="file_browser_hint_files">파일을 선택하면 확인하고, 폴더를 선택하면 엽니다.</string>
+    <string name="file_browser_hint_file">파일을 선택하면 고르고, 폴더를 선택하면 엽니다.</string>
+    <string name="file_browser_hint_folder">열고 싶은 폴더를 연 다음 고르세요.</string>
+    <string name="file_browser_hint_places">찾아볼 위치를 고르세요.</string>
+    <!-- A folder with nothing to show. -->
+    <string name="file_browser_empty_title">이 폴더는 비어 있습니다</string>
+    <string name="file_browser_empty_body">여기에 표시할 것이 없습니다.</string>
+    <string name="file_browser_empty_hidden">숨김 파일은 표시되지 않습니다.</string>
+    <string name="file_browser_go_up">위로 이동</string>
+    <!-- A folder that can\'t be opened. -->
+    <string name="file_browser_unreadable_title">이 폴더를 열 수 없습니다</string>
+    <string name="file_browser_unreadable_gone">더 이상 없습니다. 드라이브가 제거되었을 수 있습니다.</string>
+    <string name="file_browser_unreadable_denied">Android가 이 앱의 읽기를 허용하지 않습니다.</string>
+    <!-- No access to files yet. -->
+    <string name="file_browser_no_access_title">아직 파일에 접근할 수 없습니다</string>
+    <string name="file_browser_no_access_all_files">모든 파일에 대한 접근이 없으면 앱은 자체 폴더만 볼 수 있습니다.</string>
+    <string name="file_browser_no_access_storage">저장공간 권한이 없으면 앱은 파일을 볼 수 없습니다.</string>
+    <string name="file_browser_grant_all_files">모든 파일 접근 허용</string>
+    <string name="file_browser_grant_storage">저장소 접근 허용</string>
+    <string name="file_browser_limited">일부 파일과 폴더가 숨겨져 있을 수 있습니다</string>
+    <!-- %1$s is a command for a computer, a single line. -->
+    <string name="file_browser_grant_unavailable_format">이 기기에는 해당 설정 페이지가 없습니다. 컴퓨터에서 다음을 실행하세요: %1$s</string>
+    <!-- The storage of another device, which has not been given the access to all files; %1$s is its name. -->
+    <string name="file_browser_remote_no_access_title">%1$s이(가) 아직 저장소를 읽을 수 없습니다</string>
+    <string name="file_browser_remote_no_access_body">그 기기가 모든 파일에 대한 접근을 허용하기 전까지, 그 기기의 앱은 자체 폴더만 봅니다.</string>
+</resources>

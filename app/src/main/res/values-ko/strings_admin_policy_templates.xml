@@ -1,3 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="admin_pvt_catalog">템플릿</string>
+    <string name="admin_pvt_all">모든 템플릿</string>
+    <string name="admin_pvt_all_help">바로 쓸 수 있는 규칙: 원격 관리, Taildrive, 게스트, 기기 릴레이 등. 무엇인가 바뀌기 전에 각 템플릿이 쓸 내용을 먼저 보여 줍니다.</string>
+    <string name="admin_pvt_search">템플릿 찾기</string>
+    <string name="admin_pvt_none_found">일치하는 템플릿이 없습니다.</string>
+    <string name="admin_pvt_refresh">새 템플릿 확인</string>
+    <string name="admin_pvt_status_bundled">앱에 포함된 템플릿입니다.</string>
+    <string name="admin_pvt_status_checked">%1$s에 새 템플릿을 확인했습니다.</string>
+    <string name="admin_pvt_status_checking">새 템플릿을 확인하는 중…</string>
+    <string name="admin_pvt_status_error">새 템플릿을 확인하지 못했습니다: %1$s. 현재 템플릿은 계속 작동합니다.</string>
+    <string name="admin_pvt_updated">업데이트됨</string>
+    <string name="admin_pvt_hs_partial">Headscale에서 부분 지원</string>
+    <string name="admin_pvt_hs_none">Headscale에서 지원 안 함</string>
+    <string name="admin_pvt_cat_all">전체</string>
+    <string name="admin_pvt_cat_access">접근</string>
+    <string name="admin_pvt_cat_ssh">SSH</string>
+    <string name="admin_pvt_cat_exit_nodes">출구 노드</string>
+    <string name="admin_pvt_cat_subnets">서브넷</string>
+    <string name="admin_pvt_cat_taildrive">Taildrive</string>
+    <string name="admin_pvt_cat_remote">원격 관리</string>
+    <string name="admin_pvt_cat_relays">릴레이</string>
+    <string name="admin_pvt_cat_dns">DNS</string>
+    <string name="admin_pvt_cat_funnel">Funnel</string>
+    <string name="admin_pvt_cat_k8s">Kubernetes</string>
+    <string name="admin_pvt_cat_guests">게스트</string>
+    <string name="admin_pvt_cat_baseline">기본</string>
+    <string name="admin_pvt_back">모든 템플릿</string>
+    <string name="admin_pvt_preview">적용하면 추가되는 항목</string>
+    <string name="admin_pvt_preview_fill">위 항목을 채우면 추가될 내용을 볼 수 있습니다.</string>
+    <string name="admin_pvt_nothing">정책에 이미 모두 있습니다. 추가할 것이 없습니다.</string>
+    <plurals name="admin_pvt_kept">
+        <item quantity="other">정책에 이미 있는 항목 %d개는 다시 쓰지 않습니다.</item>
+    </plurals>
+    <string name="admin_pvt_apply">적용</string>
+    <string name="admin_pvt_apply_hint">먼저 필요한 항목을 채우세요.</string>
+    <string name="admin_pvt_applied">“%1$s”에서 추가됨</string>
+    <string name="admin_pvt_read_more">자세히 보기</string>
+    <string name="admin_pvt_text_problem">이 필드에 맞지 않는 값입니다</string>
+    <string name="admin_pvt_self_tags">태그는 기기를 소유하지 않습니다</string>
+    <string name="admin_pvt_self_tags_help">\"본인 기기\"는 사용자, 그룹, 모든 구성원에게만 적용됩니다. %1$s 제거 또는 \"본인 기기\"로 바꾸기.</string>
+    <string name="admin_pvt_bad_value">%1$s: \"%2$s\" 값은 여기에 맞지 않습니다</string>
+    <string name="admin_pvt_conflict">%1$s: 정책에 이미 설정된 값은 %2$s입니다 (%3$s 아님)</string>
+    <string name="admin_pvt_conflict_help">그 항목의 페이지에서 바꾸거나 여기서 다른 값을 고르세요.</string>
+    <string name="admin_pvt_not_on_headscale_help">Headscale 정책은 이 템플릿이 쓰는 내용을 받아들이지 않습니다.</string>
+    <string name="admin_pvt_unwritable">이 정책에 쓸 수 없음: %1$s</string>
+</resources>

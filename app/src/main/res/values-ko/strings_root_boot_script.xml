@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The installed Root Mode boot script and its version (Settings → Tunnel mode → Root).
-     Kept apart from strings.xml so work on it does not collide with edits there. --><resources>
-    </resources>
+<resources>
+    <string name="settings_root_script_outdated">오래된 스크립트: TailSocks %1$s이(가) 설치했으며, 이 버전은 다른 스크립트를 작성합니다. 다시 설치하면 재부팅 후 데몬이 이 버전의 방식으로 시작합니다.</string>
+    <string name="settings_root_script_outdated_unknown">오래된 스크립트: 스크립트에 버전을 표시하지 않는 이전 TailSocks 버전이 설치했습니다. 다시 설치하면 재부팅 후 데몬이 이 버전의 방식으로 시작합니다.</string>
+</resources>

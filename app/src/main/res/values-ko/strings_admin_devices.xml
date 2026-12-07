@@ -1,3 +1,209 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's Devices tab: list, filters, the device sheet, its dialogs, bulk tags (4.9.0). --><resources>
-    </resources>
+<!-- The admin console's Devices tab: list, filters, the device sheet, its dialogs, bulk tags (4.9.0). -->
+<resources>
+    <!-- Search and filters -->
+    <string name="admin_dev_search_hint">이름, IP, 태그 또는 사용자</string>
+    <string name="admin_dev_search_clear">검색 지우기</string>
+    <string name="admin_dev_owner_all">모든 사용자</string>
+    <string name="admin_dev_owner_mine">내 기기</string>
+    <string name="admin_dev_owner_title">기기 소유자</string>
+    <string name="admin_dev_owner_mine_option">내 기기(%1$s)</string>
+    <string name="admin_dev_filter_needs_approval">승인 필요</string>
+    <string name="admin_dev_filter_expiring">키 만료 예정</string>
+    <string name="admin_dev_filter_offline">오프라인</string>
+    <plurals name="admin_dev_filter_offline_days">
+        <item quantity="other">%d일 넘게 오프라인</item>
+    </plurals>
+    <string name="admin_dev_offline_title">다음 기간 이상 오프라인</string>
+    <plurals name="admin_dev_days">
+        <item quantity="other">%d일</item>
+    </plurals>
+    <string name="admin_dev_filter_routers">출구 노드 및 라우터</string>
+    <string name="admin_dev_filter_update">업데이트 있음</string>
+    <string name="admin_dev_filter_tagged">태그 지정됨</string>
+    <string name="admin_dev_tag_title">태그</string>
+    <string name="admin_dev_tag_any">모든 태그</string>
+    <string name="admin_dev_filter_shared">공유받음</string>
+    <string name="admin_dev_filter_off">끄기</string>
+    <string name="admin_dev_filter_count">%1$s · %2$d</string>
+    <string name="admin_dev_clear_filters">필터 지우기</string>
+    <plurals name="admin_dev_count_filtered">
+        <item quantity="other">기기 %2$d대 중 %1$d대</item>
+    </plurals>
+    <string name="admin_dev_none_match">일치하는 기기가 없습니다</string>
+    <string name="admin_dev_none">기기가 없습니다</string>
+    <string name="admin_dev_sort_title">기기 정렬</string>
+    <string name="admin_dev_sort_name">이름</string>
+    <string name="admin_dev_sort_last_seen">마지막 접속순, 온라인 먼저</string>
+    <string name="admin_dev_sort_created">최신순</string>
+    <string name="admin_dev_routes_reading">경로 읽는 중: %2$d개 중 %1$d개</string>
+    <string name="admin_dev_routes_partial">일부 기기의 경로를 읽지 못해 일부 라우터가 빠져 있을 수 있습니다. %1$s</string>
+
+    <!-- Selection -->
+    <string name="admin_dev_select">기기 선택</string>
+    <string name="admin_dev_select_stop">선택 취소</string>
+    <plurals name="admin_dev_selected">
+        <item quantity="other">%d개 선택됨</item>
+    </plurals>
+    <string name="admin_dev_select_all">표시된 항목 모두</string>
+    <string name="admin_dev_select_none">없음</string>
+    <string name="admin_dev_select_tags">태그 편집</string>
+
+    <!-- Status and badges -->
+    <string name="admin_dev_never_seen">연결된 적 없음</string>
+    <string name="admin_dev_status_line">%1$s · %2$s</string>
+    <string name="admin_dev_badge_needs_approval">승인 필요</string>
+    <string name="admin_dev_badge_key_expired">키 만료됨</string>
+    <string name="admin_dev_badge_key_today">키가 오늘 만료됨</string>
+    <plurals name="admin_dev_badge_key_expiring">
+        <item quantity="other">키 %d일 후 만료</item>
+    </plurals>
+    <string name="admin_dev_badge_update">업데이트 있음</string>
+    <string name="admin_dev_badge_exit">출구 노드</string>
+    <string name="admin_dev_badge_router">서브넷 라우터</string>
+    <string name="admin_dev_badge_routes_pending">승인할 경로 있음</string>
+    <string name="admin_dev_badge_lock_error">Tailnet Lock 오류</string>
+    <string name="admin_dev_badge_multiple">여러 연결</string>
+
+    <!-- The device sheet -->
+    <string name="admin_dev_section_addresses">주소</string>
+    <string name="admin_dev_ipv4" translatable="false">IPv4</string>
+    <string name="admin_dev_ipv6" translatable="false">IPv6</string>
+    <string name="admin_dev_magicdns">MagicDNS 이름</string>
+    <string name="admin_dev_copy">%1$s 복사</string>
+    <string name="admin_dev_copied">%1$s 복사됨</string>
+    <string name="admin_dev_section_details">상세 정보</string>
+    <string name="admin_dev_created">추가됨</string>
+    <string name="admin_dev_last_seen">마지막 접속</string>
+    <string name="admin_dev_online_now">지금 온라인</string>
+    <string name="admin_dev_when">%1$s(%2$s)</string>
+    <string name="admin_dev_system">시스템</string>
+    <string name="admin_dev_version">Tailscale 버전</string>
+    <string name="admin_dev_version_update">%1$s · 업데이트 있음</string>
+    <string name="admin_dev_owner">소유자</string>
+    <string name="admin_dev_owner_tags">태그 소유(%1$s이(가) 추가함)</string>
+    <string name="admin_dev_tags">태그</string>
+    <string name="admin_dev_key_expiry">키 만료</string>
+    <string name="admin_dev_key_disabled">끄기: 키가 만료되지 않습니다</string>
+    <string name="admin_dev_key_expires">%1$s에 만료</string>
+    <string name="admin_dev_key_expired">%1$s에 만료됨</string>
+    <string name="admin_dev_ssh">Tailscale SSH</string>
+    <string name="admin_dev_ephemeral">임시</string>
+    <string name="admin_dev_ephemeral_value">예: 오프라인이 된 후 곧 제거됩니다</string>
+    <string name="admin_dev_incoming">수신 연결</string>
+    <string name="admin_dev_incoming_blocked">기기에서 차단됨</string>
+    <string name="admin_dev_lock_key">Tailnet Lock 키</string>
+    <string name="admin_dev_node_id">노드 ID</string>
+    <string name="admin_dev_not_reported">보고되지 않음</string>
+    <string name="admin_dev_section_connectivity">연결 상태</string>
+    <string name="admin_dev_relay">기본 릴레이</string>
+    <string name="admin_dev_relay_value">%1$s · %2$d ms</string>
+    <string name="admin_dev_udp" translatable="false">UDP</string>
+    <string name="admin_dev_ipv6_support">IPv6 지원</string>
+    <string name="admin_dev_port_mapping">포트 매핑</string>
+    <string name="admin_dev_port_mapping_none">없음</string>
+    <string name="admin_dev_nat">NAT</string>
+    <string name="admin_dev_nat_hard">대상마다 변경됨: 직접 연결이 어려움</string>
+    <string name="admin_dev_nat_easy">모든 대상에 대해 동일함</string>
+    <string name="admin_dev_endpoints">엔드포인트</string>
+    <string name="admin_dev_connectivity_none">보고되지 않음: 서버가 기본 필드만 보냈습니다.</string>
+    <string name="admin_dev_detail_failed">전체 상세 정보를 불러올 수 없습니다. %1$s</string>
+    <string name="admin_dev_shared_title">다른 tailnet에서 공유받은 기기</string>
+    <string name="admin_dev_shared_desc">이 tailnet은 이 기기에 접근할 수 있지만 변경할 수는 없습니다. 이름, 태그, 경로와 삭제는 공유한 tailnet에 속합니다. 그 tailnet의 관리자에게 문의하거나 그곳에서 공유를 해제하세요.</string>
+    <string name="admin_dev_needs_approval_desc">tailnet에 접근하려면 관리자의 승인을 기다려야 합니다.</string>
+    <string name="admin_dev_this_phone_warning">관리 콘솔을 실행하는 휴대폰입니다. 승인 취소, 키 만료 또는 삭제를 하면 이 휴대폰의 tailnet 연결이 끊어지며, 이 휴대폰을 통해 API에 접속하고 있다면 콘솔의 연결도 끊어집니다.</string>
+    <string name="admin_dev_cannot_write">변경 기능이 꺼져 있습니다. 프로필이나 자격 증명이 읽기 전용입니다.</string>
+
+    <!-- Routes -->
+    <string name="admin_dev_routes_title">경로</string>
+    <string name="admin_dev_routes_none">광고하는 경로가 없으며 출구 노드도 아닙니다.</string>
+    <string name="admin_dev_exit_node">출구 노드</string>
+    <string name="admin_dev_exit_desc">기기들이 모든 인터넷 트래픽을 이 노드를 통해 보낼 수 있습니다. 해제하면 이를 사용하는 모든 기기의 연결이 끊어집니다.</string>
+    <string name="admin_dev_exit_off_warning">이를 출구 노드로 사용하는 기기는 연결이 끊어집니다. 다른 노드를 선택할 때까지 인터넷 트래픽이 멈춥니다.</string>
+    <string name="admin_dev_route_approved">승인됨</string>
+    <string name="admin_dev_route_pending">승인 대기 중</string>
+    <string name="admin_dev_route_stale">승인됨, 더 이상 광고되지 않음</string>
+    <plurals name="admin_dev_routes_approve_all">
+        <item quantity="other">경로 %d개 승인</item>
+    </plurals>
+
+    <!-- Actions -->
+    <string name="admin_dev_action_rename">이름 변경</string>
+    <string name="admin_dev_action_tags">태그</string>
+    <string name="admin_dev_action_ip">IP 주소</string>
+    <string name="admin_dev_key_expiry_switch">키 만료 끄기</string>
+    <string name="admin_dev_key_expiry_switch_desc">노드 키가 만료되지 않습니다. 다시 켜면 원래 만료 시간이 돌아오며, 그 시간이 이미 지났다면 기기에서 다시 로그인해야 합니다.</string>
+    <string name="admin_dev_action_authorize">승인</string>
+    <string name="admin_dev_action_deauthorize">승인 취소</string>
+    <string name="admin_dev_action_expire">키 만료</string>
+    <string name="admin_dev_action_delete">기기 삭제</string>
+
+    <!-- Rename -->
+    <string name="admin_dev_rename_title">%1$s 이름 변경</string>
+    <string name="admin_dev_rename_label">이름</string>
+    <string name="admin_dev_rename_reset_help">비워 두면 기기의 호스트 이름 %1$s(으)로 다시 만들어집니다.</string>
+    <string name="admin_dev_rename_invalid">문자, 숫자, 하이픈만 사용할 수 있으며, 처음과 끝에는 사용할 수 없습니다. 최대 63자입니다.</string>
+    <string name="admin_dev_rename_apply">이름 변경</string>
+    <string name="admin_dev_rename_reset">호스트 이름으로 재설정</string>
+    <string name="admin_dev_change_reset_name">%1$s의 이름 재설정</string>
+    <string name="admin_dev_change_reset_name_effect">이름이 호스트 이름 %1$s(으)로 다시 만들어집니다. 이전 이름을 사용한 링크는 동작하지 않습니다.</string>
+
+    <!-- Tags -->
+    <string name="admin_dev_tags_title">%1$s의 태그</string>
+    <string name="admin_dev_tags_owner_warning">태그를 지정하면 기기가 사용자 %1$s에게서 분리되며, 그 이후로는 태그가 기기를 소유합니다. 이는 간단히 되돌릴 수 없습니다. 사람에게 다시 넘기려면 웹의 관리 콘솔에서 태그를 제거하거나 기기에서 다시 로그인해야 합니다.</string>
+    <string name="admin_dev_tags_clear_warning">태그가 없으면 기기를 다시 소유할 사용자가 필요합니다. 누가 소유할지는 서버가 정하며, 기기가 다시 로그인해야 할 수도 있습니다.</string>
+    <string name="admin_dev_tags_save">태그 저장</string>
+
+    <!-- IPv4 -->
+    <string name="admin_dev_ip_title">%1$s의 IPv4 주소</string>
+    <string name="admin_dev_ip_label">새 IPv4 주소</string>
+    <string name="admin_dev_ip_help">100.64.0.0/10 범위 안에 있어야 하며, 다른 기기가 사용 중이면 안 됩니다. 이 주소로의 연결은 끊어지며, 업데이트를 받은 피어들은 새 주소로 접근합니다.</string>
+    <string name="admin_dev_ip_malformed">IPv4 주소가 아닙니다. 예: 100.80.0.1</string>
+    <string name="admin_dev_ip_outside">100.64.0.0/10 범위 안이어야 합니다: 100.64.0.0부터 100.127.255.255까지.</string>
+    <string name="admin_dev_ip_reserved">Tailscale이 이 주소를 자체적으로 사용합니다.</string>
+    <string name="admin_dev_ip_taken">%1$s이(가) 이미 사용 중입니다.</string>
+    <string name="admin_dev_ip_unchanged">현재 이 기기의 주소입니다.</string>
+    <string name="admin_dev_ip_continue">계속</string>
+    <string name="admin_dev_change_ip">%1$s의 IPv4 주소 변경</string>
+    <string name="admin_dev_change_ip_effect">이 주소로의 연결이 끊어집니다. 피어들은 %1$s(으)로 접근하며, DNS 캐시에는 한동안 이전 주소가 남아 있을 수 있습니다.</string>
+
+    <!-- Bulk tags -->
+    <plurals name="admin_dev_bulk_target">
+        <item quantity="other">기기 %d대</item>
+    </plurals>
+    <plurals name="admin_dev_bulk_title">
+        <item quantity="other">기기 %d대의 태그</item>
+    </plurals>
+    <string name="admin_dev_bulk_mode_add">추가</string>
+    <string name="admin_dev_bulk_mode_remove">제거</string>
+    <string name="admin_dev_bulk_mode_replace">교체</string>
+    <string name="admin_dev_bulk_mode_add_desc">선택한 태그가 각 기기가 가진 태그에 더해집니다.</string>
+    <string name="admin_dev_bulk_mode_remove_desc">선택한 태그가 제거됩니다. 여기서 기기는 최소 한 개의 태그를 유지합니다. 마지막 태그를 제거하면 소유자가 바뀝니다.</string>
+    <string name="admin_dev_bulk_mode_replace_desc">각 기기는 선택한 태그만 갖게 되며, 나머지 태그는 제거됩니다.</string>
+    <string name="admin_dev_bulk_preview">변경 전 → 변경 후</string>
+    <string name="admin_dev_bulk_summary">변경: %1$d · 변경 없음: %2$d · 건너뜀: %3$d</string>
+    <plurals name="admin_dev_bulk_owner_warning">
+        <item quantity="other">기기 %d대가 사용자에게서 분리됩니다. 그 이후로는 태그가 기기를 소유하며, 이는 간단히 되돌릴 수 없습니다.</item>
+    </plurals>
+    <plurals name="admin_dev_bulk_owner_warning_named">
+        <item quantity="other">기기 %1$d대가 사용자에게서 분리되며, 이는 간단히 되돌릴 수 없습니다: %2$s.</item>
+    </plurals>
+    <string name="admin_dev_bulk_row_owner">소유자 %1$s → 태그</string>
+    <string name="admin_dev_bulk_skip_shared">건너뜀: 다른 tailnet에서 공유받음</string>
+    <string name="admin_dev_bulk_skip_unchanged">변경 없음</string>
+    <string name="admin_dev_bulk_skip_last_tag">건너뜀: 마지막 태그를 잃게 됨</string>
+    <string name="admin_dev_bulk_review">검토 후 적용</string>
+    <plurals name="admin_dev_bulk_change_title">
+        <item quantity="other">기기 %d대의 태그 변경</item>
+    </plurals>
+    <string name="admin_dev_bulk_effect_add">각 기기에 %1$s을(를) 추가합니다. 접근 가능 범위는 이 태그에 대한 정책을 따릅니다.</string>
+    <string name="admin_dev_bulk_effect_remove">각 기기에서 %1$s을(를) 제거합니다. 접근 가능 범위는 이 태그에 대한 정책을 따릅니다.</string>
+    <string name="admin_dev_bulk_effect_replace">각 기기에 정확히 %1$s을(를) 설정합니다. 접근 가능 범위는 이 태그에 대한 정책을 따릅니다.</string>
+    <string name="admin_dev_bulk_record_effect">태그: %1$s → %2$s</string>
+    <string name="admin_dev_bulk_results">결과</string>
+    <string name="admin_dev_bulk_results_summary">완료: %1$d · 미완료: %2$d</string>
+    <string name="admin_dev_bulk_pending">대기 중</string>
+    <string name="admin_dev_bulk_not_sent">전송되지 않음: %1$s</string>
+    <string name="admin_dev_bulk_failed">실패: %1$s</string>
+    <string name="admin_dev_bulk_done">완료</string>
+</resources>

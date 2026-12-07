@@ -1,3 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="admin_oauth_client_id_optional">비워 두어도 됩니다. 비밀값에 이미 들어 있습니다.</string>
+    <string name="admin_oauth_client_id_mismatch">이 클라이언트 ID가 비밀값과 일치하지 않습니다. 비워 두면 비밀값에서 가져옵니다.</string>
+</resources>

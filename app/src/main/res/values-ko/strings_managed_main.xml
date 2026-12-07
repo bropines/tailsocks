@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The devices this one manages, on the main screen (ui/ManagedOnMain.kt). A device is its own
-  name there, and whether it is online is said in the words of the list in Settings
-  (strings_remote_manage.xml); these are for the entry that leads to all of them.
---><resources>
-    </resources>
+<resources>
+    <string name="managed_all">관리 중인 기기</string>
+    <plurals name="managed_count">
+        <item quantity="other">기기 %d대</item>
+    </plurals>
+    <string name="managed_all_count">모든 기기 · %d</string>
+    <string name="settings_managed_on_main_title">메인 화면에 관리 중인 기기 표시</string>
+    <string name="settings_managed_on_main_desc">마지막으로 관리한 기기와 나머지 기기를 여는 버튼을 표시합니다. 이 기기가 다른 기기를 관리할 때 표시됩니다.</string>
+</resources>

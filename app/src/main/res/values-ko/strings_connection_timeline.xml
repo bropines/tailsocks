@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The connection timeline on the main screen (ui/ConnectionTimeline.kt, core/ConnectionHistory.kt). -->
+<resources>
+    <string name="connection_timeline_title">연결 기록</string>
+    <!-- A window chip, and a whole number of hours in a duration. -->
+    <string name="connection_timeline_hours">%d시간</string>
+    <string name="connection_timeline_now">지금</string>
+    <!-- What a stretch of the bar was. "Connected", "Connection problem" and "Stopped" are the app's existing words. -->
+    <string name="connection_timeline_kind_recovering">연결 중 또는 다시 연결 중</string>
+    <string name="connection_timeline_kind_waiting_network">네트워크 대기 중</string>
+    <string name="connection_timeline_kind_needs_you">조치 필요</string>
+    <string name="connection_timeline_kind_no_data">데이터 없음</string>
+    <!-- When a stretch was: from–to and how long; still going on; began before the bar does; fills the bar. -->
+    <string name="connection_timeline_span_closed">%1$s–%2$s · %3$s</string>
+    <string name="connection_timeline_span_since">%1$s부터 · %2$s</string>
+    <string name="connection_timeline_span_until">%1$s까지</string>
+    <string name="connection_timeline_span_whole">전체 기간</string>
+    <string name="connection_timeline_duration_under_minute">1분 미만</string>
+    <string name="connection_timeline_duration_minutes">%d분</string>
+    <string name="connection_timeline_duration_hours_minutes">%1$d시간 %2$d분</string>
+    <!-- %2$s is one of the two below. -->
+    <string name="connection_timeline_summary">켜져 있던 시간의 %1$d%%는 연결되어 있었음 · %2$s</string>
+    <string name="connection_timeline_no_interruptions">끊김 없음</string>
+    <plurals name="connection_timeline_interruptions">
+        <item quantity="other">끊김 %d회</item>
+    </plurals>
+    <string name="connection_timeline_summary_off">이 기간에는 실행되지 않았습니다</string>
+    <string name="connection_timeline_summary_empty">아직 기록이 없습니다. 서비스가 실행되는 동안 채워집니다.</string>
+    <string name="connection_timeline_hint">자세한 내용을 보려면 막대의 구간을 선택하세요</string>
+</resources>

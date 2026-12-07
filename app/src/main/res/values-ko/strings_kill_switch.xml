@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The exit node kill switch (core/ExitKillSwitch.kt): its settings and the warning while it blocks. -->
+<resources>
+    <string name="settings_kill_switch_title">출구 노드 킬 스위치(베타)</string>
+    <string name="settings_kill_switch_desc">프록시 모드와 VPN 모드에서 선택한 출구 노드를 우회하는 트래픽을 막습니다. 출구 노드를 사용할 수 없으면(삭제되었거나, 키가 만료되었거나, TailSocks가 아직 연결 중인 경우) TailSocks의 프록시, VPN 및 DNS는 직접 연결하지 않습니다. 이유는 메인 화면에 표시됩니다. 출구 노드가 없으면 웹사이트와 로컬 네트워크는 평소처럼 동작합니다.\n• 출구 노드를 선택하면 TailSocks가 기존 직접 연결을 닫으므로 앱을 다시 연결해야 할 수 있습니다.\n• tailnet 기기처럼 보이지만 tailnet에 없는 주소는 직접 열리지 않습니다.\n• 위에서 로컬 네트워크 접근을 허용하면 로컬 네트워크는 계속 접근할 수 있습니다.\n• VPN에서 제외된 앱은 보호되지 않으며, VPN이 시작되기 전이나 TailSocks가 중지된 동안도 보호되지 않습니다. 이 경우에는 Android 설정에서 “항상 켜진 VPN”과 “VPN 없이 연결 차단”을 사용하세요.\n• 이 설정을 변경하면 TailSocks가 다시 연결합니다.</string>
+    <string name="settings_kill_switch_in_root_desc">Root 모드에서는 사용하지 않으며, Root 모드 설정에 있는 자체 킬 스위치를 사용합니다.</string>
+    <string name="settings_kill_switch_cgnat_title">100.64.x.x 대역의 다른 네트워크 허용</string>
+    <string name="settings_kill_switch_cgnat_desc">킬 스위치는 tailnet에 없는 100.64.0.0–100.127.255.255 주소를 차단하지 않습니다. 통신사나 다른 네트워크가 이 대역을 사용한다면 켜세요. tailnet 기기가 사라졌을 때 그 주소로 보낸 요청은 직접 나가서 다른 기기에 도달할 수 있습니다.</string>
+    <string name="settings_kill_switch_root_title">Root 모드의 출구 노드 킬 스위치(실험적)</string>
+    <string name="settings_kill_switch_root_desc">아직 기기에서 테스트되지 않았습니다. TailSocks의 프록시와 자체 DNS가 출구 노드를 우회하지 않도록 막습니다. 시스템 전체 터널을 사용할 때는 연결이 끊어지면 다른 앱의 트래픽도 출구 노드를 우회하지 않도록 막습니다.\n• 연결이나 로그인이 끊어지면 인터넷이 차단된 상태로 남으며, 로그인에 필요한 브라우저도 포함됩니다. 복구하려면 출구 노드를 끄거나 TailSocks를 중지하세요.\n• TailSocks가 충돌하면 앱을 열고 중지하거나 휴대폰을 재시작할 때까지 인터넷이 차단된 상태로 남을 수 있습니다.\n• 빈틈이 남아 있습니다: TailSocks가 시작되거나 다시 연결하는 동안, 또는 오류 후 종료되는 동안 트래픽이 직접 나갈 수 있습니다. 시스템 DNS도 직접 나갈 수 있습니다.\n• 다른 VPN이 라우팅을 제어하면 시스템 전체 보호는 동작하지 않습니다. 제외된 앱은 보호되지 않습니다.\n• 이 설정을 변경하면 TailSocks가 다시 연결합니다.</string>
+    <string name="settings_exit_guard_auto_off_desc">킬 스위치가 켜져 있는 동안에는 꺼져 있습니다. 그렇지 않으면 트래픽이 직접 나가 이 기기의 주소가 노출됩니다. 알림에서 직접 전환할 수는 있습니다. 킬 스위치를 끄면 설정한 값이 다시 적용됩니다.</string>
+    <string name="health_kill_switch">킬 스위치가 트래픽을 차단하고 있습니다</string>
+    <string name="health_kill_switch_text">선택한 출구 노드를 통하는 경로가 없어서 TailSocks가 이를 우회하는 트래픽을 차단하고 있습니다. 연결 중에 이 메시지가 보이면 잠시 기다리세요. 계속 표시되면 다른 출구 노드를 선택하거나 킬 스위치를 끄세요. 출구 노드가 없으면 웹사이트에 이 기기의 주소가 보입니다.</string>
+    <string name="settings_kill_switch_dns_title">이 기기의 예비 DNS</string>
+    <string name="settings_kill_switch_dns_desc">출구 노드를 통한 DNS가 작동하지 않을 때만 사용합니다. TailSocks가 예비 DNS 서버에 직접 질의합니다. 이때 DNS 서버는 사이트 이름과 이 기기의 주소를 볼 수 있습니다. 사이트에 대한 연결은 여전히 출구 노드를 우회하지 않습니다.\n• 서버가 이름이 존재하지 않는다고 응답하면 TailSocks는 이 기기에서 다시 질의하지 않습니다.\n• tailnet, 분할 DNS, 로컬 네트워크 이름은 이 방식으로 질의하지 않습니다.\n• 출구 노드를 통한 경로가 없으면 연결이 어차피 차단되므로 TailSocks의 프록시는 사이트 이름을 조회하지 않습니다.\n• 메인 화면에서 이름을 직접 질의하는 시점을 표시합니다.\n• 이 설정을 변경하면 TailSocks가 다시 연결합니다.</string>
+    <string name="settings_kill_switch_dns_off_desc">예비 DNS가 꺼져 있으면 사용할 수 없습니다. 직접 요청이 DNS 필터를 우회할 수 있기 때문입니다. 사용하려면 DNS 설정에서 “tailnet의 DNS가 실패하면 예비 DNS 사용”을 켜세요.</string>
+    <string name="health_kill_switch_dns">DNS 요청이 직접 나가고 있습니다</string>
+    <string name="health_kill_switch_dns_text">출구 노드를 통한 DNS가 작동하지 않아서, 허용하신 대로 TailSocks가 이 기기에서 질의했습니다. DNS 서버는 사이트 이름과 이 기기의 주소를 볼 수 있습니다. 사이트에 대한 연결은 여전히 출구 노드를 우회하지 않습니다. 출구 노드 설정에서 이 기능을 끌 수 있습니다.</string>
+    <string name="settings_kill_switch_allow_title">출구 노드를 우회하도록 허용된 네트워크</string>
+    <string name="settings_kill_switch_allow_desc">출구 노드가 동작하는 중에도 TailSocks가 이 네트워크에는 직접 연결합니다. 쉼표로 구분해 입력하세요. 기본값은 빈 목록입니다.\n• DNS 서버가 이 네트워크 중 하나에 있다면 일부 DNS 요청도 직접 나갈 수 있습니다. 검색 도메인이 붙은 공개 이름도 그쪽으로 전송될 수 있습니다.\n• 목록에 있더라도 tailnet 기기와 허용된 서브넷 경로는 항상 Tailscale을 거칩니다.\n• TailSocks의 프록시, DNS, hev-socks5-tunnel 엔진에는 적용되지만, 네이티브 VPN 엔진의 앱 트래픽이나 Root 모드의 시스템 전체 터널에는 적용되지 않습니다. 그 경우에는 프록시와 DNS에만 영향을 주며, Root 모드에서는 Android가 이들을 여전히 출구 노드로 보낼 수 있습니다.\n• 목록이 있으면, 출구 노드가 선택된 동안 TailSocks 자체 DNS 프록시는 예비 DoH를 사용하지 않습니다. 그 주소가 목록에 포함되어 있을 수 있기 때문입니다.\n• 목록에 오류가 있으면 TailSocks가 시작되지 않으며 이유를 표시합니다.\n• 이 설정을 변경하면 TailSocks가 다시 연결합니다.</string>
+    <string name="settings_kill_switch_allow_note">이 네트워크로의 연결은 출구 노드를 우회합니다. DNS 서버가 이 중 한 곳에 있으면 일부 DNS 요청도 그렇게 됩니다.</string>
+    <string name="settings_kill_switch_allow_mistake">목록을 확인하세요: %1$s</string>
+    <string name="kill_switch_allow_refused_title">킬 스위치의 허용 네트워크를 확인하세요</string>
+    <string name="kill_switch_allow_refused_text">목록에 오류가 있어서 TailSocks가 이 목록으로 시작하지 않았고 새 설정도 적용하지 않았습니다: %1$s. 출구 노드 설정에서 수정하세요.</string>
+    <string name="main_exit_node_blocked_label">트래픽이 차단됨</string>
+    <string name="main_exit_node_blocked_desc">통과하는 경로가 없음: %1$s</string>
+</resources>

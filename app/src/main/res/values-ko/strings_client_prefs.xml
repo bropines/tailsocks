@@ -1,3 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Settings → Account & connection: the node's own switches (shields up, LAN access,
+         posture, peer relay, app connector) and the Tailnet Lock row. -->
+    <string name="client_prefs_sect_security">보안</string>
+
+    <string name="client_prefs_lan_title">LAN 접근 허용</string>
+    <string name="client_prefs_lan_desc">출구 노드가 트래픽을 전달하는 동안에도, 이 네트워크의 자체 기기(프린터, NAS, 라우터)에는 직접 접근합니다.\n• 끔: 로컬 네트워크를 포함한 모든 트래픽이 출구 노드를 거칩니다.\n• 출구 노드가 없으면 아무것도 바뀌지 않습니다.</string>
+
+    <string name="client_prefs_shields_title">들어오는 연결 차단</string>
+    <string name="client_prefs_shields_desc">접근 규칙과 관계없이, 테일넷의 다른 기기가 이 기기로 여는 연결을 모두 거부합니다.\n• Taildrop, Taildrive, Serve, 공유 프록시, 그리고 출구 노드나 릴레이로서의 이 기기는 다른 기기에 더 이상 응답하지 않습니다.\n• 이 기기가 직접 여는 연결은 계속 작동합니다.\n• Funnel이 켜져 있는 동안에는 켤 수 없습니다.</string>
+
+    <string name="client_prefs_posture_title">기기 상태 보고</string>
+    <string name="client_prefs_posture_desc">기기를 검사하는 접근 규칙(기기 상태 검사)을 쓰는 조직을 위한 설정입니다.\n• 테일넷이 요청하면 데몬이 기기의 일련번호와 네트워크 인터페이스의 MAC 주소를 보냅니다.\n• Android에서는 거의 또는 전혀 보내지 않습니다. 일련번호는 기기 관리(MDM) 앱에만 주어지고, 루트가 없으면 Android는 앱에 MAC 주소를 숨깁니다.\n• OS와 버전은 어쨌든 보고됩니다. “실제 OS 보고”를 보세요.</string>
+
+    <string name="client_prefs_relay_title">피어 릴레이로 동작</string>
+    <string name="client_prefs_relay_desc">DERP 서버 대신, 서로 직접 닿을 수 없는 테일넷 기기 사이의 트래픽을 UDP로 중계합니다.\n• 배터리와 데이터를 씁니다. 다른 기기의 연결이 이 휴대폰을 거치므로 Wi-Fi에 연결하고 충전하는 동안 쓰는 것이 가장 좋습니다.\n• 테일넷의 접근 정책이 이 기기에 릴레이 사용을 허용한 경우에만 쓰입니다(tailscale.com/cap/relay). 관리 콘솔의 시각적 정책 편집기에서 이 권한을 추가할 수 있습니다.\n• 모바일 데이터나 통신사 NAT 뒤에서는 다른 기기가 휴대폰에 거의 닿지 못합니다. 라우터에서 고정 포트를 포워딩하면 도움이 됩니다.\n• Android용 공식 Tailscale 앱은 이것을 할 수 없습니다. TailSocks는 이를 할 수 있는 자체 데몬을 실행합니다. 조정 서버는 이 기기에 대해 여전히 끌 수 있으며, 그 경우 이 항목에 그 사실이 표시됩니다.</string>
+    <string name="client_prefs_relay_refused_by_control">조정 서버가 이 기기의 릴레이를 껐습니다</string>
+    <string name="client_prefs_relay_port_title">릴레이 UDP 포트</string>
+    <string name="client_prefs_relay_port_any">아무 빈 포트</string>
+    <string name="client_prefs_relay_port_desc">비워 두거나 0이면 아무 빈 포트를 쓰며, 시작할 때마다 새로 정해집니다. 라우터에서 포워딩하려면 고정 포트를 고르세요.</string>
+    <string name="client_prefs_relay_port_invalid">UDP 포트가 아닙니다. 0부터 65535 사이의 숫자를 쓰세요.</string>
+    <plurals name="client_prefs_relay_sessions">
+        <item quantity="other">지금 %1$d개의 연결을 중계하고 있습니다</item>
+    </plurals>
+
+    <string name="client_prefs_connector_title">앱 커넥터</string>
+    <string name="client_prefs_connector_desc">테일넷이 앱 커넥터(SaaS 앱, 알려진 주소만 허용하는 사이트)를 통해 보내는 트래픽을 이 휴대폰의 인터넷 연결로 내보냅니다.\n• 이 기기에 태그가 있어야 하고, 관리 콘솔(Apps)에 그 태그용 앱 커넥터가 있어야 하며, 접근 규칙이 이를 허용해야 합니다.\n• 배터리와 데이터를 씁니다. 그 트래픽이 이 휴대폰을 통해 나갑니다.</string>
+
+    <string name="client_prefs_ssh_title">Tailscale SSH</string>
+    <string name="client_prefs_ssh_desc">테일넷의 SSH 규칙이 허용하면, 테일넷 기기가 ssh root@… 또는 ssh shell@… 로 이 휴대폰의 셸을 열 수 있습니다.\n• 루트 모드에서만 작동합니다. 데몬은 root로 실행되며, 각 세션을 root 또는 adb가 실행되는 사용자인 shell로 시작합니다.\n• 누가, 어떤 사용자로 들어올지, 브라우저에서 먼저 확인할지(check 모드)는 테일넷 정책의 ssh 규칙이 정합니다. 그런 규칙이 없으면 아무도 들어올 수 없습니다.\n• scp와 SFTP도 작동합니다. 세션은 /data/local/tmp에서 시작합니다.</string>
+    <string name="client_prefs_ssh_root_only">루트 모드에서만</string>
+
+    <string name="client_prefs_set_by_flag">추가 인수 %1$s(으)로 설정됨</string>
+    <string name="client_prefs_refused">데몬이 거부했습니다: %1$s</string>
+
+    <!-- The Tailnet Lock row in Settings. -->
+    <string name="tka_title">Tailnet Lock</string>
+    <string name="tka_row_help">신뢰하는 기기가 노드의 키에 서명해야만 노드가 참여합니다. 이 기기의 키와 서명을 기다리는 노드를 보려면 여세요.</string>
+    <string name="tka_summary_offline">연결되어 있을 때 상태가 표시됩니다</string>
+    <string name="tka_summary_off">이 테일넷에서 꺼짐</string>
+    <string name="tka_summary_signed">켜짐 · 이 기기는 서명됨</string>
+    <string name="tka_summary_signer">켜짐 · 이 기기가 노드에 서명함</string>
+    <string name="tka_summary_locked_out">켜짐 · 이 기기는 차단됨</string>
+    <plurals name="tka_summary_waiting">
+        <item quantity="other">서명을 기다리는 노드 %1$d개</item>
+    </plurals>
+
+    <!-- The Tailnet Lock screen. -->
+    <string name="tka_screen_help">Tailnet Lock이 켜져 있으면, 신뢰하는 키를 가진 기기가 서명해야만 노드가 테일넷에 참여합니다. 조정 서버만으로는 노드를 추가할 수 없습니다. 이 화면은 이 기기에서 보이는 잠금 상태를 보여 주며, 신뢰하는 키가 있는 기기에서는 서명을 기다리는 노드에 서명합니다. 잠금을 켜거나 신뢰하는 키를 추가·제거하는 일은 신뢰하는 기기에서 CLI로 합니다.</string>
+    <string name="tka_offline">Tailnet Lock 상태를 보려면 연결하세요.</string>
+    <string name="tka_load_failed">데몬이 응답하지 않았습니다: %1$s</string>
+    <string name="tka_state_on">Tailnet Lock이 켜져 있습니다</string>
+    <string name="tka_state_off">Tailnet Lock이 꺼져 있습니다</string>
+    <string name="tka_state_off_help">아무것도 검사하지 않으며, 누가 참여할지는 조정 서버만 정합니다. 신뢰하는 기기에서 “tailscale lock init”으로 켭니다. 이 휴대폰도 노드에 서명하려면 아래의 이 기기 키가 필요합니다.</string>
+    <plurals name="tka_trusted_keys">
+        <item quantity="other">신뢰하는 서명 키 %1$d개</item>
+    </plurals>
+    <string name="tka_sect_device">이 기기</string>
+    <string name="tka_device_signer">신뢰하는 키를 보유함: 노드에 서명할 수 있음</string>
+    <string name="tka_device_signed">서명됨: 테일넷에 있음</string>
+    <string name="tka_device_locked_out">서명되지 않음: 신뢰하는 기기가 서명할 때까지 테일넷에서 차단됨</string>
+    <string name="tka_device_no_key">아직 키 없음: 이 프로필이 로그인하면 나타납니다</string>
+    <string name="tka_key_title">이 기기의 Tailnet Lock 키</string>
+    <string name="tka_key_help">이 휴대폰에서 노드에 서명하려면 신뢰하는 키로 추가하세요(신뢰하는 기기에서 “tailscale lock add …”). 눌러서 복사합니다.</string>
+    <string name="tka_sign_me_title">신뢰하는 기기용 명령</string>
+    <string name="tka_sign_me_help">신뢰하는 키가 있는 기기에서 실행하면 이 휴대폰이 테일넷에 들어올 수 있습니다. 눌러서 복사합니다.</string>
+    <string name="tka_sect_waiting">서명 대기 중</string>
+    <string name="tka_waiting_none">서명을 기다리는 노드가 없습니다.</string>
+    <string name="tka_waiting_not_signer">신뢰하는 키가 있는 기기만 서명할 수 있습니다.</string>
+    <string name="tka_waiting_no_lock">이 휴대폰에서 노드에 서명하려면 화면 잠금을 설정하세요.</string>
+    <string name="tka_sign">서명</string>
+    <string name="tka_sign_dialog_title">“%1$s”에 서명할까요?</string>
+    <string name="tka_sign_dialog_body">%1$s\n%2$s\n노드 키 %3$s\n\n이 휴대폰의 키가 노드에 서명하며, 노드는 Tailnet Lock 아래에서 테일넷에 참여합니다. 아는 노드에만 서명하세요. 다음으로 휴대폰 잠금 해제를 요청합니다.</string>
+    <string name="tka_sign_unlock_title">“%1$s” 서명</string>
+    <string name="tka_signed">“%1$s”에 서명했습니다.</string>
+    <string name="tka_sign_failed">서명할 수 없습니다: %1$s</string>
+    <string name="tka_copied">복사됨</string>
+</resources>

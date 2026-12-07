@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_http_auth_title">비밀번호 요청</string>
+    <string name="settings_http_auth_desc">HTTP 프록시가 SOCKS5 사용자 이름과 비밀번호를 요청합니다. Android의 Wi-Fi 프록시 설정은 이를 보낼 수 없으므로, 이 설정을 사용하는 앱은 연결되지 않습니다. 이 설정을 변경하면 TailSocks가 다시 연결됩니다.</string>
+    <string name="settings_http_auth_needs_socks">먼저 SOCKS5 사용자 이름과 비밀번호를 설정하세요. HTTP 프록시도 같은 값을 사용합니다.</string>
+    <string name="settings_http_auth_mistake">HTTP 프록시가 이 사용자 이름과 비밀번호를 요청할 수 없습니다: %1$s</string>
+    <string name="http_auth_problem_colon">사용자 이름에 콜론(:)이 들어 있습니다</string>
+    <string name="http_auth_problem_control">사용자 이름 또는 비밀번호에 제어 문자가 들어 있습니다</string>
+    <string name="http_auth_refused_title">HTTP 프록시 비밀번호를 확인하세요</string>
+    <string name="http_auth_refused_text">HTTP 프록시가 SOCKS5 사용자 이름과 비밀번호를 요청할 수 없습니다: %1$s. TailSocks는 새 설정을 시작하거나 적용하지 않았습니다. 로컬 프록시에서 값을 변경하거나 HTTP 프록시의 비밀번호를 끄세요.</string>
+</resources>

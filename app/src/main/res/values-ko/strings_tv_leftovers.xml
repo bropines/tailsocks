@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The television's leftovers: the address of a link shown where nothing opens it, and the home
-  screen's tile for remote management.
---><resources>
-    </resources>
+<resources>
+    <string name="link_address">페이지 주소</string>
+    <string name="tile_remote_title">휴대폰에서</string>
+    <string name="tile_remote_off">꺼짐</string>
+    <string name="tile_remote_waiting">켜짐, 페어링 대기 중</string>
+    <plurals name="tile_remote_paired">
+        <item quantity="other">%d개 기기가 페어링됨</item>
+    </plurals>
+    <string name="tile_remote_mode">이 모드에서는 사용할 수 없음</string>
+    <string name="tile_remote_stopped">켜짐, 연결과 함께 시작</string>
+    <string name="tile_remote_busy">켜짐, 포트가 사용 중</string>
+</resources>
