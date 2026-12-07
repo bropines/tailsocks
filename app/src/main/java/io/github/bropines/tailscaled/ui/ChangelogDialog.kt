@@ -58,6 +58,9 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
     // Strings come from the parent context, not stringResource() — see wrapContextWithLocale().
     // A phone's sheet opens halfway, the newest lines in sight, and is pulled — or its list
     // scrolled — up to the whole screen. A television's opens whole (see AppModalSheet).
+    // The changelog list's ceiling on a phone: the screen less the handle, the title and the
+    // buttons above it. Fixed for the sheet's whole life (see the list below).
+    val listCeiling = (configuration.screenHeightDp - 240).coerceAtLeast(200).dp
     val sheetState = if (isTv) rememberFullSheetState() else rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
@@ -104,9 +107,11 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                     }
                     // A phone's list composes only the lines in sight: as one column every line
                     // was laid out again on each frame of a drag, and the sheet stuttered.
+                    // A height of its own, from the screen, not "what is left" of the sheet: a
+                    // weight made the list's height follow the room the sheet gave it while it
+                    // moved, and the sheet, measuring again, jumped between its two heights.
                     !isTv -> LazyColumn(
-                        // What is left of the sheet's height: the buttons below stay in sight.
-                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = listCeiling),
                     ) {
                         s.groups.forEachIndexed { index, group ->
                             item(key = "g$index") { ChangelogGroupTitle(group, first = index == 0) }
