@@ -7,7 +7,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Changed
 
 - The core moved to Tailscale 1.106.4 (Go 1.27.4). Among upstream's changes: WireGuard handshakes between 1.106 devices are protected against future quantum computers (ML-KEM-768), a profile switch drops the old account's WireGuard peers, and Taildrop refuses a received file that would escape its folder through a symbolic link.
-- TailSocks' Tailscale is now its own fork, [tailsocks-core](https://github.com/bropines/tailsocks-core), with every change as a commit; the app builds it as a submodule instead of patching Tailscale's archive. Nothing changes for you, it makes updating Tailscale quicker.
+- TailSocks' Tailscale is now its own fork, tailsocks-core (github.com/bropines/tailsocks-core), with every change as a commit; the app builds it as a submodule instead of patching Tailscale's archive. Nothing changes for you, it makes updating Tailscale quicker.
 
 ### Added
 
