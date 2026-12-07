@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The DNS screen (ui/DnsActivity.kt), as redrawn in the app's card style. Kept apart from
+     strings.xml so work on this screen does not collide with edits there; the screen's older
+     strings (dns_* in strings.xml) stay where they are. -->
+<resources>
+    <!-- The header card: MagicDNS on or off, then how many domains have split routes. -->
+    <string name="dns_header_magic_on">MagicDNS is on</string>
+    <string name="dns_header_magic_off">MagicDNS is off</string>
+    <string name="dns_header_no_split">No split DNS routes</string>
+    <string name="dns_cd_copy_name">Copy DNS name</string>
+    <string name="dns_error_title">DNS status unavailable</string>
+
+    <!-- Section headings. -->
+    <string name="dns_section_tools">Tools</string>
+    <string name="dns_section_split">Split DNS</string>
+
+    <!-- The tools' one-line descriptions under their titles. -->
+    <string name="dns_local_test_desc">Resolves a name through the daemon or the local DNS proxy</string>
+    <string name="dns_lookup_desc">Asks the daemon for a name\'s A record</string>
+    <string name="dns_test_not_run">Not tested yet</string>
+    <!-- A test that went through the daemon: no reply size to show, only the time. -->
+    <string name="dns_test_ok_latency_format">Success, %1$d ms</string>
+
+    <!-- A resolver's answer under its address. -->
+    <string name="dns_route_ping_format">Ping: %1$d ms</string>
+
+    <string name="dns_split_empty">No split DNS routes</string>
+    <string name="dns_split_empty_desc">They appear here when the tailnet\'s DNS settings send a domain to resolvers of its own.</string>
+
+    <plurals name="dns_split_domains">
+        <item quantity="one">%1$d domain with its own resolvers</item>
+        <item quantity="other">%1$d domains with their own resolvers</item>
+    </plurals>
+    <plurals name="dns_resolvers">
+        <item quantity="one">%1$d resolver</item>
+        <item quantity="other">%1$d resolvers</item>
+    </plurals>
+</resources>

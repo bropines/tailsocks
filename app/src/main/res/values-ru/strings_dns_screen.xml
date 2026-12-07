@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Экран DNS (ui/DnsActivity.kt) в карточном стиле приложения. -->
+<resources>
+    <string name="dns_header_magic_on">MagicDNS включён</string>
+    <string name="dns_header_magic_off">MagicDNS выключен</string>
+    <string name="dns_header_no_split">Маршрутов Split DNS нет</string>
+    <string name="dns_cd_copy_name">Скопировать DNS-имя</string>
+    <string name="dns_error_title">Статус DNS недоступен</string>
+
+    <string name="dns_section_tools">Инструменты</string>
+    <string name="dns_section_split">Split DNS</string>
+
+    <string name="dns_local_test_desc">Разрешает имя через демон или локальный DNS-прокси</string>
+    <string name="dns_lookup_desc">Запрашивает у демона A-запись имени</string>
+    <string name="dns_test_not_run">Ещё не проверялся</string>
+    <string name="dns_test_ok_latency_format">Успешно, %1$d мс</string>
+
+    <string name="dns_route_ping_format">Пинг: %1$d мс</string>
+
+    <string name="dns_split_empty">Маршрутов Split DNS нет</string>
+    <string name="dns_split_empty_desc">Они появятся здесь, когда настройки DNS tailnet направят домен на собственные резолверы.</string>
+
+    <plurals name="dns_split_domains">
+        <item quantity="one">%1$d домен со своими резолверами</item>
+        <item quantity="few">%1$d домена со своими резолверами</item>
+        <item quantity="many">%1$d доменов со своими резолверами</item>
+        <item quantity="other">%1$d домена со своими резолверами</item>
+    </plurals>
+    <plurals name="dns_resolvers">
+        <item quantity="one">%1$d резолвер</item>
+        <item quantity="few">%1$d резолвера</item>
+        <item quantity="many">%1$d резолверов</item>
+        <item quantity="other">%1$d резолвера</item>
+    </plurals>
+</resources>

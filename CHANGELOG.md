@@ -9,6 +9,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - The core moved to Tailscale 1.106.4 (Go 1.27.4). Among upstream's changes: WireGuard handshakes between 1.106 devices are protected against future quantum computers (ML-KEM-768), a profile switch drops the old account's WireGuard peers, and Taildrop refuses a received file that would escape its folder through a symbolic link.
 - TailSocks' Tailscale is now its own fork, [tailsocks-core](https://github.com/bropines/tailsocks-core), with every change as a commit; the app builds it as a submodule instead of patching Tailscale's archive. Nothing changes for you, it makes updating Tailscale quicker.
 - "About" and "What's new" open as bottom sheets instead of dialogs.
+- The DNS screen is redrawn in the app's card style: MagicDNS, the tailnet domain and this device's name in a header card, the tools with a line on what each does, and each split DNS domain in its own card with its resolvers, or a note when there are none.
 
 ### Added
 

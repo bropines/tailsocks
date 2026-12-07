@@ -308,7 +308,6 @@
     <string name="perm_state_granted">已授權</string>
     <string name="perm_state_denied">未授權</string>
     <string name="first_start_permissions_desc">授權必要的系統權限以維持背景活動穩定</string>
-    <string name="dns_magic_enabled">已啟用</string>
     <string name="settings_http_enable_desc">運行一個 HTTP 本地代理，適用於不支持 SOCK5 的應用</string>
     <string name="settings_control_proxy_enabled_format">已啟用 （%1$s）</string>
     <string name="settings_web_enable_title">啟用網頁介面</string>
@@ -390,14 +389,11 @@
     <string name="peer_status_direct">直連</string>
     <string name="settings_magicdns_title">使用 MagicDNS</string>
     <string name="admin_dns_tailnet_name_title">Tailnet 名稱</string>
-    <string name="dns_status_unavailable">⚠ DNS 不可用</string>
     <string name="dns_lookup_tool">DNS 查詢工具</string>
     <string name="dns_test_local_server_title">本地 DNS 伺服器</string>
     <string name="dns_test_btn">測試</string>
     <string name="dns_test_success_format">成功（返回： %1$d 字節組，ping： %2$d ms）</string>
     <string name="dns_test_failed_format">失敗： %1$s</string>
-    <string name="dns_magic_status">狀態</string>
-    <string name="dns_magic_disabled">已關閉</string>
     <string name="dns_network_domain">網域名</string>
     <string name="dns_device_name">設備 DNS 名稱</string>
     <string name="logs_dns_flushed">DNS 緩存已刷新</string>

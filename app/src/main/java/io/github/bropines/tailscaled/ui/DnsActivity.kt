@@ -1,61 +1,67 @@
 package io.github.bropines.tailscaled.ui
 import io.github.bropines.tailscaled.R
-import io.github.bropines.tailscaled.BuildConfig
 import androidx.compose.ui.res.stringResource
 
 import io.github.bropines.tailscaled.admin.*
 import io.github.bropines.tailscaled.core.*
 import io.github.bropines.tailscaled.models.*
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.AltRoute
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.NetworkCheck
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import appctr.Appctr
 import io.github.bropines.tailscaled.ui.theme.TailSocksTheme
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.decodeFromString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.ui.graphics.Color
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 
 @Serializable
 data class DnsAddr(@SerialName("Addr") val addr: String = "")
@@ -320,167 +326,83 @@ fun DnsScreen(onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { if (!inPreview) refresh(doFlush = false) }
 
-    // The screen's cards, the same in the phone's list and in a large window's columns.
-    val errorCard: @Composable (String) -> Unit = { msg ->
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer
-            )
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(R.string.dns_status_unavailable),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onErrorContainer
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    msg,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = (12 + tvBump).sp,
-                    color = MaterialTheme.colorScheme.onErrorContainer
-                )
-            }
-        }
+    // The copies on this screen, each confirmed in its own words, as before.
+    val copyName: (String) -> Unit = { name ->
+        copyToClipboard(context, "SelfName", name, context.getString(R.string.dns_domain_copied))
     }
+    val copyDomain: (String) -> Unit = { domain ->
+        copyToClipboard(context, "Domain", domain, context.getString(R.string.dns_domain_copied))
+    }
+    val copyIp: (String) -> Unit = { ip ->
+        copyToClipboard(context, "IP", ip, context.getString(R.string.dns_ips_copied))
+    }
+
+    // The screen's cards, the same in the phone's list and in a large window's columns.
+    val errorCard: @Composable (String) -> Unit = { msg -> DnsErrorCard(msg, tvBump) }
+    val headerCard: @Composable (DnsStatus) -> Unit = { data ->
+        DnsHeaderCard(
+            data = data,
+            tvBump = tvBump,
+            onCopyDomain = if (clipboardOffered) copyDomain else null,
+            onCopyName = if (clipboardOffered) copyName else null
+        )
+    }
+    val toolsHeading: @Composable () -> Unit = { DnsSectionHeading(stringResource(R.string.dns_section_tools)) }
     val localServerCard: @Composable () -> Unit = {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-            shape = MaterialTheme.shapes.small
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    // The title takes what is left after the button, and
-                    // the button never shrinks: with both sized by their
-                    // own text, the Russian strings collided and the
-                    // button was drawn over the title.
-                    Text(
-                        stringResource(R.string.dns_test_local_server_title),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Button(
-                        onClick = { if (!isTestingLocal) runLocalDnsTest() },
-                        // Still a target for the remote while the test runs: see the route tests.
-                        enabled = !isTestingLocal || tv,
-                        shape = MaterialTheme.shapes.small,
-                        // Busy, not dead: it keeps its fill, as the lookup button's does, or the
-                        // indicator (onPrimary) sits on the disabled grey and barely shows.
-                        colors = ButtonDefaults.buttonColors(
-                            disabledContainerColor = MaterialTheme.colorScheme.primary,
-                            disabledContentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.height(36.dp)
-                    ) {
-                        // The label stays laid out, unseen, while the indicator is drawn over it:
-                        // the button keeps its width instead of shrinking to its minimum and back.
-                        Box(contentAlignment = Alignment.Center) {
-                            Row(
-                                modifier = Modifier.alpha(if (isTestingLocal) 0f else 1f),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    stringResource(R.string.dns_test_btn),
-                                    fontSize = (12 + tvBump).sp,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                            if (isTestingLocal) ButtonBusyIndicator(16.dp, color = MaterialTheme.colorScheme.onPrimary)
-                        }
-                    }
-                }
-                localTestResult?.let { res ->
-                    Spacer(Modifier.height(8.dp))
-                    val isSuccess = res.startsWith("Success")
-                    val latency = if (isSuccess) {
-                        res.substringAfter("latency: ").substringBefore(" ms").toIntOrNull() ?: 0
-                    } else 0
-                    val textMsg = if (isSuccess) {
-                        stringResource(R.string.dns_test_success_format, 512, latency)
-                    } else {
-                        stringResource(R.string.dns_test_failed_format, res.substringAfter("Failed: "))
-                    }
-                    Surface(
-                        color = (if (isSuccess) androidx.compose.ui.graphics.Color(0xFF4CAF50) else MaterialTheme.colorScheme.error).copy(alpha = 0.12f),
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = textMsg,
-                            color = if (isSuccess) androidx.compose.ui.graphics.Color(0xFF4CAF50) else MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = (12 + tvBump).sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
-        }
+        DnsLocalTestCard(
+            result = localTestResult,
+            testing = isTestingLocal,
+            tv = tv,
+            tvBump = tvBump,
+            onTest = { if (!isTestingLocal) runLocalDnsTest() }
+        )
     }
     val lookupCard: @Composable () -> Unit = {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+        DnsToolCard(
+            icon = Icons.Default.TravelExplore,
+            title = stringResource(R.string.dns_lookup_tool),
+            description = stringResource(R.string.dns_lookup_desc)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.dns_lookup_tool), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (tv) TvQueryField(
-                        value = queryDomain,
-                        onValueChange = { queryDomain = it },
-                        placeholder = stringResource(R.string.dns_lookup_placeholder),
-                        modifier = Modifier.weight(1f),
-                        onDone = { performQuery(queryDomain) }
-                    ) else CompactSearchBar(
-                        value = queryDomain,
-                        onValueChange = { queryDomain = it },
-                        placeholderText = stringResource(R.string.dns_lookup_placeholder),
-                        modifier = Modifier.weight(1f),
-                        onSearch = { performQuery(queryDomain) }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    FilledIconButton(
-                        onClick = { performQuery(queryDomain) },
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.size(height = 40.dp, width = 50.dp).focusRequester(queryButtonFocus)
-                    ) {
-                        if (isQuerying) {
-                            ButtonBusyIndicator(18.dp, color = MaterialTheme.colorScheme.onPrimary)
-                        } else {
-                            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.dns_cd_query), modifier = Modifier.size(18.dp))
-                        }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (tv) TvQueryField(
+                    value = queryDomain,
+                    onValueChange = { queryDomain = it },
+                    placeholder = stringResource(R.string.dns_lookup_placeholder),
+                    modifier = Modifier.weight(1f),
+                    onDone = { performQuery(queryDomain) }
+                ) else CompactSearchBar(
+                    value = queryDomain,
+                    onValueChange = { queryDomain = it },
+                    placeholderText = stringResource(R.string.dns_lookup_placeholder),
+                    modifier = Modifier.weight(1f),
+                    onSearch = { performQuery(queryDomain) }
+                )
+                Spacer(Modifier.width(8.dp))
+                FilledIconButton(
+                    onClick = { performQuery(queryDomain) },
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.size(height = 40.dp, width = 50.dp).focusRequester(queryButtonFocus)
+                ) {
+                    if (isQuerying) {
+                        ButtonBusyIndicator(18.dp, color = MaterialTheme.colorScheme.onPrimary)
+                    } else {
+                        Icon(Icons.Default.Search, contentDescription = stringResource(R.string.dns_cd_query), modifier = Modifier.size(18.dp))
                     }
                 }
-                if (queryResult != null) {
-                    Spacer(Modifier.height(12.dp))
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = MaterialTheme.shapes.small,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+            }
+            queryResult?.let { answer ->
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    SelectionContainer {
                         Text(
-                            text = queryResult!!,
+                            text = answer,
                             fontFamily = FontFamily.Monospace,
                             fontSize = (13 + tvBump).sp,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(12.dp)
                         )
                     }
@@ -488,190 +410,32 @@ fun DnsScreen(onBack: () -> Unit) {
             }
         }
     }
-    val configHeading: @Composable () -> Unit = {
-        Text(stringResource(R.string.dns_config_status), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+    val splitHeading: @Composable (DnsStatus) -> Unit = { data ->
+        DnsSectionHeading(
+            stringResource(R.string.dns_section_split),
+            // Just the number: the header card says it in words.
+            trailing = data.splitRoutes?.size?.takeIf { it > 0 }?.toString()
+        )
     }
-    val magicDnsCard: @Composable (DnsStatus) -> Unit = { data ->
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("MagicDNS", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.dns_magic_status), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
-                    val magicActive = data.tailnet?.enabled ?: false
-                    Surface(
-                        color = (if (magicActive) androidx.compose.ui.graphics.Color(0xFF4CAF50) else MaterialTheme.colorScheme.outline).copy(alpha = 0.12f),
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Text(
-                            text = if (magicActive) stringResource(R.string.dns_magic_enabled) else stringResource(R.string.dns_magic_disabled),
-                            color = if (magicActive) androidx.compose.ui.graphics.Color(0xFF4CAF50) else MaterialTheme.colorScheme.outline,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = (11 + tvBump).sp,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-                data.tailnet?.suffix?.let { suffix ->
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.dns_network_domain), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
-                        Text(suffix, fontFamily = FontFamily.Monospace, fontSize = (13 + tvBump).sp)
-                    }
-                }
-                data.tailnet?.selfName?.let { name ->
-                    Spacer(Modifier.height(8.dp))
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.dns_device_name), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
-                        Spacer(Modifier.height(2.dp))
-                        val nameRow: @Composable () -> Unit = {
-                            Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(name, fontFamily = FontFamily.Monospace, fontSize = (12 + tvBump).sp, modifier = Modifier.weight(1f))
-                                if (clipboardOffered) Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.outline)
-                            }
-                        }
-                        if (clipboardOffered) {
-                            // Surface(onClick), so the ripple keeps to the corners.
-                            Surface(
-                                onClick = {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clipboard.setPrimaryClip(ClipData.newPlainText("SelfName", name))
-                                    Toast.makeText(context, context.getString(R.string.dns_domain_copied), Toast.LENGTH_SHORT).show()
-                                },
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.surface,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) { nameRow() }
-                        } else {
-                            // Only to be read: no copy, so no target either.
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.surface,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) { nameRow() }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    val splitEmptyCard: @Composable () -> Unit = { DnsSplitEmptyCard() }
     val splitRouteCard: @Composable (String, List<DnsAddr>) -> Unit = { domain, ips ->
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-            shape = MaterialTheme.shapes.small
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.dns_split_route), color = MaterialTheme.colorScheme.outline, fontSize = (11 + tvBump).sp, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val cleanDomain = domain.trimEnd('.')
-                    Text(cleanDomain, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                    if (clipboardOffered) IconButton(onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Domain", cleanDomain))
-                        Toast.makeText(context, context.getString(R.string.dns_domain_copied), Toast.LENGTH_SHORT).show()
-                    }, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.ContentCopy, stringResource(R.string.dns_cd_copy_domain), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                ips.forEach { dnsAddr ->
-                    val ip = dnsAddr.addr
-                    val key = "${domain}_${ip}"
-                    val testRes = routeTestResults[key]
-                    val isTesting = routeTestingState[key] ?: false
-
-                    Spacer(Modifier.height(6.dp))
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(ip, fontFamily = FontFamily.Monospace, fontSize = (13 + tvBump).sp)
-                                if (testRes != null) {
-                                    val isSuccess = testRes.startsWith("Success")
-                                    val latency = if (isSuccess) {
-                                        testRes.substringAfter("latency: ").substringBefore(" ms").toIntOrNull() ?: 0
-                                    } else 0
-                                    Text(
-                                        text = if (isSuccess) "Ping: $latency ms" else "Failed",
-                                        fontSize = (11 + tvBump).sp,
-                                        color = if (isSuccess) androidx.compose.ui.graphics.Color(0xFF4CAF50) else MaterialTheme.colorScheme.error,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-
-                            // Test button. A remote's target is wider than a finger's, and it stays
-                            // one while the test runs (the click is ignored): a button that goes
-                            // dead takes the remote's focus with it.
-                            IconButton(
-                                onClick = { if (!isTesting) runRouteTest(domain, ip) },
-                                modifier = Modifier.size(if (tv) 44.dp else 28.dp),
-                                enabled = !isTesting || tv
-                            ) {
-                                if (isTesting) {
-                                    ButtonBusyIndicator(if (tv) 20.dp else 16.dp)
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Default.PlayArrow,
-                                        contentDescription = stringResource(R.string.dns_cd_test_server),
-                                        modifier = Modifier.size(if (tv) 26.dp else 16.dp),
-                                        tint = if (testRes != null && testRes.startsWith("Success")) androidx.compose.ui.graphics.Color(0xFF4CAF50) else MaterialTheme.colorScheme.outline
-                                    )
-                                }
-                            }
-
-                            if (clipboardOffered) {
-                                Spacer(Modifier.width(4.dp))
-
-                                // Copy button
-                                IconButton(
-                                    onClick = {
-                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("IP", ip))
-                                        Toast.makeText(context, context.getString(R.string.dns_ips_copied), Toast.LENGTH_SHORT).show()
-                                    },
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = stringResource(R.string.dns_cd_copy_ip),
-                                        modifier = Modifier.size(14.dp),
-                                        tint = MaterialTheme.colorScheme.outline
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        DnsSplitRouteCard(
+            domain = domain,
+            resolvers = ips,
+            results = routeTestResults,
+            testing = routeTestingState,
+            tv = tv,
+            tvBump = tvBump,
+            onTest = { ip -> if (routeTestingState["${domain}_${ip}"] != true) runRouteTest(domain, ip) },
+            onCopyDomain = if (clipboardOffered) copyDomain else null,
+            onCopyIp = if (clipboardOffered) copyIp else null
+        )
     }
+    val progress: @Composable () -> Unit = { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+
     // Two columns from a medium window that has room for two of 320dp, and on a foldable
-    // open like a book: the tools on one side, with their answers growing under them, the
-    // configuration on the other. A phone keeps its single list, exactly as it was.
+    // open like a book: the state and the tools on one side, with their answers growing under
+    // them, the split routes on the other. A phone keeps its single list.
     val window = rememberWindowLayout()
     val twoColumns = window.listDetail ||
         (window.multiColumn && columnsFor(window.width - window.margin * 2, 320.dp, 16.dp, maxColumns = 2) == 2)
@@ -696,29 +460,32 @@ fun DnsScreen(onBack: () -> Unit) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = side.with(top = 8.dp, bottom = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        errorText?.let { msg -> item { errorCard(msg) } }
+                        status?.let { data -> item { headerCard(data) } }
+                        if (loading) item { progress() }
+                        item { toolsHeading() }
                         item { localServerCard() }
                         item { lookupCard() }
                     }
                 }, end = { side ->
-                    // The configuration's cards in two columns where they fit, so a tablet on
-                    // its side shows every split route without scrolling.
+                    // The routes in two columns where they fit, so a tablet on its side shows
+                    // every split route without scrolling.
                     val line = StaggeredGridItemSpan.FullLine
                     LazyVerticalStaggeredGrid(
                         columns = StaggeredGridCells.Adaptive(300.dp),
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = side.with(top = 8.dp, bottom = 24.dp),
-                        verticalItemSpacing = 16.dp,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalItemSpacing = 12.dp,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        errorText?.let { msg -> item(span = line) { errorCard(msg) } }
                         status?.let { data ->
-                            item(span = line) { configHeading() }
-                            item { magicDnsCard(data) }
-                            data.splitRoutes?.forEach { (domain, ips) -> item { splitRouteCard(domain, ips) } }
+                            item(span = line) { splitHeading(data) }
+                            val routes = data.splitRoutes.orEmpty()
+                            if (routes.isEmpty()) item(span = line) { splitEmptyCard() }
+                            else routes.forEach { (domain, ips) -> item { splitRouteCard(domain, ips) } }
                         }
-                        if (loading) item(span = line) { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     }
                 })
             } else {
@@ -732,41 +499,512 @@ fun DnsScreen(onBack: () -> Unit) {
             } else LazyColumn(
                 modifier = Modifier
                     .padding(padding)
-                    .padding(horizontal = 16.dp)
                     .fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                errorText?.let { msg ->
-                    item {
-                        Spacer(Modifier.height(8.dp))
-                        errorCard(msg)
-                    }
-                }
+                errorText?.let { msg -> item { errorCard(msg) } }
+                status?.let { data -> item { headerCard(data) } }
+                if (loading) item { progress() }
 
-
-
-                // 1.5 LOCAL DNS SERVER TEST CARD
+                item { toolsHeading() }
                 item { localServerCard() }
-
-                // 2. DNS QUERY TOOL
                 item { lookupCard() }
 
-                // 3. CONFIG STATUS & PEERS
                 status?.let { data ->
-                    item { configHeading() }
+                    item { splitHeading(data) }
+                    val routes = data.splitRoutes.orEmpty()
+                    if (routes.isEmpty()) item { splitEmptyCard() }
+                    else routes.forEach { (domain, ips) -> item { splitRouteCard(domain, ips) } }
+                }
+            }
+            }
+            }
+        }
+    }
+}
 
-                    item { magicDnsCard(data) }
+/**
+ * A test's answer as testDnsServer words it — "Success (reply: 61 bytes, latency: 3 ms)",
+ * "Success via Tailscale daemon (latency: 14 ms)\n…" or "Failed: timeout" — taken apart for
+ * the screen. A reply size is there only when the test went over UDP itself.
+ */
+private class DnsTestOutcome(val ok: Boolean, val latencyMs: Int, val replyBytes: Int?, val reason: String)
 
-                    // 4. Split DNS Routes
-                    data.splitRoutes?.forEach { (domain, ips) ->
-                        item { splitRouteCard(domain, ips) }
+private fun dnsTestOutcome(raw: String): DnsTestOutcome {
+    val ok = raw.startsWith("Success")
+    val latency = raw.substringAfter("latency: ", "").substringBefore(" ms").toIntOrNull() ?: 0
+    val bytes = if (raw.contains("reply: ")) raw.substringAfter("reply: ").substringBefore(" bytes").toIntOrNull() else null
+    return DnsTestOutcome(ok, latency, bytes, raw.substringAfter("Failed: "))
+}
+
+/** A heading over a group of cards, with an optional count at its end. */
+@Composable
+private fun DnsSectionHeading(text: String, trailing: String? = null) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f).semantics { heading() }
+        )
+        if (trailing != null) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                trailing,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** The card every block of the screen sits on, Netcheck's: tonal, large corners. */
+@Composable
+private fun DnsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), content = content)
+    }
+}
+
+/** The status could not be read: what came back instead, in the error colours. */
+@Composable
+private fun DnsErrorCard(message: String, tvBump: Int) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
+            Icon(
+                Icons.Default.ErrorOutline,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.dns_error_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    message,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = (12 + tvBump).sp,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The state at the head of the screen, as Netcheck's verdict is drawn: MagicDNS on or off in
+ * the icon and the title, then the tailnet's domain and this device's name, each a row a tap
+ * copies where there is a clipboard ([onCopyName] null on a television).
+ */
+@Composable
+private fun DnsHeaderCard(
+    data: DnsStatus,
+    tvBump: Int,
+    onCopyDomain: ((String) -> Unit)?,
+    onCopyName: ((String) -> Unit)?
+) {
+    val on = data.tailnet?.enabled ?: false
+    val tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    // The tint is flattened onto the background: an elevated card with a see-through
+    // container shows its own shadow through it (NetcheckOverviewCard).
+    ElevatedCard(
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = (if (on) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                .compositeOver(MaterialTheme.colorScheme.background)
+        ),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(tint.copy(alpha = 0.15f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.Dns, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(if (on) R.string.dns_header_magic_on else R.string.dns_header_magic_off),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                    )
+                    val routes = data.splitRoutes?.size ?: 0
+                    Text(
+                        if (routes > 0) pluralStringResource(R.plurals.dns_split_domains, routes, routes)
+                        else stringResource(R.string.dns_header_no_split),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            val suffix = data.tailnet?.suffix?.takeIf { it.isNotBlank() }
+            val name = data.tailnet?.selfName?.takeIf { it.isNotBlank() }
+            if (suffix != null || name != null) {
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f))
+                Spacer(Modifier.height(4.dp))
+            }
+            suffix?.let {
+                DnsValueRow(
+                    label = stringResource(R.string.dns_network_domain),
+                    value = it,
+                    copyLabel = stringResource(R.string.dns_cd_copy_domain),
+                    tvBump = tvBump,
+                    onCopy = onCopyDomain?.let { copy -> { copy(it) } }
+                )
+            }
+            name?.let {
+                DnsValueRow(
+                    label = stringResource(R.string.dns_device_name),
+                    value = it,
+                    copyLabel = stringResource(R.string.dns_cd_copy_name),
+                    tvBump = tvBump,
+                    onCopy = onCopyName?.let { copy -> { copy(it) } }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A label small over its value, in the manner of a peer's detail rows. With [onCopy] the row
+ * is a target with a copy icon at its end; without, it is only read.
+ */
+@Composable
+private fun DnsValueRow(
+    label: String,
+    value: String,
+    copyLabel: String,
+    tvBump: Int,
+    onCopy: (() -> Unit)?
+) {
+    val shape = MaterialTheme.shapes.medium
+    val source = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (onCopy != null) Modifier
+                    .tvFocusRing(source, shape)
+                    .clip(shape)
+                    .clickable(
+                        interactionSource = source,
+                        indication = LocalIndication.current,
+                        onClickLabel = copyLabel,
+                        onClick = onCopy
+                    )
+                else Modifier
+            )
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                value,
+                fontFamily = FontFamily.Monospace,
+                fontSize = (13 + tvBump).sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+        if (onCopy != null) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.Default.ContentCopy,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** A tool's card: its icon, its name and one line on what it does, over the tool itself. */
+@Composable
+private fun DnsToolCard(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    action: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    DnsCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GroupIcon(icon)
+            Spacer(Modifier.width(14.dp))
+            // The title takes what is left after the button, and the button never shrinks:
+            // with both sized by their own text, the Russian strings collided.
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (action != null) {
+                Spacer(Modifier.width(12.dp))
+                action()
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        content()
+    }
+}
+
+/** The answer of a test: a tick or a cross and what it says, tinted by the outcome. */
+@Composable
+private fun DnsResultPill(ok: Boolean, text: String, tvBump: Int) {
+    val tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    Surface(
+        color = tint.copy(alpha = 0.12f),
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (ok) Icons.Default.CheckCircle else Icons.Default.Error,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(text, color = tint, fontWeight = FontWeight.SemiBold, fontSize = (13 + tvBump).sp)
+        }
+    }
+}
+
+@Composable
+private fun DnsLocalTestCard(result: String?, testing: Boolean, tv: Boolean, tvBump: Int, onTest: () -> Unit) {
+    DnsToolCard(
+        icon = Icons.Default.NetworkCheck,
+        title = stringResource(R.string.dns_test_local_server_title),
+        description = stringResource(R.string.dns_local_test_desc),
+        action = {
+            Button(
+                onClick = onTest,
+                // Still a target for the remote while the test runs: see the route tests.
+                enabled = !testing || tv,
+                shape = MaterialTheme.shapes.medium,
+                // Busy, not dead: it keeps its fill, as the lookup button's does, or the
+                // indicator (onPrimary) sits on the disabled grey and barely shows.
+                colors = ButtonDefaults.buttonColors(
+                    disabledContainerColor = MaterialTheme.colorScheme.primary,
+                    disabledContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.heightIn(min = 36.dp)
+            ) {
+                // The label stays laid out, unseen, while the indicator is drawn over it:
+                // the button keeps its width instead of shrinking to its minimum and back.
+                Box(contentAlignment = Alignment.Center) {
+                    Row(Modifier.alpha(if (testing) 0f else 1f), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.dns_test_btn), fontSize = (12 + tvBump).sp, maxLines = 1, softWrap = false)
+                    }
+                    if (testing) ButtonBusyIndicator(16.dp, color = MaterialTheme.colorScheme.onPrimary)
+                }
+            }
+        }
+    ) {
+        if (result != null) {
+            val outcome = dnsTestOutcome(result)
+            val text = when {
+                !outcome.ok -> stringResource(R.string.dns_test_failed_format, outcome.reason)
+                outcome.replyBytes != null -> stringResource(R.string.dns_test_success_format, outcome.replyBytes, outcome.latencyMs)
+                else -> stringResource(R.string.dns_test_ok_latency_format, outcome.latencyMs)
+            }
+            DnsResultPill(outcome.ok, text, tvBump)
+        } else {
+            Text(
+                stringResource(R.string.dns_test_not_run),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline
+            )
+        }
+    }
+}
+
+/** No split routes: said in a card, so the section does not end in nothing. */
+@Composable
+private fun DnsSplitEmptyCard() {
+    DnsCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GroupIcon(Icons.AutoMirrored.Filled.AltRoute, tint = MaterialTheme.colorScheme.outline)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.dns_split_empty),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    stringResource(R.string.dns_split_empty_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One split-DNS domain and the resolvers it is sent to: the domain as the card's title, with
+ * its copy button, then a row per resolver with its test and its copy. The test buttons keep a
+ * remote's size on a television and stay a target while the test runs (the click is ignored):
+ * a button that goes dead takes the remote's focus with it.
+ */
+@Composable
+private fun DnsSplitRouteCard(
+    domain: String,
+    resolvers: List<DnsAddr>,
+    results: Map<String, String>,
+    testing: Map<String, Boolean>,
+    tv: Boolean,
+    tvBump: Int,
+    onTest: (String) -> Unit,
+    onCopyDomain: ((String) -> Unit)?,
+    onCopyIp: ((String) -> Unit)?
+) {
+    val cleanDomain = domain.trimEnd('.')
+    DnsCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GroupIcon(Icons.AutoMirrored.Filled.AltRoute)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    cleanDomain,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    pluralStringResource(R.plurals.dns_resolvers, resolvers.size, resolvers.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (onCopyDomain != null) {
+                Spacer(Modifier.width(4.dp))
+                IconButton(onClick = { onCopyDomain(cleanDomain) }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        Icons.Default.ContentCopy,
+                        stringResource(R.string.dns_cd_copy_domain),
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            resolvers.forEach { dnsAddr ->
+                val ip = dnsAddr.addr
+                val key = "${domain}_${ip}"
+                DnsResolverRow(
+                    ip = ip,
+                    result = results[key]?.let(::dnsTestOutcome),
+                    testing = testing[key] ?: false,
+                    tv = tv,
+                    tvBump = tvBump,
+                    onTest = { onTest(ip) },
+                    onCopy = onCopyIp?.let { copy -> { copy(ip) } }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DnsResolverRow(
+    ip: String,
+    result: DnsTestOutcome?,
+    testing: Boolean,
+    tv: Boolean,
+    tvBump: Int,
+    onTest: () -> Unit,
+    onCopy: (() -> Unit)?
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(ip, fontFamily = FontFamily.Monospace, fontSize = (13 + tvBump).sp, color = MaterialTheme.colorScheme.onSurface)
+                if (result != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                        val tint = if (result.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        Icon(
+                            if (result.ok) Icons.Default.CheckCircle else Icons.Default.Error,
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            if (result.ok) stringResource(R.string.dns_route_ping_format, result.latencyMs)
+                            else stringResource(R.string.dns_test_failed_format, result.reason),
+                            fontSize = (11 + tvBump).sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = tint,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
-
-                if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                item { Spacer(Modifier.height(24.dp)) }
             }
+            IconButton(
+                onClick = onTest,
+                modifier = Modifier.size(if (tv) 44.dp else 36.dp),
+                enabled = !testing || tv
+            ) {
+                if (testing) {
+                    ButtonBusyIndicator(if (tv) 20.dp else 16.dp)
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = stringResource(R.string.dns_cd_test_server),
+                        modifier = Modifier.size(if (tv) 26.dp else 20.dp),
+                        tint = if (result?.ok == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
+            if (onCopy != null) {
+                IconButton(onClick = onCopy, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.ContentCopy,
+                        contentDescription = stringResource(R.string.dns_cd_copy_ip),
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

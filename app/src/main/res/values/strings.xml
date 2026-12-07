@@ -311,12 +311,9 @@
     <!-- ======================== DNS Management ======================== -->
     <string name="dns_title" translatable="false">DNS</string>
     <string name="dns_error_parse_failed">Failed to parse DNS status.\n\nRaw output:\n%1$s</string>
-    <string name="dns_status_unavailable">⚠ DNS Status Unavailable</string>
     <string name="dns_lookup_tool">DNS Lookup Tool</string>
     <string name="dns_lookup_placeholder">e.g. peer.ts.net or google.com</string>
     <string name="dns_cd_query">Query</string>
-    <string name="dns_config_status">Configuration Status</string>
-    <string name="dns_split_route">Split Route</string>
     <string name="dns_cd_copy_domain">Copy domain</string>
     <string name="dns_domain_copied">Domain copied</string>
     <string name="dns_ips_copied">IPs copied</string>
@@ -325,9 +322,6 @@
     <string name="dns_test_btn">Test</string>
     <string name="dns_test_success_format">Success (Reply: %1$d bytes, ping: %2$d ms)</string>
     <string name="dns_test_failed_format">Failed: %1$s</string>
-    <string name="dns_magic_status">Status</string>
-    <string name="dns_magic_enabled">ENABLED</string>
-    <string name="dns_magic_disabled">DISABLED</string>
     <string name="dns_network_domain">Network domain</string>
     <string name="dns_device_name">Device DNS name</string>
 

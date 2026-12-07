@@ -287,12 +287,9 @@
     <string name="console_preset_insert">Вставить</string>
     <!-- ======================== DNS Management ======================== -->
     <string name="dns_error_parse_failed">Не удалось разобрать статус DNS.\n\nИсходный вывод:\n%1$s</string>
-    <string name="dns_status_unavailable">⚠ Статус DNS недоступен</string>
     <string name="dns_lookup_tool">Инструмент запросов DNS</string>
     <string name="dns_lookup_placeholder">например, peer.ts.net или google.com</string>
     <string name="dns_cd_query">Запрос</string>
-    <string name="dns_config_status">Статус конфигурации</string>
-    <string name="dns_split_route">Раздельный маршрут</string>
     <string name="dns_cd_copy_domain">Копировать домен</string>
     <string name="dns_domain_copied">Домен скопирован</string>
     <string name="dns_ips_copied">IP скопированы</string>
@@ -300,9 +297,6 @@
     <string name="dns_test_btn">Проверить</string>
     <string name="dns_test_success_format">Успешно (Ответ: %1$d б, пинг: %2$d мс)</string>
     <string name="dns_test_failed_format">Ошибка: %1$s</string>
-    <string name="dns_magic_status">Статус</string>
-    <string name="dns_magic_enabled">ВКЛЮЧЕН</string>
-    <string name="dns_magic_disabled">ВЫКЛЮЧЕН</string>
     <string name="dns_network_domain">Домен сети</string>
     <string name="dns_device_name">DNS-имя устройства</string>
     <!-- ======================== Taildrop / Files ======================== -->

@@ -273,12 +273,9 @@
 
     <!-- ======================== DNS 管理 ======================== -->
     <string name="dns_error_parse_failed">解析 DNS 状态失败。\n\n原始输出：\n%1$s</string>
-    <string name="dns_status_unavailable">⚠ DNS 状态不可用</string>
     <string name="dns_lookup_tool">DNS 查询工具</string>
     <string name="dns_lookup_placeholder">例如 peer.ts.net 或 google.com</string>
     <string name="dns_cd_query">查询</string>
-    <string name="dns_config_status">配置状态</string>
-    <string name="dns_split_route">分流路由</string>
     <string name="dns_cd_copy_domain">复制域名</string>
     <string name="dns_domain_copied">域名已复制</string>
     <string name="dns_ips_copied">IP 已复制</string>
@@ -286,9 +283,6 @@
     <string name="dns_test_btn">测试</string>
     <string name="dns_test_success_format">成功（应答 %1$d 字节，延迟 %2$d 毫秒）</string>
     <string name="dns_test_failed_format">失败：%1$s</string>
-    <string name="dns_magic_status">状态</string>
-    <string name="dns_magic_enabled">已启用</string>
-    <string name="dns_magic_disabled">已禁用</string>
     <string name="dns_network_domain">网络域名</string>
     <string name="dns_device_name">设备 DNS 名称</string>
 
