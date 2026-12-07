@@ -410,11 +410,37 @@ fun DnsScreen(onBack: () -> Unit) {
             }
         }
     }
+    // Every resolver of every split route at once; those already being asked are left to finish.
+    val testAllRoutes: (DnsStatus) -> Unit = { data ->
+        data.splitRoutes.orEmpty().forEach { (domain, ips) ->
+            ips.map { it.addr }.filter { it.isNotBlank() }.forEach { ip ->
+                if (routeTestingState["${domain}_${ip}"] != true) runRouteTest(domain, ip)
+            }
+        }
+    }
     val splitHeading: @Composable (DnsStatus) -> Unit = { data ->
+        val anyResolver = data.splitRoutes.orEmpty().values.any { list -> list.any { it.addr.isNotBlank() } }
+        val anyTesting = routeTestingState.values.any { it }
         DnsSectionHeading(
             stringResource(R.string.dns_section_split),
             // Just the number: the header card says it in words.
-            trailing = data.splitRoutes?.size?.takeIf { it > 0 }?.toString()
+            trailing = data.splitRoutes?.size?.takeIf { it > 0 }?.toString(),
+            action = if (!anyResolver) null else ({
+                FilledTonalButton(
+                    onClick = { testAllRoutes(data) },
+                    enabled = !anyTesting || tv,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.heightIn(min = 36.dp)
+                ) {
+                    if (anyTesting) {
+                        ButtonBusyIndicator(16.dp)
+                    } else {
+                        Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.dns_test_all), style = MaterialTheme.typography.labelLarge)
+                }
+            })
         )
     }
     val splitEmptyCard: @Composable () -> Unit = { DnsSplitEmptyCard() }
@@ -540,7 +566,7 @@ private fun dnsTestOutcome(raw: String): DnsTestOutcome {
 
 /** A heading over a group of cards, with an optional count at its end. */
 @Composable
-private fun DnsSectionHeading(text: String, trailing: String? = null) {
+private fun DnsSectionHeading(text: String, trailing: String? = null, action: (@Composable () -> Unit)? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -559,6 +585,10 @@ private fun DnsSectionHeading(text: String, trailing: String? = null) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+        if (action != null) {
+            Spacer(Modifier.width(4.dp))
+            action()
         }
     }
 }

@@ -32,4 +32,5 @@
         <item quantity="many">%1$d резолверов</item>
         <item quantity="other">%1$d резолвера</item>
     </plurals>
+    <string name="dns_test_all">Проверить все</string>
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
@@ -291,55 +292,26 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
                             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedButton(
-                                onClick = onWhatsNew,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.Default.NewReleases, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(dlgWhatsNew, textAlign = TextAlign.Center)
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    val opened = links.open(
-                                        latestVersion?.let { UpdateCheck.page(it) } ?: "https://github.com/bropines/tailsocks",
-                                        dlgGithub
-                                    )
-                                    if (opened) onDismiss()
-                                },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.OpenInNew, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(dlgGithub, textAlign = TextAlign.Center)
+                            AboutActionTile(Icons.Default.NewReleases, dlgWhatsNew, Modifier.weight(1f).fillMaxHeight(), onWhatsNew)
+                            AboutActionTile(Icons.Default.Code, dlgGithub, Modifier.weight(1f).fillMaxHeight()) {
+                                val opened = links.open(
+                                    latestVersion?.let { UpdateCheck.page(it) } ?: "https://github.com/bropines/tailsocks",
+                                    dlgGithub
+                                )
+                                if (opened) onDismiss()
                             }
                         }
-
                         // Where a problem goes. The report is built and shown before anything
-                        // leaves the device, so the button next to it only opens the list.
+                        // leaves the device, so the tile next to it only opens the list.
                         Row(
                             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedButton(
-                                onClick = { showIssueReport = true },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.Default.BugReport, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.issue_report_action), textAlign = TextAlign.Center)
+                            AboutActionTile(Icons.Default.BugReport, stringResource(R.string.issue_report_action), Modifier.weight(1f).fillMaxHeight()) {
+                                showIssueReport = true
                             }
-                            OutlinedButton(
-                                onClick = { links.open("https://github.com/bropines/tailsocks/issues", dlgIssueList) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.List, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(dlgIssueList, textAlign = TextAlign.Center)
+                            AboutActionTile(Icons.AutoMirrored.Filled.List, dlgIssueList, Modifier.weight(1f).fillMaxHeight()) {
+                                links.open("https://github.com/bropines/tailsocks/issues", dlgIssueList)
                             }
                         }
 
@@ -351,56 +323,73 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
                             )
-                            Surface(
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                                    credits.forEachIndexed { index, (label, url, icon) ->
+                            // Each person a tile of their own, a button to where their work
+                            // lives: on the sheet's ground a shared card read as plain text.
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                credits.forEachIndexed { index, (label, url, icon) ->
+                                    // "Role: Name" — the role small above, the name as the title.
+                                    val role = label.substringBefore(':', "").trim()
+                                    val name = if (role.isEmpty()) label else label.substringAfter(':').trim()
+                                    Surface(
+                                        shape = MaterialTheme.shapes.large,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(MaterialTheme.shapes.large)
+                                            // The first tile and Claude's also answer a long press.
+                                            .combinedClickable(
+                                                onClick = { links.open(url, label) },
+                                                onLongClick = when {
+                                                    index == 0 -> ({ showAboutBackdrop = true })
+                                                    url == CLAUDE_URL -> ({ showVibeCoding = true })
+                                                    else -> null
+                                                }
+                                            )
+                                    ) {
                                         Row(
                                             modifier = Modifier
-                                                .fillMaxWidth()
-                                                // These rows are the only way to the contributors'
-                                                // pages, and a one-line credit measures 36dp —
-                                                // under the 48dp a finger is entitled to.
-                                                .heightIn(min = 48.dp)
-                                                // The first row and Claude's also answer a long press.
-                                                .combinedClickable(
-                                                    onClick = { links.open(url, label) },
-                                                    onLongClick = when {
-                                                        index == 0 -> ({ showAboutBackdrop = true })
-                                                        url == CLAUDE_URL -> ({ showVibeCoding = true })
-                                                        else -> null
-                                                    }
-                                                )
-                                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                                .heightIn(min = 56.dp)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
+                                            AboutTileIcon(icon)
+                                            Spacer(Modifier.width(12.dp))
+                                            // No maxLines: a narrow screen wraps a credit, it never truncates one.
+                                            Column(Modifier.weight(1f)) {
+                                                if (role.isNotEmpty()) {
+                                                    Text(role, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                                Text(name, style = MaterialTheme.typography.titleSmall)
+                                            }
                                             Icon(
-                                                icon,
+                                                Icons.AutoMirrored.Filled.OpenInNew,
                                                 null,
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp)
                                             )
-                                            Spacer(Modifier.width(10.dp))
-                                            // No maxLines: a narrow screen wraps a credit, it never truncates one.
-                                            Text(label, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
                                 }
                             }
                         }
 
-                        // Ours in a line; everyone else's a tap away, with their full texts.
-                        OutlinedButton(
+                        // Ours in a line; everyone else's a tap away, with their full texts — a
+                        // row that leads to a screen of its own, so it carries the arrow.
+                        Surface(
                             onClick = { context.startActivity(Intent(context, LicensesActivity::class.java)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.Gavel, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.licenses_title), textAlign = TextAlign.Center)
+                            Row(
+                                modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AboutTileIcon(Icons.Default.Gavel)
+                                Spacer(Modifier.width(12.dp))
+                                Text(stringResource(R.string.licenses_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                         Text(
                             dlgLicense,
@@ -419,3 +408,38 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
 
 /** Where the Claude credit in About leads. */
 private const val CLAUDE_URL = "https://claude.ai"
+
+/** The round, tonal icon every tile of About leads with. */
+@Composable
+private fun AboutTileIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(36.dp)) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+/**
+ * One of About's four actions: the icon above, the label under it, centred. A label too long
+ * for its half wraps under its icon instead of pushing it to the edge, and the row gives both
+ * tiles the height of the taller one.
+ */
+@Composable
+private fun AboutActionTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.heightIn(min = 88.dp).padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            AboutTileIcon(icon)
+            Spacer(Modifier.height(8.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
+    }
+}

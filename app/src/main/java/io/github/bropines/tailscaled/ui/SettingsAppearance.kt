@@ -264,6 +264,8 @@ internal fun SettingsAppearancePage(env: SettingsPageEnv, theme: SettingsThemeCh
                         modifier = Modifier.fillMaxWidth(),
                         height = 38.dp,
                     )
+                    // The chips and their explanation apart, as under the other choices.
+                    Spacer(Modifier.height(8.dp))
                     HelpText(stringResource(when (linkOpening) {
                         "tab" -> R.string.settings_links_tab_desc
                         "browser" -> R.string.settings_links_browser_desc

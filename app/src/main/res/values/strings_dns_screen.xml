@@ -35,4 +35,5 @@
         <item quantity="one">%1$d resolver</item>
         <item quantity="other">%1$d resolvers</item>
     </plurals>
+    <string name="dns_test_all">Test all</string>
 </resources>

@@ -4,6 +4,7 @@ import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.Changelog
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -55,7 +56,13 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
     val focusSpent = remember { mutableStateOf(false) }
 
     // Strings come from the parent context, not stringResource() — see wrapContextWithLocale().
-    AppModalSheet(onDismissRequest = onDismiss) {
+    // A phone's sheet opens halfway, the newest lines in sight, and is pulled — or its list
+    // scrolled — up to the whole screen. A television's opens whole (see AppModalSheet).
+    val sheetState = if (isTv) rememberFullSheetState() else rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+    )
+    AppModalSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         CompositionLocalProvider(LocalContext provides context, LocalConfiguration provides configuration, LocalResources provides resources) {
             Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -74,29 +81,8 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
-                Spacer(Modifier.height(16.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // What is left of the sheet's height: the buttons below stay in sight.
-                        .weight(1f, fill = false)
-                        // The text is the one stop a remote has in it, so its arrows read the list.
-                        .tvReadingPane(scroll, focusOnce = focusSpent)
-                        .verticalScroll(scroll)
-                ) {
-                    val s = section
-                    when {
-                        !loaded -> {
-                            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                                LoadingIndicator(modifier = Modifier.size(24.dp))
-                            }
-                        }
-                        s == null -> {
-                            Text(context.getString(R.string.whats_new_unavailable), color = MaterialTheme.colorScheme.outline)
-                        }
-                        else -> ChangelogSectionBody(s, links)
-                    }
-                }
+                // The buttons under the title, not under the list: a sheet open halfway shows
+                // its top half, and they must be in it.
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) { Text(context.getString(R.string.action_close)) }
@@ -105,49 +91,92 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                         if (links.open(Changelog.FULL_CHANGELOG_URL, fullChangelog)) onDismiss()
                     }) { Text(fullChangelog) }
                 }
+                Spacer(Modifier.height(12.dp))
+                val s = section
+                when {
+                    !loaded -> {
+                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                            LoadingIndicator(modifier = Modifier.size(24.dp))
+                        }
+                    }
+                    s == null -> {
+                        Text(context.getString(R.string.whats_new_unavailable), color = MaterialTheme.colorScheme.outline)
+                    }
+                    // A phone's list composes only the lines in sight: as one column every line
+                    // was laid out again on each frame of a drag, and the sheet stuttered.
+                    !isTv -> LazyColumn(
+                        // What is left of the sheet's height: the buttons below stay in sight.
+                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                    ) {
+                        s.groups.forEachIndexed { index, group ->
+                            item(key = "g$index") { ChangelogGroupTitle(group, first = index == 0) }
+                            items(group.items.size, key = { "g${index}i$it" }) { i -> ChangelogItemRow(group.items[i], links) }
+                        }
+                    }
+                    else -> Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            // The text is the one stop a remote has in it, so its arrows read the list.
+                            .tvReadingPane(scroll, focusOnce = focusSpent)
+                            .verticalScroll(scroll)
+                    ) { ChangelogSectionBody(s, links) }
+                }
             }
         }
     }
 }
 
+/** The section as one column — a television's, read with the remote through [tvReadingPane]. */
 @Composable
 private fun ChangelogSectionBody(section: Changelog.Section, links: LinkOpener) {
+    section.groups.forEachIndexed { index, group ->
+        ChangelogGroupTitle(group, first = index == 0)
+        group.items.forEach { item -> ChangelogItemRow(item, links) }
+    }
+}
+
+/** A group's heading ("Fixed"), with the room above it that sets it off the group before. */
+@Composable
+private fun ChangelogGroupTitle(group: Changelog.Group, first: Boolean) {
+    if (!first) Spacer(Modifier.height(12.dp))
+    if (group.title.isNotEmpty()) {
+        Text(
+            group.title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(Modifier.height(4.dp))
+    }
+}
+
+/**
+ * One bullet. A changelog link opens like every other link in the app ([links], made in the
+ * parent composition): the address and its QR code where nothing can open it.
+ */
+@Composable
+private fun ChangelogItemRow(item: Changelog.Item, links: LinkOpener) {
     val codeBg = MaterialTheme.colorScheme.surfaceVariant
     val codeFg = MaterialTheme.colorScheme.onSurfaceVariant
     val linkFg = MaterialTheme.colorScheme.primary
-    // A changelog link opens like every other link in the app ([links], made in the parent
-    // composition): the address and its QR code where nothing can open it (a TV without a browser).
-    section.groups.forEachIndexed { index, group ->
-        if (index > 0) Spacer(Modifier.height(12.dp))
-        if (group.title.isNotEmpty()) {
-            Text(
-                group.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = (item.level * 16).dp, top = 2.dp, bottom = 2.dp)
+    ) {
+        Text(
+            if (item.level == 0) "•" else "–",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.width(8.dp))
+        val rendered = remember(item.text, codeBg, codeFg, linkFg, links) {
+            Changelog.inlineMarkdown(
+                item.text, codeBackground = codeBg, codeColor = codeFg,
+                linkColor = linkFg, onLink = { url -> links.open(url, url) },
             )
-            Spacer(Modifier.height(4.dp))
         }
-        group.items.forEach { item ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = (item.level * 16).dp, top = 2.dp, bottom = 2.dp)
-            ) {
-                Text(
-                    if (item.level == 0) "•" else "–",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.width(8.dp))
-                val rendered = remember(item.text, codeBg, codeFg, linkFg, links) {
-                    Changelog.inlineMarkdown(
-                        item.text, codeBackground = codeBg, codeColor = codeFg,
-                        linkColor = linkFg, onLink = { url -> links.open(url, url) },
-                    )
-                }
-                Text(rendered, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+        Text(rendered, style = MaterialTheme.typography.bodyMedium)
     }
 }
