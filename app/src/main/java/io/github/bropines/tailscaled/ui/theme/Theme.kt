@@ -34,12 +34,17 @@ import io.github.bropines.tailscaled.ui.tvSafeArea
 import io.github.bropines.tailscaled.ui.rememberCapabilities
 import io.github.bropines.tailscaled.ui.rememberDeviceClass
 
-// Connection status colors retain their meaning across presets and dynamic color.
+// Connection status colours keep their meaning (green direct, amber relayed) across presets
+// and dynamic colour, and are pulled towards the scheme's primary (Material's harmonize) so they
+// belong to its palette rather than sitting on it.
 internal val ColorScheme.directPath: Color
-    get() = if (surface.luminance() < 0.5f) Color(0xFF90D394) else Color(0xFF1E6428)
+    get() = harmonized(if (surface.luminance() < 0.5f) 0xFF7BD88F else 0xFF1B7F3B)
 
 internal val ColorScheme.relayPath: Color
-    get() = if (surface.luminance() < 0.5f) Color(0xFFFFB875) else Color(0xFF8C4400)
+    get() = harmonized(if (surface.luminance() < 0.5f) 0xFFFFCB6B else 0xFF9A6700)
+
+private fun ColorScheme.harmonized(argb: Long): Color =
+    Color(com.google.android.material.color.MaterialColors.harmonize(argb.toInt(), primary.toArgb()))
 
 // ==========================================
 // COLOR PRESETS SCHEMES DEFINITIONS (M3)

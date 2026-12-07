@@ -44,7 +44,9 @@ private data class PingResult(
  *  not private: the exit-node sheet in MainActivity keeps its chips in the same raw form and
  *  reads them with [pingStateOf], so there is one parser for both. */
 internal const val PING_IN_FLIGHT = "Pinging..."
-internal const val PEER_PING_SAMPLE_COUNT = 5
+/** The most round trips the connection card draws: a held ping goes on past it, the oldest
+ *  bars leaving at the left edge. */
+internal const val PEER_PING_SHOWN = 20
 
 /** The millisecond figure in a plain `tailscale ping` line. Compiled once for the process:
  *  it is the fallback path of every ping the sheet parses. */
@@ -108,15 +110,38 @@ internal suspend fun pingPeer(ip: String): String = withContext(Dispatchers.IO) 
     (out.split("\n").find { it.contains("pong from") || it.contains("LatencyMs") } ?: out.ifBlank { "Failed" }).trim()
 }
 
-/** Publish each round trip before waiting to send the next one for this peer. */
+/**
+ * [count] round trips, [intervalMillis] apart (Appearance → Ping in Settings), each published
+ * before the next is sent.
+ */
 internal suspend fun measurePeerPingSeries(
-    intervalMillis: Long = 1_000,
+    count: Int,
+    intervalMillis: Long,
     measure: suspend () -> PeerPingState,
     onSample: (Int, PeerPingState) -> Unit,
 ) {
-    for (count in 1..PEER_PING_SAMPLE_COUNT) {
-        if (count > 1) delay(intervalMillis)
-        onSample(count, measure())
+    for (n in 1..count.coerceAtLeast(1)) {
+        if (n > 1) delay(intervalMillis)
+        onSample(n, measure())
+    }
+}
+
+/**
+ * Round trips for as long as [held] says the finger is down, [intervalMillis] apart — the
+ * connection card's long press. The first goes out at once; one in flight when the finger
+ * lifts still lands.
+ */
+internal suspend fun measurePeerPingWhileHeld(
+    intervalMillis: Long,
+    held: () -> Boolean,
+    measure: suspend () -> PeerPingState,
+    onSample: (Int, PeerPingState) -> Unit,
+) {
+    var n = 0
+    while (held()) {
+        if (n > 0) delay(intervalMillis)
+        if (!held() && n > 0) break
+        onSample(++n, measure())
     }
 }
 

@@ -8,4 +8,10 @@
     <string name="settings_links_tab_desc">Ваш браузер вкладкой поверх TailSocks; «Назад» возвращает сюда.</string>
     <string name="settings_links_browser_desc">Страница открывается в приложении браузера.</string>
     <string name="search_kw_links">ссылка, ссылки, браузер, шторка, вкладка, открывать в, веб-страница</string>
+    <string name="settings_ping_title">Пинг устройства</string>
+    <string name="settings_ping_desc">Нажатие на карточку соединения устройства делает столько замеров; удержание меряет, пока не отпустите. «Пинговать все» меряет каждое устройство так же.</string>
+    <string name="settings_ping_count">Замеров</string>
+    <string name="settings_ping_interval">Между замерами</string>
+    <string name="settings_ping_seconds">%1$s с</string>
+    <string name="search_kw_ping">пинг, задержка, замер, интервал, количество, узлы</string>
 </resources>

@@ -274,6 +274,48 @@ internal fun SettingsAppearancePage(env: SettingsPageEnv, theme: SettingsThemeCh
                 }
             }
 
+            // How a peer's ping measures (ui/PeerPing.kt): the series a tap (and "Ping all")
+            // measures, and the pause between round trips, of a held ping too.
+            run {
+                var pingCount by remember { mutableStateOf(GlobalSettings.getPingCount(context)) }
+                var pingInterval by remember { mutableStateOf(GlobalSettings.getPingIntervalMs(context)) }
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.padding(bottom = 8.dp).settingAnchor(stringResource(R.string.settings_ping_title), outset = 6.dp)) {
+                    Text(stringResource(R.string.settings_ping_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HelpText(stringResource(R.string.settings_ping_desc))
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.settings_ping_count), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    SlidingSegmentedChips(
+                        options = GlobalSettings.PING_COUNTS.map { it.toString() },
+                        selectedIndex = GlobalSettings.PING_COUNTS.indexOf(pingCount).coerceAtLeast(0),
+                        onOptionSelected = { idx ->
+                            pingCount = GlobalSettings.PING_COUNTS[idx]
+                            GlobalSettings.setPingCount(context, pingCount)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 38.dp,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(R.string.settings_ping_interval), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    SlidingSegmentedChips(
+                        // Seconds in the app's language: "0,5 с", "0.5 s".
+                        options = run {
+                            val number = java.text.NumberFormat.getNumberInstance(androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
+                            GlobalSettings.PING_INTERVALS_MS.map { ms -> stringResource(R.string.settings_ping_seconds, number.format(ms / 1000.0)) }
+                        },
+                        selectedIndex = GlobalSettings.PING_INTERVALS_MS.indexOf(pingInterval).coerceAtLeast(0),
+                        onOptionSelected = { idx ->
+                            pingInterval = GlobalSettings.PING_INTERVALS_MS[idx]
+                            GlobalSettings.setPingIntervalMs(context, pingInterval)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 38.dp,
+                    )
+                }
+            }
+
             Spacer(Modifier.height(12.dp))
             var showChangelogAfterUpdate by remember { mutableStateOf(GlobalSettings.isShowChangelogAfterUpdate(context)) }
             SettingsSwitchItem(

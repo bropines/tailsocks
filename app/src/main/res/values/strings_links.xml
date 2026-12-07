@@ -9,4 +9,10 @@
     <string name="settings_links_tab_desc">Your browser in a full tab over TailSocks; Back returns here.</string>
     <string name="settings_links_browser_desc">The page opens in the browser app.</string>
     <string name="search_kw_links">link, links, browser, sheet, tab, custom tab, web page, open in</string>
+    <string name="settings_ping_title">Ping of a device</string>
+    <string name="settings_ping_desc">A tap on a device\'s connection card measures this many round trips; holding it measures until you let go. Ping all measures each device the same way.</string>
+    <string name="settings_ping_count">Round trips</string>
+    <string name="settings_ping_interval">Between round trips</string>
+    <string name="settings_ping_seconds">%1$s s</string>
+    <string name="search_kw_ping">ping, latency, round trip, interval, count, peers</string>
 </resources>

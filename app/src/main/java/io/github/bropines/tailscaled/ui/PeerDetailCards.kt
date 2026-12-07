@@ -2,6 +2,20 @@ package io.github.bropines.tailscaled.ui
 
 import androidx.compose.material.icons.automirrored.filled.AltRoute
 import io.github.bropines.tailscaled.core.*
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.composed
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.ui.res.stringResource
+import io.github.bropines.tailscaled.R
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.platform.LocalContext
 import io.github.bropines.tailscaled.models.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -400,11 +414,16 @@ internal fun PeerConnectionCard(
     onPing: () -> Unit,
     modifier: Modifier = Modifier,
     samples: List<PeerPingState> = emptyList(),
-    pingInFlight: Boolean = false
+    pingInFlight: Boolean = false,
+    /** Held past a long press (true) and let go (false): round trips until the finger lifts. */
+    onPingHold: ((Boolean) -> Unit)? = null,
 ) {
     val peer = page.peer
     val measured = ping as? PeerPingState.Measured
     val inFlight = pingInFlight || ping == PeerPingState.InFlight
+    // The series a tap measures (Settings → Appearance → Ping), read again as each one starts.
+    val settingsContext = LocalContext.current
+    val pingCount = remember(inFlight) { GlobalSettings.getPingCount(settingsContext) }
     val measuredPath = measured?.via?.let { strings.path.spoken(it, null) }
     val colors = MaterialTheme.colorScheme
     val cardColor = if (measured != null) colors.secondaryContainer else colors.surfaceContainerHigh
@@ -416,7 +435,9 @@ internal fun PeerConnectionCard(
     val caption = when {
         page.isSelf -> strings.pingSelfCaption
         inFlight -> listOfNotNull(
-            strings.pingProgressFormat.format(samples.size, PEER_PING_SAMPLE_COUNT),
+            // A held ping has no end to count towards: just how many so far.
+            if (samples.size > pingCount) samples.size.toString()
+            else strings.pingProgressFormat.format(samples.size, pingCount),
             measuredPath
         ).joinToString(" · ")
         measured != null -> measuredPath ?: strings.latency
@@ -443,10 +464,12 @@ internal fun PeerConnectionCard(
         // the accent container; before that the card is quieter, but still a step above the
         // cards under it rather than the same surface again.
         containerColor = cardColor,
-        modifier = modifier.semantics(mergeDescendants = true) {
-            if (!page.isSelf) role = Role.Button
-            contentDescription = description
-        }
+        modifier = modifier
+            .then(if (onPingHold != null && !page.isSelf && !isTv) Modifier.pingHold(onPingHold) else Modifier)
+            .semantics(mergeDescendants = true) {
+                if (!page.isSelf) role = Role.Button
+                contentDescription = description
+            }
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -494,7 +517,7 @@ internal fun PeerConnectionCard(
             }
             Spacer(Modifier.height(10.dp))
             if (inFlight || samples.isNotEmpty()) {
-                PeerPingChart(samples, strings.path, strings.connPingFailed)
+                PeerPingChart(samples, strings.path, strings.connPingFailed, slots = maxOf(pingCount, samples.size))
                 Spacer(Modifier.height(10.dp))
             }
             Row(
@@ -530,46 +553,125 @@ internal fun PeerConnectionCard(
     }
 }
 
+/**
+ * The round trips as bars: [slots] places (the series a tap measures, or as many as a held ping
+ * has measured), the last [PEER_PING_SHOWN] of them when a held ping has gone past that — the
+ * older bars have left at the left edge. A bar's height is its latency against the slowest one
+ * shown, its colour how good that latency is ([latencyGrade]), and a bar of an answer that came
+ * through a relay is hatched, so the path still shows while the colour speaks of the latency.
+ * Under a few bars each carries its figure; under many, one line says the fastest, the average
+ * and the slowest.
+ */
 @Composable
-internal fun PeerPingChart(samples: List<PeerPingState>, words: PeerPathWords, failure: String) {
-    val latencies = samples.map { sample ->
+internal fun PeerPingChart(samples: List<PeerPingState>, words: PeerPathWords, failure: String, slots: Int = samples.size) {
+    val shown = samples.takeLast(PEER_PING_SHOWN)
+    val places = slots.coerceIn(shown.size.coerceAtLeast(1), PEER_PING_SHOWN)
+    val latencies = shown.map { sample ->
         (sample as? PeerPingState.Measured)?.latency?.substringBefore("ms")?.trim()?.toFloatOrNull()
     }
     val scale = latencies.filterNotNull().maxOrNull()?.coerceAtLeast(1f) ?: 1f
-    val description = samples.joinToString(". ") { sample ->
+    val description = shown.joinToString(". ") { sample ->
         val measured = sample as? PeerPingState.Measured
         if (measured == null) failure
         else listOfNotNull(measured.latency, measured.via?.let { words.spoken(it, null) }).joinToString(" · ")
     }
     val colors = MaterialTheme.colorScheme
+    val grades = rememberLatencyGrades(colors)
     val shape = MaterialTheme.shapes.extraSmall
-    Row(
-        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
-            if (description.isNotEmpty()) contentDescription = description
-        },
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        repeat(PEER_PING_SAMPLE_COUNT) { index ->
-            val sample = samples.getOrNull(index)
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                val measured = sample as? PeerPingState.Measured
-                val ms = latencies.getOrNull(index)
-                val routeColor = measured?.via?.routeColor(colors)
-                Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.BottomCenter) {
-                    if (sample != null) {
-                        val height = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
-                        Box(Modifier.fillMaxWidth().height(height).background(routeColor ?: colors.outline, shape))
+    val labelEach = places <= 6
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {
+        if (description.isNotEmpty()) contentDescription = description
+    }) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(if (places > 10) 3.dp else 6.dp)
+        ) {
+            repeat(places) { index ->
+                val sample = shown.getOrNull(index)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val measured = sample as? PeerPingState.Measured
+                    val ms = latencies.getOrNull(index)
+                    val barColor = if (ms == null) colors.outline else grades.of(ms)
+                    val relayed = measured?.via.let { it is PeerPath.Derp || it is PeerPath.PeerRelay }
+                    Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.BottomCenter) {
+                        if (sample != null) {
+                            val height = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(height)
+                                    .clip(shape)
+                                    .background(if (relayed) barColor.copy(alpha = 0.35f) else barColor)
+                                    .then(if (relayed) Modifier.hatched(barColor) else Modifier)
+                            )
+                        }
+                    }
+                    if (labelEach) {
+                        Text(
+                            text = measured?.latency ?: if (sample == null) "" else "—",
+                            modifier = Modifier.padding(top = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (ms == null) LocalContentColor.current else grades.of(ms),
+                            textAlign = TextAlign.Center,
+                            maxLines = 1
+                        )
                     }
                 }
-                Text(
-                    text = measured?.latency ?: if (sample == null) "" else "—",
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = routeColor ?: LocalContentColor.current,
-                    textAlign = TextAlign.Center
-                )
             }
         }
+        val measuredMs = latencies.filterNotNull()
+        if (!labelEach && measuredMs.isNotEmpty()) {
+            Text(
+                stringResource(
+                    R.string.peer_ping_summary,
+                    measuredMs.min().toInt(), measuredMs.average().toInt(), measuredMs.max().toInt()
+                ),
+                modifier = Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = LocalContentColor.current.copy(alpha = 0.85f)
+            )
+        }
+    }
+}
+
+/** Diagonal stripes in [color] over a bar: the mark of an answer that came through a relay. */
+private fun Modifier.hatched(color: Color): Modifier = drawBehind {
+    val step = 6.dp.toPx()
+    val stroke = 2.dp.toPx()
+    var x = -size.height
+    while (x < size.width) {
+        drawLine(color, androidx.compose.ui.geometry.Offset(x, size.height), androidx.compose.ui.geometry.Offset(x + size.height, 0f), stroke)
+        x += step
+    }
+}
+
+/** Good, fair and slow latencies, each a colour of its own harmonized with the theme's primary. */
+internal class LatencyGrades(private val good: Color, private val fair: Color, private val slow: Color) {
+    fun of(ms: Float): Color = when {
+        ms <= LATENCY_GOOD_MS -> good
+        ms <= LATENCY_FAIR_MS -> fair
+        else -> slow
+    }
+}
+
+/** Up to here a round trip is good: a direct path in the same region. */
+internal const val LATENCY_GOOD_MS = 60f
+/** Up to here fair: across a continent, or a near relay. */
+internal const val LATENCY_FAIR_MS = 150f
+
+/**
+ * Green, amber and red, pulled towards the theme's primary (Material's harmonize, as the
+ * dynamic colours are) so they belong to the palette instead of sitting on it, and in the
+ * lighter tones on a dark scheme, the deeper ones on a light one, for contrast with the card.
+ */
+@Composable
+internal fun rememberLatencyGrades(colors: ColorScheme): LatencyGrades {
+    val dark = colors.surface.luminance() < 0.5f
+    val primary = colors.primary.toArgb()
+    return remember(dark, primary) {
+        fun h(c: Long) = Color(com.google.android.material.color.MaterialColors.harmonize(c.toInt(), primary))
+        if (dark) LatencyGrades(h(0xFF7BD88F), h(0xFFFFCB6B), h(0xFFFF8A80))
+        else LatencyGrades(h(0xFF1B7F3B), h(0xFF9A6700), h(0xFFC62828))
     }
 }
 
@@ -923,6 +1025,44 @@ private fun PeerDetailRow(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The connection card's long press: past the system's long-press time with the finger still
+ * down (and not moved past the touch slop, which is a scroll), a haptic tick says the held
+ * ping has begun and [onHold] gets true; it gets false when the finger lifts or the gesture is
+ * cancelled. The events of a hold are consumed, so the card's own click does not also fire
+ * when the finger lifts; a quick tap passes through to it untouched.
+ */
+private fun Modifier.pingHold(onHold: (Boolean) -> Unit): Modifier = composed {
+    val haptic = LocalHapticFeedback.current
+    val latest by rememberUpdatedState(onHold)
+    pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val endedEarly = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                    if (!change.pressed || change.isConsumed) return@withTimeoutOrNull true
+                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull true
+                }
+                @Suppress("UNREACHABLE_CODE") true
+            }
+            if (endedEarly != null) return@awaitEachGesture
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            latest(true)
+            try {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    event.changes.forEach { it.consume() }
+                    if (event.changes.none { it.pressed }) break
+                }
+            } finally {
+                latest(false)
             }
         }
     }

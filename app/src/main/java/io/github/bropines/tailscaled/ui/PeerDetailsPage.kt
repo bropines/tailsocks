@@ -85,7 +85,9 @@ internal fun PeerDetailsPage(
     /** How many columns the cards stand in under the header; one in a sheet. */
     columns: Int = 1,
     pingSamples: List<PeerPingState> = emptyList(),
-    pingInFlight: Boolean = false
+    pingInFlight: Boolean = false,
+    /** The connection card held past a long press (true) and let go (false). */
+    onPingHold: ((Boolean) -> Unit)? = null,
 ) {
     val peer = page.peer
     // A cache, not state: the cards only change when the page does (the peer, or the version
@@ -310,7 +312,8 @@ internal fun PeerDetailsPage(
             onPing = onPing,
             modifier = place,
             samples = pingSamples,
-            pingInFlight = pingInFlight
+            pingInFlight = pingInFlight,
+            onPingHold = onPingHold,
         )
     }
     val infoCard: @Composable (PeerCard, Modifier) -> Unit = { card, place ->

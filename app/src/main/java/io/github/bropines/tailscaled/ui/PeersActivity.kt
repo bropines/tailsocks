@@ -307,6 +307,10 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
     suspend fun pingRows(addresses: List<String>) {
         val queue = addresses.filter { it.isNotBlank() && peerPings[it]?.completed == null }.distinct()
         if (queue.isEmpty()) return
+        // Settings → Appearance → Ping: how many round trips each row measures and how far apart.
+        // pingSlots keeps how many are in flight at once, so forty rows do not flood the daemon.
+        val count = GlobalSettings.getPingCount(context)
+        val interval = GlobalSettings.getPingIntervalMs(context).toLong()
         queue.forEach { peerPings[it] = PeerPingRun(PeerPingState.InFlight, completed = 0) }
         onPingActivityChanged(true)
         try {
@@ -314,7 +318,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                 queue.map { address ->
                     async {
                         try {
-                            measurePeerPingSeries(intervalMillis = PEER_LIST_PING_INTERVAL_MS, measure = {
+                            measurePeerPingSeries(count = count, intervalMillis = interval, measure = {
                                 pingSlots.withPermit { pingStateOf(pingPeer(address)) }
                             }) { count, sample ->
                                 peerPings[address] = PeerPingRun(sample, completed = count)
@@ -930,7 +934,6 @@ private fun PeerData.matchesQuery(query: String): Boolean =
 
 /** The last tab picked by hand, for the next visit. A per-device preference, like the theme. */
 private const val PEERS_TAB_PREF = "peers_tab"
-private const val PEER_LIST_PING_INTERVAL_MS = 2_000L
 
 /** [completed] is present while this peer still has samples to publish. */
 private data class PeerPingRun(val latest: PeerPingState, val completed: Int? = null)

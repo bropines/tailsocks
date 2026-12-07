@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.models.*
 import android.content.Context
@@ -311,7 +312,8 @@ internal fun PeerItem(
     }
     // The green dot said "online" in colour alone; this says it in words, with the path.
     val online = peer.online == true || isSelf
-    val progressLabel = pingProgress?.let { stringResource(R.string.peer_ping_progress, it, PEER_PING_SAMPLE_COUNT) }
+    val pingCount = remember(pingProgress == null) { GlobalSettings.getPingCount(context) }
+    val progressLabel = pingProgress?.let { stringResource(R.string.peer_ping_progress, it, pingCount) }
     val spokenState = listOfNotNull(
         stringResource(if (online) R.string.peer_status_online else R.string.peer_status_offline),
         pathWords.spoken(path, ago),

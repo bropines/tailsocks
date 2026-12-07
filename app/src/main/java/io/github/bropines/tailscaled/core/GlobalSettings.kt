@@ -614,6 +614,22 @@ object GlobalSettings {
     }
     val LINK_OPENINGS = listOf("sheet", "tab", "browser")
 
+    /** How many round trips a tap on a peer's ping (or "Ping all") measures. See ui/PeerPing.kt. */
+    fun getPingCount(context: Context): Int =
+        getPrefs(context).getInt("ping_count", PING_COUNTS[1]).takeIf { it in PING_COUNTS } ?: PING_COUNTS[1]
+    fun setPingCount(context: Context, count: Int) {
+        if (count in PING_COUNTS) getPrefs(context).edit().putInt("ping_count", count).apply()
+    }
+    val PING_COUNTS = listOf(1, 3, 5, 10, 20)
+
+    /** The pause between two of those round trips, and between those of a held ping. */
+    fun getPingIntervalMs(context: Context): Int =
+        getPrefs(context).getInt("ping_interval_ms", PING_INTERVALS_MS[2]).takeIf { it in PING_INTERVALS_MS } ?: PING_INTERVALS_MS[2]
+    fun setPingIntervalMs(context: Context, ms: Int) {
+        if (ms in PING_INTERVALS_MS) getPrefs(context).edit().putInt("ping_interval_ms", ms).apply()
+    }
+    val PING_INTERVALS_MS = listOf(250, 500, 1000, 2000)
+
     fun isShowChangelogAfterUpdate(context: Context): Boolean = getBoolean(context, "show_changelog_after_update", true)
     fun setShowChangelogAfterUpdate(context: Context, enabled: Boolean) = setBoolean(context, "show_changelog_after_update", enabled)
     /** The row under a connected status card: device, peers online, exit node, relay. */
@@ -716,7 +732,7 @@ object GlobalSettings {
         "exit_node_auto_direct", ExitKillSwitch.KEY, ExitKillSwitch.KEY_ROOT, ExitKillSwitch.KEY_CGNAT, ExitKillSwitch.KEY_DNS,
         ExitKillSwitch.KEY_ALLOW,
         // Appearance
-        "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "link_opening", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
+        "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "link_opening", "ping_count", "ping_interval_ms", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
         "ui_scale", AppIcons.PREF, KEY_QR_SHAPE, KEY_QR_PALETTE
     ) + MainBlock.prefKeys + MainLayoutStore.KEY + Gestures.KEYS
 

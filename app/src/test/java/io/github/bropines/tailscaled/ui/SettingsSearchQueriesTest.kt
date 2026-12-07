@@ -79,11 +79,13 @@ class SettingsSearchQueriesTest {
         "nekobox" to "proxies", "termux" to "root_cli", "zapret" to "byedpi",
         "wake lock" to "keep_awake", "watchdog" to "watchdog", "xiaomi" to "watchdog",
         "tv mode" to "interface", "телевизор" to "interface",
-        "netcheck" to "netcheck", "derp" to "netcheck", "пинг" to "netcheck",
+        "netcheck" to "netcheck", "derp" to "netcheck", "пинг" to "ping",
     )
 
     @Test
     fun aWordSeveralSettingsShareOffersThemAll() {
+        // The ping of a device's card is the setting named so; Netcheck measures pings too.
+        assertFinds(2, "пинг" to "netcheck", "ping" to "netcheck")
         // The app's own kill switch comes first (above); Android's is in VPN mode.
         assertFinds(3, "kill switch" to "kill_switch_root", "kill switch" to "mode_vpn")
         assertFinds(3, "vpn" to "tunnel", "dpi" to "byedpi", "дпи" to "byedpi", "бэкап" to "backup_full", "бэкап" to "backup")

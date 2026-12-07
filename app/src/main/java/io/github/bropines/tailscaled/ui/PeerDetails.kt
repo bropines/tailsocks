@@ -220,16 +220,45 @@ fun PeerDetailsModal(
     val peerAddress = peer.getPrimaryIp()
     var pingRequest by remember(peer.id, peerAddress) { mutableIntStateOf(0) }
     var pingSamples by remember(peer.id, peerAddress) { mutableStateOf<List<PeerPingState>>(emptyList()) }
-    val pingInFlight = pingRequest > 0 && pingSamples.size < PEER_PING_SAMPLE_COUNT
+    // How many round trips a tap measures and how far apart (Settings → Appearance → Ping),
+    // read when a measurement starts so a change applies to the next one.
+    var pingTarget by remember(peer.id, peerAddress) { mutableIntStateOf(GlobalSettings.getPingCount(context)) }
+    // The finger on the connection card past a long press: round trips until it lifts.
+    var pingHeld by remember(peer.id, peerAddress) { mutableStateOf(false) }
+    var pingHoldRun by remember(peer.id, peerAddress) { mutableIntStateOf(0) }
+    var pingHoldActive by remember(peer.id, peerAddress) { mutableStateOf(false) }
+    val pingInFlight = pingHoldActive || (pingRequest > 0 && pingSamples.size < pingTarget)
     val currentOnPingActivityChanged by rememberUpdatedState(onPingActivityChanged)
     LaunchedEffect(peer.id, peerAddress, pingRequest) {
         if (pingRequest == 0) return@LaunchedEffect
         currentOnPingActivityChanged(true)
         try {
-            measurePeerPingSeries(measure = { pingStateOf(pingPeer(peerAddress)) }) { _, sample ->
+            measurePeerPingSeries(
+                count = pingTarget,
+                intervalMillis = GlobalSettings.getPingIntervalMs(context).toLong(),
+                measure = { pingStateOf(pingPeer(peerAddress)) },
+            ) { _, sample ->
                 pingSamples = pingSamples + sample
             }
         } finally {
+            currentOnPingActivityChanged(false)
+        }
+    }
+    LaunchedEffect(peer.id, peerAddress, pingHoldRun) {
+        if (pingHoldRun == 0) return@LaunchedEffect
+        pingHoldActive = true
+        currentOnPingActivityChanged(true)
+        try {
+            measurePeerPingWhileHeld(
+                intervalMillis = GlobalSettings.getPingIntervalMs(context).toLong(),
+                held = { pingHeld },
+                measure = { pingStateOf(pingPeer(peerAddress)) },
+            ) { _, sample ->
+                // The card draws the last PEER_PING_SHOWN; what is older has left at the left.
+                pingSamples = (pingSamples + sample).takeLast(PEER_PING_SHOWN)
+            }
+        } finally {
+            pingHoldActive = false
             currentOnPingActivityChanged(false)
         }
     }
@@ -574,7 +603,19 @@ fun PeerDetailsModal(
             onPing = {
                 if (!pingInFlight) {
                     pingSamples = emptyList()
+                    pingTarget = GlobalSettings.getPingCount(context)
                     pingRequest++
+                }
+            },
+            onPingHold = { down ->
+                if (down) {
+                    if (!pingInFlight) {
+                        pingSamples = emptyList()
+                        pingHeld = true
+                        pingHoldRun++
+                    }
+                } else {
+                    pingHeld = false
                 }
             },
             onSendFileClick = { onSendFileClick(peer) },

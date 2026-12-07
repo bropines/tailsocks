@@ -17,7 +17,7 @@ class PeerPingRefreshTest {
         val samples = mutableListOf<Pair<Int, PeerPingState>>()
         var requests = 0
         val measurement = launch {
-            measurePeerPingSeries(intervalMillis = 1, measure = {
+            measurePeerPingSeries(count = 5, intervalMillis = 1, measure = {
                 if (requests++ == 0) relay else {
                     continueMeasuring.await()
                     direct

@@ -32,4 +32,5 @@
 
     <!-- Folded under the route card; the first sentence is what shows. -->
     <string name="peer_path_help">A DERP relay is one of Tailscale\'s servers; a peer relay is one of your own devices. Either passes the traffic along, still end-to-end encrypted, when the two devices cannot reach each other directly, and a peer relay is usually much faster. Tailscale keeps looking for a direct path and switches to it as soon as one works.</string>
+    <string name="peer_ping_summary">Fastest %1$d ms · average %2$d ms · slowest %3$d ms</string>
 </resources>
