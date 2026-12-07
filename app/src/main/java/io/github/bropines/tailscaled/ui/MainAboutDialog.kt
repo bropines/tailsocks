@@ -131,6 +131,10 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            // A height of its own, from the screen: taller than the window, the
+                            // column took whatever room the sheet gave it, which changes while it
+                            // is dragged, and the sheet, measuring again, stuttered (as What's new did).
+                            .heightIn(max = (aboutConfiguration.screenHeightDp - 200).coerceAtLeast(200).dp)
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
