@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The copy of the console's lists kept on the phone, shown while the server is asked again. -->
+    <string name="admin_cache_note_loading">儲存的副本來自 %1$s · 正在重新整理…</string>
+    <string name="admin_cache_note_failed">儲存的副本來自 %1$s · 無法重新整理</string>
+    <string name="admin_cache_wait">仍在重新整理儲存的副本。列表更新後再試。</string>
+    <string name="admin_cache_stale">這是儲存的副本，且無法重新整理。下拉即可重試。</string>
+</resources>

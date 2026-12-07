@@ -19,7 +19,7 @@ object AppLanguages {
     /** `app_locale` for "follow the system". */
     const val SYSTEM = "sys"
 
-    val TAGS: List<String> = listOf("en", "ru", "zh-CN", "zh-TW", "ko")
+    val TAGS: List<String> = listOf("en", "ru", "zh-CN", "zh-TW", "ja", "ko")
 
     /**
      * [tag]'s name in its own language — what someone who reads only that language looks for

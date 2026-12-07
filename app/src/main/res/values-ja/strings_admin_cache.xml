@@ -1,3 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- The copy of the console's lists kept on the phone, shown while the server is asked again. -->
+    <string name="admin_cache_note_loading">%1$s の保存済みコピー · 更新中…</string>
+    <string name="admin_cache_note_failed">%1$s の保存済みコピー · 更新できませんでした</string>
+    <string name="admin_cache_wait">保存済みコピーを更新中です。一覧が更新されてから、もう一度お試しください。</string>
+    <string name="admin_cache_stale">これは保存済みのコピーで、更新できませんでした。下に引いて再試行してください。</string>
+</resources>

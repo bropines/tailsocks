@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The installed Root Mode boot script and its version (Settings → Tunnel mode → Root).
-     Kept apart from strings.xml so work on it does not collide with edits there. --><resources>
-    </resources>
+<!-- インストール済みのルートモードの起動スクリプトとそのバージョン（設定 → トンネルモード → ルート）。
+     strings.xml の編集と衝突しないよう、別ファイルにしています。 -->
+<resources>
+    <string name="settings_root_script_outdated">古いスクリプトです: TailSocks %1$s がインストールしたもので、このバージョンは別のものを書き込みます。再インストールすると、再起動後にデーモンがこのバージョンと同じ方法で起動します。</string>
+    <string name="settings_root_script_outdated_unknown">古いスクリプトです: スクリプトにバージョンを記録していない TailSocks のバージョンがインストールしたものです。再インストールすると、再起動後にデーモンがこのバージョンと同じ方法で起動します。</string>
+</resources>

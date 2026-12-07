@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher icon: its row and picker in Settings → Appearance, and the icons' names (core/AppIcons.kt). --><resources>
+<resources>
     <string name="icon_title">應用圖標</string>
-    <!-- The picker's sections. -->
+    <string name="icon_note">啟動器可能需要幾秒鐘才會顯示新圖示。舊圖示對應的主螢幕圖示或固定快捷方式可能會消失：請重新新增。</string>
     <string name="icon_group_classic">TailSocks</string>
     <string name="icon_group_pixel">8-bit</string>
     <string name="icon_group_animals">狐狸與 TailCat</string>
     <string name="icon_group_seasonal">季節限定</string>
     <string name="icon_group_discreet">低調</string>
-    <!-- The icons. -->
     <string name="icon_fox_sock">狐狸襪</string>
     <string name="icon_flat_curl">扁平捲尾</string>
     <string name="icon_line_tail">線狀尾</string>

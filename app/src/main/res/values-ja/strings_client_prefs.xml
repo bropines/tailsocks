@@ -1,3 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- 設定 → アカウントと接続: ノード自身のスイッチ (シールド、LAN アクセス、
+         ポスチャー、ピアリレー、アプリコネクター) と、Tailnet Lock の行。 -->
+    <string name="client_prefs_sect_security">セキュリティ</string>
+
+    <string name="client_prefs_lan_title">LAN アクセスを許可</string>
+    <string name="client_prefs_lan_desc">出口ノードがトラフィックを運んでいる間も、このネットワークの自分のデバイス (プリンター、NAS、ルーターなど) には直接接続されます。\n• オフ: ローカルネットワークを含むすべてが出口ノードを経由します。\n• 出口ノードがない場合は、何も変わりません。</string>
+
+    <string name="client_prefs_shields_title">受信接続をブロック</string>
+    <string name="client_prefs_shields_desc">アクセスルールで許可されていても、テールネットの他のデバイスがこのデバイスに開く接続をすべて拒否します。\n• Taildrop、Taildrive、Serve、共有プロキシ、このデバイスを出口ノードやリレーとして使うことへの応答が止まります。\n• このデバイス自身が開く接続は引き続き動作します。\n• Funnel がオンの間は、オンにできません。</string>
+
+    <string name="client_prefs_posture_title">デバイスのポスチャーを報告</string>
+    <string name="client_prefs_posture_desc">アクセスルールでデバイスを確認する組織向け (ポスチャーチェック)。\n• テールネットから要求されると、デーモンはデバイスのシリアル番号とネットワークインターフェースの MAC アドレスを送信します。\n• Android では、ほとんど、または何も送られません。シリアル番号は端末管理 (MDM) アプリにのみ渡され、root がないと Android はアプリから MAC アドレスを隠します。\n• OS とそのバージョンは、いずれにせよ報告されます。「実際の OS を報告」を参照してください。</string>
+
+    <string name="client_prefs_relay_title">ピアリレーとして動作</string>
+    <string name="client_prefs_relay_desc">直接接続できないテールネットのデバイス同士のトラフィックを、DERP サーバーではなくこのスマートフォンを経由して UDP で中継します。\n• バッテリーとデータを消費します。他のデバイスの接続がこのスマートフォンを経由するため、Wi-Fi と充電中に使うのが最適です。\n• テールネットのアクセスポリシーがこのデバイスにリレーの使用を許可している場合にのみ使われます (tailscale.com/cap/relay)。管理コンソールのビジュアルポリシーエディターで、その許可を追加できます。\n• モバイルデータ通信中やキャリアの NAT の背後では、他のデバイスからスマートフォンに届きにくくなります。ルーターで固定ポートを転送すると役立ちます。\n• 公式の Tailscale Android アプリではこれはできませんが、TailSocks は独自のデーモンを動かすため可能です。コーディネーションサーバーは、このデバイスについてオフにできます。その場合、この行にそう表示されます。</string>
+    <string name="client_prefs_relay_refused_by_control">コーディネーションサーバーが、このデバイスのリレーをオフにしています</string>
+    <string name="client_prefs_relay_port_title">リレーの UDP ポート</string>
+    <string name="client_prefs_relay_port_any">空いている任意のポート</string>
+    <string name="client_prefs_relay_port_desc">空欄または 0: 空いている任意のポートを、起動するたびに新しく使います。ルーターで転送するには、固定ポートを選んでください。</string>
+    <string name="client_prefs_relay_port_invalid">UDP ポートではありません。0 から 65535 までの数字を使ってください。</string>
+    <plurals name="client_prefs_relay_sessions">
+        <item quantity="other">現在 %1$d 件の接続を中継中</item>
+    </plurals>
+
+    <string name="client_prefs_connector_title">アプリコネクター</string>
+    <string name="client_prefs_connector_desc">テールネットがアプリコネクター (SaaS アプリや、既知のアドレスだけを許可するサイトなど) 経由でルーティングするトラフィックを、このスマートフォンのインターネット接続から送信します。\n• このデバイスにタグが必要で、管理コンソール (アプリ) にそのタグ向けのアプリコネクターがあり、それを許可するアクセスルールが必要です。\n• バッテリーとデータを消費します。そのトラフィックはこのスマートフォンから送信されます。</string>
+
+    <string name="client_prefs_ssh_title">Tailscale SSH</string>
+    <string name="client_prefs_ssh_desc">テールネットのアクセスルールが許可していれば、テールネットのデバイスは ssh root@… または ssh shell@… でこのスマートフォンのシェルを開けます。\n• ルートモードのみ: デーモンは root として動作し、各セッションは root または adb が実行されるユーザーの shell として開始されます。\n• 誰が、どのユーザーとして入れるか、ブラウザーで先に確認するか (チェックモード) は、テールネットポリシーの SSH ルールで設定されます。そのようなルールがなければ、誰も入れません。\n• scp と SFTP も使えます。セッションは /data/local/tmp で始まります。</string>
+    <string name="client_prefs_ssh_root_only">ルートモードでのみ</string>
+
+    <string name="client_prefs_set_by_flag">追加の引数 %1$s で設定されています</string>
+    <string name="client_prefs_refused">デーモンが拒否しました: %1$s</string>
+
+    <!-- 設定の Tailnet Lock の行。 -->
+    <string name="tka_title">Tailnet Lock</string>
+    <string name="tka_row_help">ノードは、信頼されたデバイスがそのキーに署名して初めて参加できます。このデバイスのキーと、署名を待っているノードを開きます。</string>
+    <string name="tka_summary_offline">接続中に状態が表示されます</string>
+    <string name="tka_summary_off">このテールネットではオフ</string>
+    <string name="tka_summary_signed">オン · このデバイスは署名済み</string>
+    <string name="tka_summary_signer">オン · このデバイスはノードに署名します</string>
+    <string name="tka_summary_locked_out">オン · このデバイスは締め出されています</string>
+    <plurals name="tka_summary_waiting">
+        <item quantity="other">%1$d 件のノードが署名を待っています</item>
+    </plurals>
+
+    <!-- Tailnet Lock の画面。 -->
+    <string name="tka_screen_help">Tailnet Lock がオンの場合、ノードは、信頼されたキーを持つデバイスが署名して初めてテールネットに参加します。コーディネーションサーバーだけでは追加できません。この画面には、このデバイスから見たロックの状態が表示されます。信頼されたキーを持つデバイスでは、署名を待っているノードに署名できます。ロックのオン、信頼されたキーの追加と削除は、信頼されたデバイスで CLI を使って行います。</string>
+    <string name="tka_offline">Tailnet Lock の状態を見るには接続してください。</string>
+    <string name="tka_load_failed">デーモンが応答しませんでした: %1$s</string>
+    <string name="tka_state_on">Tailnet Lock はオンです</string>
+    <string name="tka_state_off">Tailnet Lock はオフです</string>
+    <string name="tka_state_off_help">何も確認されていません。参加を決めるのはコーディネーションサーバーだけです。信頼されたデバイスで「tailscale lock init」を実行するとオンになります。このスマートフォンもノードに署名する場合は、下のこのデバイスのキーが必要です。</string>
+    <plurals name="tka_trusted_keys">
+        <item quantity="other">信頼された署名キー %1$d 件</item>
+    </plurals>
+    <string name="tka_sect_device">このデバイス</string>
+    <string name="tka_device_signer">信頼されたキーを保持: ノードに署名できます</string>
+    <string name="tka_device_signed">署名済み: テールネットに参加しています</string>
+    <string name="tka_device_locked_out">未署名: 信頼されたデバイスが署名するまで、テールネットから遮断されています</string>
+    <string name="tka_device_no_key">まだキーがありません: このプロファイルがログインすると表示されます</string>
+    <string name="tka_key_title">このデバイスの Tailnet Lock キー</string>
+    <string name="tka_key_help">このスマートフォンからノードに署名するには、信頼されたキーとして追加してください (信頼されたデバイスで「tailscale lock add …」)。タップでコピーします。</string>
+    <string name="tka_sign_me_title">信頼されたデバイス向けのコマンド</string>
+    <string name="tka_sign_me_help">このスマートフォンを参加させるには、信頼されたキーを持つデバイスで実行してください。タップでコピーします。</string>
+    <string name="tka_sect_waiting">署名を待っています</string>
+    <string name="tka_waiting_none">署名を待っているノードはありません。</string>
+    <string name="tka_waiting_not_signer">署名できるのは、信頼されたキーを持つデバイスだけです。</string>
+    <string name="tka_waiting_no_lock">このスマートフォンからノードに署名するには、画面ロックを設定してください。</string>
+    <string name="tka_sign">署名</string>
+    <string name="tka_sign_dialog_title">「%1$s」に署名しますか?</string>
+    <string name="tka_sign_dialog_body">%1$s\n%2$s\nノードキー %3$s\n\nこのスマートフォンのキーがノードに署名し、ノードは Tailnet Lock の下でテールネットに参加します。見覚えのあるノードにだけ署名してください。次に、スマートフォンのロック解除が求められます。</string>
+    <string name="tka_sign_unlock_title">「%1$s」に署名</string>
+    <string name="tka_signed">「%1$s」に署名しました。</string>
+    <string name="tka_sign_failed">署名できませんでした: %1$s</string>
+    <string name="tka_copied">コピーしました</string>
+</resources>

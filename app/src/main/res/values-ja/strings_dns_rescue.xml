@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 設定 → DNS: デーモンのリゾルバーによる、フォールバックサーバーへの救済 (TS_DNS_RESCUE, パッチ 14)。 -->
+<resources>
+    <string name="settings_dns_rescue_title">テールネットの DNS が失敗したときはフォールバック DNS を使う</string>
+    <string name="settings_dns_rescue_desc">テールネットの DNS サーバーが拒否または無応答の場合、名前は上記のフォールバックサーバーに問い合わせられます。そのため、障害があってもスマートフォンが DNS なしになりません。テールネットの DNS が、迂回してはならないフィルター (NextDNS、Pi-hole、AdGuard Home など) である場合はオフにしてください。</string>
+</resources>

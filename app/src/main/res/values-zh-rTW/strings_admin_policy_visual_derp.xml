@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_pv_derp_page">中繼</string>
+    <string name="admin_pv_derp_page_short">中繼</string>
+    <string name="admin_pv_derp_title">中繼伺服器（DERP）</string>
+    <string name="admin_pv_derp_help">中繼為位於嚴格 NAT 或防火牆之後、無法直連的裝置轉發流量，並幫助它們找到直連路徑。排除某個區域隻影響經由中繼的連線：以它為歸屬中繼的裝置會轉移到剩下的最近中繼。延遲是裝置最近上報值的中位數。</string>
+    <string name="admin_pv_derp_in_use">正在使用的 Tailscale 區域：%2$d 中的 %1$d 個</string>
+    <string name="admin_pv_derp_loading">正在載入 Tailscale 的中繼列表…</string>
+    <string name="admin_pv_derp_failed_hint">沒有 Tailscale 的列表時，只顯示檔案中已排除的區域。</string>
+    <string name="admin_pv_derp_none_left">已無中繼可用：無法直連的裝置將彼此無法訪問。</string>
+    <string name="admin_pv_derp_omit">OmitDefaultRegions 已開啟：不使用 Tailscale 的任何區域，只用檔案中定義的區域。</string>
+    <string name="admin_pv_derp_headscale">Headscale 的中繼對映來自其自身配置（config.yaml 的 derp 部分），而非策略。此處顯示檔案中的內容；請在 JSON 中編輯。</string>
+    <string name="admin_pv_derp_lock_spelling">中繼對映寫成了「%1$s」。伺服器能讀取，但編輯器不處理，請在 JSON 中編輯。</string>
+    <string name="admin_pv_derp_lock_shape">中繼對映不是以區域物件的形式編寫的。請在 JSON 中編輯。</string>
+    <string name="admin_pv_derp_lock_twice">Regions 或某個區域編號寫了兩次；只有最後一份生效。請在 JSON 中編輯。</string>
+    <string name="admin_pv_derp_group_home">你裝置的歸屬中繼</string>
+    <string name="admin_pv_derp_group_other">其他區域</string>
+    <string name="admin_pv_derp_group_all">Tailscale 區域</string>
+    <string name="admin_pv_derp_group_file">檔案中已排除</string>
+    <string name="admin_pv_derp_group_own">檔案中定義的區域</string>
+    <string name="admin_pv_derp_region">區域 %1$s</string>
+    <plurals name="admin_pv_derp_servers"><item quantity="other">%d&#160;臺伺服器</item></plurals>
+    <plurals name="admin_pv_derp_home"><item quantity="other">%d 臺裝置的歸屬中繼</item></plurals>
+    <string name="admin_pv_derp_latency">%1$d&#160;ms</string>
+    <plurals name="admin_pv_derp_latency_desc"><item quantity="other">延遲中位數 %1$d ms，來自 %2$d 臺裝置</item></plurals>
+    <string name="admin_pv_derp_used">使用中</string>
+    <string name="admin_pv_derp_excluded">已排除</string>
+    <string name="admin_pv_derp_replaced">已被檔案中的區域取代</string>
+    <string name="admin_pv_derp_unknown">不在 Tailscale 當前列表中</string>
+    <string name="admin_pv_derp_last">僅剩的最後一個中繼；無法排除</string>
+    <string name="admin_pv_derp_odd_entry">未按區域格式編寫；見 JSON</string>
+    <string name="admin_pv_derp_confirm_title">排除 %1$s？</string>
+    <plurals name="admin_pv_derp_confirm_homes"><item quantity="other">它是你 %1$d 臺裝置的歸屬中繼：%2$s。它們會轉移到另一個中繼，通常是剩下的最近一個。直連不受影響。</item></plurals>
+    <string name="admin_pv_derp_confirm_more">%1$s 以及另外 %2$d 臺</string>
+    <string name="admin_pv_derp_confirm_only_own">將只剩檔案中定義的區域：%1$d 個。如果它們不可用，無法直連的裝置將彼此失聯。</string>
+    <string name="admin_pv_derp_confirm_ok">排除</string>
+</resources>

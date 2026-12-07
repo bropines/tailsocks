@@ -1,3 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="core_netmap_cache_section">サーバーなしで起動</string>
+    <string name="core_netmap_cache_help">デーモンは、最後に受け取ったネットワークマップを端末に保存しておき、コーディネーションサーバーが応答する前の起動時に、そのマップを使ってデバイスに接続できます。サーバーがブロックされている場合や遅い場合でも、テイルネットを起動できます。サーバーはこれをデバイスごとに cache-network-maps ノード属性でオンにします。テイルネットのポリシーは disable-cache-network-maps によってこれを取り消せます。サーバーが応答するまで、保存されたマップがわかるのはそれだけです。新しいデバイス、削除されたデバイス、変更されたアクセスルール、オンラインの状態は、サーバーが応答して初めて反映されます。</string>
+    <string name="core_netmap_cache_title">保存されたネットワークマップから起動</string>
+    <string name="core_netmap_cache_desc">オフの場合、保存されたマップは使われず、次回サーバーに接続したときに削除されます。この設定を変更すると接続が再開されます。</string>
+    <string name="core_netmap_cache_status_granted">サーバーは、このデバイスがマップを保存することを許可しています。</string>
+    <string name="core_netmap_cache_status_withheld">サーバーは、このデバイスがマップを保存することを許可していないため、マップなしで起動します。</string>
+    <string name="core_netmap_cache_status_offline">コーディネーションサーバーに接続できないため、この端末が持っているマップで動作しています。</string>
+    <string name="core_netmap_cache_status_unknown">接続して、サーバーが許可しているかどうかを確認してください。</string>
+    <string name="core_netmap_cache_clear_title">ネットワークマップのキャッシュを消去</string>
+    <string name="core_netmap_cache_clear_desc">すべてのアカウントの保存済みマップを削除します。上のスイッチがオンの間は、サーバーからの次のマップが再び保存されます。</string>
+    <string name="core_netmap_cache_cleared">ネットワークマップのキャッシュを消去しました</string>
+    <string name="core_netmap_cache_clear_failed">キャッシュを消去できませんでした：%1$s</string>
+    <string name="core_control_port_section">コントロール接続</string>
+    <string name="core_control_port_help">Tailscale は通常、プレーンな 80 番ポートでコントロール接続を開き、ハンドシェイクが通ったあとも接続を維持します。一部のネットワークではハンドシェイクは通すものの、ストリームを黙って破棄することがあります。その場合、デバイスはサインインできても、ネットワークマップを受け取れず、アプリは「接続中」のまま止まります。443 番ポートを使うと、やり取り全体が TLS の中に収まります。</string>
+    <string name="core_control_port_title">443 番ポートのみ</string>
+    <string name="core_control_port_desc">オフの場合は、公式クライアントと同様に、まず 80 番ポートが試されます。コーディネーションサーバーへの 443 番ポートが使えないネットワークでのみオフにしてください。http:// で設定されたサーバーは、常に HTTP を先に使います。この設定を変更すると接続が再開されます。</string>
+</resources>

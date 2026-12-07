@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_hide_recents_title">從最近任務中隱藏</string>
+    <string name="settings_hide_recents_desc">TailSocks 不再出現在最近應用列表中；可從圖示或通知開啟它。連線會保持執行。</string>
+</resources>

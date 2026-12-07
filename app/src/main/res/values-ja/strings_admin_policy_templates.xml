@@ -1,3 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- The visual policy editor's templates: the catalog, a template's page, the cards that offer them. -->
+    <string name="admin_pvt_catalog">テンプレート</string>
+    <string name="admin_pvt_all">すべてのテンプレート</string>
+    <string name="admin_pvt_all_help">すぐに使えるルール: リモート管理、Taildrive、ゲスト、ピアリレーなど。何かを変更する前に、書き込まれる内容を表示します。</string>
+    <string name="admin_pvt_search">テンプレートを探す</string>
+    <string name="admin_pvt_none_found">一致するテンプレートはありません。</string>
+    <string name="admin_pvt_refresh">新しいテンプレートを確認</string>
+    <string name="admin_pvt_status_bundled">アプリに組み込まれたテンプレートです。</string>
+    <string name="admin_pvt_status_checked">%1$s に新しいテンプレートを確認しました。</string>
+    <string name="admin_pvt_status_checking">新しいテンプレートを確認しています…</string>
+    <string name="admin_pvt_status_error">新しいテンプレートを確認できませんでした: %1$s。現在のテンプレートは引き続き使えます。</string>
+    <string name="admin_pvt_updated">更新済み</string>
+    <string name="admin_pvt_hs_partial">Headscale で一部対応</string>
+    <string name="admin_pvt_hs_none">Headscale 非対応</string>
+
+    <string name="admin_pvt_cat_all">すべて</string>
+    <string name="admin_pvt_cat_access">アクセス</string>
+    <string name="admin_pvt_cat_ssh">SSH</string>
+    <string name="admin_pvt_cat_exit_nodes">出口ノード</string>
+    <string name="admin_pvt_cat_subnets">サブネット</string>
+    <string name="admin_pvt_cat_taildrive">Taildrive</string>
+    <string name="admin_pvt_cat_remote">リモート管理</string>
+    <string name="admin_pvt_cat_relays">リレー</string>
+    <string name="admin_pvt_cat_dns">DNS</string>
+    <string name="admin_pvt_cat_funnel">Funnel</string>
+    <string name="admin_pvt_cat_k8s">Kubernetes</string>
+    <string name="admin_pvt_cat_guests">ゲスト</string>
+    <string name="admin_pvt_cat_baseline">基本</string>
+
+    <string name="admin_pvt_back">すべてのテンプレート</string>
+    <string name="admin_pvt_preview">「適用」で追加される内容</string>
+    <string name="admin_pvt_preview_fill">上の項目を入力すると、追加される内容が表示されます。</string>
+    <string name="admin_pvt_nothing">ポリシーにはすでにすべて含まれています。追加するものはありません。</string>
+    <plurals name="admin_pvt_kept">
+        <item quantity="other">ポリシーにすでにある %d 項目は、再度書き込まれません。</item>
+    </plurals>
+    <string name="admin_pvt_apply">適用</string>
+    <string name="admin_pvt_apply_hint">先に必要な項目を入力してください。</string>
+    <string name="admin_pvt_applied">「%1$s」から追加しました</string>
+    <string name="admin_pvt_read_more">詳細を読む</string>
+    <string name="admin_pvt_text_problem">この項目では使用できない値です</string>
+
+    <string name="admin_pvt_self_tags">タグはデバイスを所有しません</string>
+    <string name="admin_pvt_self_tags_help">「自分のデバイス」は、ユーザー、グループ、またはすべてのメンバーに対してのみ機能します。%1$s を外すか、「自分のデバイス」に変えてください。</string>
+    <string name="admin_pvt_bad_value">%1$s: 「%2$s」はここでは使えません</string>
+    <string name="admin_pvt_conflict">%1$s はポリシーですでに %2$s になっており、%3$s ではありません</string>
+    <string name="admin_pvt_conflict_help">その項目の専用ページで変更するか、ここで別の値を選んでください。</string>
+    <string name="admin_pvt_not_on_headscale_help">Headscale のポリシーは、このテンプレートが書き込む内容に対応していません。</string>
+    <string name="admin_pvt_unwritable">このポリシーには書き込めません: %1$s</string>
+</resources>

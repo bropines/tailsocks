@@ -1,3 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Large-window layouts of Settings, onboarding and the licenses (ui/AdaptivePanes.kt). --><resources>
-    </resources>
+<!-- 大きなウィンドウでの設定、オンボーディング、ライセンスのレイアウト（ui/AdaptivePanes.kt）。 -->
+<resources>
+    <!-- ライセンス（2 ペイン）: 表示するコンポーネントがないときのテキストペイン -->
+    <string name="tablet_licenses_pane_empty">選んだコンポーネントのライセンスがここに表示されます</string>
+</resources>

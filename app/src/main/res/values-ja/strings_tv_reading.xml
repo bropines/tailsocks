@@ -3,5 +3,40 @@
   The reading screens on a television (logs, console, peers, licences, the live state card):
   what a remote needs said in words where a phone has a gesture or an icon. A file of its own
   so it lands without touching strings.xml.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- The text size button of the logs and the console; %1$d is the size in percent. -->
+    <string name="tv_text_size">文字 %1$d%%</string>
+
+    <!-- Logs: the buttons of the top bar and the in-app save. -->
+    <string name="tv_logs_logcat">Logcat</string>
+    <string name="tv_logs_unfold_long">長い項目を展開</string>
+    <string name="tv_logs_fold_long">長い項目を折りたたむ</string>
+    <!-- Under a long entry that is cut short; %1$d is how many lines are hidden. -->
+    <string name="tv_logs_folded_more">… 残り %1$d 行（長い項目を展開）</string>
+    <string name="tv_logs_to_start">先頭へ</string>
+    <string name="tv_logs_save_title">ログの保存先フォルダ</string>
+    <string name="tv_logs_save_here">ここに保存</string>
+    <string name="tv_logs_saved_title">ログを保存しました</string>
+    <string name="tv_logs_saved_where">ファイルの場所:</string>
+
+    <!-- Console: the command line, and the twins of what a held button does on a phone. -->
+    <string name="tv_console_wrap">行を折り返す</string>
+    <string name="tv_console_edit_title">コマンド</string>
+    <!-- %1$s is a command. -->
+    <string name="tv_console_insert_cd">%1$s をコマンド欄に入力</string>
+    <string name="tv_console_delete_cd">%1$s を削除</string>
+
+    <!-- Peers: a value to read from the sofa instead of a copy to paste. -->
+    <string name="tv_peer_show_as">表示形式…</string>
+    <string name="tv_peer_press_to_measure">OK を押して測定</string>
+    <string name="tv_value_show">大きく表示</string>
+    <string name="tv_value_scan">スマートフォンのカメラでコードを読み取ってください</string>
+
+    <!-- Licences. -->
+    <string name="tv_licenses_help">TailSocks は、ここに記載したオープンソースソフトウェアを基に作られています。各ソフトウェアはそれぞれのライセンスに従います。コンポーネントを選択するとライセンスを表示し、矢印キーでテキストをスクロールできます。</string>
+
+    <!-- The live state card. -->
+    <string name="tv_diag_live_help">このページを開いている間、2 秒ごとに更新されます。問題のある項目は赤で示されます。矢印キーでカードをスクロールし、SOCKS5 の確認でポートを再テストします。</string>
+    <string name="tv_diag_live_recheck">SOCKS5 を確認</string>
+</resources>

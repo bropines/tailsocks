@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The devices this one manages, on the main screen (ui/ManagedOnMain.kt). A device is its own
+  name there, and whether it is online is said in the words of the list in Settings
+  (strings_remote_manage.xml); these are for the entry that leads to all of them.
+-->
+<resources>
+    <!-- Dashboard tile: opens the list of every device this one manages -->
+    <string name="managed_all">受管裝置</string>
+    <!-- Its second line while nothing is known of who is online: how many there are -->
+    <plurals name="managed_count">
+        <item quantity="other">%d 台裝置</item>
+    </plurals>
+    <!-- Phone pill: the same entry, with how many there are -->
+    <string name="managed_all_count">所有裝置 · %d</string>
+    <!-- Settings → Appearance: the switch for all of it -->
+    <string name="settings_managed_on_main_title">主畫面上的受管裝置</string>
+    <string name="settings_managed_on_main_desc">顯示最近管理過的裝置，以及通往其餘裝置的按鈕。本裝置開始管理其他裝置後才會顯示。</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_verdict_share_allowed">伺服器允許此裝置分享資料夾。</string>
+    <string name="taildrive_verdict_share_denied">伺服器不允許此裝置分享資料夾。</string>
+    <string name="taildrive_verdict_access_allowed">伺服器允許此裝置開啟其他裝置的資料夾。</string>
+    <string name="taildrive_verdict_access_denied">伺服器不允許此裝置開啟其他裝置的資料夾。</string>
+    <string name="taildrive_verdict_unknown">連線後即可查看伺服器是否允許。</string>
+    <string name="taildrive_verdict_share_help">tailnet 政策中已開啟 Taildrive：此裝置需要 drive:share 屬性，另需一條授權讓其他裝置能存取其資料夾。在此之前，下方資料夾會保留，但無人能看到。</string>
+    <string name="taildrive_verdict_access_help">tailnet 政策必須為此裝置授予 drive:access 屬性。沒有它，其他裝置的資料夾無法在此開啟。</string>
+    <string name="taildrive_shares_not_live">已保留，但在伺服器允許之前不會分享。</string>
+    <string name="taildrive_fix_policy">在政策中允許</string>
+    <string name="taildrive_fix_policy_help">政策編輯器會開啟，並附上一條現成的規則，供你自己的裝置之間使用 Taildrive。儲存前你可以先行審閱。</string>
+    <string name="taildrive_browser_error_not_permitted">此裝置無權開啟分享</string>
+    <string name="taildrive_browser_error_not_permitted_help">tailnet 政策必須為此裝置授予 drive:access 屬性。管理員可以在政策中允許。</string>
+    <string name="taildrive_browser_error_no_answer">Taildrive 無回應</string>
+    <string name="taildrive_browser_error_no_answer_help">此裝置自身的 Taildrive 關閉了連線：可能是 tailnet 尚未載入，或其政策未為此裝置開放 Taildrive。請連線後再試一次。</string>
+    <string name="taildrive_unavailable_not_connected">無法使用——TailSocks 未連線</string>
+    <string name="taildrive_unavailable_not_permitted">無法使用——tailnet 政策不允許此裝置開啟分享</string>
+    <string name="taildrive_unavailable_no_answer">無法使用——Taildrive 無回應；請連線後重試</string>
+    <string name="taildrive_unavailable_timeout">無法使用——逾時未回應</string>
+    <string name="taildrive_unavailable_failed">無法使用——請稍後重試</string>
+</resources>

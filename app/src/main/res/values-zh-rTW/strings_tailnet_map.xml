@@ -1,29 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The map's title, and the label of the main screen's button that opens it. -->
+    <string name="tailnet_map_title">Tailnet 地圖</string>
+    <!-- Under the title: how many peers are online, of how many. -->
+    <string name="tailnet_map_online_format">線上：%1$d / %2$d</string>
+    <!-- The button for the peers a window had no room to draw. -->
+    <string name="tailnet_map_more_format">另有 %1$d 台</string>
+    <string name="tailnet_map_more_title">不在地圖上</string>
+    <string name="tailnet_map_more_desc">地圖會優先繪製正在使用的裝置。以下裝置在螢幕上放不下。</string>
+    <string name="tailnet_map_empty">此 tailnet 中暫無其他裝置</string>
+    <!-- A rate pair wherever there is no room for words: down, then up. -->
+    <!-- The same for a screen reader, after a device's name and path. -->
+    <string name="tailnet_map_rate_spoken_format">接收 %1$s，傳送 %2$s</string>
+    <!-- A device's sheet: the two directions, each with its rate now and its total. -->
+    <string name="tailnet_map_received">已接收</string>
+    <string name="tailnet_map_sent">已傳送</string>
+    <string name="tailnet_map_total_format">共 %1$s</string>
+    <!-- This device's sheet: its figures are the sum over every peer. -->
+    <string name="tailnet_map_self_caption">與 tailnet 中所有裝置的流量</string>
+    <string name="tailnet_map_open_peer">裝置詳情</string>
+    <!-- The map's layout schemes: a switch under the header. -->
     <string name="tailnet_map_scheme_label">地圖版面</string>
     <string name="tailnet_map_scheme_rings">環形</string>
     <string name="tailnet_map_scheme_routes">路徑</string>
     <string name="tailnet_map_scheme_tree">樹狀</string>
+    <!-- The tree's chip that says what its branches are; %1$s is one of the four below. -->
     <string name="tailnet_map_grouping_format">分組：%1$s</string>
     <string name="tailnet_map_grouping_route">依路徑</string>
     <string name="tailnet_map_grouping_owner">依擁有者</string>
     <string name="tailnet_map_grouping_os">依系統</string>
     <string name="tailnet_map_grouping_state">依狀態</string>
+    <!-- A group's name where the data has none: devices nothing was sent to yet, devices with a path in use. -->
     <string name="tailnet_map_group_idle">尚無流量</string>
     <string name="tailnet_map_group_linked">使用中</string>
     <string name="tailnet_map_os_other">其他</string>
     <string name="tailnet_map_owner_unknown">其他使用者</string>
+    <!-- What a hub is, in its sheet and for a screen reader. -->
     <string name="tailnet_map_kind_derp">DERP 中繼</string>
     <string name="tailnet_map_kind_peer_relay">對等中繼</string>
     <string name="tailnet_map_kind_group">分組</string>
     <plurals name="tailnet_map_devices">
         <item quantity="other">%d 部裝置</item>
     </plurals>
+    <!-- A hub's sheet: the list under the figures. -->
     <string name="tailnet_map_hub_through">經此中繼連線</string>
     <string name="tailnet_map_hub_members">此分組中</string>
+    <!-- The two states of the button over the map's corner. -->
     <string name="tailnet_map_fit">顯示整張地圖</string>
     <string name="tailnet_map_actual_size">恢復正常大小</string>
-
+    <!-- Filters: the top bar's button, the sheet, the chips of what is on. -->
     <string name="tailnet_map_filters">篩選</string>
     <string name="tailnet_map_filters_on_format">篩選，已啟用 %1$d 項</string>
     <string name="tailnet_map_filter_reset">重設</string>
@@ -42,4 +67,10 @@
     <string name="tailnet_map_filter_done">顯示</string>
     <string name="tailnet_map_filter_empty">沒有符合篩選條件的裝置</string>
     <string name="tailnet_map_filter_empty_desc">此 tailnet 中有 %1$d 部裝置被篩選隱藏。</string>
+    <!-- The speed graph card on the main screen. -->
+    <string name="speed_graph_title">流量</string>
+    <string name="speed_graph_idle">目前沒有流量</string>
+    <string name="speed_graph_stopped">連線後顯示</string>
+    <!-- What a screen reader says for the whole card. -->
+    <string name="speed_graph_spoken_format">Tailnet 流量：接收 %1$s，傳送 %2$s</string>
 </resources>

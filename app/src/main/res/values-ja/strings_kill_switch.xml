@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The exit node kill switch (core/ExitKillSwitch.kt): its settings and the warning while it blocks. -->
+<resources>
+    <string name="settings_kill_switch_title">出口ノードのキルスイッチ (ベータ)</string>
+    <string name="settings_kill_switch_desc">プロキシモードと VPN モードで、選択した出口ノードを迂回するトラフィックを防ぎます。出口ノードが使用できない場合 (削除された、キーが期限切れになった、または TailSocks がまだ接続中)、TailSocks のプロキシ、VPN、DNS は直接通信しません。理由はメイン画面に表示されます。出口ノードがなければ、Web サイトとローカルネットワークは通常どおり動作します。\n• 出口ノードを選択すると、TailSocks は直接の接続を閉じるため、アプリは再接続が必要になる場合があります。\n• テイルネット内にないのにテイルネットのデバイスのように見えるアドレスは、直接開かれることはありません。\n• 上でローカルネットワークへのアクセスを許可している場合、ローカルネットワークには引き続き到達できます。\n• VPN から除外されたアプリは対象外です。VPN が開始される前や TailSocks の停止中も対象外です。これらについては、Android の設定で「常時オン VPN」と「VPN なしの接続をブロック」を使用してください。\n• この設定を変更すると、TailSocks は再接続します。</string>
+    <string name="settings_kill_switch_in_root_desc">Root Mode では使用されません。Root Mode には、Root Mode の設定内に専用のキルスイッチがあります。</string>
+    <string name="settings_kill_switch_cgnat_title">100.64.x.x の他のネットワークを許可</string>
+    <string name="settings_kill_switch_cgnat_desc">キルスイッチは、テイルネットにない 100.64.0.0〜100.127.255.255 のアドレスをブロックしません。キャリアなど別のネットワークがこの範囲を使用している場合にオンにしてください。テイルネットのデバイスが見えなくなると、そのアドレスへのリクエストが直接送信され、別のデバイスに届く可能性があります。</string>
+    <string name="settings_kill_switch_root_title">Root Mode の出口ノードのキルスイッチ (実験的)</string>
+    <string name="settings_kill_switch_root_desc">まだ実機での検証は行っていません。TailSocks のプロキシと独自の DNS が出口ノードを迂回しないようにします。システム全体のトンネルを使う場合は、接続が切れたときに他のアプリのトラフィックが出口ノードを迂回するのも防ぎます。\n• 接続やサインインが失われると、サインインに必要なブラウザーを含め、インターネットがブロックされたままになります。出口ノードをオフにするか、TailSocks を停止すると元に戻ります。\n• TailSocks がクラッシュした場合、アプリを開いて停止するか、スマートフォンを再起動するまで、インターネットがブロックされたままになる可能性があります。\n• 隙間は残ります。TailSocks の起動中や再接続中、またはエラーで停止した場合、トラフィックが直接送信される可能性があります。システムの DNS も直接送信される場合があります。\n• 別の VPN がルーティングを制御している場合、システム全体の保護は機能しません。除外されたアプリは対象外です。\n• この設定を変更すると、TailSocks は再接続します。</string>
+    <string name="settings_exit_guard_auto_off_desc">キルスイッチがオンの間はオフになります。オンのままだと、トラフィックが直接送信され、この端末のアドレスが表示されてしまうためです。通知からは手動で切り替えることもできます。キルスイッチをオフにすると、ご自身の選択が復元されます。</string>
+    <string name="health_kill_switch">キルスイッチがトラフィックをブロックしています</string>
+    <string name="health_kill_switch_text">選択した出口ノードを経由するルートがないため、TailSocks は迂回しようとするトラフィックをブロックしています。接続中にこの表示が出た場合は、少し待ってください。表示が消えない場合は、別の出口ノードを選ぶか、キルスイッチをオフにしてください。出口ノードがない場合、Web サイトにはこの端末のアドレスが見えます。</string>
+    <string name="settings_kill_switch_dns_title">この端末からのフォールバック DNS</string>
+    <string name="settings_kill_switch_dns_desc">出口ノード経由で DNS が機能しない場合にのみ使用されます。その場合、TailSocks はフォールバック DNS サーバーに直接問い合わせます。そのため、サーバーからサイト名とこの端末のアドレスが見えます。サイトへの接続は、引き続き出口ノードを迂回しません。\n• サーバーが名前は存在しないと応答した場合、TailSocks はこの端末から再度問い合わせることはありません。\n• テイルネット、スプリット DNS、ローカルネットワークの名前は、この方法で問い合わせられることはありません。\n• 出口ノードを経由するルートがない場合、接続はどのみちブロックされるため、TailSocks のプロキシはサイト名を検索しません。\n• メイン画面には、名前が直接問い合わせられている状況が表示されます。\n• この設定を変更すると、TailSocks は再接続します。</string>
+    <string name="settings_kill_switch_dns_off_desc">フォールバック DNS がオフの間は利用できません。直接のリクエストが DNS フィルターを迂回する可能性があるためです。利用するには、DNS 設定で「テイルネットの DNS が失敗した場合にフォールバック DNS を使用」をオンにしてください。</string>
+    <string name="health_kill_switch_dns">DNS リクエストが直接送信されています</string>
+    <string name="health_kill_switch_dns_text">出口ノード経由で DNS が機能しなかったため、許可された設定に従い、TailSocks はこの端末から問い合わせました。DNS サーバーからはサイト名とこの端末のアドレスが見えます。サイトへの接続は、引き続き出口ノードを迂回しません。この設定は出口ノードの設定でオフにできます。</string>
+    <string name="settings_kill_switch_allow_title">出口ノードを迂回して許可するネットワーク</string>
+    <string name="settings_kill_switch_allow_desc">出口ノードが機能している間も、TailSocks はこれらのネットワークに直接接続します。カンマで区切ってください。初期状態ではリストは空です。\n• DNS サーバーがこれらのネットワークのいずれかにある場合、一部の DNS リクエストも直接送信される可能性があります。検索ドメインが付加された公開名も、そこへ送信される場合があります。\n• テイルネットのデバイスと受け入れ済みのサブネットルートは、リストに含まれていても常に Tailscale を経由します。\n• TailSocks のプロキシ、独自の DNS、hev-socks5-tunnel エンジンでは機能しますが、ネイティブ VPN エンジンのアプリトラフィックや Root Mode のシステム全体のトンネルでは機能しません。そこでは、プロキシと DNS にのみ影響し、Root Mode では Android が引き続き出口ノード経由でルーティングする場合があります。\n• リストがある場合、出口ノードの選択中は TailSocks 自身の DNS プロキシはフォールバック DoH を使用しません。そのアドレスがリストに含まれている可能性があるためです。\n• リストに誤りがあると、TailSocks は起動せず、その理由を表示します。\n• この設定を変更すると、TailSocks は再接続します。</string>
+    <string name="settings_kill_switch_allow_note">これらのネットワークへの接続は出口ノードを迂回します。DNS サーバーがいずれかのネットワークにある場合、一部の DNS リクエストも迂回します。</string>
+    <string name="settings_kill_switch_allow_mistake">リストを確認してください: %1$s</string>
+    <string name="kill_switch_allow_refused_title">キルスイッチの許可ネットワークを確認してください</string>
+    <string name="kill_switch_allow_refused_text">リストに誤りがあるため、TailSocks はこの設定で起動せず、新しい設定も適用しませんでした: %1$s。出口ノードの設定で修正してください。</string>
+    <string name="main_exit_node_blocked_label">トラフィックはブロックされています</string>
+    <string name="main_exit_node_blocked_desc">経由するルートがありません: %1$s</string>
+</resources>

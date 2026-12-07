@@ -2,5 +2,52 @@
 <!-- The live state card at the top of Settings → Diagnostics. Kept apart from
      strings.xml so work on it does not collide with edits there; Android merges
      every file in values/. Values are short on purpose: they sit in one
-     monospace row each, next to a label. --><resources>
-    </resources>
+     monospace row each, next to a label. -->
+<resources>
+    <string name="diag_live_title">リアルタイムの状態</string>
+    <string name="diag_live_help">このページを開いている間は 2 秒ごとに更新されます。問題のある項目は赤で表示されます。SOCKS5 をタップすると、ポートを再確認します。コピーすると、最近のエラーを含むすべての情報がバグ報告用にコピーされます。</string>
+    <string name="diag_live_copy">リアルタイムの状態をコピー</string>
+    <string name="diag_live_copied">リアルタイムの状態をコピーしました</string>
+    <string name="diag_live_collecting">収集中…</string>
+
+    <string name="diag_live_process">プロセス</string>
+    <string name="diag_live_intent">意図</string>
+    <string name="diag_live_backend">バックエンド</string>
+    <string name="diag_live_health">状態</string>
+    <string name="diag_live_relays">リレー</string>
+    <string name="diag_live_traffic">トラフィック</string>
+    <string name="diag_live_network">ネットワーク</string>
+    <string name="diag_live_errors">エラー</string>
+
+    <string name="diag_live_alive">動作中</string>
+    <string name="diag_live_alive_up">動作中 · 稼働 %1$s</string>
+    <string name="diag_live_alive_attached">動作中 · 接続 %1$s</string>
+    <string name="diag_live_detached">動作中 · ブリッジ未接続</string>
+    <string name="diag_live_not_running">停止中</string>
+    <string name="diag_live_intent_value">希望 %1$s · 現在 %2$s</string>
+    <string name="diag_live_on">オン</string>
+    <string name="diag_live_off">オフ</string>
+    <string name="diag_live_none">なし</string>
+    <string name="diag_live_relays_value">接続中 %1$d · 再接続 %2$s 前</string>
+    <string name="diag_live_relays_never">接続中 %1$d · 再接続なし</string>
+    <string name="diag_live_no_engine">エンジンの状態はまだありません</string>
+    <string name="diag_live_traffic_value">ピア %1$d · ↓%2$s ↑%3$s</string>
+    <string name="diag_live_validated">検証済み</string>
+    <string name="diag_live_not_validated">未 検証</string>
+    <string name="diag_live_no_network">ネットワークなし</string>
+    <string name="diag_live_listening">待受中</string>
+    <string name="diag_live_not_listening">待受なし</string>
+    <string name="diag_live_taken">別のアプリが使用中</string>
+    <string name="diag_live_checked">確認 %1$s 前</string>
+    <string name="diag_live_recheck">再確認</string>
+    <string name="diag_live_vpn_up">%1$s · VPN 接続中</string>
+    <string name="diag_live_vpn_down">%1$s · VPN 切断中</string>
+    <string name="diag_live_root_tun">Root · カーネル TUN</string>
+    <string name="diag_live_root_no_tun">Root · TUN なし</string>
+
+    <!-- The two largest units of a duration, e.g. "2h 14m". -->
+    <string name="diag_unit_d">%1$d日</string>
+    <string name="diag_unit_h">%1$d時間</string>
+    <string name="diag_unit_m">%1$d分</string>
+    <string name="diag_unit_s">%1$d秒</string>
+</resources>

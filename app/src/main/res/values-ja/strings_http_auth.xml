@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ローカルプロキシ → HTTP プロキシ: SOCKS5 のユーザー名とパスワードを求めます（TS_HTTP_PROXY_AUTH、パッチ 41）。 -->
+<resources>
+    <string name="settings_http_auth_title">パスワードを求める</string>
+    <string name="settings_http_auth_desc">HTTP プロキシは、SOCKS5 のユーザー名とパスワードを求めます。Android 標準の Wi‑Fi プロキシ設定ではこれらを送れないため、それを使うアプリは通信できません。この設定を変更すると、TailSocks は再接続します。</string>
+    <string name="settings_http_auth_needs_socks">先に SOCKS5 のユーザー名とパスワードを設定してください。HTTP プロキシも同じものを使います。</string>
+    <string name="settings_http_auth_mistake">HTTP プロキシはこのユーザー名とパスワードを求められません: %1$s</string>
+    <string name="http_auth_problem_colon">ユーザー名にコロンが含まれています</string>
+    <string name="http_auth_problem_control">ユーザー名またはパスワードに制御文字が含まれています</string>
+    <string name="http_auth_refused_title">HTTP プロキシのパスワードを確認してください</string>
+    <string name="http_auth_refused_text">HTTP プロキシは SOCKS5 のユーザー名とパスワードを求められません: %1$s。TailSocks は、新しい設定を開始も適用もしていません。ローカルプロキシで変更するか、HTTP プロキシのパスワードをオフにしてください。</string>
+</resources>

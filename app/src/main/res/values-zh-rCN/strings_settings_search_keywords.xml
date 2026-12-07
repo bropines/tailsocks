@@ -89,6 +89,7 @@
     <string name="search_kw_socks5_password">密码, 代理认证, 身份验证, 口令</string>
     <string name="search_kw_sagernet_link">nekobox, 分享链接, socks 链接, 复制链接, socks5 链接, v2rayng, 导入代理</string>
     <string name="search_kw_http_enable">http 代理, https 代理, connect 代理, 浏览器代理, wi-fi 代理</string>
+    <string name="search_kw_http_auth">http 密码, http 登录, 代理认证, 基本认证, basic auth, 407, 用户名</string>
     <string name="search_kw_http_address">http 端口, 8080, 端口, 监听地址</string>
     <string name="search_kw_lan_access">局域网, wi-fi, 热点, 共享代理, 网络共享, 0.0.0.0, 其他设备, 给电视用的代理</string>
 
@@ -111,6 +112,8 @@
 
     <!-- Sharing & access -->
     <string name="search_kw_taildrop_folder">下载文件夹, 收到的文件, 保存位置, 文件去向, 下载, 接收文件夹</string>
+    <string name="search_kw_share_targets">直接分享, 分享菜单, 分享面板, 发送到设备, taildrop, 快速分享, 附近分享</string>
+    <string name="search_kw_share_targets_pick">选择设备, 固定, 隐藏, 分享菜单设备, 分享面板, 直接分享</string>
     <string name="search_kw_taildrive">共享文件夹, 分享文件夹, webdav, 网络驱动器, 文件共享</string>
     <string name="search_kw_serve">发布, 开放端口, 反向代理, https 证书, 公网网址, web 服务器, 隧道到本机, ngrok</string>
     <string name="search_kw_web_ui">web 界面, tailscale 网页, 浏览器管理, 8080, web 客户端</string>
@@ -152,4 +155,13 @@
     <string name="search_kw_main_blocks">主界面, 主屏幕, 隐藏, 显示, 区块, 卡片, 布局, 速度图, 时间线, tailnet 地图, 自定义</string>
     <string name="search_kw_dns_rescue">dns 救援, 备用, 绕过, 过滤, nextdns, pihole, pi-hole, adguard, dns 泄漏, servfail, refused</string>
     <string name="search_kw_main_hidden">隐藏, 移除, 主界面, 磁贴, 打开, 放回, 恢复</string>
+    <string name="search_kw_gestures_back">返回手势, 预测性返回, 左右滑动返回, 预览, 动画, android 14, 返回</string>
+    <string name="search_kw_gesture_peer">滑动, 手势, 滑, 设备, 节点, 发送文件, 复制 ip, 快捷方式</string>
+    <string name="search_kw_gesture_status">滑动, 手势, 滑, 主屏幕, 状态卡片, 下一个账号, 切换账号, 出口节点, 快捷方式</string>
+    <string name="search_kw_gesture_file">滑动, 手势, 滑, 文件, taildrop, 隐藏, 打开, 分享, 接收, 快捷方式</string>
+    <string name="search_kw_kill_switch">kill switch, killswitch, 断网保护, 泄漏, ip 泄漏, dns 泄漏, 真实地址, 阻止流量, 出口节点保护, 失效即阻断</string>
+    <string name="search_kw_kill_switch_cgnat">cgnat, 100.64, 运营商, 其他网络, kill switch 例外</string>
+    <string name="search_kw_kill_switch_root">kill switch, killswitch, 泄漏, dns 泄漏, 阻止流量, root, 无法访问, 实验性</string>
+    <string name="search_kw_kill_switch_dns">dns 备用, 直连 dns, dns 泄漏, 出口节点 dns, dns 无法工作, kill switch dns</string>
+    <string name="search_kw_kill_switch_allow">允许的网络, 例外, 绕过出口节点, 分流, 本地网络, 子网, cidr, 另一个 vpn, kill switch 例外</string>
 </resources>

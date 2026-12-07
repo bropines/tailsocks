@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DNS 画面（ui/DnsActivity.kt）。アプリのカードのスタイルで描き直されたものです。この画面の作業が
+     strings.xml の編集と衝突しないよう、別ファイルにしています。この画面の古い文字列（strings.xml の dns_*）はそのままです。 -->
+<resources>
+    <!-- ヘッダーのカード: MagicDNS のオン/オフと、スプリットルートを持つドメインの数。 -->
+    <string name="dns_header_magic_on">MagicDNS はオンです</string>
+    <string name="dns_header_magic_off">MagicDNS はオフです</string>
+    <string name="dns_header_no_split">スプリット DNS のルートはありません</string>
+    <string name="dns_cd_copy_name">DNS 名をコピー</string>
+    <string name="dns_error_title">DNS の状態を取得できません</string>
+
+    <!-- セクションの見出し。 -->
+    <string name="dns_section_tools">ツール</string>
+    <string name="dns_section_split">スプリット DNS</string>
+
+    <!-- ツールのタイトルの下にある 1 行の説明。 -->
+    <string name="dns_local_test_desc">デーモンまたはローカルの DNS プロキシで名前を解決します</string>
+    <string name="dns_lookup_desc">名前の A レコードをデーモンに問い合わせます</string>
+    <string name="dns_test_not_run">まだテストしていません</string>
+    <!-- デーモン経由のテスト: 応答サイズは表示されず、時間のみ表示します。 -->
+    <string name="dns_test_ok_latency_format">成功、%1$d ms</string>
+
+    <!-- リゾルバーのアドレスの下に表示される応答。 -->
+    <string name="dns_route_ping_format">Ping: %1$d ms</string>
+
+    <string name="dns_split_empty">スプリット DNS のルートはありません</string>
+    <string name="dns_split_empty_desc">テールネットの DNS 設定で、ドメインを独自のリゾルバーに送っている場合に、ここに表示されます。</string>
+
+    <plurals name="dns_split_domains">
+        <item quantity="other">独自のリゾルバーを持つドメイン %1$d 件</item>
+    </plurals>
+    <plurals name="dns_resolvers">
+        <item quantity="other">リゾルバー %1$d 件</item>
+    </plurals>
+    <string name="dns_test_all">すべてテスト</string>
+</resources>

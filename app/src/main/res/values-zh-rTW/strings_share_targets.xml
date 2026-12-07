@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Sharing & access → Share with your tailnet (core/ShareTargets.kt). -->
+    <string name="settings_share_targets_title">分享選單中的裝置</string>
+    <string name="settings_share_targets_desc">tailnet 中的裝置會出現在系統分享選單中；點選一次即可傳送檔案。Android 10 以上。</string>
+    <!-- Settings → Sharing & access → Choose devices (ui/ShareTargetsSheet.kt). -->
+    <string name="share_targets_pick_row">選擇裝置</string>
+    <string name="share_targets_pick_summary_auto">自動：最近使用與上線的裝置</string>
+    <string name="share_targets_pick_summary">已釘選：%1$d · 已隱藏：%2$d</string>
+    <string name="share_targets_pick_title">分享選單中的裝置</string>
+    <string name="share_targets_pick_desc">「自動」會在裝置上線或最近收到檔案時顯示該裝置。釘選的裝置永遠排在最前；隱藏的裝置則永不顯示。選單最多放入 %1$d 個裝置，系統分享面板可能顯示較少。</string>
+    <string name="share_targets_pick_over_capacity">釘選的裝置超過可容納的數量：選單中只會放入前 %1$d 個。</string>
+    <string name="share_targets_pick_not_running">連線後即可看到你的裝置。</string>
+    <string name="share_targets_pick_empty">此 tailnet 中沒有可接收檔案的裝置。</string>
+    <string name="share_targets_mode_auto">自動</string>
+    <string name="share_targets_mode_pinned">釘選</string>
+    <string name="share_targets_mode_hidden">隱藏</string>
+    <string name="share_targets_pin_all">全部釘選</string>
+    <string name="share_targets_reset">重設為自動</string>
+    <string name="share_targets_online">上線</string>
+    <string name="share_targets_offline">離線</string>
+</resources>

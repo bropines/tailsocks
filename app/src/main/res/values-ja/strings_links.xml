@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 外観 → Web ページのリンクを開く場所（ui/OpenLink.kt）。 -->
+    <string name="settings_links_title">リンクを開く</string>
+    <string name="settings_links_sheet">シート</string>
+    <string name="settings_links_tab">タブ</string>
+    <string name="settings_links_browser">ブラウザ</string>
+    <string name="settings_links_sheet_desc">TailSocks の上にシートとしてブラウザを表示します。引き上げるとより多く表示でき、スワイプで閉じると元の画面に戻ります。シートを表示できないブラウザの場合は、タブを開きます。</string>
+    <string name="settings_links_tab_desc">TailSocks の上に、フルサイズのタブとしてブラウザを表示します。戻るボタンでこの画面に戻ります。</string>
+    <string name="settings_links_browser_desc">ページはブラウザアプリで開きます。</string>
+    <string name="search_kw_links">リンク, ブラウザ, シート, タブ, カスタムタブ, Web ページ, 開く</string>
+    <string name="settings_ping_title">デバイスの Ping</string>
+    <string name="settings_ping_desc">デバイスの接続カードをタップすると、この回数だけ往復を計測します。長押しすると、指を離すまで計測します。すべてを Ping すると、各デバイスを同じ方法で計測します。</string>
+    <string name="settings_ping_count">往復の回数</string>
+    <string name="settings_ping_interval">往復の間隔</string>
+    <string name="settings_ping_seconds">%1$s 秒</string>
+    <string name="search_kw_ping">ping, レイテンシー, 往復, 間隔, 回数, ピア</string>
+    <string name="settings_ping_style">表示</string>
+    <string name="settings_ping_style_bars">棒</string>
+    <string name="settings_ping_style_lines">折れ線</string>
+    <string name="settings_ping_style_dashed">破線</string>
+    <string name="settings_ping_style_graph">グラフ</string>
+</resources>

@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same on a television: a screen of its own -->
-    <string name="tv_signin_title">從你的手機上登入</string>
     <string name="signin_other_device">使用另一台設備登入</string>
+    <string name="signin_other_device_help">在任何手機或電腦上開啟此連結並登入：本裝置會自行繼續。由登入者決定該裝置加入哪個 tailnet，因此請只把連結傳送給 tailnet 的所有者。</string>
+    <string name="signin_share_message">“%1$s”（TailSocks）的登入連結：%2$s\n開啟並登入，即可讓該裝置加入你的 tailnet。</string>
+    <string name="tv_signin_title">從你的手機上登入</string>
+    <string name="tv_signin_step">用手機攝影機掃描 QR 碼並登入。此螢幕會自行繼續。</string>
+    <string name="tv_signin_or_link">或在任意裝置上開啟：</string>
+    <string name="tv_signin_preparing">正在獲取QR 碼…</string>
+    <string name="tv_signin_waiting">正在等待你登入…</string>
+    <string name="tv_signin_slow">登入伺服器無響應。在網路受限、無法連通的情況下，請先配置代理或繞過功能。</string>
+    <string name="tv_signin_new_code">更換QR 碼</string>
+    <string name="tv_signin_new_code_hint">更換QR 碼：供手機無法接受當前QR 碼時使用。</string>
+    <string name="tv_signin_new_code_failed">無法更換QR 碼：%1$s</string>
+    <string name="tv_signin_not_ready">服務尚未進入等待登入狀態，請稍後重試</string>
+    <string name="tv_signin_later">暫不</string>
+    <string name="tv_signin_open">登入</string>
+    <string name="tv_home_start">按 OK 鍵啟動</string>
+    <string name="tv_home_active">服務正在執行 • 按 OK 鍵停止</string>
+    <string name="tv_home_active_root">由系統經 tailscale0 路由 • 按 OK 鍵停止</string>
+    <string name="tv_home_active_root_yielded">僅 Tailnet——另一個 VPN 持有本機 • 按 OK 鍵停止</string>
+    <string name="tv_home_active_root_shared">正在接載另一個 VPN 排除的應用 • 按 OK 鍵停止</string>
+    <string name="tv_home_degraded">%1$s • 按 OK 鍵停止</string>
+    <string name="tv_home_needs_login">在下方登入 • 按 OK 鍵停止</string>
+    <string name="tv_home_exit_node_none">按 OK 鍵選擇出口節點</string>
+    <string name="tv_stop_title">停止 TailSocks？</string>
+    <string name="tv_stop_text">與 tailnet 的連線會斷開，直到你再次啟動。</string>
+    <string name="tv_onboarding_login_desc">登入需要一部手機：服務啟動後，此螢幕會顯示供手機攝影機掃描的QR 碼。另一種方式是使用認證金鑰，可以稍後再用。</string>
+    <string name="tv_signin_key_refused">認證金鑰未被接受。</string>
+    <string name="tv_signin_key_refused_reason">認證金鑰未被接受：%1$s</string>
 </resources>

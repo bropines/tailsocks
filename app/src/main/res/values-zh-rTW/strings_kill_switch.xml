@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kill_switch_title">出口節點斷網保護（測試版）</string>
+    <string name="settings_kill_switch_desc">在代理與 VPN 模式下，防止流量繞過所選出口節點。若無法使用出口節點（已被移除、金鑰已過期，或 TailSocks 仍在連線中），TailSocks 的代理、VPN 與 DNS 不會直接連線。主畫面會說明原因。未選擇出口節點時，網站與本地網路照常運作。\n• 選取出口節點時，TailSocks 會關閉其直接連線，因此應用程式可能需要重新連線。\n• 看起來像 tailnet 裝置、但不在您 tailnet 中的位址，永遠不會被直接開啟。\n• 若上方已允許本地網路存取，您的本地網路仍可連到。\n• 排除於 VPN 之外的應用程式不受保護，VPN 啟動前或 TailSocks 停止時也不受保護。要涵蓋這些情況，請使用 Android 設定中的「永遠開啟的 VPN」與「在無 VPN 時阻止連線」。\n• 變更此設定時，TailSocks 會重新連線。</string>
+    <string name="settings_kill_switch_in_root_desc">Root 模式不使用此設定，Root 模式有自己的斷網保護，位於 Root 模式設定中。</string>
+    <string name="settings_kill_switch_cgnat_title">允許 100.64.x.x 上的其他網路</string>
+    <string name="settings_kill_switch_cgnat_desc">斷網保護不會阻擋不在您 tailnet 中的 100.64.0.0–100.127.255.255 位址。若您的電信業者或其他網路使用這些位址，請開啟此選項。若某個 tailnet 裝置消失，發往其位址的請求可能會直接離開並抵達另一台裝置。</string>
+    <string name="settings_kill_switch_root_title">Root 模式中的出口節點斷網保護（實驗性）</string>
+    <string name="settings_kill_switch_root_desc">尚未在實機上測試。防止 TailSocks 的代理及其自身 DNS 繞過出口節點。使用系統層級通道時，連線中斷時也會防止其他應用程式的流量繞過出口節點。\n• 若連線或登入中斷，網際網路會保持封鎖，包括您可能需要用來登入的瀏覽器。請關閉出口節點或停止 TailSocks 以恢復。\n• 若 TailSocks 當機，網際網路可能會保持封鎖，直到您開啟並停止它，或重新啟動手機。\n• 仍有缺口：TailSocks 啟動或重新連線時，或因錯誤而關閉時，流量可能直接連線。系統 DNS 也可能直接連線。\n• 若另一個 VPN 控制路由，系統層級保護將無法運作。排除的應用程式不受保護。\n• 變更此設定時，TailSocks 會重新連線。</string>
+    <string name="settings_exit_guard_auto_off_desc">斷網保護開啟時會關閉：否則您的流量會直接連線，並顯示此裝置的位址。您仍可從通知自行開啟。關閉斷網保護後，您的選擇會恢復。</string>
+    <string name="health_kill_switch">斷網保護正在封鎖流量</string>
+    <string name="health_kill_switch_text">所選出口節點沒有可用路由，因此 TailSocks 正在封鎖會繞過它的流量。若您在連線時看到此訊息，請稍候片刻。若持續出現，請選擇其他出口節點或將其關閉。未選擇出口節點時，網站會看到此裝置的位址。</string>
+    <string name="settings_kill_switch_dns_title">此裝置的備用 DNS</string>
+    <string name="settings_kill_switch_dns_desc">僅在 DNS 無法經由出口節點運作時使用。TailSocks 會直接向您的備用 DNS 伺服器查詢，因此它們能看到網站名稱與此裝置的位址。連線到網站仍不會繞過出口節點。\n• 若伺服器回答名稱不存在，TailSocks 不會再從此裝置重新查詢。\n• tailnet、分割 DNS 與本地網路名稱永遠不會以此方式查詢。\n• 若沒有通往出口節點的路由，TailSocks 的代理不會查詢網站名稱，因為連線反正會被封鎖。\n• 主畫面會顯示何時直接查詢名稱。\n• 變更此設定時，TailSocks 會重新連線。</string>
+    <string name="settings_kill_switch_dns_off_desc">備用 DNS 關閉時無法使用：直接請求可能會繞過您的 DNS 過濾。要使用此功能，請在 DNS 設定中開啟「tailnet 的 DNS 失敗時使用備用 DNS」。</string>
+    <string name="health_kill_switch_dns">DNS 請求正在直接連線</string>
+    <string name="health_kill_switch_dns_text">DNS 無法經由出口節點運作，因此 TailSocks 已依您的允許從此裝置查詢。DNS 伺服器可以看到網站名稱與此裝置的位址。連線到網站仍不會繞過出口節點。您可以在出口節點設定中關閉此功能。</string>
+    <string name="settings_kill_switch_allow_title">允許繞過出口節點的網路</string>
+    <string name="settings_kill_switch_allow_desc">即使出口節點正在運作，TailSocks 仍會直接連到這些網路。以逗號分隔。清單預設為空。\n• 若 DNS 伺服器位於這些網路之一，部分 DNS 請求也可能直接連線。加上搜尋網域的公開名稱也可能被送到那裡。\n• tailnet 裝置與已接受的子網路路由，即使在清單中，仍一律經由 Tailscale。\n• 此功能適用於 TailSocks 的代理、其 DNS 與 hev-socks5-tunnel 引擎，但不適用於原生 VPN 引擎中的應用程式流量，也不適用於 Root 模式的系統層級通道。在那裡，它只影響代理與 DNS，而且在 Root 模式下 Android 仍可能將它們經由出口節點路由。\n• 有清單時，選取出口節點期間，TailSocks 自身的 DNS 代理不會使用備用 DoH：其位址可能在清單中。\n• 若清單有錯誤，TailSocks 不會啟動並會說明原因。\n• 變更此設定時，TailSocks 會重新連線。</string>
+    <string name="settings_kill_switch_allow_note">連到這些網路的連線會繞過出口節點。若 DNS 伺服器位於其中之一，部分 DNS 請求也會繞過。</string>
+    <string name="settings_kill_switch_allow_mistake">請檢查清單：%1$s</string>
+    <string name="kill_switch_allow_refused_title">請檢查斷網保護的允許網路</string>
+    <string name="kill_switch_allow_refused_text">清單有錯誤，因此 TailSocks 未以此清單啟動，也未套用新設定：%1$s。請在出口節點設定中修正。</string>
+    <string name="main_exit_node_blocked_label">流量已被封鎖</string>
+    <string name="main_exit_node_blocked_desc">沒有可通過的路由：%1$s</string>
+</resources>

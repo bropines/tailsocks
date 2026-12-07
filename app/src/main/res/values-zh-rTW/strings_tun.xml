@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TUN mode: the engine picker on the TUN settings page -->
+    <string name="tun_engine_title">TUN 引擎</string>
+    <string name="tun_engine_native">原生</string>
+    <string name="tun_engine_native_short">建議：由 tailscaled 執行通道</string>
+    <string name="tun_engine_hev_short">相容性：經由本機 SOCKS5 代理</string>
+    <string name="tun_engine_native_desc">原生：由 tailscaled 自行執行通道。MagicDNS、分割 DNS 與出口節點直接來自守護程式。\n• 開啟或關閉出口節點，或已接受的子網路由變更時，會就地重建通道；只有重建失敗時才會重新啟動守護程式幾秒。\n• MTU 1280。如果在此裝置上運作不正常，請改用 hev-socks5-tunnel。</string>
+    <string name="tun_engine_hev_desc">hev-socks5-tunnel，相容引擎。每個封包都經由本機 SOCKS5 代理。\n• 若原生引擎在此裝置上運作不正常，請使用此引擎。\n• 切換引擎會重新啟動守護程式幾秒。</string>
+    <!-- Root Mode with the native TUN: the same excluded ranges, as throw routes in the daemon's table -->
+    <string name="settings_root_excluded_cidrs_desc">以逗號分隔的子網，出口節點開啟時會留在實際網路上 — 與 VPN 模式的清單相同。連結本地位址永遠如此。</string>
+    <!-- TUN mode on, the VPN slot taken by another VPN app (TunVpnService.isDisplaced) -->
+    <string name="main_tun_displaced_desc">另一個 VPN 應用程式佔用了 VPN 通道。TailSocks 會以代理方式繼續執行；重新連線即可取回通道。</string>
+    <!-- TUN card: the native engine's in-place device swap (patch 24) -->
+    <string name="settings_tun_swap_title">就地重建通道</string>
+    <string name="settings_tun_swap_desc">開啟或關閉出口節點，或出現新的子網路由時，會將執行中的守護程式移到新通道上。關閉時：改為重新啟動守護程式幾秒。</string>
+    <!-- TUN card: transparent mode (TunTransparent, patch 25) -->
+    <string name="settings_tun_transparent_title">透明模式</string>
+    <string name="settings_tun_transparent_off">關閉</string>
+    <string name="settings_tun_transparent_lockdown">Android 鎖定模式下</string>
+    <string name="settings_tun_transparent_always">永遠</string>
+    <string name="settings_tun_transparent_off_short">沒有出口節點時，只有 tailnet 流量經過 VPN</string>
+    <string name="settings_tun_transparent_lockdown_short">僅在 Android 鎖定模式開啟時</string>
+    <string name="settings_tun_transparent_always_short">所有流量經過 TailSocks，不論是否有出口節點</string>
+    <string name="settings_tun_transparent_off_desc">關閉。沒有出口節點時，只有 tailnet 流量經過 VPN；在 Android 的「封鎖未使用 VPN 的連線」下，這樣就無法連上網際網路。</string>
+    <string name="settings_tun_transparent_lockdown_desc">在 Android 的「封鎖未使用 VPN 的連線」下且沒有出口節點時，TailSocks 會接管所有流量，並自行送出非 tailnet 的流量，因此網際網路仍可使用。比直連慢；ping 無法通過。</string>
+    <string name="settings_tun_transparent_always_desc">永遠：即使沒有出口節點，所有流量也都經過 TailSocks，非 tailnet 的流量則直接送出。比直連慢；ping 無法通過。</string>
+</resources>

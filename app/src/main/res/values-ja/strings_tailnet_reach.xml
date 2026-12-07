@@ -1,3 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- 設定 → ローカルプロキシ → テールネットから到達可能 (ui/TailnetReachSettings.kt, core/TailnetReach.kt)。 -->
+    <string name="tailnet_reach_card">テールネットから到達可能</string>
+    <string name="tailnet_reach_intro">オフの場合、ここのプロキシはこのデバイスだけに提供されます。オンの場合、アクセスルールが許可しているテールネット内のすべてのデバイスが、このデバイスのテールネットアドレスでそれを使えます。リモート管理、Taildrop、Taildrive のフォルダー、Serve にはこのスイッチは必要ありません。</string>
+    <string name="tailnet_reach_vpn">現在はネイティブの TUN エンジンがテールネットを運んでおり、TailSocks 自体はその VPN の外にあります。そのため、テールネットはこれらのプロキシのどれにも、開いているかどうかに関わらず到達しません。これらのスイッチは、プロキシモードと hev エンジンで機能します。</string>
+    <string name="tailnet_reach_interface">現在はルートモードのインターフェースがテールネットを運んでいます。すべてのアドレスで待ち受けるもの (ローカルネットワークアクセス) は、それでもテールネットから到達でき、それ以外は到達できません。これらのスイッチは、プロキシモードと hev エンジンで機能します。</string>
+
+    <!-- 各行。 -->
+    <string name="tailnet_reach_socks5">テールネットからの SOCKS5</string>
+    <string name="tailnet_reach_socks5_help">開いている場合、テールネットの他のデバイスがこのデバイスのローカルネットワークに入り、このデバイスとしてインターネットへ出られるようになります。</string>
+    <string name="tailnet_reach_udp">テールネットから SOCKS5 の UDP を保護</string>
+    <string name="tailnet_reach_udp_help">SOCKS5 プロキシがパスワードを求めるのは、アプリが接続するときだけで、その後の UDP には求めません。これをオンにすると、アプリの UDP は、そのアプリがあるデバイスからのみ受け付けます。つまり、このデバイス、またはプロキシを使うテールネットのデバイスです。他のデバイスのアプリがプロキシ経由で UDP を使えない場合を除き、オンのままにしてください。</string>
+    <string name="tailnet_reach_udp_off">この保護はオフです。アプリの UDP ポートを見つけたテールネットのデバイスは、パスワードなしでプロキシ経由で送信できる可能性があります。アプリより先にそこに届くと、アプリの代わりになる場合があります。</string>
+    <string name="tailnet_reach_http">テールネットからの HTTP プロキシ</string>
+    <string name="tailnet_reach_http_help">開いている場合、テールネットの他のデバイスがこのデバイスのローカルネットワークに入り、このデバイスとしてインターネットへ出られるようになります。ローカルプロキシ → HTTP プロキシでパスワードがオンの場合にのみ、パスワードを求めます。</string>
+    <string name="tailnet_reach_dns">テールネットからの DNS プロキシ</string>
+    <string name="tailnet_reach_dns_help">開いている場合、テールネットの他のデバイスは、MagicDNS と分割 DNS の名前も含めて、このデバイス経由で名前を検索できます。</string>
+    <string name="tailnet_reach_drive">テールネットからの Taildrive プロキシ</string>
+    <string name="tailnet_reach_drive_help">開いている場合、テールネットの他のデバイスは、このデバイスが開ける Taildrive のフォルダーを、このデバイスとして開けます。</string>
+
+    <!-- 各行の状態。説明の前に表示されます。 -->
+    <string name="tailnet_reach_state_closed">このデバイスのみ。</string>
+    <string name="tailnet_reach_state_open">%1$s で開いています。</string>
+    <string name="tailnet_reach_state_open_port">このデバイスのテールネットアドレスのポート %1$s で開いています。</string>
+    <string name="tailnet_reach_state_off">プロキシはオフです。</string>
+    <string name="tailnet_reach_state_alias">%1$s で待ち受けているため、テールネットを入れることはできません。127.0.0.1 なら可能です。</string>
+    <string name="tailnet_reach_state_interface">このモードでは、テールネットからは到達しません。</string>
+    <string name="tailnet_reach_state_interface_wildcard">このモードでは、このスイッチの設定に関係なく、ローカルネットワークアクセスを通じてテールネットから到達します。</string>
+
+    <!-- 警告と、パスワードなしで SOCKS5 を開く前の確認。 -->
+    <string name="tailnet_reach_socks5_no_password">SOCKS5 プロキシにはユーザー名もパスワードもありません。アクセスルールが許可するテールネットのすべてのデバイスが使えます。</string>
+    <string name="tailnet_reach_set_password">パスワードを設定</string>
+    <string name="tailnet_reach_drive_no_login">Taildrive プロキシはログインを求めません。アクセスルールが許可するテールネットのすべてのデバイスが、これを通じてあなたの Taildrive のフォルダーを開けます。Taildrive の設定でログインをオンにしてください。</string>
+    <string name="tailnet_reach_socks5_ask_title">テールネットに SOCKS5 を開きますか?</string>
+    <string name="tailnet_reach_socks5_ask_text">ユーザー名もパスワードもありません。アクセスルールが許可するテールネットのデバイスは、このデバイスをローカルネットワークへの入口、そしてインターネットへの出口として使えてしまいます。先にパスワードを設定し、プロキシを使うべきデバイスにだけ渡してください。</string>
+    <string name="tailnet_reach_set_password_and_open">パスワードを設定して開く</string>
+    <string name="tailnet_reach_open_anyway">パスワードなしで開く</string>
+
+    <!-- 厳格モード: 他のアプリのサービスも閉じ、残すポートを指定します。 -->
+    <string name="tailnet_reach_strict">厳格: 他のすべても閉じる</string>
+    <string name="tailnet_reach_strict_help">このデバイス上の他のアプリのサービス (ネットワーク経由の adb、SSH サーバー、Syncthing など) は、プロキシモードでは、ユーザー空間ネットワークの Tailscale ノードと同様に、テールネットから到達できます。厳格モードはそれらも閉じます。必要なポートは下で開いてください。</string>
+    <string name="tailnet_reach_extra">次のポートも開く</string>
+    <string name="tailnet_reach_extra_desc">テールネットから引き続き到達できる他のアプリのポートを、カンマで区切って入力します。例: 5555, 8022。TCP です。UDP の場合は udp:1234 と書いてください。</string>
+    <string name="tailnet_reach_extra_bad">ポートではありません: %1$s。ポートは 1 から 65535 までの数字です。UDP は udp:1234 と書いてください。</string>
+    <string name="tailnet_reach_extra_own">%1$s: TailSocks 自身のポートです。専用のスイッチで開きます。</string>
+
+    <!-- 設定の検索でこれらの行を見つけるための語句。 -->
+    <string name="search_kw_tailnet_socks5">socks5 テールネット, 共有プロキシ, 他のデバイス用プロキシ, テールネットのプロキシ, スマートフォンをプロキシに, 到達可能, ポートを開く, 公開</string>
+    <string name="search_kw_tailnet_udp_guard">udp, socks5 udp, udp associate, udp を保護, quic, パスワードなしのプロキシ, セキュリティ, 到達可能, 公開</string>
+    <string name="search_kw_tailnet_http_proxy">テールネットからの http プロキシ, http プロキシを共有, 他のデバイス用プロキシ, 到達可能, ポートを開く, 公開</string>
+    <string name="search_kw_tailnet_dns_proxy">テールネットからの dns, dns を共有, 他のデバイス用リゾルバー, 到達可能, ポートを開く, 公開</string>
+    <string name="search_kw_tailnet_drive_proxy">テールネットからの taildrive プロキシ, テールネットからの webdav, taildrive を共有, 到達可能, ポートを開く, 公開</string>
+    <string name="search_kw_tailnet_strict">厳格, ポートを閉じる, 他のアプリ, ネットワーク経由の adb, ワイヤレス adb, ssh, syncthing, ポートを開く, ファイアウォール, 到達可能, 公開</string>
+    <string name="search_kw_tailnet_extra_ports">ポートを開く, ポートを許可, adb 5555, ssh 8022, 他のアプリ, 厳格, ファイアウォールの例外</string>
+    <string name="search_need_tailnet_strict">厳格モードがオンのときに表示されます</string>
+</resources>

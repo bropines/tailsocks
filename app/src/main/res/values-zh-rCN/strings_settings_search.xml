@@ -20,6 +20,7 @@
     <string name="search_need_http_proxy">开启 HTTP 代理后显示</string>
     <string name="search_need_auto_reconnect">开启自动重连后显示</string>
     <string name="search_need_web_ui">开启 Web 界面后显示</string>
+    <string name="search_need_share_targets">分享菜单设备开启后显示</string>
     <string name="search_need_automation">允许外部自动化后显示</string>
     <string name="search_need_relay">开启对等中继后显示</string>
     <string name="search_need_static_colors">动态取色关闭时显示</string>
@@ -47,6 +48,7 @@
     <string name="search_sum_byedpi_flags">启动 ByeByeDPI 时使用的 desync 参数</string>
     <string name="search_sum_taildrop_folder">通过 Taildrop 收到的文件的保存位置</string>
     <string name="search_sum_web_ui_address">Web 界面监听的地址和端口</string>
+    <string name="search_sum_share_targets_pick">分享菜单提供哪些设备：自动、固定或隐藏</string>
     <string name="search_sum_auto_reconnect_attempts">放弃前重启守护进程的次数</string>
     <string name="search_sum_backup_full">所有账号和设置打包进一个受密码保护的文件</string>
     <string name="search_sum_restore_full">用完整备份中的账号和设置替换全部现有内容</string>
@@ -55,4 +57,13 @@
     <string name="search_sum_automation_token">其他应用每条命令都必须携带的密钥</string>
     <string name="search_sum_live_state">守护进程、代理和隧道的实时状态</string>
     <string name="search_sum_root_daemon_info">套接字和日志路径、守护进程状态、路由检查</string>
+    <string name="search_sum_gesture_peer">在设备列表中向右或向左滑动某台设备时的操作</string>
+    <string name="search_sum_gesture_status">在主屏幕的状态卡片上向右或向左滑动时的操作</string>
+    <string name="search_sum_gesture_file">在接收或保存的文件上向右或向左滑动时的操作</string>
+    <string name="search_need_kill_switch">kill switch 开启后显示</string>
+    <string name="search_sum_kill_switch">不绕过所选出口节点</string>
+    <string name="search_sum_kill_switch_root">Root 模式：不绕过所选出口节点</string>
+    <string name="search_sum_kill_switch_dns">开启 kill switch 时：最后手段，直接发出 DNS 请求</string>
+    <string name="search_sum_http_auth">HTTP 代理要求输入 SOCKS5 密码</string>
+    <string name="search_sum_kill_switch_allow">开启 kill switch 时：可直接访问的网络</string>
 </resources>

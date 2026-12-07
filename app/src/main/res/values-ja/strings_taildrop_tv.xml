@@ -1,8 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Taildrop where the system has no file picker and no notification shade — a television,
-  mostly: the app's own browser in the picker's place, a receive folder by its path, and
-  what the inbox says about a new file. A file of its own so it lands without touching
-  strings.xml; Android merges every values/*.xml into one table.
---><resources>
-    </resources>
+  テレビなど、システムにファイルピッカーも通知シェードもない機器での Taildrop: ピッカーの代わりにアプリ独自のブラウザ、
+  パスで指定する受信フォルダ、受信トレイの新しいファイルの表示。strings.xml に触れずに表示されるよう独立したファイルです。
+  Android は values/*.xml をすべて 1 つの表にまとめます。
+-->
+<resources>
+    <!-- アプリのブラウザが送信するファイルを求めたとき: そのタイトルと、選択数を示すボタン。 -->
+    <string name="taildrop_pick_files_title">送信するファイルを選択</string>
+    <string name="taildrop_pick_send_to_format">%1$s に送信</string>
+    <plurals name="taildrop_pick_send_files">
+        <item quantity="other">%d 件のファイルを送信</item>
+    </plurals>
+
+    <!-- アプリのブラウザが、受信したファイルの保存先フォルダを求めたとき。 -->
+    <string name="taildrop_pick_folder_title">受信ファイル用のフォルダ</string>
+    <string name="taildrop_pick_folder_confirm">受信したファイルをここに保存</string>
+
+    <!-- アプリのブラウザが、受信トレイの 1 つのファイルの保存先を求めたとき。%1$s はファイル名です。 -->
+    <string name="taildrop_save_copy_title_format">%1$s を保存…</string>
+    <string name="taildrop_save_copy_confirm">ここに保存</string>
+
+    <!-- 受信トレイの上部に表示される、パスで選んだフォルダの行。%1$s はフォルダです。 -->
+    <string name="taildrop_folder_line_format">受信したファイルは %1$s に保存されます</string>
+    <string name="taildrop_folder_change">変更</string>
+    <string name="taildrop_folder_needs_access_format">このアプリは %1$s にアクセスできないため、受信したファイルはここで待機します。ストレージへのアクセスを許可すると、自動的にそこへ保存されます。</string>
+    <string name="taildrop_folder_unwritable_format">%1$s に書き込めません。ドライブが取り外された可能性があります。受信したファイルは、ドライブが戻るか別のフォルダが選ばれるまでここで待機します。</string>
+    <string name="taildrop_folder_allow">アクセスを許可</string>
+
+    <!-- 受信トレイのカードの上に表示される、新しいものを区別するラベル。 -->
+    <string name="taildrop_inbox_new">新規</string>
+    <string name="taildrop_inbox_earlier">以前</string>
+
+    <!-- テレビでアプリを開いているときにファイルが届いた際、画面に表示される 1 行。%1$s は「a.jpg from laptop · Saved to Download/Taildrop」のような文字列です。 -->
+    <string name="taildrop_tv_arrival_format">受信: %1$s</string>
+    <string name="taildrop_tv_arrival_waits">Taildrop の受信トレイで待機しています</string>
+
+    <!-- 受信トレイのファイルの削除は、リモコンで操作する場合も先に確認します。%1$s はファイル名です。 -->
+    <string name="taildrop_delete_confirm_title_format">%1$s を削除しますか？</string>
+    <string name="taildrop_delete_confirm_text">受信したファイルは、受信トレイから完全に削除されます。</string>
+
+    <!-- 受信したファイルを開く場合。%1$s は「.pdf」のように、ドットを含む拡張子です。 -->
+    <string name="taildrop_no_viewer_format">この端末には %1$s ファイルを開けるアプリがありません</string>
+    <string name="taildrop_no_viewer">この端末には、このファイルを開けるアプリがありません</string>
+    <string name="taildrop_saved_gone_format">ファイルは %1$s にありません</string>
+</resources>

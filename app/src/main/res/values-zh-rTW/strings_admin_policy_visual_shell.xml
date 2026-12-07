@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The visual policy editor's frame: the switch between the views, undo, the page navigation,
+     the states of the whole editor, and the Network page. -->
+<resources>
+    <!-- The views. -->
+    <string name="admin_pv_shell_to_json">以 JSON 編輯</string>
+    <string name="admin_pv_shell_to_visual">視覺化編輯</string>
+    <string name="admin_pv_shell_undo">復原</string>
+    <string name="admin_pv_shell_redo">重做</string>
+    <string name="admin_pv_shell_edit_json">編輯 JSON</string>
+    <string name="admin_pv_shell_edit_visual">視覺化編輯</string>
+    <string name="admin_pv_shell_view_rules">檢視規則</string>
+    <string name="admin_pv_shell_view_title">政策規則</string>
+    <string name="admin_pv_shell_refused">無法在此處完成這項變更。請以 JSON 編輯。</string>
+
+    <!-- The whole editor's states. -->
+    <string name="admin_pv_shell_unparsable_title">此檔案無法被解析為政策</string>
+    <string name="admin_pv_shell_unparsable_text">各頁面需要可讀取的檔案。在 JSON 中修正後即可恢復。</string>
+    <string name="admin_pv_shell_open_json_at">在 JSON 中開啟第 %1$d 行</string>
+    <string name="admin_pv_shell_undo_last">復原上一項變更</string>
+    <string name="admin_pv_shell_duplicate_title">重複寫入：%1$s</string>
+    <string name="admin_pv_shell_duplicate_text">只有最後一份有效，因此在此編輯可能改到錯誤的位置。在 JSON 中修正前，各頁面只顯示政策。</string>
+    <string name="admin_pv_shell_refusal_title">伺服器拒絕了此政策</string>
+    <plurals name="admin_pv_shell_refusal_places">
+        <item quantity="other">已標示於 %d 張卡片</item>
+    </plurals>
+    <string name="admin_pv_shell_refusal_unplaced">此訊息未指出任何位於此處的規則。</string>
+    <string name="admin_pv_shell_refusal_stale">之後已被編輯。請重新檢查以確認。</string>
+    <string name="admin_pv_shell_show_one">顯示</string>
+    <string name="admin_pv_shell_refusal_prev">上一張卡片</string>
+    <string name="admin_pv_shell_refusal_next">下一張卡片</string>
+
+    <!-- The page rail's short names, where a name stands under its icon. -->
+    <string name="admin_pv_shell_short_approvers">核准</string>
+    <string name="admin_pv_shell_short_hosts">主機</string>
+    <string name="admin_pv_shell_short_attributes">屬性</string>
+    <string name="admin_pv_shell_short_posture">合規性</string>
+    <string name="admin_pv_shell_short_network">網路</string>
+
+    <!-- What a page's mark in the rail says to a screen reader. -->
+    <string name="admin_pv_shell_mark_error">伺服器拒絕</string>
+    <string name="admin_pv_shell_mark_risk">新增風險</string>
+
+    <!-- An element, named in the review's "Show" buttons. -->
+    <string name="admin_pv_shell_el_acl">存取規則 %1$d</string>
+    <string name="admin_pv_shell_el_grant">授權 %1$d</string>
+    <string name="admin_pv_shell_el_ssh">SSH 規則 %1$d</string>
+    <string name="admin_pv_shell_el_attr">屬性規則 %1$d</string>
+    <string name="admin_pv_shell_el_test">測試 %1$d</string>
+    <string name="admin_pv_shell_el_ssh_test">SSH 測試 %1$d</string>
+    <string name="admin_pv_shell_show">顯示：%1$s</string>
+
+    <!-- The Network page. -->
+    <string name="admin_pv_net_options">連線選項</string>
+    <string name="admin_pv_net_random_port">隨機用戶端連接埠</string>
+    <string name="admin_pv_net_random_port_help">裝置使用隨機 UDP 連接埠而非 41641，某些防火牆需要如此。裝置屬性 randomize-client-port 則只對指定的裝置做同樣的設定。</string>
+    <string name="admin_pv_net_no_ipv4">不分配 IPv4 位址</string>
+    <string name="admin_pv_net_no_ipv4_help">裝置只取得 IPv6 tailnet 位址，沒有 100.x 位址。裝置屬性 disable-ipv4 可對指定裝置做到，且現在是官方建議的方式。</string>
+    <string name="admin_pv_net_cgnat">Mac 上通往 tailnet 的路由</string>
+    <string name="admin_pv_net_cgnat_help">Mac 如何路由 100.64.0.0/10。自動：為整個範圍設定一條路由，除非 Mac 上有其他網路使用它。</string>
+    <string name="admin_pv_net_cgnat_auto">自動</string>
+    <string name="admin_pv_net_cgnat_always">整個範圍一條路由</string>
+    <string name="admin_pv_net_cgnat_never">每台裝置一條路由</string>
+    <string name="admin_pv_net_cgnat_other">依原文：%1$s</string>
+    <string name="admin_pv_net_odd_value">寫成了此頁面無法辨識的值。</string>
+    <string name="admin_pv_net_other">其他區段</string>
+    <string name="admin_pv_net_other_help">完全依原文保留。視覺化編輯器不會變更它們。</string>
+    <string name="admin_pv_net_line">第 %1$d 行</string>
+    <plurals name="admin_pv_net_fields">
+        <item quantity="other">%d 個欄位</item>
+    </plurals>
+    <plurals name="admin_pv_net_items">
+        <item quantity="other">%d 個項目</item>
+    </plurals>
+</resources>

@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Serve rules published as a Tailscale Service (svc:name): where each service
-  this node serves stands in the tailnet, and the editor's explanation. The
-  older service strings live in strings.xml.
---><resources>
-    </resources>
+  Tailscale サービス (svc:name) として公開される Serve ルール: このノードが提供する各サービスが
+  テールネットでどこに位置するか、およびエディターの説明。古いサービスの文字列は strings.xml にあります。
+-->
+<resources>
+    <!-- サービスがまだ応答しない間、Serve 画面のサービス見出しの下に表示されます。 -->
+    <string name="serve_svc_status_approved">承認済み。テールネットがそのアドレスを割り当てるのを待っています</string>
+    <string name="serve_svc_status_approved_auto">自動承認済み。テールネットがそのアドレスを割り当てるのを待っています</string>
+    <string name="serve_svc_status_awaiting">テールネットで定義されています。このノードがホストとして承認されるのを待っています</string>
+    <string name="serve_svc_status_not_defined">テールネットでまだ定義されていません</string>
+    <!-- ロック解除の後、管理 API を通じてこのノードをサービスのホストとして承認します。 -->
+    <string name="serve_svc_approve_button">承認…</string>
+
+    <!-- 「このデバイス / サービス」の選択の下にあるルールエディター。2 行にまとめています。 -->
+    <string name="serve_svc_help">サービスは、テールネット内で独自の名前 (svc:name) と独自のアドレスを持ち、1 つ以上のタグ付きノードが提供します。管理コンソールで定義され、このノードがそのホストとして承認されて初めて応答します。ポリシーの自動承認ルールがあれば、ホストは自動的に承認されます。Funnel はサービスには届きません。</string>
+</resources>

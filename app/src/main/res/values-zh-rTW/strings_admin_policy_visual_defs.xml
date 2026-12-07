@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared by the pages' editors. -->
+    <string name="admin_pvd_name">名稱</string>
+    <string name="admin_pvd_rename">重新命名</string>
+    <string name="admin_pvd_rename_title">要重新命名 %1$s 嗎？</string>
+    <plurals name="admin_pvd_rename_text">
+        <item quantity="other">%1$s 將改為 %2$s，包括其定義及使用它的 %3$d 處。</item>
+    </plurals>
+    <string name="admin_pvd_rename_text_unused">%1$s 將改為 %2$s。政策中目前沒有任何地方使用它。</string>
+    <plurals name="admin_pvd_rename_hint">
+        <item quantity="other">同時已在全部 %d 處使用位置重新命名</item>
+    </plurals>
+    <string name="admin_pvd_apply">套用</string>
+    <string name="admin_pvd_note">備註</string>
+    <string name="admin_pvd_note_help">以註解形式保留在檔案中，位於其上方。</string>
+    <string name="admin_pvd_heading">上方標題</string>
+    <string name="admin_pvd_heading_help">此註解是其下各項的標題；修改它會改變這些項目的標題。</string>
+    <string name="admin_pvd_used_in">使用於</string>
+    <string name="admin_pvd_unused">尚未被使用</string>
+    <plurals name="admin_pvd_places">
+        <item quantity="other">用於 %d 處</item>
+    </plurals>
+    <string name="admin_pvd_line">第 %d 行</string>
+    <string name="admin_pvd_show_all">顯示全部 %d</string>
+    <string name="admin_pvd_more">另有 +%d</string>
+    <string name="admin_pvd_and_more">%s 及更多</string>
+    <plurals name="admin_pvd_delete_blocked">
+        <item quantity="other">用於 %d 處：請先將其移除，再刪除。</item>
+    </plurals>
+    <string name="admin_pvd_deleted">已刪除 %s</string>
+    <string name="admin_pvd_delete">刪除</string>
+    <string name="admin_pvd_duplicate">複製一份</string>
+    <string name="admin_pvd_move_up">上移</string>
+    <string name="admin_pvd_move_down">下移</string>
+    <string name="admin_pvd_remove_row">移除此列</string>
+    <string name="admin_pvd_create">建立</string>
+    <string name="admin_pvd_create_needs_name">請先取一個伺服器可接受的名稱。</string>
+    <string name="admin_pvd_not_on_headscale">Headscale 不支援這些內容：只要政策中仍有它們，伺服器就會拒絕該政策。</string>
+    <!-- Names and addresses. -->
+    <string name="admin_pvd_name_empty">請取一個名稱</string>
+    <string name="admin_pvd_name_tag_start">標籤名稱需以字母開頭</string>
+    <string name="admin_pvd_name_tag_chars">只能包含字母、數字和連字號</string>
+    <string name="admin_pvd_name_service_chars">只能包含小寫字母、數字和連字號</string>
+    <string name="admin_pvd_name_host_chars">只能包含字母、數字、點、連字號和底線；不能是位址</string>
+    <string name="admin_pvd_name_chars">只能包含字母、數字、點、連字號和底線</string>
+    <string name="admin_pvd_name_taken">此名稱已被使用</string>
+    <string name="admin_pvd_addr_empty">請輸入位址</string>
+    <string name="admin_pvd_addr_bad">不是 IP 位址或網路：100.64.0.20、192.168.1.0/24、fd7a:115c:a1e0::1</string>
+    <string name="admin_pvd_addr_needs_prefix">請加上前綴長度：192.168.1.0/24</string>
+    <string name="admin_pvd_addr_bits">前綴長度超出範圍：IPv4 為 0–32，IPv6 為 0–128</string>
+    <!-- Where a name is used, as the rows that lead there say it. -->
+    <string name="admin_pvd_place_acl">存取規則 %d</string>
+    <string name="admin_pvd_place_grant">授權 %d</string>
+    <string name="admin_pvd_place_ssh">SSH 規則 %d</string>
+    <string name="admin_pvd_place_attr">裝置屬性 %d</string>
+    <string name="admin_pvd_place_test">測試 %d</string>
+    <string name="admin_pvd_place_ssh_test">SSH 測試 %d</string>
+    <string name="admin_pvd_place_owners">%s 的擁有者</string>
+    <string name="admin_pvd_place_members">%s 的成員</string>
+    <string name="admin_pvd_place_ipset">IP 集 %s</string>
+    <string name="admin_pvd_place_posture">裝置狀態 %s</string>
+    <string name="admin_pvd_place_default_posture">預設裝置狀態</string>
+    <string name="admin_pvd_place_route">%s 的自動核准</string>
+    <string name="admin_pvd_place_exit">出口節點的自動核准</string>
+    <string name="admin_pvd_place_service">%s 的自動核准</string>
+    <!-- Groups. -->
+    <string name="admin_pvd_groups_help">群組為一組使用者命名，規則可以用 group:admins 取代逐一列出的人員。使用者帶標籤的裝置歸其標籤所有，而非歸該使用者所在的群組。</string>
+    <string name="admin_pvd_groups_empty">群組為使用者集合命名，供規則使用</string>
+    <string name="admin_pvd_groups_pane_empty">選擇一個群組以檢視與修改</string>
+    <string name="admin_pvd_group_new">新增群組</string>
+    <string name="admin_pvd_group_members">成員</string>
+    <string name="admin_pvd_group_members_help">依登入名稱加入使用者，可從 tailnet 的清單中選取；清單中尚未出現的登入名稱可以手動輸入。</string>
+    <string name="admin_pvd_group_no_members">還沒有成員：使用該群組的規則不會涵蓋任何人。</string>
+    <plurals name="admin_pvd_n_members">
+        <item quantity="other">%d 名成員</item>
+    </plurals>
+    <string name="admin_pvd_group_devices">他們的裝置</string>
+    <string name="admin_pvd_group_devices_help">成員擁有且未打標籤的裝置：以此群組為來源的規則所涵蓋的範圍。</string>
+    <string name="admin_pvd_group_no_devices">成員沒有未打標籤的裝置</string>
+    <string name="admin_pvd_group_delete">刪除群組</string>
+    <!-- Tags. -->
+    <string name="admin_pvd_tags_help">標籤為一類裝置角色命名：規則存取的是 tag:server，而非某人的裝置。標籤的擁有者，是有權將該標籤指派給裝置的人。</string>
+    <string name="admin_pvd_tags_empty">標籤為裝置角色命名，並指定誰可以指派它們</string>
+    <string name="admin_pvd_tags_pane_empty">選擇一個標籤以檢視與修改</string>
+    <string name="admin_pvd_tag_new">新增標籤</string>
+    <string name="admin_pvd_tag_owners">擁有者</string>
+    <string name="admin_pvd_tag_owners_help">誰可以將此標籤指派給裝置：使用者、群組、其他標籤、管理員。</string>
+    <string name="admin_pvd_tag_owners_empty">沒有擁有者：只有管理員可以指派。</string>
+    <string name="admin_pvd_tag_owned_by">擁有者</string>
+    <string name="admin_pvd_tag_admins_only">僅限管理員</string>
+    <string name="admin_pvd_tag_devices">帶有此標籤的裝置</string>
+    <string name="admin_pvd_tag_no_devices">沒有裝置帶有它</string>
+    <string name="admin_pvd_tag_delete">刪除標籤</string>
+    <plurals name="admin_pvd_tag_delete_carried">
+        <item quantity="other">有 %d 台裝置帶有此標籤。它們會保留該標籤，但標籤將不再有任何定義。</item>
+    </plurals>
+    <plurals name="admin_pvd_tag_rename_carried">
+        <item quantity="other">%1$d 台裝置帶有 %2$s，且會保留舊標籤：請在裝置清單中重新標記。</item>
+    </plurals>
+    <plurals name="admin_pvd_unowned_title">
+        <item quantity="other">%d 個標籤正在使用，但沒有擁有者</item>
+    </plurals>
+    <string name="admin_pvd_unowned_help">伺服器會拒絕使用未列入 tagOwners 之標籤的規則，而且沒有人能指派該標籤。請新增它並將擁有者設為 Admins，之後可再視需要變更。</string>
+    <string name="admin_pvd_unowned_help_hs">伺服器會拒絕使用未列入 tagOwners 之標籤的規則。請先新增，再選擇誰可以指派它。</string>
+    <string name="admin_pvd_unowned_add">新增</string>
+    <string name="admin_pvd_unowned_added">已將 %s 加入 tagOwners</string>
+    <!-- Hosts and IP sets. -->
+    <string name="admin_pvd_hosts_help">主機為位址命名：規則可以存取 nas:443，而非 100.64.0.20:443。IP 集則將位址、網路、範圍和主機歸集到同一個名稱下。</string>
+    <string name="admin_pvd_hosts_pane_empty">選擇一台主機或一個 IP 集以檢視與修改</string>
+    <string name="admin_pvd_hosts_title">主機</string>
+    <string name="admin_pvd_hosts_empty">還沒有主機</string>
+    <string name="admin_pvd_hosts_empty_page">主機為位址命名，供規則使用</string>
+    <string name="admin_pvd_host_new">新增主機</string>
+    <string name="admin_pvd_host_address">位址</string>
+    <string name="admin_pvd_host_address_help">IP 位址或網路：100.64.0.20、192.168.1.0/24、fd7a:115c:a1e0::1</string>
+    <string name="admin_pvd_host_devices">使用此位址的裝置</string>
+    <string name="admin_pvd_host_no_device">tailnet 中沒有裝置使用此位址</string>
+    <string name="admin_pvd_host_delete">刪除主機</string>
+    <string name="admin_pvd_host_create_hint">請先取名稱並填寫位址。</string>
+    <string name="admin_pvd_ipsets_title">IP 集</string>
+    <string name="admin_pvd_ipsets_help">位址、網路、範圍、主機及其他集合，依順序新增與移除；規則以 ipset:name 引用該集合。</string>
+    <string name="admin_pvd_ipsets_empty">還沒有 IP 集</string>
+    <string name="admin_pvd_ipset_new">新增 IP 集</string>
+    <string name="admin_pvd_ipset_rows">位址</string>
+    <string name="admin_pvd_ipset_rows_help">由上而下套用：後面的列可以移除前面列新增的部分內容。</string>
+    <plurals name="admin_pvd_n_rows">
+        <item quantity="other">%d 列</item>
+    </plurals>
+    <string name="admin_pvd_ipset_op_add">新增</string>
+    <string name="admin_pvd_ipset_op_remove">移除</string>
+    <string name="admin_pvd_ipset_target">位址、範圍、網路、host:name 或 ipset:name</string>
+    <string name="admin_pvd_ipset_target_short">位址、網路或名稱</string>
+    <string name="admin_pvd_ipset_add_row">再加一列</string>
+    <string name="admin_pvd_ipset_first_row">第一個位址</string>
+    <string name="admin_pvd_ipset_create_hint">請先取名稱並填寫第一個位址。</string>
+    <string name="admin_pvd_ipset_delete">刪除 IP 集</string>
+    <!-- Auto approval. -->
+    <string name="admin_pvd_approvers_help">裝置通告的路由、出口節點和服務，需等待管理員核准；這些裝置無需等待。</string>
+    <string name="admin_pvd_approvers_pane_empty">選擇一項自動核准以檢視與修改</string>
+    <string name="admin_pvd_approvers">自動核准對象</string>
+    <string name="admin_pvd_approvers_help_short">這些使用者和群組的裝置，以及帶有這些標籤的裝置。</string>
+    <string name="admin_pvd_approvers_empty">無人：由管理員手動核准。</string>
+    <string name="admin_pvd_approvers_create_hint">請先選擇核准對象。</string>
+    <string name="admin_pvd_approver_devices">符合條件的裝置</string>
+    <string name="admin_pvd_approver_no_devices">目前沒有符合條件的裝置</string>
+    <plurals name="admin_pvd_qualify">
+        <item quantity="other">%d 台裝置符合條件</item>
+    </plurals>
+    <string name="admin_pvd_approved_for">核准對象</string>
+    <string name="admin_pvd_routes_title">子網路由</string>
+    <string name="admin_pvd_routes_empty">所有路由都需等待管理員核准</string>
+    <string name="admin_pvd_route_new">新增路由</string>
+    <string name="admin_pvd_route_prefix">路由</string>
+    <string name="admin_pvd_route_prefix_help">帶前綴長度的網路：192.168.1.0/24。通告它或其一部分的裝置將獲得核准。</string>
+    <string name="admin_pvd_route_taken">此路由已存在</string>
+    <string name="admin_pvd_route_delete">刪除路由</string>
+    <string name="admin_pvd_route_create_hint">請先填寫路由並選擇核准對象。</string>
+    <string name="admin_pvd_exit_title">出口節點</string>
+    <string name="admin_pvd_exit_card">任意出口節點</string>
+    <string name="admin_pvd_exit_help">自薦為出口節點的裝置若符合條件，會立即獲得核准。</string>
+    <string name="admin_pvd_exit_empty">所有出口節點都需等待管理員核准</string>
+    <string name="admin_pvd_exit_new">自動核准</string>
+    <string name="admin_pvd_exit_delete">停止自動核准</string>
+    <string name="admin_pvd_exit_deleted">出口節點恢復等待管理員核准</string>
+    <string name="admin_pvd_services_title">服務</string>
+    <string name="admin_pvd_services_empty">所有服務主機都需等待管理員核准</string>
+    <string name="admin_pvd_service_new">新增服務</string>
+    <string name="admin_pvd_service_help">無需管理員逐一核准，即可代管此 Tailscale 服務的裝置。</string>
+    <string name="admin_pvd_service_delete">刪除</string>
+    <string name="admin_pvd_service_create_hint">請先為服務取名稱並選擇核准對象。</string>
+    <!-- Device attributes. -->
+    <string name="admin_pvd_attrs_help">裝置屬性可為選定的裝置開啟功能：Funnel、Taildrive、Mullvad、NextDNS 設定檔。規則會疊加生效；順序無關緊要。</string>
+    <string name="admin_pvd_attrs_empty">裝置屬性可為選定的裝置開啟 Funnel、Taildrive 等功能</string>
+    <string name="admin_pvd_attrs_pane_empty">選擇一條規則以檢視與修改</string>
+    <string name="admin_pvd_attr_new">新增規則</string>
+    <string name="admin_pvd_attr_create">新增規則</string>
+    <string name="admin_pvd_attr_create_hint">請選擇裝置及至少一個屬性；兩者都設定之前不會寫入任何內容。</string>
+    <string name="admin_pvd_attr_targets">適用於</string>
+    <string name="admin_pvd_attr_turns_on">開啟</string>
+    <string name="admin_pvd_attr_none">無屬性</string>
+    <string name="admin_pvd_attr_other">其他屬性</string>
+    <string name="admin_pvd_attr_other_help">按原樣寫入：cap: 名稱及此編輯器未加說明的屬性。</string>
+    <string name="admin_pvd_attr_type">輸入屬性</string>
+    <string name="admin_pvd_attr_type_problem">一個屬性，不含空格或引號</string>
+    <string name="admin_pvd_attr_profile">設定檔 ID</string>
+    <string name="admin_pvd_attr_profile_problem">設定檔 ID，不含空格</string>
+    <string name="admin_pvd_attr_app">同時授予 %s</string>
+    <string name="admin_pvd_attr_ip_pool">來自 %s 的位址</string>
+    <string name="admin_pvd_attr_json_only">在 JSON 中編輯</string>
+    <string name="admin_pvd_attr_json_only_help">應用程式能力與 IP 集區會按原樣保留；請在 JSON 編輯器中修改。</string>
+    <string name="admin_pvd_attr_devices">適用的裝置</string>
+    <string name="admin_pvd_attr_no_devices">目前沒有符合的裝置</string>
+    <string name="admin_pvd_attr_unresolved">另有 %s，這只有伺服器能判定。</string>
+    <string name="admin_pvd_rule_deleted">規則已刪除</string>
+    <string name="admin_pvd_attr_funnel">Funnel</string>
+    <string name="admin_pvd_attr_funnel_help">這些裝置可以透過 Funnel 將服務發佈到公開網際網路。Headscale 沒有 Funnel。</string>
+    <string name="admin_pvd_attr_drive_share">Taildrive：分享資料夾</string>
+    <string name="admin_pvd_attr_drive_share_help">這些裝置可以用 Taildrive 分享資料夾。誰可以開啟這些分享，由 drive 能力的授權決定。</string>
+    <string name="admin_pvd_attr_drive_access">Taildrive：開啟分享</string>
+    <string name="admin_pvd_attr_drive_access_help">這些裝置可以開啟他人以 Taildrive 分享的資料夾。</string>
+    <string name="admin_pvd_attr_mullvad">Mullvad 出口節點</string>
+    <string name="admin_pvd_attr_mullvad_help">這些裝置可以使用 Mullvad 的出口節點。tailnet 需要開通 Mullvad 附加服務。</string>
+    <string name="admin_pvd_attr_random_port">隨機 WireGuard 連接埠</string>
+    <string name="admin_pvd_attr_random_port_help">使用隨機 UDP 連接埠取代 41641，適用於無法正確處理單一連接埠上多台裝置的防火牆。會取代政策層級的 randomizeClientPort。</string>
+    <string name="admin_pvd_attr_no_ipv4">不分配 Tailscale IPv4</string>
+    <string name="admin_pvd_attr_no_ipv4_help">這些裝置不會取得 100.x 位址，只有 Tailscale IPv6 位址。</string>
+    <string name="admin_pvd_attr_no_captive">不偵測強制入口網站</string>
+    <string name="admin_pvd_attr_no_captive_help">用戶端會停止偵測飯店和機場 Wi-Fi 的登入頁面。</string>
+    <string name="admin_pvd_attr_aaaa">MagicDNS 中的 IPv6</string>
+    <string name="admin_pvd_attr_aaaa_help">MagicDNS 也會回傳裝置的 IPv6 位址（AAAA 記錄）。</string>
+    <string name="admin_pvd_attr_nextdns_private">不向 NextDNS 傳送裝置資訊</string>
+    <string name="admin_pvd_attr_nextdns_private_help">不會向 NextDNS 傳送裝置名稱和型號。</string>
+    <string name="admin_pvd_attr_nextdns">NextDNS 設定檔</string>
+    <string name="admin_pvd_attr_nextdns_help">這些裝置使用此 NextDNS 設定檔，並以 NextDNS 作為 tailnet 的解析器。</string>
+    <string name="admin_pvd_attr_controld">Control D 設定檔</string>
+    <string name="admin_pvd_attr_controld_help">這些裝置使用此 Control D 設定檔，並以 Control D 作為 tailnet 的解析器。</string>
+    <!-- Device posture. -->
+    <string name="admin_pvd_postures_help">裝置狀態列出裝置必須符合的條件（作業系統、用戶端版本、安全軟體等）；引用它的規則只有在裝置符合後才會放行。</string>
+    <string name="admin_pvd_postures_empty">裝置狀態設定裝置必須符合的條件，符合後規則才會放行</string>
+    <string name="admin_pvd_postures_pane_empty">選擇一個裝置狀態以檢視與修改</string>
+    <string name="admin_pvd_posture_new">新增裝置狀態</string>
+    <string name="admin_pvd_posture_conditions">條件</string>
+    <string name="admin_pvd_posture_conditions_help">每列一個，必須全部成立：node:os == \'macos\'、node:tsVersion >= \'1.80\'、node:tsReleaseTrack == \'stable\'。語法由伺服器檢查。</string>
+    <string name="admin_pvd_posture_condition">條件 %d</string>
+    <string name="admin_pvd_posture_condition_empty">請填寫條件，或移除此列</string>
+    <string name="admin_pvd_posture_add_condition">再加一個條件</string>
+    <plurals name="admin_pvd_n_conditions">
+        <item quantity="other">%d 個條件</item>
+    </plurals>
+    <string name="admin_pvd_posture_on_failure">裝置未通過時：%s。請在 JSON 中編輯。</string>
+    <string name="admin_pvd_posture_delete">刪除裝置狀態</string>
+    <string name="admin_pvd_posture_create_hint">請先取名稱並填寫第一個條件。</string>
+    <string name="admin_pvd_default_posture">預設裝置狀態</string>
+    <string name="admin_pvd_default_posture_help">所有未指定自身裝置狀態的存取規則都會要求此項。</string>
+    <string name="admin_pvd_default_posture_none">無：未指定自身裝置狀態的規則會放行所有裝置。</string>
+</resources>

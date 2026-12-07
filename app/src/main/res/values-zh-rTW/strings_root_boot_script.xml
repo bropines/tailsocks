@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_root_script_outdated">指令碼已過時：由 TailSocks %1$s 安裝，而當前版本會寫入不同的指令碼。請重新安裝，以便重啟後守護程式按當前版本的方式啟動。</string>
+    <string name="settings_root_script_outdated_unknown">指令碼已過時：安裝它的 TailSocks 版本尚未給指令碼標記版本。請重新安裝，以便重啟後守護程式按當前版本的方式啟動。</string>
+</resources>

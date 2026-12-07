@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_section">手勢</string>
+    <string name="gestures_back_title">帶預覽的返回</string>
+    <string name="gestures_back_desc">畫面內的返回手勢（設定頁、資料夾等）會讓頁面隨手指縮小，讓你看見它將通往何處，也可以改變主意。需要 Android 14 或更新版本。</string>
+    <string name="gestures_to_end">向右滑</string>
+    <string name="gestures_to_start">向左滑</string>
+    <string name="gestures_peer_title">在裝置上滑動</string>
+    <string name="gestures_peer_desc">在「裝置」列表中</string>
+    <string name="gestures_status_title">在狀態卡片上滑動</string>
+    <string name="gestures_status_desc">在主畫面上</string>
+    <string name="gestures_file_title">在檔案上滑動</string>
+    <string name="gestures_file_desc">在「檔案」中，對已接收或已儲存的檔案</string>
+    <string name="gestures_summary">右滑：%1$s · 左滑：%2$s</string>
+    <string name="gesture_none">無</string>
+    <string name="gesture_peer_send_file">傳送檔案</string>
+    <string name="gesture_peer_ping">Ping</string>
+    <string name="gesture_peer_copy_ip">複製 IP</string>
+    <string name="gesture_peer_exit_node">用作出口節點</string>
+    <string name="gesture_peer_details">詳情</string>
+    <string name="gesture_status_next_account">下一個帳號</string>
+    <string name="gesture_status_exit_toggle">開啟／關閉出口節點</string>
+    <string name="gesture_status_exit_picker">選擇出口節點</string>
+    <string name="gesture_file_hide">隱藏</string>
+    <string name="gesture_file_open">開啟</string>
+    <string name="gesture_file_share">分享</string>
+    <string name="gesture_peer_copy_name">複製名稱</string>
+    <string name="gesture_peer_copy_as">複製為…</string>
+    <string name="gesture_peer_open_web">在瀏覽器中開啟</string>
+    <string name="gesture_status_prev_account">上一個帳號</string>
+    <string name="gesture_status_reconnect_relays">重新連線中繼</string>
+    <string name="gesture_status_open_peers">開啟裝置</string>
+    <string name="gesture_status_open_files">開啟檔案</string>
+    <string name="gesture_status_open_map">開啟 tailnet 地圖</string>
+    <string name="gesture_status_open_logs">開啟記錄</string>
+    <string name="gesture_status_open_settings">開啟設定</string>
+    <string name="gesture_status_scan_qr">掃描 QR 碼</string>
+    <string name="gesture_file_show_in_folder">在資料夾中顯示</string>
+    <string name="gesture_file_copy_folder_path">複製資料夾路徑</string>
+</resources>

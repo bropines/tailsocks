@@ -17,6 +17,8 @@
     <string name="main_layout_remove_cd">移除%1$s</string>
     <string name="main_layout_wide_cd">%1$s：占满整行</string>
     <string name="main_layout_narrow_cd">%1$s：恢复为一格</string>
+    <string name="main_layout_exit_tile_cd">%1$s：改为磁贴</string>
+    <string name="main_layout_exit_line_cd">%1$s：改回卡片上方的一行</string>
     <string name="main_layout_move_earlier">上移</string>
     <string name="main_layout_move_later">下移</string>
     <string name="main_layout_when_connected">连接后显示</string>

@@ -1,3 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Policy tab: copying the policy file, and the network's map for an AI agent. -->
+    <string name="admin_pex_copy">ポリシーをコピー</string>
+    <string name="admin_pex_copy_ai">AI エージェント用にコピー</string>
+    <string name="admin_pex_share_ai">AI エージェント用に共有…</string>
+    <string name="admin_pex_help">それぞれ指紋または画面ロックの確認を求められます。AI エージェント用のテキストは、ネットワークの全体像 (ユーザー、グループ、各デバイスとそのアドレス、ポリシー) を含むタスクです。AI アシスタントとのチャットに貼り付けてください。ここからは何も送信されません。</string>
+    <string name="admin_pex_unlock_policy">ポリシーをコピー</string>
+    <string name="admin_pex_unlock_ai">AI エージェント用にコピー</string>
+    <string name="admin_pex_unlock_share">AI エージェント用に共有</string>
+    <string name="admin_pex_unlock_subtitle">ネットワークの全体像が含まれます</string>
+    <string name="admin_pex_copied_policy">ポリシーをコピーしました。これはネットワークのアクセスマップです。信頼できる場所にのみ貼り付けてください。</string>
+    <string name="admin_pex_copied_ai">AI エージェント用にコピーしました: タスク、%1$d 台のデバイス、ポリシー。ネットワーク全体の情報が含まれます。</string>
+    <string name="admin_pex_clip_policy">テイルネットのポリシー</string>
+    <string name="admin_pex_clip_ai">AI エージェント用のテイルネットの全体像</string>
+
+    <!-- The text for an AI agent (Markdown). Written to the agent, in the app's language. -->
+    <string name="admin_pex_title">私の Tailscale ネットワークの全体像</string>
+    <string name="admin_pex_title_hs">私の Headscale ネットワークの全体像</string>
+    <string name="admin_pex_task">こちらは私の Tailscale ネットワークの全体像です。ポリシーファイルとすべてのデバイスを含みます。まず、Tailscale の最新のドキュメントを読んでください。内容は変わり、ポリシーは既知のものより新しい機能を使っている可能性があります:</string>
+    <string name="admin_pex_task_hs">こちらは、Tailscale クライアント向けのセルフホスト型コントロールサーバーである Headscale 上の私のネットワークの全体像です。ポリシーファイルとすべてのデバイスを含みます。まず、Headscale の最新のドキュメントを読んでください。Headscale は Tailscale のポリシーの一部のみに対応しています。構文については Tailscale のドキュメントにも従ってください:</string>
+    <string name="admin_pex_task_end">その後、私が必要としていることを尋ねてください。私が指示するまで、何も変更しないでください。ポリシーの変更を提案する場合は、ポリシーファイルの該当セクション全体 (例: \"grants\" のリスト全体) と、そのテスト (\"tests\" の項目) を示してください。</string>
+    <string name="admin_pex_link_syntax">ポリシーファイルの構文</string>
+    <string name="admin_pex_link_acls">ACL</string>
+    <string name="admin_pex_link_grants">Grants</string>
+    <string name="admin_pex_link_tags">タグ</string>
+    <string name="admin_pex_link_tests">テスト</string>
+    <string name="admin_pex_link_autogroups">オートグループ</string>
+    <string name="admin_pex_link_remote">TailSocks のリモート管理 (TCP ポート 28115)</string>
+    <string name="admin_pex_link_hs_policy">Headscale: ポリシー</string>
+    <string name="admin_pex_link_hs_features">Headscale: 対応機能</string>
+
+    <string name="admin_pex_h_tailnet">テイルネット</string>
+    <string name="admin_pex_tailnet_name">名前: %1$s</string>
+    <string name="admin_pex_tailnet_dns">MagicDNS ドメイン: %1$s</string>
+    <string name="admin_pex_server_tailscale">コントロールサーバー: Tailscale</string>
+    <string name="admin_pex_server_hs">コントロールサーバー: Headscale %1$s</string>
+    <string name="admin_pex_hs_policy_db">ポリシーは Headscale のデータベースに保存され、その API を通じて設定されます。</string>
+    <string name="admin_pex_hs_policy_file">ポリシーは Headscale サーバー上のファイルです。変更はそのファイルで行います。</string>
+    <string name="admin_pex_hs_no_roles">Headscale にはユーザーの役割がありません。タグ付けされたデバイスはどのユーザーにも属しません。</string>
+    <string name="admin_pex_external">ポリシーは管理コンソールの外部 (例: Git リポジトリ) で管理されています。変更はそこで行います。</string>
+    <string name="admin_pex_made">マップの作成日時: %1$s</string>
+
+    <string name="admin_pex_h_users">ユーザー (%1$d)</string>
+    <!-- Column headers of the users table, separated by |. -->
+    <string name="admin_pex_users_cols">ログイン|名前|役割</string>
+    <string name="admin_pex_h_groups">グループ (ポリシーの定義どおり)</string>
+    <string name="admin_pex_h_devices">デバイス (%1$d)</string>
+    <!-- Column headers of the devices table, separated by |. -->
+    <string name="admin_pex_devices_cols">デバイス|所有者またはタグ|OS|クライアント|Tailscale IPv4|Tailscale IPv6|オンライン|出口ノード|サブネットルート|キーの有効期限</string>
+    <string name="admin_pex_h_policy">ポリシーファイル</string>
+
+    <string name="admin_pex_none">なし</string>
+    <string name="admin_pex_not_loaded">未読み込み</string>
+    <string name="admin_pex_unknown">不明</string>
+    <string name="admin_pex_policy_unparsed">ポリシーファイルを解析できません。下の内容を確認してください。</string>
+    <string name="admin_pex_shared_in">別のテイルネットから共有</string>
+    <string name="admin_pex_not_authorized">未承認</string>
+    <string name="admin_pex_online">オンライン</string>
+    <string name="admin_pex_last_seen">最終確認 %1$s</string>
+    <string name="admin_pex_offline">オフライン</string>
+    <string name="admin_pex_approved">承認済み</string>
+    <string name="admin_pex_not_approved">未承認</string>
+    <string name="admin_pex_advertised">通知あり、%1$s</string>
+    <string name="admin_pex_expiry_off">なし (有効期限は無効)</string>
+</resources>

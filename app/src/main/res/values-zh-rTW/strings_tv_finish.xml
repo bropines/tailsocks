@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_field_done">完成</string>
+    <string name="settings_remote_entry_desc">讓 tailnet 中裝有 TailSocks 的另一臺裝置管理本裝置，用本裝置顯示的配對碼完成配對即可。</string>
+    <string name="tv_add_account_authkey_hint">填了金鑰則首次啟動即自動註冊；留空則用供手機掃描的QR 碼登入。</string>
+</resources>

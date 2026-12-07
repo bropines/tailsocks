@@ -1,3 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- QR スキャナー (ui/QrScanActivity.kt) -->
+    <string name="qr_scan_action">QR コードをスキャン</string>
+    <string name="qr_scan_title">QR コードをスキャン</string>
+    <string name="qr_scan_hint">カメラを QR コードに向けてください</string>
+    <string name="qr_scan_hint_more">TailSocks のリンクはその画面を開き、TailCat のアドレスは新しい接続を作ります。それ以外は表示されるだけです。</string>
+    <string name="qr_scan_gallery">ギャラリーから</string>
+    <string name="qr_scan_torch_on">ライトをオン</string>
+    <string name="qr_scan_torch_off">ライトをオフ</string>
+    <string name="qr_scan_not_found">この画像に QR コードは見つかりませんでした</string>
+
+    <!-- カメラへのアクセス -->
+    <string name="qr_scan_camera_title">カメラへのアクセス</string>
+    <string name="qr_scan_camera_text">カメラは、コードを読み取るためにこの画面が開いている間だけ動作します。何も記録されず、どこにも送信されません。</string>
+    <string name="qr_scan_allow">カメラを許可</string>
+    <string name="qr_scan_denied_title">カメラへのアクセスがありません</string>
+    <string name="qr_scan_denied_text">スキャンするにはカメラを許可するか、ギャラリーからコードのスクリーンショットや写真を選んでください。</string>
+    <string name="qr_scan_blocked_title">カメラへのアクセスはオフです</string>
+    <string name="qr_scan_blocked_text">Android はもう再度尋ねません。TailSocks のアプリ設定でカメラを許可するか、ギャラリーからコードの画像を選んでください。</string>
+    <string name="qr_scan_open_settings">設定を開く</string>
+    <string name="qr_scan_no_camera_title">カメラがありません</string>
+    <string name="qr_scan_no_camera_text">このデバイスにはカメラがありません。ギャラリーからコードのスクリーンショットや写真を選んでください。</string>
+    <string name="qr_scan_failed_title">カメラを起動できませんでした</string>
+    <string name="qr_scan_failed_text">別のアプリが使用中の可能性があります。もう一度試すか、ギャラリーからコードの画像を選んでください。</string>
+    <string name="qr_scan_retry">もう一度試す</string>
+
+    <!-- 読み取った内容 -->
+    <string name="qr_scan_result_title">QR コード</string>
+    <string name="qr_scan_result_help">TailSocks のリンクでも TailCat のアドレスでもないため、何も開きませんでした。</string>
+    <string name="qr_scan_result_web_help">TailSocks のものではなく、Web リンクです。何も開いていません。行き先を信頼できる場合にのみ開いてください。</string>
+    <string name="qr_scan_open">開く</string>
+    <string name="qr_scan_no_app">これを開けるアプリがありません</string>
+    <string name="qr_scan_no_tailcat">このコードには TailCat のアドレスがありません</string>
+</resources>

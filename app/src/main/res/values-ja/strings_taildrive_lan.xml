@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Taildrive proxy's "Allow from the local network" switch and what comes with it
-     (core/TaildriveLan.kt, ui/TaildriveLanParts.kt, the address card of ui/TaildriveParts.kt).
-     Kept apart from strings.xml; Android merges every file under values/. --><resources>
-    </resources>
+<resources>
+    <string name="taildrive_lan_title">ローカルネットワークからの接続を許可</string>
+    <string name="taildrive_lan_off_desc">この端末上のアプリだけがプロキシを開けます。オンにすると、ネットワーク上の他のデバイスにも応答し、ログインを求めます。</string>
+    <string name="taildrive_lan_on_desc">このネットワーク上の他のデバイスが、ログインすればプロキシを開けます。ログインがないと、同じ Wi-Fi にいる誰でもテイルネット内の共有フォルダすべてを開けてしまうため、これをオンにしている間は認証が維持されます。オフにすると、以前の選択に戻ります。</string>
+    <string name="taildrive_lan_on_open_desc">このネットワーク上の他のデバイスがプロキシを開けます。ログインは求められません。</string>
+    <string name="taildrive_lan_custom_desc">%1$s で待ち受けています。手動で設定されたアドレスです。ローカルネットワークまたはこの端末のみを選ぶには、これを選択してください。</string>
+    <string name="taildrive_lan_custom_badge">カスタム</string>
+
+    <string name="taildrive_lan_auth_locked">ローカルネットワークからのアクセスが許可されている間は、オンのままです。</string>
+
+    <string name="taildrive_lan_choice_text">プロキシは、手動で設定されたアドレス %1$s で待ち受けています。</string>
+    <string name="taildrive_lan_choice_on_desc">すべてのインターフェースで待ち受けます。ログインが必要になります。</string>
+    <string name="taildrive_lan_choice_off_title">この端末のみ</string>
+    <string name="taildrive_lan_choice_off_desc">127.0.0.1 で待ち受けます。</string>
+
+    <string name="taildrive_lan_open_title">ローカルネットワークでのログインなし</string>
+    <string name="taildrive_lan_open_text">このプロキシは、ログインなしでローカルネットワークに応答するよう既に設定されており、現在もそのままです。同じ Wi-Fi にいる誰でも、テイルネット内の共有フォルダすべてを開けてしまいます。ログインを必須にすると、これを防げます。プロキシを使うアプリやデバイスはログインが必要になり、ローカルネットワークからのアクセスがオンの間は必須のままです。</string>
+    <string name="taildrive_lan_open_action">ログインを必須にする</string>
+
+    <string name="taildrive_lan_advanced">詳細</string>
+    <string name="taildrive_lan_bind_help">プロキシが待ち受けるアドレスです。127.0.0.1 はこの端末のみ、0.0.0.0 はすべてのインターフェースを意味します。上のスイッチはこれらを設定します。それ以外のアドレスは入力したとおりに使われ、スイッチではカスタムと表示されます。</string>
+
+    <string name="taildrive_address_this_device">この端末上のアプリだけが開けます。他の端末から接続するには、「ローカルネットワークからの接続を許可」をオンにしてください。</string>
+    <string name="taildrive_address_no_network">この端末は今どのローカルネットワークにも接続していないため、この端末上のアプリだけがプロキシを開けます。Wi-Fi またはケーブルに接続してください。</string>
+    <string name="taildrive_address_also">別のローカルネットワーク上のこの端末のアドレス：%1$s</string>
+</resources>

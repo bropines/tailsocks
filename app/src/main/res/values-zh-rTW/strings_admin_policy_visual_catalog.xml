@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_pvc_staged">%1$s（%2$s）</string>
+    <string name="admin_pvc_alpha">alpha</string>
+    <string name="admin_pvc_beta">beta</string>
+    <string name="admin_pvc_cap_relay_help">允許規則的來源在無法直連時，將其目的地用作對等中繼。</string>
+    <string name="admin_pvc_cap_webui">裝置網頁介面</string>
+    <string name="admin_pvc_cap_secrets">機密（setec）</string>
+    <string name="admin_pvc_cap_pam">特權存取（PAM）</string>
+    <string name="admin_pvc_cap_pam_help">Tailscale PAM：來源可在目的服務、資料庫、SSH、Kubernetes 或 S3 上執行哪些操作。其權限以 JSON 設定。</string>
+    <string name="admin_pvc_cap_tailsql">TailSQL 查詢</string>
+    <string name="admin_pvc_cap_golink">Golink 管理</string>
+    <string name="admin_pvc_node_groups">群組可見性</string>
+    <string name="admin_pvc_node_groups_help">這些裝置會得知存取它們的使用者屬於哪些群組，供透過 tsnet 或 LocalAPI 讀取的應用程式使用。裝置上需要 Tailscale 1.97.8 或更新版本。</string>
+    <string name="admin_pvc_node_connectors">應用程式連接器</string>
+    <string name="admin_pvc_node_connectors_help">將這些裝置設為應用程式連接器：它們代表 tailnet 存取所列的網域。</string>
+    <string name="admin_pvc_attr_cache">快取網路對應</string>
+    <string name="admin_pvc_attr_cache_help">裝置會將網路對應保存在磁碟上，啟動時先依此連線，無需等待控制伺服器回應：啟動更快，控制伺服器緩慢時也能連到對等端。需要 Tailscale 1.98 或更新版本。</string>
+    <string name="admin_pvc_attr_no_cache">絕不快取網路對應</string>
+    <string name="admin_pvc_attr_no_cache_help">覆寫 Tailscale 的預設值，為這些裝置關閉快取；優先於「快取網路對應」。</string>
+    <string name="admin_pvc_attr_cache_both">兩者同時開啟：以「絕不快取」為準，這些裝置不快取</string>
+    <string name="admin_pvc_attr_no_effect">在 Headscale 上不起作用</string>
+    <string name="admin_pvc_on_failure_help">onFailure（beta）是未通過檢查的裝置使用者所看到的內容：管理主控台中的標記、用戶端的警告或通知，或你自訂的訊息。</string>
+    <string name="admin_pvc_pa_title">用於檢查的屬性</string>
+    <string name="admin_pvc_pa_summary">作業系統與用戶端版本、國家、公用 IP、MDM 與 EDR</string>
+    <string name="admin_pvc_pa_operators">運算子：==、!=、IN、NOT IN、IS SET、NOT SET，數字和版本另可用 &lt;、&lt;=、&gt;=、&gt;。裝置缺少該屬性時，不論使用哪個運算子都不會符合。</string>
+    <string name="admin_pvc_pa_from_device">由裝置回報</string>
+    <string name="admin_pvc_pa_from_control">由 Tailscale 識別</string>
+    <string name="admin_pvc_pa_from_integration">來自 MDM 與 EDR 整合</string>
+    <string name="admin_pvc_pa_from_custom">自訂</string>
+    <string name="admin_pvc_pa_use">以 %s 開始一個條件</string>
+    <string name="admin_pvc_pa_os">作業系統</string>
+    <string name="admin_pvc_pa_os_help">macos、windows、linux、ios、android、freebsd、openbsd、illumos，瀏覽器中的 SSH 主控台則用 js。</string>
+    <string name="admin_pvc_pa_os_version">作業系統版本</string>
+    <string name="admin_pvc_pa_os_version_help">以引號括起的版本號，依版本比較，可用 &lt;、&lt;=、&gt;= 和 &gt;。</string>
+    <string name="admin_pvc_pa_ts_version">Tailscale 版本</string>
+    <string name="admin_pvc_pa_ts_version_help">以引號括起的用戶端版本，依版本比較。</string>
+    <string name="admin_pvc_pa_track">發布通道</string>
+    <string name="admin_pvc_pa_track_help">stable 或 unstable。</string>
+    <string name="admin_pvc_pa_auto_update">自動更新</string>
+    <string name="admin_pvc_pa_auto_update_help">僅在使用 Tailscale 自帶的自動更新時為 true；透過應用程式商店更新者視為 false。</string>
+    <string name="admin_pvc_pa_encrypted">用戶端狀態加密</string>
+    <string name="admin_pvc_pa_encrypted_help">用戶端是否以加密方式保存其狀態：true 或 false。</string>
+    <string name="admin_pvc_pa_country">國家</string>
+    <string name="admin_pvc_pa_country_help">裝置公用 IP 所在的國家，為兩個大寫字母（ISO 3166-1）。Standard 方案及以上。</string>
+    <string name="admin_pvc_pa_public_ip">公用 IP 位址</string>
+    <string name="admin_pvc_pa_public_ip_help">裝置連線至 Tailscale 所用的位址，可用 ==、!=、IN 或 NOT IN 與位址、CIDR 或 IP 集比較。功能處於 beta：需先在管理主控台的設定中開啟。Standard 方案及以上。</string>
+    <string name="admin_pvc_pa_integration_help">%2$s：連接 %1$s 整合後由其回報。Standard 方案及以上。</string>
+    <string name="admin_pvc_pa_custom">自訂屬性</string>
+    <string name="admin_pvc_pa_custom_help">透過 API 或裝置佈建設定，位於 custom: 之下。Premium 方案及以上。</string>
+    <string name="admin_pvc_ext_title">宣告式節點共享</string>
+    <string name="admin_pvc_ext_help">透過政策在互信的 tailnet 之間共享裝置，雙方各自選擇加入。下方每個 tailnet 都是此檔案信任的對象；此處的授權以 group://alias/name 的形式引用其群組與標籤。在 JSON 中編輯。</string>
+    <string name="admin_pvc_ext_id">Tailnet ID：%s</string>
+    <string name="admin_pvc_ext_incoming_yes">接受來自它的連線</string>
+    <string name="admin_pvc_ext_incoming_no">不接受來自它的連線</string>
+    <string name="admin_pvc_ext_refs">此處可引用：%s</string>
+    <string name="admin_pvc_ext_refs_none">不能引用此 tailnet 的任何內容</string>
+    <plurals name="admin_pvc_ext_used">
+        <item quantity="other">在 %d 條授權中被引用</item>
+    </plurals>
+    <string name="admin_pvc_ext_selector">來自 %2$s 的 %1$s</string>
+</resources>

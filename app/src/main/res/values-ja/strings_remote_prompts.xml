@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Remote management: what the managed device puts on its own screen when a paired device asks or changes something -->
+    <string name="remote_prompt_channel">ペアリング済みデバイスからのリクエスト</string>
+    <string name="remote_prompt_someone">ペアリング済みのデバイス</string>
+
+    <!-- A request for a permission: the notification, the line on the screen, the card of the Permissions screen -->
+    <string name="remote_prompt_ask_title">%1$s が権限を求めています</string>
+    <string name="remote_prompt_ask_text">%1$s。開いて応答してください。</string>
+    <string name="remote_prompt_ask_toast">%1$s が権限を求めています: %2$s。TailSocks を開いて応答してください。</string>
+    <string name="remote_prompt_card_title">%1$s が求めている権限: %2$s</string>
+    <string name="remote_prompt_card_note">遠隔から許可されることはありません。このデバイスの前にいる人だけが許可できます。</string>
+    <string name="remote_prompt_card_granted">許可済みです。ここで必要な操作はありません。</string>
+    <string name="remote_prompt_card_no_page">このデバイスには、これに対応する設定ページがありません。</string>
+    <string name="remote_prompt_perm_all_files">すべてのファイルへのアクセス</string>
+    <string name="remote_prompt_perm_storage">ストレージ</string>
+    <string name="remote_prompt_storage_reason">受信したファイルを任意のフォルダに保存し、このデバイスのフォルダを共有するため。</string>
+
+    <!-- "Say whose hands you are in" -->
+    <string name="remote_prompt_identify">%1$s から管理されています</string>
+
     <!-- A change made from afar is said in the words of the managed page's log: strings_remote.xml, strings_remote_managed.xml -->
 </resources>

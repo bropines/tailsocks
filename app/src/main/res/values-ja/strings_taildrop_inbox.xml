@@ -1,3 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- 見出しに折りたたまれた Taildrop 受信箱: 行が提供する操作と、スクリーンリーダー向けの状態。 -->
+    <string name="taildrop_fold_show">表示</string>
+    <string name="taildrop_fold_hide">隠す</string>
+    <string name="taildrop_fold_open">表示中</string>
+    <string name="taildrop_fold_closed">非表示</string>
+</resources>

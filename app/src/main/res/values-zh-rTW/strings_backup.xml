@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_restore_restart_title">要重新啟動應用程式嗎？</string>
+    <string name="settings_restore_restart_body">備份已還原。其設定會在應用程式重新啟動後生效：在此之前，應用程式會在記憶體中保留舊設定；而變更任何設定，或連線儲存其狀態時，都會把舊設定寫回，覆蓋還原的內容。\n\n立即重新啟動會停止連線（Root 模式下也會停止守護程式）並重新開啟應用程式；請從主畫面再次啟動連線。\n\n稍後再說會保留已還原的檔案：在變更任何內容前，請先自行停止連線並強制結束應用程式。</string>
+    <string name="settings_restore_restart_now">立即重新啟動</string>
+    <string name="settings_restore_restart_later">稍後</string>
+    <string name="settings_restore_restarting">正在重新啟動…</string>
+</resources>

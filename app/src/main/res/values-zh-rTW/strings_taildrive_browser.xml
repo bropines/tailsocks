@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Browser of the other devices' Taildrive shares (ui/TaildriveBrowser.kt). Kept apart from
+     strings.xml so the page's text can change without touching the shared file; Android merges
+     every file under values/. -->
+<resources>
+    <string name="taildrive_browser_title">Taildrive</string>
+    <!-- The line under the title at the top: what the list below holds. -->
+    <string name="taildrive_browser_level_devices">裝置</string>
+    <string name="taildrive_browser_level_tailnets">Tailnet</string>
+    <string name="taildrive_browser_loading">載入中…</string>
+
+    <!-- Empty lists. -->
+    <string name="taildrive_browser_empty_folder">此資料夾是空的</string>
+    <string name="taildrive_browser_empty_shares">此裝置沒有與你分享任何內容</string>
+    <string name="taildrive_browser_empty_devices">目前沒有裝置與你分享資料夾</string>
+    <string name="taildrive_browser_empty_devices_help">當裝置透過 Taildrive 分享資料夾，且 tailnet 的存取規則允許本裝置進入時，裝置會出現在這裡。在 Windows 和 macOS 上，必須開啟 Tailscale 應用程式。</string>
+
+    <!-- Errors: a title, and under it what usually causes it. -->
+    <string name="taildrive_browser_error_unreachable">無法連上此裝置</string>
+    <string name="taildrive_browser_error_unreachable_help">它可能已關機或進入睡眠。在 Windows 和 macOS 上由 Tailscale 應用程式提供檔案，因此必須開啟它。</string>
+    <string name="taildrive_browser_error_denied">無法存取此共享</string>
+    <string name="taildrive_browser_error_denied_help">tailnet 的存取規則不允許本裝置進入。管理員可以在政策中允許。</string>
+    <string name="taildrive_browser_error_not_found">找不到</string>
+    <string name="taildrive_browser_error_not_found_help">該共享或資料夾已不在此裝置上。</string>
+    <string name="taildrive_browser_error_timeout">逾時未回應</string>
+    <string name="taildrive_browser_error_timeout_help">裝置回應較慢，或連線品質不佳。請再試一次。</string>
+    <string name="taildrive_browser_error_proxy">Taildrive 代理未回應</string>
+    <string name="taildrive_browser_error_proxy_help">代理已開啟，但其位址上尚無程式在監聽。它會隨連線啟動；如果連接埠被其他應用程式占用，請在 Taildrive 設定中變更。</string>
+    <string name="taildrive_browser_error_failed">發生錯誤</string>
+
+    <!-- The local proxy: what opening a file by link needs, and what other devices on the network use. -->
+    <string name="taildrive_browser_proxy_off">Taildrive 代理已關閉</string>
+    <string name="taildrive_browser_proxy_off_help">不需要代理也能開啟檔案。只有透過連結開啟檔案，以及讓網路上的其他裝置經由本裝置存取共享時，才需要代理。</string>
+    <string name="taildrive_browser_proxy_turn_on">開啟</string>
+    <string name="taildrive_browser_proxy_starting">正在啟動代理…</string>
+
+    <!-- No installed app takes the file. -->
+    <string name="taildrive_browser_noapp_title">沒有應用程式可以開啟此檔案</string>
+    <string name="taildrive_browser_noapp_body">請安裝 VLC、Kodi 或 Just Player 等媒體播放器，或在其他裝置上開啟該檔案的位址。</string>
+    <!-- For a file that is not media: a player is no use, and none is offered. -->
+    <string name="taildrive_browser_noapp_other_body">本裝置上沒有應用程式可以開啟此類檔案。其位址可在其他裝置上使用。</string>
+    <string name="taildrive_browser_noapp_show_address">顯示位址</string>
+    <string name="taildrive_browser_address_title">檔案位址</string>
+    <string name="taildrive_browser_address_help">tailnet 中任何具有 Taildrive 存取權的裝置都可以開啟此位址。請用手機掃描 QR 碼。</string>
+    <string name="taildrive_browser_open_failed_title">無法開啟檔案</string>
+</resources>

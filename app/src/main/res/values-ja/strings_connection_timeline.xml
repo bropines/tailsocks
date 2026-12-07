@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- メイン画面の接続タイムライン (ui/ConnectionTimeline.kt, core/ConnectionHistory.kt)。 -->
+<resources>
+    <string name="connection_timeline_title">接続履歴</string>
+    <!-- ウィンドウのチップ、および期間の時間数 (整数)。 -->
+    <string name="connection_timeline_hours">%d 時間</string>
+    <string name="connection_timeline_now">現在</string>
+
+    <!-- バーの一区間が何であったか。「接続済み」「接続の問題」「停止中」はアプリの既存の表現です。 -->
+    <string name="connection_timeline_kind_recovering">接続中・再接続中</string>
+    <string name="connection_timeline_kind_waiting_network">ネットワークを待機中</string>
+    <string name="connection_timeline_kind_needs_you">操作が必要</string>
+    <string name="connection_timeline_kind_no_data">データなし</string>
+
+    <!-- 一区間の時間: 開始から終了までと長さ、まだ続いている場合、バーより前に始まった場合、バー全体を占める場合。 -->
+    <string name="connection_timeline_span_closed">%1$s–%2$s · %3$s</string>
+    <string name="connection_timeline_span_since">%1$s から · %2$s</string>
+    <string name="connection_timeline_span_until">%1$s まで</string>
+    <string name="connection_timeline_span_whole">期間全体</string>
+    <string name="connection_timeline_duration_under_minute">1 分未満</string>
+    <string name="connection_timeline_duration_minutes">%d 分</string>
+    <string name="connection_timeline_duration_hours_minutes">%1$d 時間 %2$d 分</string>
+
+    <!-- %2$s は下の 2 つのいずれかです。 -->
+    <string name="connection_timeline_summary">オンだった時間の %1$d%% は接続済み · %2$s</string>
+    <string name="connection_timeline_no_interruptions">中断なし</string>
+    <plurals name="connection_timeline_interruptions">
+        <item quantity="other">%d 回の中断</item>
+    </plurals>
+    <string name="connection_timeline_summary_off">この期間は実行されていませんでした</string>
+    <string name="connection_timeline_summary_empty">まだ履歴がありません。サービスが動作している間に記録されます。</string>
+    <string name="connection_timeline_hint">詳細を見るにはバーの区間を選択してください</string>
+
+</resources>

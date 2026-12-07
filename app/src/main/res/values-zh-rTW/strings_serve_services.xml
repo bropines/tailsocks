@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="serve_svc_status_approved">已批准；正在等待 tailnet 分配其地址</string>
+    <string name="serve_svc_status_approved_auto">已自動批准；正在等待 tailnet 分配其地址</string>
+    <string name="serve_svc_status_awaiting">已在 tailnet 中定義；本節點正等待被批准為其主機</string>
+    <string name="serve_svc_status_not_defined">尚未在 tailnet 中定義</string>
+    <string name="serve_svc_approve_button">批准…</string>
+    <string name="serve_svc_help">服務是 tailnet 中獨立的名稱 svc:name，擁有自己的地址，由一個或多個帶標籤的節點提供服務。只有在管理員介面中定義了該服務、且本節點被批准為其主機後，它才會應答；策略中的自動批准規則會自行批准主機。Funnel 無法訪問服務。</string>
+</resources>

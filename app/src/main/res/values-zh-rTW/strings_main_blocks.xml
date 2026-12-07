@@ -17,6 +17,8 @@
     <string name="main_layout_remove_cd">移除%1$s</string>
     <string name="main_layout_wide_cd">%1$s：佔滿整列</string>
     <string name="main_layout_narrow_cd">%1$s：恢復為一格</string>
+    <string name="main_layout_exit_tile_cd">%1$s：改為磚塊</string>
+    <string name="main_layout_exit_line_cd">%1$s：收回到卡片上方的一行</string>
     <string name="main_layout_move_earlier">上移</string>
     <string name="main_layout_move_later">下移</string>
     <string name="main_layout_when_connected">連線後顯示</string>

@@ -5,5 +5,36 @@
   one table. Where the main screen already has the words (Starting…, Connection
   problem, Sign-in needed, the health titles) the card reuses those, so the two
   never disagree; only what the card says and the screen does not lives here.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- The channel, as the system settings list it. -->
+    <string name="notif_channel_status">接続状態</string>
+    <!-- The one action on the card. -->
+    <string name="notif_action_stop">停止</string>
+
+    <!-- Live states, read from the daemon on the refresh tick. -->
+    <string name="notif_connected">接続済み</string>
+    <string name="notif_connecting">接続中…</string>
+    <string name="notif_needs_login_text">TailSocks を開いてサインインしてください</string>
+    <string name="notif_awaiting_approval">承認待ち</string>
+    <string name="notif_awaiting_approval_text">管理コンソールでこのデバイスを承認してください</string>
+    <string name="notif_os_refused_text">サインアウトして再度サインインするか、「実際の OS を報告」を再度オフにしてください</string>
+
+    <!-- Under "Connected" when no exit node is in use: how the tailnet reaches apps. -->
+    <string name="notif_mode_root">Root Mode</string>
+    <string name="notif_mode_tun">TUN モード</string>
+    <!-- %1$s is the SOCKS5 listen address, e.g. 127.0.0.1:1055. -->
+    <string name="notif_mode_proxy">%1$s の SOCKS5</string>
+
+    <!-- The service's own moves: starting, stopping, recovering. -->
+    <string name="notif_stopping">停止中…</string>
+    <string name="notif_restarting">再起動中…</string>
+    <string name="notif_reconnecting">再接続中…</string>
+    <string name="notif_reconnecting_text">デーモンを再起動して接続を回復しています</string>
+    <string name="notif_waiting_network">ネットワークを待機中…</string>
+    <string name="notif_waiting_network_text">この端末がオンラインに戻ると再接続します</string>
+    <string name="notif_connection_lost">接続が切断されました</string>
+    <string name="notif_connection_lost_text">デーモンが予期せず停止しました</string>
+    <string name="notif_root_failed">Root デーモンを起動できませんでした</string>
+    <string name="notif_root_failed_text">Root Mode はデーモンを起動できず、接続はオフのままです。ログの ROOT タブに理由が表示されます。</string>
+</resources>

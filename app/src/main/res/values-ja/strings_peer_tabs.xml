@@ -3,5 +3,18 @@
   Strings for the peers list's filter tabs and its search, which a pull at the
   top of the list or the top bar's search button brings out. A file of its own
   so it lands without touching strings.xml.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- Tabs over the list; each is followed by how many devices it holds. -->
+    <string name="peers_tab_all">すべて</string>
+    <string name="peers_tab_online">オンライン</string>
+    <string name="peers_tab_offline">オフライン</string>
+    <!-- Untagged devices of the user this device belongs to. -->
+    <string name="peers_tab_mine">自分の</string>
+    <string name="peers_tab_tagged">タグ付き</string>
+    <string name="peers_tab_exit_nodes">出口ノード</string>
+
+    <!-- The top bar's search button, as a screen reader names it. -->
+    <string name="peers_search_open">検索</string>
+    <string name="peers_search_close">検索を閉じる</string>
+</resources>

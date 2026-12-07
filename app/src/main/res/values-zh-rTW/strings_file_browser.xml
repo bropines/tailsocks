@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_browser_title_files">選擇檔案</string>
+    <string name="file_browser_title_file">選擇檔案</string>
+    <string name="file_browser_title_folder">選擇資料夾</string>
+    <plurals name="file_browser_selected_format">
+        <item quantity="other">已選擇 %d 個檔案</item>
+    </plurals>
+    <string name="file_browser_places">儲存</string>
+    <string name="file_browser_internal">內部儲存</string>
+    <string name="file_browser_downloads">下載</string>
+    <string name="file_browser_removable">可移動儲存</string>
+    <string name="file_browser_up">上一級</string>
+    <string name="file_browser_choose_folder">選擇此資料夾</string>
+    <plurals name="file_browser_choose_files">
+        <item quantity="other">選擇 %d 個檔案</item>
+    </plurals>
+    <string name="file_browser_hidden_show">顯示隱藏檔案</string>
+    <string name="file_browser_hidden_hide">不顯示隱藏檔案</string>
+    <string name="file_browser_read_only">應用無法寫入此資料夾</string>
+    <string name="file_browser_file_format">%1$s · %2$s</string>
+    <string name="file_browser_current_folder">當前資料夾</string>
+    <string name="file_browser_hint_files">選擇檔案可檢視，選擇資料夾可開啟。</string>
+    <string name="file_browser_hint_file">選擇檔案即選中，選擇資料夾可開啟。</string>
+    <string name="file_browser_hint_folder">開啟目標資料夾，然後選擇它。</string>
+    <string name="file_browser_hint_places">選擇要瀏覽的位置。</string>
+    <string name="file_browser_empty_title">此資料夾為空</string>
+    <string name="file_browser_empty_body">這裡沒有可顯示的內容。</string>
+    <string name="file_browser_empty_hidden">隱藏檔案未顯示。</string>
+    <string name="file_browser_go_up">返回上一級</string>
+    <string name="file_browser_unreadable_title">無法開啟此資料夾</string>
+    <string name="file_browser_unreadable_gone">它已不存在，可能移除了某個儲存裝置。</string>
+    <string name="file_browser_unreadable_denied">Android 不允許此應用讀取。</string>
+    <string name="file_browser_no_access_title">尚無權訪問你的檔案</string>
+    <string name="file_browser_no_access_all_files">沒有“所有檔案”訪問許可權時，應用只能看到自己的資料夾。</string>
+    <string name="file_browser_no_access_storage">沒有儲存許可權時，應用無法看到你的檔案。</string>
+    <string name="file_browser_grant_all_files">允許訪問所有檔案</string>
+    <string name="file_browser_grant_storage">允許訪問儲存</string>
+    <string name="file_browser_limited">部分檔案和資料夾可能被隱藏</string>
+    <string name="file_browser_grant_unavailable_format">此裝置沒有對應的設定頁面。請在電腦上執行：%1$s</string>
+    <string name="file_browser_remote_no_access_title">%1$s 尚無法讀取其儲存</string>
+    <string name="file_browser_remote_no_access_body">在它允許“所有檔案”訪問許可權之前，那臺裝置上的應用只能看到自己的資料夾。</string>
+</resources>

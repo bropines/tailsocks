@@ -3,5 +3,15 @@
   What the last pass over the television work added: the dialog a field in a page opens on a
   television (ui/PageTextField.kt), and the Advanced page where every device has one — a phone's
   holds only what is still an experiment.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- The button under a field a television opened in a dialog: what is typed is already applied. -->
+    <string name="tv_field_done">完了</string>
+
+    <!-- Settings → Advanced on a device that keeps every other page in its usual place. -->
+    <!-- The row that opens the remote management page; its card is titled "Beta". -->
+    <string name="settings_remote_entry_desc">このデバイスに表示されるコードでペアリングすると、tailnet 上の TailSocks を使う別のデバイスからこのデバイスを管理できるようになります</string>
+
+    <!-- "Add account" where signing in is a code for another device, not a browser tab. -->
+    <string name="tv_add_account_authkey_hint">キーを指定すると、デバイスは最初の起動時に自動的に登録されます。スマートフォン用のコードでサインインする場合は空のままにしてください。</string>
+</resources>

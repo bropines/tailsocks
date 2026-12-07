@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dialog before a start while the other build of the app runs (ui/SiblingDialog.kt). -->
+    <string name="sibling_title_dev">TailSocks dev 已在运行</string>
+    <string name="sibling_title_release">TailSocks 已在运行</string>
+    <string name="sibling_text_same_node">它以同一台设备的身份登录——是从其中一个备份恢复到另一个的。两个应用共用同一设备身份，会互相把对方踢出 tailnet。</string>
+    <string name="sibling_text_root_tun">两者都使用 Root 模式和 tailscale0 接口。它们共享其路由与规则，每次启动都会打断另一方。</string>
+    <string name="sibling_text_vpn_slot">它占用着 VPN 连接，而 Android 只有一个。在此启动会将其从另一个应用手中夺走。</string>
+    <string name="sibling_text_ports">它已在监听相同的 SOCKS5、HTTP 或 DNS 代理端口，因此此次启动无法占用。请在其中一个应用中更改端口。</string>
+    <string name="sibling_action_open">打开它</string>
+    <string name="sibling_action_start_anyway">仍然启动</string>
+</resources>

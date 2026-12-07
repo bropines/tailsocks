@@ -1,3 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher icon: its row and picker in Settings → Appearance, and the icons' names (core/AppIcons.kt). --><resources>
-    </resources>
+<resources>
+    <string name="icon_title">アプリアイコン</string>
+    <string name="icon_note">ランチャーに新しいアイコンが表示されるまで数秒かかることがあります。古いアイコンのホーム画面アイコンやピン留めしたショートカットは消えることがあるため、もう一度追加してください。</string>
+
+    <string name="icon_group_classic">TailSocks</string>
+    <string name="icon_group_pixel">8 ビット</string>
+    <string name="icon_group_animals">キツネと TailCat</string>
+    <string name="icon_group_seasonal">季節限定</string>
+    <string name="icon_group_discreet">目立たないもの</string>
+
+    <string name="icon_fox_sock">キツネの靴下</string>
+    <string name="icon_flat_curl">フラットなカール</string>
+    <string name="icon_line_tail">線画のしっぽ</string>
+    <string name="icon_pixel_sock">8 ビットの靴下</string>
+    <string name="icon_pixel_fox">8 ビットのキツネ</string>
+    <string name="icon_sleepy_fox">眠いキツネ</string>
+    <string name="icon_facet_fox">ファセットのキツネ</string>
+    <string name="icon_sock_thief">靴下泥棒</string>
+    <string name="icon_mesh_paw">メッシュの前足</string>
+    <string name="icon_stocking">ストッキング</string>
+    <string name="icon_pumpkin">かぼちゃの靴下</string>
+    <string name="icon_knit">ニット</string>
+    <string name="icon_hex_tile">六角タイル</string>
+</resources>

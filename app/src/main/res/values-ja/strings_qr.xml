@@ -1,3 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- QR codes to show (ui/QrCode.kt) -->
+    <string name="qr_show">QR コードを表示</string>
+    <string name="qr_image">QR コード</string>
+    <string name="qr_too_long">QR コードには長すぎます</string>
+    <string name="qr_share">共有</string>
+    <string name="qr_copied">コピーしました</string>
+    <string name="qr_show_text">テキストを表示</string>
+    <string name="qr_hide_text">テキストを非表示</string>
+
+    <!-- TailCat: the same code as a link or as the command -->
+    <string name="qr_tab_link">リンク</string>
+    <string name="qr_tab_command">コマンド</string>
+    <string name="qr_tailcat_server_link_help">どのスマートフォンのカメラでも、このスマートフォンへの接続が入力された状態で TailSocks が開きます。サーバーが誰でも接続を許可している場合は、クライアントにはこのアドレスだけが必要です。</string>
+    <string name="qr_tailcat_connection_link_help">どのスマートフォンのカメラでも、この接続が入力された状態で TailSocks が開きます。プロキシのログインとパスワードは、このスマートフォンに残ります。</string>
+
+    <!-- TailCat -->
+    <string name="qr_tailcat_server_title">このスマートフォンに接続</string>
+    <string name="qr_tailcat_server_help">tailcat CLI でコンピューターが実行する行です。TailCat の「QR コードをスキャン」を使う TailSocks のスキャナーでも読み取れます。サーバーが誰でも接続を許可している場合は、クライアントにはこのアドレスだけが必要です。</string>
+    <string name="qr_tailcat_connection_help">この接続用の tailcat コマンドです。コンピューター向けで、TailSocks のスキャナーでも読み取れます。プロキシのログインとパスワードは、このスマートフォンに残ります。</string>
+
+    <!-- Serve -->
+    <string name="qr_serve_title">別のデバイスで開く</string>
+    <string name="qr_serve_tailnet_help">テイルネットのデバイスでのみ開けます。</string>
+    <string name="qr_serve_public_help">公開: Funnel を通じて、インターネット上のどこからでも開けます。</string>
+</resources>

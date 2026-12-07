@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_denied_wrong_token">其配對金鑰與本裝置提供給它的不一致</string>
+    <string name="remote_denied_user_changed">該裝置現在屬於另一個帳號</string>
+    <string name="remote_denied_class_lost_owner">它曾以擁有者身分配對，現已不再是擁有者：需要重新配對</string>
+    <string name="remote_denied_class_lost_guest">目前不允許訪客連入</string>
+    <string name="remote_denied_op_needs_full">完全控制已關閉，開啟後才能%1$s</string>
+    <string name="remote_denied_op_not_allowed">不允許它%1$s</string>
+    <string name="remote_denied_to_see">查看%1$s</string>
+    <string name="remote_denied_to_do">%1$s</string>
+    <string name="remote_denied_setting_only_at_device">%1$s——這種方式下只能在裝置本機上變更</string>
+    <string name="remote_denied_setting_needs_full">%1$s——完全控制已關閉</string>
+    <string name="remote_denied_setting_unknown">無此可遠端變更的設定：%1$s</string>
+    <string name="remote_denied_action_unknown">無此可遠端執行的操作：%1$s</string>
+    <string name="remote_denied_permission_unknown">無此可遠端申請的權限：%1$s</string>
+    <string name="remote_denied_file_outside_storage">位於本裝置儲存空間之外的檔案：%1$s</string>
+</resources>

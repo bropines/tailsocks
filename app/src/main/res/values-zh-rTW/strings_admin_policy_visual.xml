@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Selectors in plain words: the chip shows these, the picker adds the explanation. -->
+    <string name="admin_pv_sel_any">所有人</string>
+    <string name="admin_pv_sel_any_help">Tailnet 中的所有裝置和使用者，包括被分享進來的裝置。</string>
+    <string name="admin_pv_ag_member">所有成員</string>
+    <string name="admin_pv_ag_member_help">Tailnet 的所有直接成員，限其自己擁有的裝置；不包括被分享進來的裝置和帶標籤的裝置。</string>
+    <string name="admin_pv_ag_tagged">帶標籤的裝置</string>
+    <string name="admin_pv_ag_tagged_help">所有帶有標籤的裝置。</string>
+    <string name="admin_pv_ag_self">其自身的裝置</string>
+    <string name="admin_pv_ag_self_help">對每位使用者，即該使用者擁有的裝置。只能作為目的地，且來源只能是使用者和群組。</string>
+    <string name="admin_pv_ag_internet">網際網路</string>
+    <string name="admin_pv_ag_internet_help">經由出口節點存取的公開網際網路。只能作為目的地。</string>
+    <string name="admin_pv_ag_nonroot">除 root 外的任意使用者</string>
+    <string name="admin_pv_ag_nonroot_help">目的機器上除 root 外的任意登入名稱。</string>
+    <string name="admin_pv_ag_shared">接受分享的使用者</string>
+    <string name="admin_pv_ag_shared_help">接受了此 tailnet 裝置分享的使用者。</string>
+    <string name="admin_pv_ag_admin">管理員</string>
+    <string name="admin_pv_ag_owner">擁有者</string>
+    <string name="admin_pv_ag_it_admin">IT 管理員</string>
+    <string name="admin_pv_ag_network_admin">網路管理員</string>
+    <string name="admin_pv_ag_billing_admin">計費管理員</string>
+    <string name="admin_pv_ag_auditor">稽核人員</string>
+    <string name="admin_pv_ag_role_help">Tailnet 中持有此角色的使用者，限其擁有的裝置。</string>
+    <string name="admin_pv_ag_danger_all">任何人</string>
+    <string name="admin_pv_ag_danger_all_help">所有人，包括 tailnet 之外的人。只能作為來源；幾乎不會是你想要的設定。</string>
+    <!-- Picker groups. -->
+    <string name="admin_pv_group_everyone">所有人及自動群組</string>
+    <string name="admin_pv_group_groups">群組</string>
+    <string name="admin_pv_group_tags">標籤</string>
+    <string name="admin_pv_group_users">使用者</string>
+    <string name="admin_pv_group_hosts">主機</string>
+    <string name="admin_pv_group_ipsets">IP 集</string>
+    <string name="admin_pv_group_postures">裝置狀態</string>
+    <string name="admin_pv_picker_search">搜尋，或輸入名稱或位址</string>
+    <string name="admin_pv_picker_use">使用「%1$s」</string>
+    <string name="admin_pv_picker_none">沒有符合項目</string>
+    <string name="admin_pv_picker_done">完成</string>
+    <string name="admin_pv_tag_undefined">尚未列入 tagOwners</string>
+    <plurals name="admin_pv_devices">
+        <item quantity="other">%d 台裝置</item>
+    </plurals>
+    <!-- Why a selector cannot go where it was put. -->
+    <string name="admin_pv_problem_empty">空白</string>
+    <string name="admin_pv_problem_not_here">此處不允許</string>
+    <string name="admin_pv_problem_undefined">此政策中未定義</string>
+    <string name="admin_pv_problem_headscale">Headscale 不接受此項</string>
+    <string name="admin_pv_problem_ports">不是連接埠清單：22、80,443、1000-2000 或 *</string>
+    <string name="admin_pv_problem_one_port">測試需要一個連接埠號碼</string>
+    <string name="admin_pv_problem_unknown">不是使用者、群組、標籤、主機或位址</string>
+    <!-- Element cards. -->
+    <string name="admin_pv_add">新增</string>
+    <string name="admin_pv_remove">移除 %1$s</string>
+    <string name="admin_pv_edit_in_json">在 JSON 中編輯</string>
+    <string name="admin_pv_more_in_json">JSON 中還有：%1$s</string>
+    <string name="admin_pv_read_only">依原文顯示；請在 JSON 中編輯。</string>
+    <string name="admin_pv_issue_list">某個欄位的內容不是名稱清單。</string>
+    <string name="admin_pv_issue_duplicate">某個欄位寫了兩次；只有最後一項有效。</string>
+    <string name="admin_pv_issue_case">某個欄位的拼寫與文件中的名稱不一致。</string>
+    <string name="admin_pv_issue_legacy">部分內容由舊版欄位（users、ports 或 allow）表述。</string>
+    <!-- The pages of the visual editor. -->
+    <string name="admin_pv_section_access">存取</string>
+    <string name="admin_pv_section_ssh">SSH</string>
+    <string name="admin_pv_section_approvers">自動核准</string>
+    <string name="admin_pv_section_tests">測試</string>
+    <string name="admin_pv_section_groups">群組</string>
+    <string name="admin_pv_section_tags">標籤</string>
+    <string name="admin_pv_section_hosts">主機與 IP 集</string>
+    <string name="admin_pv_section_attributes">裝置屬性</string>
+    <string name="admin_pv_section_posture">裝置狀態</string>
+    <string name="admin_pv_section_network">網路及其他</string>
+</resources>

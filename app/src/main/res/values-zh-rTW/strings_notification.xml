@@ -5,6 +5,27 @@
   one table. Where the main screen already has the words (Starting…, Connection
   problem, Sign-in needed, the health titles) the card reuses those, so the two
   never disagree; only what the card says and the screen does not lives here.
---><resources>
+-->
+<resources>
     <string name="notif_channel_status">連線狀態</string>
+    <string name="notif_action_stop">停止</string>
+    <string name="notif_connected">已連線</string>
+    <string name="notif_connecting">正在連線…</string>
+    <string name="notif_needs_login_text">開啟 TailSocks 登入</string>
+    <string name="notif_awaiting_approval">等待批准</string>
+    <string name="notif_awaiting_approval_text">在管理員介面批准此裝置</string>
+    <string name="notif_os_refused_text">退出登入後重新登入，或重新關閉“上報真實作業系統”</string>
+    <string name="notif_mode_root">Root 模式</string>
+    <string name="notif_mode_tun">TUN 模式</string>
+    <string name="notif_mode_proxy">SOCKS5 監聽於 %1$s</string>
+    <string name="notif_stopping">正在停止…</string>
+    <string name="notif_restarting">正在重啟…</string>
+    <string name="notif_reconnecting">正在重新連線…</string>
+    <string name="notif_reconnecting_text">正在重啟守護程式以恢復連線</string>
+    <string name="notif_waiting_network">正在等待網路…</string>
+    <string name="notif_waiting_network_text">裝置恢復線上後會自動重連</string>
+    <string name="notif_connection_lost">連線已斷開</string>
+    <string name="notif_connection_lost_text">守護程式意外停止</string>
+    <string name="notif_root_failed">Root 守護程式啟動失敗</string>
+    <string name="notif_root_failed_text">Root 模式無法啟動其守護程式，連線維持關閉。記錄中的 ROOT 分頁會說明原因。</string>
 </resources>

@@ -2,5 +2,30 @@
 <!-- What the tailnet's policy lets this device do with Taildrive, where a person looks: the
      Taildrive screen (ui/TaildriveActivity.kt), the share browser (ui/TaildriveBrowser.kt) and the
      document picker (core/TailsocksFileProvider.kt). The verdicts are worded like the netmap
-     cache's (core_netmap_cache_status_*). --><resources>
-    </resources>
+     cache's (core_netmap_cache_status_*). -->
+<resources>
+    <!-- The Taildrive screen: one line beside the switches, one beside the other devices' folders. -->
+    <string name="taildrive_verdict_share_allowed">サーバーはこのデバイスがフォルダを共有することを許可しています。</string>
+    <string name="taildrive_verdict_share_denied">サーバーはこのデバイスがフォルダを共有することを許可していません。</string>
+    <string name="taildrive_verdict_access_allowed">サーバーはこのデバイスが他のデバイスのフォルダを開くことを許可しています。</string>
+    <string name="taildrive_verdict_access_denied">サーバーはこのデバイスが他のデバイスのフォルダを開くことを許可していません。</string>
+    <string name="taildrive_verdict_unknown">接続すると、サーバーが許可しているかどうかを確認できます。</string>
+    <string name="taildrive_verdict_share_help">Taildrive は tailnet のポリシーで有効にします。デバイスには drive:share 属性が必要で、付与ルールによって他のデバイスがそのフォルダに到達できる必要があります。それまで下のフォルダは保持されますが、誰にも表示されません。</string>
+    <string name="taildrive_verdict_access_help">tailnet のポリシーで、このデバイスに drive:access 属性を与える必要があります。これがないと、他のデバイスのフォルダはここで開けません。</string>
+    <string name="taildrive_shares_not_live">保持されていますが、サーバーが許可していないため共有されていません。</string>
+    <string name="taildrive_fix_policy">ポリシーで許可</string>
+    <string name="taildrive_fix_policy_help">ポリシーエディターが開き、自分のデバイス間の Taildrive 用のルールがあらかじめ用意されています。保存する前に内容を確認できます。</string>
+
+    <!-- The share browser: this device may not open shares / its own Taildrive does not answer. -->
+    <string name="taildrive_browser_error_not_permitted">このデバイスは共有を開けません</string>
+    <string name="taildrive_browser_error_not_permitted_help">tailnet のポリシーで、このデバイスに drive:access 属性を与える必要があります。管理者がポリシーで許可できます。</string>
+    <string name="taildrive_browser_error_no_answer">Taildrive が応答しません</string>
+    <string name="taildrive_browser_error_no_answer_help">このデバイス自身の Taildrive が接続を閉じました。tailnet がまだ読み込まれていないか、ポリシーでこのデバイスに Taildrive が与えられていない可能性があります。接続してから、もう一度お試しください。</string>
+
+    <!-- The document picker: one line under a folder that cannot be listed. -->
+    <string name="taildrive_unavailable_not_connected">利用できません — TailSocks に接続していません</string>
+    <string name="taildrive_unavailable_not_permitted">利用できません — tailnet のポリシーで、このデバイスは共有を開けません</string>
+    <string name="taildrive_unavailable_no_answer">利用できません — Taildrive が応答しません。接続してから再試行してください</string>
+    <string name="taildrive_unavailable_timeout">利用できません — 時間内に応答がありません</string>
+    <string name="taildrive_unavailable_failed">利用できません — 後でもう一度お試しください</string>
+</resources>

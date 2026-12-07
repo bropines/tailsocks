@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_toggle_short">開 / 關</string>
+    <string name="shortcut_toggle_long">開啟或關閉 TailSocks</string>
+    <string name="shortcut_exit_node_short">出口節點</string>
+    <string name="shortcut_exit_node_long">選擇出口節點</string>
+    <string name="shortcut_tailcat_short">TailCat</string>
+    <string name="shortcut_tailcat_long">開啟 TailCat</string>
+    <string name="shortcut_send_file_short">傳送檔案</string>
+    <string name="shortcut_send_file_long">使用 Taildrop 傳送檔案</string>
+</resources>

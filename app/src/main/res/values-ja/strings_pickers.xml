@@ -3,5 +3,18 @@
   Strings for the pickers that moved from dropdown menus to bottom sheets, and
   for the Permissions screen. A file of its own so it lands without touching
   strings.xml; Android merges every values/*.xml into one table.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- A number of days, for the audit-log period and the key-expiry picker. -->
+    <plurals name="pickers_days">
+        <item quantity="other">%d 日</item>
+    </plurals>
+
+    <!-- Tailnet settings: who may join other tailnets. The API values are none, admin, member. -->
+    <string name="pickers_role_none">なし</string>
+    <string name="pickers_role_admin">管理者</string>
+    <string name="pickers_role_member">すべてのメンバー</string>
+
+    <!-- Permissions: the folded note under a row whose state the system does not report. -->
+    <string name="perm_unknown_note">Android は、アプリにこれが許可されているかを通知しません。システムの画面で確認してください。</string>
+</resources>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tailnet_map_title">テイルネットマップ</string>
+    <string name="tailnet_map_online_format">オンライン：%1$d / %2$d</string>
+    <string name="tailnet_map_more_format">ほか %1$d 件</string>
+    <string name="tailnet_map_more_title">マップにないデバイス</string>
+    <string name="tailnet_map_more_desc">マップには、使用中のデバイスが優先して描かれます。これらは画面に収まりませんでした。</string>
+    <string name="tailnet_map_empty">このテイルネットにはまだ他のデバイスがありません</string>
+    <string name="tailnet_map_rate_spoken_format">受信 %1$s、送信 %2$s</string>
+    <string name="tailnet_map_received">受信</string>
+    <string name="tailnet_map_sent">送信</string>
+    <string name="tailnet_map_total_format">合計 %1$s</string>
+    <string name="tailnet_map_self_caption">テイルネットのすべてのデバイスとのトラフィック</string>
+    <string name="tailnet_map_open_peer">デバイスの詳細</string>
+
+    <string name="tailnet_map_scheme_label">マップのレイアウト</string>
+    <string name="tailnet_map_scheme_rings">リング</string>
+    <string name="tailnet_map_scheme_routes">ルート</string>
+    <string name="tailnet_map_scheme_tree">ツリー</string>
+    <string name="tailnet_map_grouping_format">グループ：%1$s</string>
+    <string name="tailnet_map_grouping_route">ルートごと</string>
+    <string name="tailnet_map_grouping_owner">所有者ごと</string>
+    <string name="tailnet_map_grouping_os">OS ごと</string>
+    <string name="tailnet_map_grouping_state">状態ごと</string>
+    <string name="tailnet_map_group_idle">まだトラフィックなし</string>
+    <string name="tailnet_map_group_linked">使用中</string>
+    <string name="tailnet_map_os_other">その他</string>
+    <string name="tailnet_map_owner_unknown">別のユーザー</string>
+    <string name="tailnet_map_kind_derp">DERP リレー</string>
+    <string name="tailnet_map_kind_peer_relay">ピアリレー</string>
+    <string name="tailnet_map_kind_group">グループ</string>
+    <plurals name="tailnet_map_devices">
+        <item quantity="other">%d 台のデバイス</item>
+    </plurals>
+    <string name="tailnet_map_hub_through">このリレー経由で到達</string>
+    <string name="tailnet_map_hub_members">このグループのメンバー</string>
+    <string name="tailnet_map_fit">マップ全体を表示</string>
+    <string name="tailnet_map_actual_size">通常のサイズに戻す</string>
+
+    <string name="tailnet_map_filters">フィルター</string>
+    <string name="tailnet_map_filters_on_format">フィルター（%1$d 件オン）</string>
+    <string name="tailnet_map_filter_reset">リセット</string>
+    <string name="tailnet_map_filter_reset_all">フィルターをリセット</string>
+    <string name="tailnet_map_filter_search">名前、アドレス、または OS</string>
+    <string name="tailnet_map_filter_section_state">状態</string>
+    <string name="tailnet_map_filter_section_path">経路</string>
+    <string name="tailnet_map_filter_section_os">OS</string>
+    <string name="tailnet_map_filter_section_owner">所有者</string>
+    <string name="tailnet_map_filter_section_role">ロール</string>
+    <string name="tailnet_map_filter_online">オンラインのみ</string>
+    <string name="tailnet_map_filter_traffic">今トラフィックあり</string>
+    <string name="tailnet_map_filter_not_yet">経路なし</string>
+    <string name="tailnet_map_filter_subnet_routers">サブネットルーター</string>
+    <string name="tailnet_map_filter_shown_format">表示中：%2$d 件中 %1$d 件</string>
+    <string name="tailnet_map_filter_done">表示</string>
+    <string name="tailnet_map_filter_empty">フィルターに一致するデバイスはありません</string>
+    <string name="tailnet_map_filter_empty_desc">このテイルネットの %1$d 台のデバイスがすべて非表示になっています。</string>
+
+    <string name="speed_graph_title">トラフィック</string>
+    <string name="speed_graph_idle">今はトラフィックがありません</string>
+    <string name="speed_graph_stopped">接続中に表示されます</string>
+    <string name="speed_graph_spoken_format">テイルネットのトラフィック：受信 %1$s、送信 %2$s</string>
+</resources>

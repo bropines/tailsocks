@@ -1,3 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The visual policy editor's shared parts: selector chips, the selector picker, element cards. --><resources>
-    </resources>
+<resources>
+    <string name="admin_pv_sel_any">全員</string>
+    <string name="admin_pv_sel_any_help">テイルネットのすべてのデバイスとユーザー。共有されたデバイスも含みます。</string>
+    <string name="admin_pv_ag_member">すべてのメンバー</string>
+    <string name="admin_pv_ag_member_help">テイルネットのすべての直接のメンバーが、その所有するデバイス上で対象になります。共有されたデバイスやタグ付きのデバイスは含みません。</string>
+    <string name="admin_pv_ag_tagged">タグ付きのデバイス</string>
+    <string name="admin_pv_ag_tagged_help">タグが付いているすべてのデバイス。</string>
+    <string name="admin_pv_ag_self">自分のデバイス</string>
+    <string name="admin_pv_ag_self_help">ユーザーごとに、そのユーザーが所有するデバイス。宛先としてのみ使え、送信元にはユーザーとグループを使います。</string>
+    <string name="admin_pv_ag_internet">インターネット</string>
+    <string name="admin_pv_ag_internet_help">出口ノードを経由したパブリックインターネット。宛先としてのみ使えます。</string>
+    <string name="admin_pv_ag_nonroot">root 以外のすべてのユーザー</string>
+    <string name="admin_pv_ag_nonroot_help">宛先のマシン上の、root 以外のすべてのログイン名。</string>
+    <string name="admin_pv_ag_shared">デバイスを共有されたユーザー</string>
+    <string name="admin_pv_ag_shared_help">このテイルネットからデバイスの共有を受け入れたユーザー。</string>
+    <string name="admin_pv_ag_admin">管理者</string>
+    <string name="admin_pv_ag_owner">オーナー</string>
+    <string name="admin_pv_ag_it_admin">IT 管理者</string>
+    <string name="admin_pv_ag_network_admin">ネットワーク管理者</string>
+    <string name="admin_pv_ag_billing_admin">請求管理者</string>
+    <string name="admin_pv_ag_auditor">監査担当者</string>
+    <string name="admin_pv_ag_role_help">テイルネットでこのロールを持つユーザーが、その所有するデバイス上で対象になります。</string>
+    <string name="admin_pv_ag_danger_all">すべての人</string>
+    <string name="admin_pv_ag_danger_all_help">テイルネットの外も含め、全員が対象になります。送信元としてのみ使え、ほとんどの場合は望ましくありません。</string>
+
+    <string name="admin_pv_group_everyone">全員と自動グループ</string>
+    <string name="admin_pv_group_groups">グループ</string>
+    <string name="admin_pv_group_tags">タグ</string>
+    <string name="admin_pv_group_users">ユーザー</string>
+    <string name="admin_pv_group_hosts">ホスト</string>
+    <string name="admin_pv_group_ipsets">IP セット</string>
+    <string name="admin_pv_group_postures">デバイスのポスチャー</string>
+
+    <string name="admin_pv_picker_search">検索、または名前やアドレスを入力</string>
+    <string name="admin_pv_picker_use">「%1$s」を使う</string>
+    <string name="admin_pv_picker_none">一致するものはありません</string>
+    <string name="admin_pv_picker_done">完了</string>
+    <string name="admin_pv_tag_undefined">まだ tag owners に定義されていません</string>
+    <plurals name="admin_pv_devices">
+        <item quantity="other">%d 台のデバイス</item>
+    </plurals>
+
+    <string name="admin_pv_problem_empty">空です</string>
+    <string name="admin_pv_problem_not_here">ここでは使えません</string>
+    <string name="admin_pv_problem_undefined">このポリシーでは定義されていません</string>
+    <string name="admin_pv_problem_headscale">Headscale がこれを受け付けません</string>
+    <string name="admin_pv_problem_ports">ポートの一覧ではありません：22、80,443、1000-2000、または * を指定してください</string>
+    <string name="admin_pv_problem_one_port">テストにはポート番号を 1 つ指定してください</string>
+    <string name="admin_pv_problem_unknown">ユーザー、グループ、タグ、ホスト、アドレスのいずれでもありません</string>
+
+    <string name="admin_pv_add">追加</string>
+    <string name="admin_pv_remove">%1$s を削除</string>
+    <string name="admin_pv_edit_in_json">JSON で編集</string>
+    <string name="admin_pv_more_in_json">JSON でさらに表示：%1$s</string>
+    <string name="admin_pv_read_only">書かれたとおりに表示しています。編集するには JSON を使ってください。</string>
+    <string name="admin_pv_issue_list">フィールドに、名前の一覧以外のものが入っています。</string>
+    <string name="admin_pv_issue_duplicate">フィールドが二度書かれています。最後のものだけが有効です。</string>
+    <string name="admin_pv_issue_case">フィールドの綴りが、ドキュメントに書かれた名前と異なります。</string>
+    <string name="admin_pv_issue_legacy">旧形式のフィールド（users、ports、allow）が一部を指定しています。</string>
+
+    <string name="admin_pv_section_access">アクセス</string>
+    <string name="admin_pv_section_ssh">SSH</string>
+    <string name="admin_pv_section_approvers">自動承認</string>
+    <string name="admin_pv_section_tests">テスト</string>
+    <string name="admin_pv_section_groups">グループ</string>
+    <string name="admin_pv_section_tags">タグ</string>
+    <string name="admin_pv_section_hosts">ホストと IP セット</string>
+    <string name="admin_pv_section_attributes">デバイスの属性</string>
+    <string name="admin_pv_section_posture">デバイスのポスチャー</string>
+    <string name="admin_pv_section_network">ネットワークその他</string>
+</resources>

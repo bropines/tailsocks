@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Appearance → Gestures (core/Gestures.kt, ui/GestureKit.kt). -->
+    <string name="gestures_section">手势</string>
+    <string name="gestures_back_title">带预览的返回</string>
+    <string name="gestures_back_desc">屏幕内的返回手势（设置页面、文件夹）会让页面在手指下缩小，因此你能看到它将通向哪里，并可改变主意。Android 14 及更高版本。</string>
+    <string name="gestures_to_end">向右滑</string>
+    <string name="gestures_to_start">向左滑</string>
+    <string name="gestures_peer_title">在设备上滑动</string>
+    <string name="gestures_peer_desc">在设备列表中</string>
+    <string name="gestures_status_title">在状态卡片上滑动</string>
+    <string name="gestures_status_desc">在主屏幕上</string>
+    <string name="gestures_file_title">在文件上滑动</string>
+    <string name="gestures_file_desc">在「文件」中，针对接收或保存的文件</string>
+    <string name="gestures_summary">向右：%1$s · 向左：%2$s</string>
+    <string name="gesture_none">无</string>
+    <string name="gesture_peer_send_file">发送文件</string>
+    <string name="gesture_peer_ping">Ping</string>
+    <string name="gesture_peer_copy_ip">复制 IP</string>
+    <string name="gesture_peer_exit_node">设为出口节点</string>
+    <string name="gesture_peer_details">详情</string>
+    <string name="gesture_status_next_account">下一个账号</string>
+    <string name="gesture_status_exit_toggle">出口节点开 / 关</string>
+    <string name="gesture_status_exit_picker">选择出口节点</string>
+    <string name="gesture_file_hide">隐藏</string>
+    <string name="gesture_file_open">打开</string>
+    <string name="gesture_file_share">分享</string>
+    <string name="gesture_peer_copy_name">复制名称</string>
+    <string name="gesture_peer_copy_as">复制为…</string>
+    <string name="gesture_peer_open_web">在浏览器中打开</string>
+    <string name="gesture_status_prev_account">上一个账号</string>
+    <string name="gesture_status_reconnect_relays">重新连接中继</string>
+    <string name="gesture_status_open_peers">打开设备</string>
+    <string name="gesture_status_open_files">打开文件</string>
+    <string name="gesture_status_open_map">打开 tailnet 地图</string>
+    <string name="gesture_status_open_logs">打开日志</string>
+    <string name="gesture_status_open_settings">打开设置</string>
+    <string name="gesture_status_scan_qr">扫描二维码</string>
+    <string name="gesture_file_show_in_folder">在文件夹中显示</string>
+    <string name="gesture_file_copy_folder_path">复制文件夹路径</string>
+</resources>

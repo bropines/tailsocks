@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netcheck_mtu_small">此網路的 MTU 為 %1$d。直連需要 %2$d：大封包可能遺失，中繼流量則不受影響。</string>
+    <string name="netcheck_mtu_help">Tailscale 會以 WireGuard 封裝每個封包，最多增加 80 位元組。若網路無法一次承載這樣的封包，分段常會被丟棄：小型請求可以正常運作，但直連路徑上的大型回應永遠無法送達，中繼流量則沒有問題。此設定屬於網路或主機，而非應用程式：例如同一台電腦上的其他 VPN，或虛擬機器的網路卡。將介面的 MTU 提高到 1500 即可解決。</string>
+    <string name="netcheck_report_mtu_small">鏈路 MTU：⚠️ %2$s 上為 %1$d（直連需要 %3$d）\n</string>
+</resources>

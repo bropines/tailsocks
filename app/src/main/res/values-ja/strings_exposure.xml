@@ -1,3 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="exposure_title">この端末が公開している内容</string>
+    <string name="exposure_entry_desc">待ち受けている、または到達できるすべてのもの、それに到達できる相手、そしてそれを止めるスイッチ</string>
+    <string name="exposure_card">セキュリティ</string>
+    <string name="exposure_advanced_desc">この端末が公開している内容。ベータ版：リモート管理</string>
+    <string name="search_kw_exposure">開いているポート, 待ち受け, 公開, セキュリティ, 到達可能, 接続できる相手, ファイアウォール, 受信接続, ブラックボックス</string>
+
+    <plurals name="exposure_sum_internet">
+        <item quantity="other">インターネット全体に公開されているものが %1$d 件</item>
+    </plurals>
+    <plurals name="exposure_sum_tailnet">
+        <item quantity="other">テイルネットから到達できるものが %1$d 件</item>
+    </plurals>
+    <plurals name="exposure_sum_lan">
+        <item quantity="other">ローカルネットワークからのものが %1$d 件</item>
+    </plurals>
+    <string name="exposure_sum_no_internet">インターネットからのものはありません</string>
+    <string name="exposure_sum_quiet">テイルネット、ローカルネットワーク、インターネットのいずれからも、ここにあるものへは到達できません</string>
+    <string name="exposure_stopped">TailSocks は停止中です。以下は起動時に開くものです。</string>
+    <string name="exposure_shields">受信接続はブロックされています。テイルネットのどのデバイスも、この端末へ接続を開くことはできません。</string>
+    <string name="exposure_reading">確認中…</string>
+
+    <string name="exposure_group_internet">パブリックインターネット</string>
+    <string name="exposure_group_internet_note">インターネット上の誰でもこれらに到達できます。</string>
+    <string name="exposure_group_tailnet">テイルネット</string>
+    <string name="exposure_group_lan">ローカルネットワーク</string>
+    <string name="exposure_group_device">この端末のみ</string>
+    <string name="exposure_group_off">オフ</string>
+
+    <string name="exposure_on">オン</string>
+    <string name="exposure_off">オフ</string>
+    <string name="exposure_reach_device">この端末のみ</string>
+    <string name="exposure_reach_tailnet">テイルネット</string>
+    <string name="exposure_reach_lan">ローカルネットワーク</string>
+    <string name="exposure_reach_lan_tailnet">ローカルネットワークとテイルネット</string>
+    <string name="exposure_reach_internet">パブリックインターネット</string>
+    <string name="exposure_password">パスワードあり</string>
+    <string name="exposure_no_password">パスワードなし</string>
+    <string name="exposure_login">ログインが必要</string>
+    <string name="exposure_no_login">ログイン不要</string>
+    <plurals name="exposure_folders">
+        <item quantity="other">フォルダ %1$d 件</item>
+    </plurals>
+    <string name="exposure_whole_storage">ストレージ全体</string>
+    <plurals name="exposure_paired">
+        <item quantity="other">ペアリング済みのデバイス %1$d 台</item>
+    </plurals>
+    <string name="exposure_none_paired">ペアリング済みのデバイスはありません</string>
+    <plurals name="exposure_owners">
+        <item quantity="other">所有者 %1$d 人</item>
+    </plurals>
+    <string name="exposure_owner">所有者</string>
+    <string name="exposure_guest">ゲスト</string>
+    <string name="exposure_until">%1$s まで</string>
+    <plurals name="exposure_routes">
+        <item quantity="other">ルート %1$d 件</item>
+    </plurals>
+    <plurals name="exposure_keys">
+        <item quantity="other">クライアントキー %1$d 件</item>
+    </plurals>
+    <string name="exposure_anyone">アドレスを知っている誰でも</string>
+    <string name="exposure_ports">ポート %1$s</string>
+    <string name="exposure_inbox">受信箱へ</string>
+    <string name="exposure_to_folder">%1$s へ</string>
+    <string name="exposure_changes_allowed">変更可能</string>
+    <string name="exposure_reading_only">読み取りのみ</string>
+    <string name="exposure_port_any">空いているどのポートでも</string>
+    <string name="exposure_random_loopback">ランダムなループバックアドレス</string>
+    <string name="exposure_ports_interface">すべてのアドレス</string>
+    <string name="exposure_note_policy_unknown">テイルネットのポリシーはまだ不明です</string>
+    <string name="exposure_note_policy_denied">テイルネットのポリシーでは共有が許可されていません</string>
+    <string name="exposure_note_no_storage">ストレージへのアクセスがありません</string>
+    <string name="exposure_note_no_token">トークンがないため、すべてのブロードキャストは拒否されます</string>
+    <string name="exposure_note_not_known">TailSocks の実行中のみわかります</string>
+    <string name="exposure_note_not_checked">未確認</string>
+    <string name="exposure_note_blocked">受信接続はブロックされています</string>
+
+    <string name="exposure_turn_off">オフにする</string>
+    <string name="exposure_close_tailnet">テイルネットへの公開を止める</string>
+    <string name="exposure_other_apps_close">それらをテイルネットへの公開から外す</string>
+    <string name="exposure_open_setting">その設定を開く</string>
+
+    <string name="exposure_funnel">Funnel</string>
+    <string name="exposure_funnel_help">公開されているポートは、この端末の公開名で、インターネット上の誰でも開けます。接続にテイルネットのアカウントは必要ありません。</string>
+    <string name="exposure_tailcat_server">TailCat サーバー</string>
+    <string name="exposure_tailcat_server_help">この端末を TailCat サーバーとして動かします。そのアドレスを持つクライアントは、どこからでも Tailscale のリレー経由で、この端末が割り当てたポートと、提供している場合は出口ノードに到達できます。クライアントキーの一覧がなければ、アドレスを知っている誰でも到達できます。</string>
+    <string name="exposure_remote">リモート管理</string>
+    <string name="exposure_remote_help">ペアリング済みの TailSocks デバイスが、テイルネット経由でこの端末を管理します。テイルネットの他のすべてのデバイスは拒否され、ここにペアリングコードが表示されている間だけ、コードでペアリングを試せます。</string>
+    <string name="exposure_remote_full">フルコントロール</string>
+    <string name="exposure_remote_full_help">ペアリング済みの所有者は、基本操作以上のこともできます。フォルダの共有、出口ノードの提供、ルートの告知、診断情報の閲覧などです。</string>
+    <string name="exposure_remote_files">ファイルへのネットワークアクセス</string>
+    <string name="exposure_remote_files_help">ペアリング済みのデバイスは、この端末のフォルダの一覧を取得し、テイルネット経由でファイルを送受信できます。</string>
+    <string name="exposure_remote_elevated">一時的なフルアクセス権</string>
+    <string name="exposure_remote_elevated_help">ゲストに、表示された時刻まで所有者の権限が与えられています。時刻になると自動的に終了します。オフにすると、今すぐ終了します。</string>
+    <string name="exposure_taildrive_shares">Taildrive のフォルダ</string>
+    <string name="exposure_taildrive_shares_help">テイルネットのデバイスが開ける、この端末のフォルダです。テイルネットのポリシーが Taildrive を許可している範囲で利用できます。</string>
+    <string name="exposure_taildrop">Taildrop の受信</string>
+    <string name="exposure_taildrop_help">自分のデバイスと、テイルネットのポリシーでファイル送信が許可されたデバイスは、TailSocks の実行中にこの端末へファイルを送れます。専用のスイッチはなく、受信接続をブロックすることだけで止まります。</string>
+    <string name="exposure_serve">Serve</string>
+    <string name="exposure_serve_help">この端末がテイルネットに提供しているポートです。Web ページ、この端末上のサービスへのプロキシ、TCP 転送などがあります。</string>
+    <string name="exposure_exit_node">提供している出口ノード</string>
+    <string name="exposure_exit_node_help">テイルネットのデバイスは、テイルネットの管理者が提供を承認すると、インターネットのトラフィックすべてをこの端末経由で送信できます。</string>
+    <string name="exposure_routes_title">サブネットルート</string>
+    <string name="exposure_routes_help">テイルネットの管理者がルートを承認すると、テイルネットのデバイスはこの端末を経由してこれらのネットワークに到達できます。</string>
+    <string name="exposure_ssh_help">テイルネットのポリシーの SSH ルールで許可された相手は、root または shell としてこの端末のシェルに接続できます。scp と SFTP も使えます。</string>
+    <string name="exposure_app_connector">アプリコネクター</string>
+    <string name="exposure_app_connector_help">テイルネットがアプリコネクター経由で送るトラフィックは、この端末のインターネット接続から出ていきます。</string>
+    <string name="exposure_relay">ピアリレー</string>
+    <string name="exposure_relay_help">直接通信できないテイルネットのデバイス同士は、ポリシーが許可している場合、この端末の UDP ポートを経由してトラフィックを中継します。このポートは、この端末の実際のネットワーク上で開いています。</string>
+    <string name="exposure_lan_access">ローカルネットワークに開いたプロキシ</string>
+    <string name="exposure_lan_access_help">SOCKS5 プロキシ、HTTP プロキシ、DNS プロキシは、すべてのアドレスで待ち受けます。同じ Wi-Fi にいる誰でも使えます。Root モードのインターフェースを使うと、テイルネットからも使えます。</string>
+    <string name="exposure_socks5">SOCKS5 プロキシ</string>
+    <string name="exposure_socks5_help">アプリはこのプロキシを通じてトラフィックをテイルネットへ送り、出口ノードから出ていきます。これに到達できる相手は、この端末の接続を使えます。ユーザー名とパスワードで、他者の利用を防げます。</string>
+    <string name="exposure_http">HTTP プロキシ</string>
+    <string name="exposure_http_help">HTTP を話すアプリ向けの同じ仕組みです。パスワードを要求する設定（ローカルプロキシ → HTTP プロキシ）にしていない限り、到達できる相手は誰でも使えます。</string>
+    <string name="exposure_dns">DNS プロキシ</string>
+    <string name="exposure_dns_help">名前解決に応答します。MagicDNS の名前も含みます。到達できる相手は、テイルネットの名前を解決できます。</string>
+    <string name="exposure_web_ui">Web UI</string>
+    <string name="exposure_web_ui_help">この端末の Tailscale の Web ページです。開いた人はこの端末の状態を見られ、この端末にサインインさせることもできます。</string>
+    <string name="exposure_drive_proxy">Taildrive プロキシ</string>
+    <string name="exposure_drive_proxy_help">テイルネットがこの端末と共有しているすべてのフォルダへの WebDAV の入口です。到達できる相手は、この端末としてそれらのフォルダを開けます。ローカルネットワークに開いている場合は、常にログインを求めます。</string>
+    <string name="exposure_tailcat_forwards">TailCat の転送</string>
+    <string name="exposure_tailcat_forwards_help">TailCat サーバーに通じるこの端末のポートと、TailCat の SOCKS5 プロキシです。これらは 127.0.0.1 で待ち受けます。</string>
+    <string name="exposure_byedpi">DPI 回避プロキシ</string>
+    <string name="exposure_byedpi_help">ByeDPI のプロキシで、コーディネーション接続用に使われます。この端末の外からは到達できない、ランダムなループバックアドレスで待ち受けます。</string>
+    <string name="exposure_device_ports">この端末のポート</string>
+    <string name="exposure_other_apps">他のアプリのサービス</string>
+    <string name="exposure_other_apps_all">TailSocks 自身のもの以外のすべてのポート</string>
+    <string name="exposure_other_apps_help">この端末上の他のアプリのサーバー（ネットワーク経由の adb、SSH サーバー、Syncthing など）は、プロキシモードの他の Tailscale ノードと同様に、アクセスルールで許可されたテイルネットのデバイスに応答します。TailSocks 自身のプロキシは、開かない限り応答しません。設定 → ローカルプロキシの厳格モードを有効にすると、残りも閉じられます。</string>
+    <string name="exposure_other_apps_help_strict">厳格モードが有効です。この端末上の他のアプリのサーバーのうち、テイルネットのデバイスが到達できるのは、設定 → ローカルプロキシで指定したポートだけです。</string>
+    <string name="exposure_device_ports_help_vpn">テイルネットのアドレスは Android の VPN 上にあります。アクセスルールで許可されたテイルネットのデバイスは、すべてのアドレスで待ち受ける他のアプリの、どのポートにも到達できます。TailSocks 自身は VPN の外にあるため、その各プロキシはテイルネットに応答しません。受信接続をブロックすると、これらすべてが閉じられます。</string>
+    <string name="exposure_device_ports_help_interface">テイルネットのアドレスは実際のインターフェース上にあります。アクセスルールで許可されたテイルネットのデバイスは、すべてのアドレスで待ち受けるポートに到達できます。他のアプリのポートも含みます。受信接続をブロックすると、これらすべてが閉じられます。</string>
+    <string name="exposure_root_tun">カーネルインターフェース（Root）</string>
+    <string name="exposure_root_tun_help">tailscale0 は Android の VPN の下でテイルネットを運びます。テイルネットは、すべてのアドレスで待ち受けるアプリを含む、この端末自身のネットワークスタックに到達します。</string>
+    <string name="exposure_root_boot">起動スクリプト（Root）</string>
+    <string name="exposure_root_boot_help">アプリより前に、起動時に Tailscale を開始します。TailSocks を開かなくても、この一覧に表示されているものは開いた状態になります。</string>
+    <string name="exposure_root_cli">CLI ラッパー（Root）</string>
+    <string name="exposure_root_cli_help">root のシェルと root 権限のアプリは %1$s を実行して、この端末の Tailscale を操作できます。/data/adb/service.d に、また /system/bin 上のモジュールとして組み込まれています。</string>
+    <string name="exposure_automation">オートメーションのブロードキャスト</string>
+    <string name="exposure_automation_help">トークンを知っているこの端末上のアプリ（Tasker、MacroDroid など）は、接続と切断、出口ノードとアカウントの切り替えができます。</string>
+    <string name="exposure_app_functions">AppFunctions</string>
+    <string name="exposure_app_functions_help">Android が許可しているアシスタントアプリは、接続状態、デバイス、アカウントを読み取れます。外部からのオートメーションが許可されていれば、接続や設定の変更もできます。</string>
+
+    <string name="exposure_why_device">この端末上のアプリだけが到達できます。</string>
+    <string name="exposure_why_opened">テイルネットに開いています（設定 → ローカルプロキシ）。テイルネットのデバイスは、この端末のテイルネットアドレスで到達します。</string>
+    <string name="exposure_why_wildcard">すべてのアドレスで待ち受けているため、ローカルネットワークからもテイルネットからも到達できます。</string>
+    <string name="exposure_why_wildcard_opened">すべてのアドレスで待ち受けているため、ローカルネットワークから到達でき、テイルネットにも（設定 → ローカルプロキシで）開いています。</string>
+    <string name="exposure_why_wildcard_closed">すべてのアドレスで待ち受けているため、ローカルネットワークから到達できます。このモードではテイルネットからは到達できません。</string>
+    <string name="exposure_why_lan">ローカルネットワークのアドレスで待ち受けているため、そこから到達できます。</string>
+    <string name="exposure_why_tailnet">この端末のテイルネットアドレスで待ち受けています。</string>
+</resources>

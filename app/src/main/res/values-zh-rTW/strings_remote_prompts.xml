@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Remote management: what the managed device puts on its own screen when a paired device asks or changes something -->
+    <string name="remote_prompt_channel">來自已配對裝置的請求</string>
+    <string name="remote_prompt_someone">一台已配對裝置</string>
+
+    <!-- A request for a permission: the notification, the line on the screen, the card of the Permissions screen -->
+    <string name="remote_prompt_ask_title">%1$s 請求一項權限</string>
+    <string name="remote_prompt_ask_text">%1$s。開啟應用程式以回應。</string>
+    <string name="remote_prompt_ask_toast">%1$s 請求一項權限：%2$s。開啟 TailSocks 以回應。</string>
+    <string name="remote_prompt_card_title">%1$s 請求：%2$s</string>
+    <string name="remote_prompt_card_note">遠端無法直接允許：只能由本裝置上的人操作。</string>
+    <string name="remote_prompt_card_granted">已允許。此處無需再操作。</string>
+    <string name="remote_prompt_card_no_page">本裝置沒有對應的設定頁面。</string>
+    <string name="remote_prompt_perm_all_files">存取所有檔案</string>
+    <string name="remote_prompt_perm_storage">儲存空間</string>
+    <string name="remote_prompt_storage_reason">用於將接收的檔案儲存到任意資料夾，並分享本裝置的資料夾。</string>
+
+    <!-- "Say whose hands you are in" -->
+    <string name="remote_prompt_identify">由 %1$s 管理</string>
+
+    <!-- A change made from afar is said in the words of the managed page's log: strings_remote.xml, strings_remote_managed.xml -->
+</resources>

@@ -1,5 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Taildrive downloads as a queue: the panel under the share list (ui/TaildriveDownloadUi.kt), its
-     notification (core/TaildriveDownloads.kt), and the "Parallel downloads" setting
-     (ui/TaildriveDownloadSetting.kt). --><resources>
-    </resources>
+<!-- Taildrive のダウンロードのキュー: 共有一覧の下のパネル（ui/TaildriveDownloadUi.kt）、
+     その通知（core/TaildriveDownloads.kt）、「並列ダウンロード」の設定（ui/TaildriveDownloadSetting.kt）。 -->
+<resources>
+    <!-- 複数のダウンロードが実行中または待機中のときのパネルの 1 行目。2 つ目の部分は待機中のものがある場合のみ表示されます。 -->
+    <string name="taildrive_queue_downloading">ダウンロード中</string>
+    <plurals name="taildrive_queue_in_queue">
+        <item quantity="other">キュー内 %d 件</item>
+    </plurals>
+    <!-- その下: 現在書き込み中のファイル数。 -->
+    <!-- サイズの横: 見つかったうち完了したファイル。2 つ目の数字が総数です。 -->
+    <plurals name="taildrive_queue_files_done">
+        <item quantity="other">%2$d 件中 %1$d 件のファイル</item>
+    </plurals>
+    <!-- フォルダをまだ探索中で、さらに見つかる可能性がある場合の表示。 -->
+    <plurals name="taildrive_queue_files_done_counting">
+        <item quantity="other">現在 %2$d 件中 %1$d 件のファイル</item>
+    </plurals>
+    <!-- 一覧でのダウンロード名（選択内容による）: 「Season 2 ほか 3 件」。 -->
+    <string name="taildrive_queue_and_more">%1$s ほか %2$d 件</string>
+    <!-- 順番を待っているダウンロードと、その保存先。 -->
+    <!-- 何も実行されていない状態で一覧を展開したとき。 -->
+    <plurals name="taildrive_queue_finished">
+        <item quantity="other">%d 件のダウンロードが完了</item>
+    </plurals>
+    <string name="taildrive_queue_clear">完了したものを消去</string>
+    <!-- 一覧を展開・折りたたむボタンのコンテンツの説明。 -->
+    <string name="taildrive_queue_show">すべてのダウンロードを表示</string>
+    <string name="taildrive_queue_hide">一覧を隠す</string>
+
+    <!-- 通知: 複数のファイルを書き込み中のタイトル、および複数のダウンロードが実行中または待機中のときのボタン。 -->
+    <plurals name="taildrive_queue_notify_files">
+        <item quantity="other">%d 件のファイルをダウンロード中</item>
+    </plurals>
+    <plurals name="taildrive_queue_downloads">
+        <item quantity="other">%d 件のダウンロード</item>
+    </plurals>
+    <string name="taildrive_queue_cancel_all">すべてキャンセル</string>
+
+    <!-- 設定 → 共有とアクセス → ストレージ。 -->
+    <string name="taildrive_parallel_title">並列ダウンロード</string>
+    <!-- %1$d: 共有からのファイルを同時にいくつダウンロードするか。 -->
+    <plurals name="taildrive_parallel_desc">
+        <item quantity="other">同時に最大 %1$d 件のファイル。多いほど良い接続で速くなります。少ないほど遅い接続に優しくなります。</item>
+    </plurals>
+    <!-- 選択肢: 同時に何件のファイルを扱うか。それぞれに一言添えます。 -->
+    <string name="taildrive_parallel_one">1 件ずつ</string>
+    <string name="taildrive_parallel_two">遅い接続でも軽め</string>
+    <string name="taildrive_parallel_three">既定</string>
+    <string name="taildrive_parallel_four">良い接続で最速</string>
+    <!-- 設定の検索が、この項目を認識するための語句（ui/SettingsCatalog.kt）。 -->
+    <string name="search_sum_taildrive_parallel">Taildrive の共有から同時にダウンロードするファイル数</string>
+    <string name="search_kw_taildrive_parallel">並列, 同時, 一度に, 同時実行, ダウンロードキュー, ダウンロード, 速度, スレッド, taildrive</string>
+    <string name="taildrive_queue_cancel_item">このダウンロードをキャンセル</string>
+    <string name="taildrive_queue_dismiss_item">一覧から削除</string>
+</resources>

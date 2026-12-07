@@ -4,5 +4,242 @@
   TailSocks run from this one. A file of its own; the pairing form and the problems of the
   first version are in strings_remote.xml. "This device" is the one in hand, which may be a
   phone, a tablet or a television: nothing here says "phone" or "tap".
---><resources>
-    </resources>
+-->
+<resources>
+    <string name="rmanage_subtitle">リモート管理 · ベータ</string>
+    <string name="rmanage_paired">ペアリング済み</string>
+    <string name="rmanage_fold_open">表示</string>
+    <string name="rmanage_fold_close">非表示</string>
+
+    <!-- Why a thing is there and does not answer: one sentence, and its two-word form for a folded card -->
+    <string name="rmanage_deny_full">%1$s では完全な制御がオフです。デバイス側でオンにする必要があります。</string>
+    <string name="rmanage_deny_owner">これを行えるのはオーナーだけです。</string>
+    <string name="rmanage_deny_full_short">完全な制御が必要</string>
+    <string name="rmanage_deny_owner_short">オーナーのみ</string>
+    <string name="rmanage_guest_note">ゲストは閲覧、出口ノードの選択、デバイスの識別ができます。それ以外はオーナーのみです。</string>
+
+    <!-- The header -->
+    <string name="rmanage_android">Android %1$s</string>
+    <plurals name="rmanage_warnings">
+        <item quantity="other">%d 件の警告</item>
+    </plurals>
+    <string name="rmanage_level_basic">基本</string>
+    <string name="rmanage_level_full">完全な制御</string>
+    <string name="rmanage_until_revoked">取り消されるまで</string>
+    <string name="rmanage_left">残り %1$s</string>
+    <string name="rmanage_identify">識別</string>
+    <string name="rmanage_identify_help">そのデバイスの画面に、管理している人を数秒間表示します。2 台のテレビを見分けるのに便利です。</string>
+    <string name="rmanage_identify_shown">%1$s は、その画面に管理者を表示しています。</string>
+    <string name="rmanage_identify_notified">そのデバイスの画面に TailSocks がないため、%1$s は通知を表示しました。</string>
+    <string name="rmanage_identify_unseen">表示できませんでした: %1$s の画面に TailSocks がなく、通知もオフです。</string>
+
+    <!-- A change that is confirmed by itself -->
+    <string name="rmanage_guard_checking">%1$s がまだ応答するか確認しています…</string>
+    <string name="rmanage_guard_applied">%1$s に適用しました。</string>
+    <string name="rmanage_guard_silent">%1$s が応答しません。%3$s に、この変更（%2$s）を自動的に元に戻します。引き続き試行中…</string>
+    <string name="rmanage_guard_away">%1$s が時間内に応答しなかったため、この変更（%2$s）は自動的に元に戻されました。復帰を待っています…</string>
+    <string name="rmanage_guard_reverted">%1$s に確認が時間内に届かなかったため、変更を元に戻しました。%2$s</string>
+    <string name="rmanage_guard_unclear">%1$s は、変更を保持したかどうかを示しませんでした。%2$s</string>
+    <string name="rmanage_value_now">%1$s: %2$s。</string>
+    <string name="rmanage_on">オン</string>
+    <string name="rmanage_off">オフ</string>
+
+    <!-- Problems the first version did not have -->
+    <string name="rmanage_problem_guard_pending">%1$s での別の変更がまだ確認中です。少し待ってから、もう一度お試しください。</string>
+    <string name="rmanage_problem_unclear">%1$s が時間内に応答しませんでした。変更はまだ適用されている可能性があります。表示されている内容は、デバイスが現在示している状態です。</string>
+
+    <!-- The page before the device answers, and a device that cannot be asked. %1$s in "As of" and "Paired" is a time: "5 min ago", "12 Oct" -->
+    <string name="rmanage_heard">%1$s 時点</string>
+    <string name="rmanage_paired_since">%1$s にペアリング</string>
+    <string name="rmanage_fact_paired">ペアリング済み</string>
+    <string name="rmanage_problem_offline_since">%1$s はオフラインです。最後に確認したのは %2$s です。</string>
+    <string name="rmanage_problem_left">このデバイスからは %1$s が見えなくなりました。削除されたか、別のアカウントでサインインしたか、tailnet のアクセスルールが変わった可能性があります。</string>
+    <string name="rmanage_one_tailnet">デバイスを管理できるのは、このデバイスから見える場合だけです。つまり同じ tailnet 内にあり、tailnet のアクセスルール（ACL）でこのデバイスが到達できる場合です。ルールで遮断されているピアは、このデバイスには表示されません。</string>
+    <string name="rmanage_start_own">TailSocks を開始</string>
+    <string name="rmanage_starting_own">このデバイスで TailSocks を開始しています…</string>
+
+    <!-- Connection -->
+    <string name="rmanage_group_connection">接続</string>
+    <string name="rmanage_sum_no_exit">出口ノードなし</string>
+    <string name="rmanage_sum_exit">%1$s 経由</string>
+    <string name="rmanage_exit_suggested">推奨</string>
+    <string name="rmanage_setting_accept_dns_help">tailnet の名前を解決し、その DNS 設定を使用します。</string>
+    <string name="rmanage_setting_accept_routes_help">tailnet のほかのデバイスが提供するサブネットに到達します。</string>
+    <string name="rmanage_setting_lan_help">出口ノードの使用中も、ローカルネットワークに到達できるようにします。</string>
+    <string name="rmanage_relays">リレーに再接続</string>
+    <string name="rmanage_relays_help">何も再起動せずに、リレーサーバーへ再度接続します。</string>
+    <string name="rmanage_reconnect_help">そのデバイスの接続を再起動します。数秒間、デバイスに到達できなくなります。</string>
+
+    <!-- Why a switch does not move -->
+    <string name="rmanage_lock_needs_full">これをオンにするには、完全な制御が必要です。</string>
+    <string name="rmanage_lock_off_at_device">これはデバイス側でのみオフにできます。</string>
+    <string name="rmanage_lock_on_at_device">これはデバイス側でのみオンにできます。</string>
+    <string name="rmanage_lock_read_only">これは遠隔からは変更できません。</string>
+
+    <!-- Files -->
+    <string name="rmanage_group_files">ファイル</string>
+    <string name="rmanage_send">ファイルを送信</string>
+    <string name="rmanage_send_progress">%1$s を送信しています…</string>
+    <string name="rmanage_send_done_one">%1$s を送信しました。</string>
+    <plurals name="rmanage_send_done">
+        <item quantity="other">%d 件のファイルを送信しました。</item>
+    </plurals>
+    <string name="rmanage_send_failed">%1$s を送信できませんでした: %2$s</string>
+    <string name="rmanage_cannot_receive">%1$s の TailSocks は接続されていないため、今はファイルを受信できません。</string>
+    <string name="rmanage_cannot_send">このデバイスから %1$s に送信できません: %2$s</string>
+    <string name="rmanage_receive_ready">受信したファイルは %1$s に保存されます。</string>
+    <string name="rmanage_receive_ready_free">受信したファイルは %1$s に保存されます。空き容量は %2$s です。</string>
+    <string name="rmanage_receive_needs_access">フォルダ %1$s には、デバイスのストレージへのアクセス許可が必要です。許可されるまで、受信したファイルは TailSocks 内で待機します。</string>
+    <string name="rmanage_receive_unavailable">フォルダ %1$s には書き込めません。受信したファイルは TailSocks 内で待機します。</string>
+    <string name="rmanage_receive_inbox">受信したファイルは、デバイス上の TailSocks 内に残ります。</string>
+    <string name="rmanage_receive_reset">既定のフォルダを使用</string>
+    <string name="rmanage_ask_storage">ストレージへのアクセスを要求</string>
+    <string name="rmanage_files_waiting">TailSocks 内で待機中</string>
+    <string name="rmanage_files_saved">フォルダに保存済み</string>
+    <string name="rmanage_files_saved_help">受信フォルダに最後に保存されたファイルです。デバイス自体で管理されます。</string>
+    <string name="rmanage_save_received">フォルダに移動</string>
+    <string name="rmanage_browse">ストレージを参照</string>
+    <string name="rmanage_browse_help">デバイスのフォルダを閲覧し、ファイルをダウンロードします。</string>
+    <string name="rmanage_browse_title">%1$s のストレージ</string>
+    <string name="rmanage_fetch_confirm">ダウンロード</string>
+    <string name="rmanage_fetch_title">%1$s をダウンロードしますか？</string>
+    <string name="rmanage_fetch_text">%1$s。Taildrop 経由で届き、このデバイスの受信ファイルに保存されます。</string>
+    <string name="rmanage_fetch_sending">%1$s（%2$s）をダウンロードしています…</string>
+    <string name="rmanage_fetch_sent">%1$s をダウンロードしました。このデバイスの受信ファイルにあります。</string>
+    <string name="rmanage_fetch_sent_ago">%1$s は %2$s 前にダウンロードされました。このデバイスの受信ファイルにあります。</string>
+    <string name="rmanage_fetch_failed">%1$s をダウンロードできませんでした: %2$s</string>
+    <string name="rmanage_fetch_failed_plain">%1$s をダウンロードできませんでした。</string>
+    <string name="rmanage_fetch_open">受信したファイルを開く</string>
+    <string name="rmanage_sum_saves_to">保存先: %1$s</string>
+    <string name="rmanage_sum_inbox">ファイルを TailSocks 内に保持</string>
+    <string name="rmanage_sum_not_connected">今は受信できません</string>
+    <plurals name="rmanage_sum_waiting">
+        <item quantity="other">%d 件のファイルが待機中</item>
+    </plurals>
+
+    <!-- Shared folders -->
+    <string name="rmanage_group_shares">共有フォルダ</string>
+    <string name="rmanage_shares_none">共有しているものはありません。</string>
+    <plurals name="rmanage_shares_count">
+        <item quantity="other">%d 個のフォルダ</item>
+    </plurals>
+    <plurals name="rmanage_shares_guest">
+        <item quantity="other">%d 個のフォルダを共有しています。名前はオーナーにだけ表示されます。</item>
+    </plurals>
+    <string name="rmanage_sum_shares_off">Taildrive はオフです</string>
+    <string name="rmanage_share_add">フォルダを共有</string>
+    <string name="rmanage_share_add_help">デバイスのストレージでフォルダを選び、共有の名前を付けてください。</string>
+    <string name="rmanage_share_pick_title">%1$s で共有するフォルダ</string>
+    <string name="rmanage_share_pick_confirm">このフォルダを共有</string>
+    <string name="rmanage_share_name_title">共有の名前</string>
+    <string name="rmanage_share_name_label">名前</string>
+    <string name="rmanage_share_name_rule">英字、数字、またはアンダースコアを使った 1〜40 文字。</string>
+    <string name="rmanage_share_name_action">共有</string>
+    <string name="rmanage_share_remove">%1$s の共有を停止</string>
+    <string name="rmanage_share_remove_title">「%1$s」の共有を停止しますか？</string>
+    <string name="rmanage_share_remove_text">フォルダとそのファイルは %1$s に残ります。ほかのデバイスはこれを開けなくなります。</string>
+    <string name="rmanage_share_remove_action">共有を停止</string>
+    <string name="rmanage_setting_taildrive">Taildrive</string>
+    <string name="rmanage_setting_taildrive_help">下のフォルダを tailnet と共有します。</string>
+    <string name="rmanage_setting_taildrive_proxy">Taildrive プロキシ</string>
+    <string name="rmanage_setting_taildrive_proxy_help">デバイス上のアプリが、ほかのデバイスが共有しているフォルダを開けるようにします。</string>
+
+    <!-- Permissions -->
+    <string name="rmanage_group_permissions">権限</string>
+    <string name="rmanage_permissions_help">TailSocks がデバイスで持っている権限です。要求しても何も許可されません。デバイスの前にいる人に、Android 自身の設定画面が表示されるだけです。</string>
+    <string name="rmanage_perm_storage">ストレージへのアクセス</string>
+    <string name="rmanage_perm_notifications">通知</string>
+    <string name="rmanage_perm_battery">バッテリー最適化の除外</string>
+    <string name="rmanage_perm_vpn">VPN の同意</string>
+    <string name="rmanage_perm_alarms">正確なアラーム</string>
+    <string name="rmanage_perm_install">アップデートのインストール</string>
+    <string name="rmanage_perm_autostart">自動起動</string>
+    <string name="rmanage_perm_granted">許可済み</string>
+    <string name="rmanage_perm_missing">未許可</string>
+    <string name="rmanage_perm_unknown">Android は状態を示しません</string>
+    <string name="rmanage_perm_ask">デバイスで要求</string>
+    <string name="rmanage_perm_ask_named">デバイスで次の許可を要求: %1$s</string>
+    <string name="rmanage_perm_vpn_note">デバイス側でのみ許可できます</string>
+    <string name="rmanage_asked_shown">%1$s で画面が開いています。そこにいる人が許可する必要があります。</string>
+    <string name="rmanage_asked_notified">%1$s に要求しました。そのデバイスで誰かが TailSocks を開くと、画面が開きます。</string>
+    <string name="rmanage_asked_waiting">先に %1$s で誰かが TailSocks を開く必要があります。開いた時点で画面が表示されます。</string>
+    <string name="rmanage_sum_perm_ok">すべて許可済み</string>
+    <plurals name="rmanage_sum_perm_missing">
+        <item quantity="other">%d 件が未許可</item>
+    </plurals>
+
+    <!-- Device -->
+    <string name="rmanage_group_device">デバイス</string>
+    <string name="rmanage_fact_app">TailSocks</string>
+    <string name="rmanage_fact_app_older">%1$s · このデバイスのもの（%2$s）より古いバージョンです</string>
+    <string name="rmanage_fact_daemon">Tailscale</string>
+    <string name="rmanage_fact_android">Android</string>
+    <string name="rmanage_fact_android_value">%1$s（API %2$d）</string>
+    <string name="rmanage_fact_model">モデル</string>
+    <string name="rmanage_fact_mode">モード</string>
+    <string name="rmanage_mode_proxy">プロキシ</string>
+    <string name="rmanage_mode_tun">TUN</string>
+    <string name="rmanage_mode_tun_native">TUN · ネイティブエンジン</string>
+    <string name="rmanage_mode_tun_hev">TUN · hev-socks5-tunnel</string>
+    <string name="rmanage_mode_root">Root</string>
+    <string name="rmanage_fact_key">ノードキー</string>
+    <string name="rmanage_key_never">期限なし</string>
+    <string name="rmanage_key_expired">期限切れ</string>
+    <string name="rmanage_key_in">%1$s で期限切れ</string>
+    <string name="rmanage_fact_build">ビルド</string>
+    <string name="rmanage_fact_state">状態</string>
+    <string name="rmanage_health_title">警告</string>
+    <string name="rmanage_setting_tun">TUN モード</string>
+    <string name="rmanage_setting_tun_help">デバイス全体を tailnet 経由でルーティングします。その方法でデバイスに到達できなくなった場合は、自動的に元に戻ります。</string>
+    <string name="rmanage_setting_auto_reconnect_help">接続が確立されない場合に、そのデバイスで接続を再起動します。ここからオンにはできますが、オフにはできません。</string>
+    <string name="rmanage_setting_auto_start">再起動後に開始</string>
+    <string name="rmanage_setting_auto_start_help">再起動や停電のあとも、TailSocks は自動的に戻ります。ここからオンにはできますが、オフにはできません。</string>
+    <string name="rmanage_setting_keep_awake_help">ディープスリープ中も接続を維持します。ここからオンにはできますが、オフにはできません。</string>
+    <string name="rmanage_setting_advertise_exit_help">このデバイスを、出口ノードとして tailnet に提供します。</string>
+    <string name="rmanage_not_approved">管理コンソールでの承認を待っています。</string>
+    <string name="rmanage_routes">提供しているサブネット</string>
+    <string name="rmanage_routes_none">なし</string>
+    <string name="rmanage_routes_pending">%1$s（まだ承認されていません）</string>
+    <string name="rmanage_routes_label">サブネット（カンマ区切り）</string>
+    <string name="rmanage_routes_help">例: 192.168.5.0/24。何も提供しない場合は空のままにします。一覧の設定には完全な制御が必要です。</string>
+    <string name="rmanage_routes_bad">サブネットの一覧ではありません。</string>
+    <string name="rmanage_routes_full">サブネットの提供には完全な制御が必要で、これはデバイス側でオンにされています。ここからは取り下げのみできます。</string>
+    <string name="rmanage_routes_clear">取り下げ</string>
+    <string name="rmanage_first_build">%1$s の TailSocks は、リモート管理の初期ビルドです。そのデバイスで更新されると、権限、共有フォルダなどがここに表示されます。</string>
+    <string name="rmanage_sum_device">TailSocks %1$s</string>
+    <string name="rmanage_sum_device_android">TailSocks %1$s · Android %2$s</string>
+
+    <!-- Diagnostics -->
+    <string name="rmanage_group_diag">診断</string>
+    <string name="rmanage_sum_diag">ログとレポート</string>
+    <string name="rmanage_diag_log">ログ</string>
+    <string name="rmanage_diag_log_help">そのデバイスのアプリログの最後の数行です。キー、パスワード、サインインリンクは、送信前にデバイス側で置き換えられます。</string>
+    <string name="rmanage_diag_report">レポート</string>
+    <string name="rmanage_diag_report_help">バージョン、デバイス、権限、ネットワーク、モード。名前、アドレス、キー、アカウントは含みません。</string>
+    <string name="rmanage_diag_log_title">%1$s のログ</string>
+    <string name="rmanage_diag_report_title">%1$s のレポート</string>
+    <string name="rmanage_diag_empty">表示する内容がありません。</string>
+    <plurals name="rmanage_diag_scrubbed">
+        <item quantity="other">デバイス上で %d 件の秘密情報が […] に置き換えられました。</item>
+    </plurals>
+    <string name="rmanage_share">共有</string>
+    <string name="rmanage_copied">コピーしました</string>
+
+    <!-- Pairing -->
+    <string name="rmanage_group_pairing">ペアリング</string>
+    <string name="rmanage_fact_class">このデバイスの立場</string>
+    <string name="rmanage_class_help">オーナーは、管理対象と同じアカウントのデバイスです。それ以外のデバイスはゲストです。</string>
+    <string name="rmanage_fact_level">レベル</string>
+    <string name="rmanage_level_help">完全な制御では、デバイスを出口ノードやルーターとして提供することに加え、そのデバイス上のファイルへのネットワークアクセスがあれば、ストレージ、フォルダの共有、診断も行えます。どちらもデバイス側でオンにされ、遠隔からはオンにできません。</string>
+    <string name="rmanage_fact_valid">有効期限</string>
+    <string name="rmanage_full_off">完全な制御をオフにする</string>
+    <string name="rmanage_full_off_title">%1$s の完全な制御をオフにしますか？</string>
+    <string name="rmanage_full_off_text">再びオンにできるのは、デバイス側だけです。</string>
+    <string name="rmanage_full_off_action">オフにする</string>
+
+    <!-- The devices this one manages -->
+    <string name="rmanage_devices_title">管理中のデバイス</string>
+    <string name="rmanage_device_online">オンライン</string>
+    <string name="rmanage_device_offline">オフライン</string>
+    <string name="rmanage_device_gone">この tailnet にありません</string>
+</resources>

@@ -1,3 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Settings → Sharing & access → Storage: what another app gets when it opens a Taildrive file (ui/TaildriveSeekSetting.kt). -->
+    <string name="taildrive_seek_title">ほかのアプリでのシーク</string>
+    <string name="taildrive_seek_desc_off">オフ: ほかのアプリには Taildrive のファイルがストリームとして渡されます。コピーは全速で行われますが、プレーヤーは先頭から再生され、シークはできません。TailSocks 自身のブラウザーは、プロキシがオンの場合、動画や音楽を Taildrive プロキシのリンクでプレーヤーに渡します。そのリンクではシークできます。</string>
+    <string name="taildrive_seek_desc_on">オン: Taildrive から開いたほかのアプリの動画で、プレーヤーの好きな位置へ移動できます。すべての読み取りが TailSocks を経由するため、ファイルのコピーは遅くなります。TailSocks が画面に表示されていない間は、さらに大幅に遅くなります。</string>
+    <string name="search_sum_taildrive_seek">ほかのアプリが Taildrive のファイルでシークできるか、または全速でコピーできるか</string>
+    <string name="search_kw_taildrive_seek">シーク, 早送り, 巻き戻し, 映画, 動画, プレーヤー, ストリーム, コピー速度, ファイルマネージャー, ドキュメント, ほかのアプリ, taildrive, seek</string>
+</resources>

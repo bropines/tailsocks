@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Appearance → where links to web pages open (ui/OpenLink.kt). -->
+    <string name="settings_links_title">開啟連結</string>
+    <string name="settings_links_sheet">面板</string>
+    <string name="settings_links_tab">分頁</string>
+    <string name="settings_links_browser">瀏覽器</string>
+    <string name="settings_links_sheet_desc">在 TailSocks 上方以面板顯示你的瀏覽器：上拉可查看更多，滑開即可返回。無法顯示面板的瀏覽器會改為開啟分頁。</string>
+    <string name="settings_links_tab_desc">在 TailSocks 上方以完整分頁顯示你的瀏覽器；按返回即可回到這裡。</string>
+    <string name="settings_links_browser_desc">網頁會在瀏覽器應用程式中開啟。</string>
+    <string name="search_kw_links">連結, 瀏覽器, 面板, 分頁, 自訂分頁, 網頁, 開啟方式</string>
+    <string name="settings_ping_title">裝置的 Ping</string>
+    <string name="settings_ping_desc">輕觸裝置的連線卡片會測量這麼多次往返；長按則會一直測量，直到放開為止。「全部 Ping」會以相同方式測量每台裝置。</string>
+    <string name="settings_ping_count">往返次數</string>
+    <string name="settings_ping_interval">往返之間的間隔</string>
+    <string name="settings_ping_seconds">%1$s 秒</string>
+    <string name="search_kw_ping">ping, 延遲, 往返, 間隔, 次數, 裝置</string>
+    <string name="settings_ping_style">外觀</string>
+    <string name="settings_ping_style_bars">長條</string>
+    <string name="settings_ping_style_lines">折線</string>
+    <string name="settings_ping_style_dashed">虛線</string>
+    <string name="settings_ping_style_graph">圖表</string>
+</resources>

@@ -1,3 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's Keys and Users tabs: keys, OAuth clients, users, invites, device shares. --><resources>
-    </resources>
+<!-- 管理コンソールの「キー」と「ユーザー」タブ: キー、OAuth クライアント、ユーザー、招待、デバイス共有。 -->
+<resources>
+    <!-- キータブ -->
+    <string name="admin_k_tab">キー</string>
+    <string name="admin_k_none">キーはありません</string>
+    <string name="admin_k_create_title">新しいキー</string>
+    <string name="admin_k_create_auth_supporting">デバイスがテールネットに参加できるようにします</string>
+    <string name="admin_k_create_client_supporting">スクリプト用の範囲限定の認証情報</string>
+    <string name="admin_k_group_auth">認証キー</string>
+    <string name="admin_k_group_auth_help">デバイスはこれらのキーでテールネットに参加します。取り消しても、そのキーで追加されたデバイスはそのまま残ります。</string>
+    <string name="admin_k_group_client">OAuth クライアント</string>
+    <string name="admin_k_group_client_help">スクリプトや連携用の範囲限定の認証情報です。有効期限はなく、1 時間有効なトークンを発行します。</string>
+    <string name="admin_k_group_federated">フェデレーテッド ID</string>
+    <string name="admin_k_group_federated_help">CI ジョブやクラウドのワークロードは、それぞれの OIDC トークンでサインインします。シークレットは保存されません。</string>
+    <string name="admin_k_group_api">API トークン</string>
+    <string name="admin_k_group_api_help">所有者の権限を持つ個人用トークンと、OAuth クライアントが発行する 1 時間有効なトークンです。</string>
+    <string name="admin_k_group_other">その他</string>
+    <string name="admin_k_group_other_help">このアプリが認識しない種類のキーです。</string>
+    <string name="admin_k_this_console">このコンソール</string>
+    <string name="admin_k_revoke">取り消す</string>
+    <string name="admin_k_created">作成: %1$s</string>
+    <string name="admin_k_revoked_at">取り消し: %1$s</string>
+    <string name="admin_k_never_expires">無期限</string>
+    <string name="admin_k_expired">期限切れ: %1$s</string>
+    <string name="admin_k_expires_soon">まもなく期限切れ: %1$s</string>
+    <string name="admin_k_expires">期限: %1$s · %2$s</string>
+    <string name="admin_k_in">%1$s後</string>
+    <string name="admin_k_ago">%1$s前</string>
+    <plurals name="admin_k_span_days">
+        <item quantity="other">%d 日</item>
+    </plurals>
+    <plurals name="admin_k_span_hours">
+        <item quantity="other">%d 時間</item>
+    </plurals>
+    <plurals name="admin_k_span_minutes">
+        <item quantity="other">%d 分</item>
+    </plurals>
+    <string name="admin_k_single_use">1 回限り</string>
+    <string name="admin_k_ephemeral">一時的</string>
+    <string name="admin_k_preauthorized">事前承認済み</string>
+
+    <!-- 新しい認証キー、新しい OAuth クライアント -->
+    <string name="admin_k_create_auth_title">新しい認証キー</string>
+    <string name="admin_k_create_client_title">新しい OAuth クライアント</string>
+    <string name="admin_k_create">作成</string>
+    <string name="admin_k_desc_required">説明（必須）</string>
+    <string name="admin_k_desc_placeholder">ホームラボのサーバー</string>
+    <string name="admin_k_desc_too_long">最大 %1$d 文字です。</string>
+    <string name="admin_k_desc_bad_chars">使えるのは英字、数字、スペース、ハイフンのみです。</string>
+    <string name="admin_k_desc_missing">説明が必要です。</string>
+    <string name="admin_k_expiry">有効期限</string>
+    <string name="admin_k_expiry_custom">カスタム</string>
+    <string name="admin_k_expiry_days">日数</string>
+    <string name="admin_k_expiry_days_range">1 から %1$d までです。</string>
+    <string name="admin_k_tags">タグ</string>
+    <string name="admin_k_tags_required">タグ（必須）</string>
+    <string name="admin_k_tags_help">タグ付きデバイスは個人ではなく、そのタグに属します。チップはポリシーで定義されたタグです。</string>
+    <string name="admin_k_tags_scoped_help">OAuth クライアントが作成するキーには、そのクライアントのタグ（%1$s）か、それに所属するタグを付ける必要があります。</string>
+    <string name="admin_k_client_tags_help">クライアントが作成するデバイスとキーにはこれらのタグが付きます。デバイスや認証キーの書き込みを許可する場合は必須です。</string>
+    <string name="admin_k_tags_loading">ポリシーのタグを読み込んでいます…</string>
+    <string name="admin_k_tags_unreadable">ポリシーのタグを読み込めませんでした。下に入力してください。%1$s</string>
+    <string name="admin_k_tags_none">ポリシーの tagOwners にタグが定義されていません。</string>
+    <string name="admin_k_tags_other">その他のタグ</string>
+    <string name="admin_k_tags_bad">タグではありません: %1$s</string>
+    <string name="admin_k_create_client_help">スクリプトや連携用の認証情報です。範囲が限定され、所有はテールネットが持ち、有効期限はありません。必要な範囲だけを与えてください。</string>
+    <string name="admin_k_scopes">範囲</string>
+    <string name="admin_k_scope_off">オフ</string>
+    <string name="admin_k_scope_read">読み取り</string>
+    <string name="admin_k_scope_write">書き込み</string>
+    <string name="admin_k_scope_all">すべて</string>
+    <string name="admin_k_scope_devices">デバイス</string>
+    <string name="admin_k_scope_routes">ルート</string>
+    <string name="admin_k_scope_posture">ポスチャー属性</string>
+    <string name="admin_k_scope_device_invites">デバイス共有</string>
+    <string name="admin_k_scope_auth_keys">認証キー</string>
+    <string name="admin_k_scope_oauth_keys">OAuth クライアント</string>
+    <string name="admin_k_scope_api_tokens">API トークン</string>
+    <string name="admin_k_scope_federated">フェデレーテッド ID</string>
+    <string name="admin_k_scope_dns" translatable="false">DNS</string>
+    <string name="admin_k_scope_policy">ポリシーファイル</string>
+    <string name="admin_k_scope_users">ユーザー</string>
+    <string name="admin_k_scope_webhooks">Webhook</string>
+    <string name="admin_k_scope_audit_logs">設定ログ</string>
+    <string name="admin_k_scope_network_logs">ネットワークフローログ</string>
+    <string name="admin_k_scope_log_streaming">ログのストリーミング</string>
+    <string name="admin_k_scope_feature_settings">機能設定</string>
+    <string name="admin_k_scope_networking_settings">ネットワーク設定</string>
+    <string name="admin_k_scope_account_settings">アカウント設定</string>
+    <string name="admin_k_scope_services">サービス</string>
+
+    <!-- キーの変更（安全確認の画面に表示） -->
+    <string name="admin_k_create_auth_effect">デバイスはこのキーでテールネットに参加します: %1$s。有効期限は %2$s です。</string>
+    <string name="admin_k_warn_reusable_preauth">再利用可能で事前承認済みです。有効期限が切れるまで、これを持つ人は確認なしに何台でもデバイスを追加できます。</string>
+    <string name="admin_k_warn_untagged">タグがない場合、これで追加されたデバイスはキーの作成者のものになります。</string>
+    <string name="admin_k_change_client_create">OAuth クライアントを作成</string>
+    <string name="admin_k_change_client_create_effect">下の範囲を持つ新しい認証情報を作成します。シークレットは一度だけ表示されます。</string>
+    <string name="admin_k_warn_client_writes">変更できる内容: %1$s。</string>
+    <string name="admin_k_warn_client_never_expires">無期限です。取り消すまで有効です。</string>
+    <string name="admin_k_revoke_effect_credential">すぐに使えなくなり、これでサインインしているすべてのものに影響します。</string>
+    <string name="admin_k_warn_revoke_reusable">再利用可能なキーは CI やプロビジョニングのスクリプトで使われることが多く、それらはデバイスを追加できなくなります。</string>
+    <string name="admin_k_warn_revoke_client">このクライアントを使うすべての連携の権限がなくなり、発行済みのトークンも使えなくなります。</string>
+    <string name="admin_k_warn_revoke_federated">このIDでサインインするワークロード（CI ジョブやクラウドサービス）の権限がなくなります。</string>
+    <string name="admin_k_warn_revoke_api">このトークンを使うスクリプトやツールは動かなくなります。</string>
+
+    <!-- シークレット（一度だけ表示） -->
+    <string name="admin_k_reveal_auth_title">新しい認証キー</string>
+    <string name="admin_k_reveal_auth_text">このキーでデバイスをサインインさせます。QR コードを使うと、別のデバイスのカメラで読み取れます。</string>
+    <string name="admin_k_reveal_client_title">新しい OAuth クライアント</string>
+    <string name="admin_k_reveal_client_text">クライアント ID: %1$s。下のシークレットは、スクリプトがサインインに使うものです。</string>
+    <string name="admin_k_reveal_qr_description">シークレットの QR コード</string>
+    <string name="admin_k_reveal_qr_show">QR コード</string>
+    <string name="admin_k_reveal_qr_hide">QR を隠す</string>
+    <string name="admin_k_reveal_share">共有</string>
+
+    <!-- ユーザータブ -->
+    <string name="admin_u_search">ユーザーを検索</string>
+    <string name="admin_u_search_clear">検索をクリア</string>
+    <string name="admin_u_filter_role">ロール</string>
+    <string name="admin_u_filter_status">ステータス</string>
+    <string name="admin_u_filter_any">すべて</string>
+    <string name="admin_u_none_match">一致するユーザーはいません。</string>
+    <string name="admin_u_clear_filters">フィルターをクリア</string>
+    <string name="admin_u_online">オンライン</string>
+    <string name="admin_u_last_seen">最終確認: %1$s</string>
+    <string name="admin_u_type">種類</string>
+    <string name="admin_u_devices">デバイス</string>
+    <string name="admin_u_presence">アクティビティ</string>
+    <string name="admin_u_joined">参加日</string>
+    <string name="admin_u_approve">承認</string>
+    <string name="admin_u_change_role">ロールを変更</string>
+    <string name="admin_u_suspend">停止</string>
+    <string name="admin_u_restore">再開</string>
+    <string name="admin_u_delete">ユーザーを削除</string>
+    <string name="admin_u_role_pick">%1$s のロール</string>
+    <string name="admin_u_cannot_write">この認証情報ではユーザーを変更できません。</string>
+    <string name="admin_u_lock_own">これはご自身のユーザーです。この認証情報が操作しているユーザー、またはこの端末のユーザーです。Tailscale ではトークンで自分自身のユーザーを変更できません。別の管理者アカウントから変更してください。</string>
+    <string name="admin_u_lock_shared">ここでデバイスを共有された、別のテールネットのユーザーです。ロールとステータスは本人のテールネットで管理されます。遮断するには、デバイスの共有を削除してください。</string>
+    <string name="admin_u_lock_owner">オーナーは、管理コンソールでの所有権の移譲によってのみ変わります。</string>
+    <string name="admin_u_owner_transfer">オーナーは選べません。所有権は管理コンソールで移譲します。</string>
+    <string name="admin_u_open_console">管理コンソールを開く</string>
+
+    <string name="admin_u_role_owner_short">管理者の権限に加え、請求とテールネット自体</string>
+    <string name="admin_u_role_admin_short">管理コンソールのすべて</string>
+    <string name="admin_u_role_network_admin_short">ポリシー、DNS、ネットワーク設定</string>
+    <string name="admin_u_role_it_admin_short">ユーザーとデバイス</string>
+    <string name="admin_u_role_billing_admin_short">請求。その他は閲覧のみ</string>
+    <string name="admin_u_role_auditor_short">すべてを閲覧できますが、変更はできません</string>
+    <string name="admin_u_role_member_short">テールネットの利用のみ</string>
+    <string name="admin_u_role_owner_help">管理者ができることすべてに加え、請求の管理とテールネットの削除ができます。テールネットごとに 1 人です。</string>
+    <string name="admin_u_role_admin_help">デバイス、ユーザー、ポリシー、設定、請求を含む管理コンソールへのフルアクセスです。</string>
+    <string name="admin_u_role_network_admin_help">ポリシーファイル、DNS、ネットワーク設定を管理します。ユーザーと請求は管理できません。</string>
+    <string name="admin_u_role_it_admin_help">ユーザーとデバイスを管理します。ポリシーファイルとネットワーク設定は変更できません。</string>
+    <string name="admin_u_role_billing_admin_help">請求を管理します。管理コンソールのその他の部分は閲覧のみです。</string>
+    <string name="admin_u_role_auditor_help">ログを含む管理コンソール全体を閲覧できますが、変更はできません。</string>
+    <string name="admin_u_role_member_help">テールネットを利用します。管理コンソールにはアクセスできません。</string>
+    <string name="admin_u_role_unknown_help">このアプリが認識しないロールです。</string>
+    <string name="admin_u_status_active_help">過去 28 日以内に確認されています。</string>
+    <string name="admin_u_status_idle_help">28 日を超えて確認されていません。</string>
+    <string name="admin_u_status_suspended_help">再開されるまで、テールネットに接続できません。</string>
+    <string name="admin_u_status_needs_approval_help">管理者が承認するまで、テールネットに参加できません。</string>
+    <string name="admin_u_status_over_billing_limit_help">プランのユーザー数が引き上げられるまで、参加できません。</string>
+    <string name="admin_u_status_unknown_help">このアプリが認識しないステータスです。</string>
+
+    <!-- ユーザーの変更（安全確認の画面に表示） -->
+    <string name="admin_u_change_role_effect">%1$s: %2$s</string>
+    <string name="admin_u_warn_role_up">管理コンソールの管理者権限が与えられます。</string>
+    <string name="admin_u_warn_role_down">管理コンソールの管理者権限が取り消されます。</string>
+    <plurals name="admin_u_warn_suspend_devices">
+        <item quantity="other">そのユーザーの %d 台のデバイスも、アクセスできなくなります。</item>
+    </plurals>
+    <plurals name="admin_u_warn_delete_devices">
+        <item quantity="other">そのユーザーの %d 台のデバイスも、一緒に削除されます。</item>
+    </plurals>
+
+    <!-- テールネットへの招待 -->
+    <string name="admin_u_invites">招待</string>
+    <plurals name="admin_u_invites_open">
+        <item quantity="other">%d 件が未承認</item>
+    </plurals>
+    <string name="admin_u_invites_unavailable">利用できません</string>
+    <string name="admin_u_invites_loading">読み込んでいます…</string>
+    <string name="admin_u_invites_title">テールネットへの招待</string>
+    <string name="admin_u_invites_help">招待を承諾した人は、その招待のロールでテールネットに参加します。承諾された招待はこの一覧から消え、その人はユーザーの一覧に表示されます。</string>
+    <string name="admin_u_invites_need_token">招待には個人用 API トークンが必要です。Tailscale では、ユーザー本人のキーだけが人を招待したりデバイスを共有したりできます。OAuth クライアントでは招待できません。</string>
+    <string name="admin_u_invites_none">未承認の招待はありません。</string>
+    <string name="admin_u_invite_new">ユーザーを招待</string>
+    <string name="admin_u_invite_create">招待を作成</string>
+    <string name="admin_u_invite_email">メールアドレス（任意）</string>
+    <string name="admin_u_invite_email_help">メールアドレスを入れない場合は、自分で転送できるリンクが得られます。</string>
+    <string name="admin_u_invite_email_bad">メールアドレスの形式ではありません。</string>
+    <string name="admin_u_invite_link">招待リンク</string>
+    <string name="admin_u_invite_link_only">リンク招待 %1$s</string>
+    <string name="admin_u_invite_sent">%1$s にメールを送信しました</string>
+    <string name="admin_u_copy_link">リンクをコピー</string>
+    <string name="admin_u_resend">再送</string>
+    <string name="admin_u_invite_delete">削除</string>
+    <string name="admin_u_reveal_invite_title">招待リンク</string>
+    <string name="admin_u_reveal_invite_text">このリンクを開いた人は、招待のロールでテールネットに参加します。招待する本人にだけ渡してください。</string>
+    <string name="admin_u_change_invite_create">テールネットに招待</string>
+    <string name="admin_u_change_invite_email_effect">招待が %1$s に送られます。承諾すると、%2$s として参加します。</string>
+    <string name="admin_u_change_invite_link_effect">リンクが得られます。開いた人は %1$s として参加します。</string>
+    <string name="admin_u_warn_invite_role">承諾した人には、管理コンソールでロール %1$s が与えられます。</string>
+    <string name="admin_u_warn_invite_link">リンクを持つ人は誰でも承諾できます。</string>
+    <string name="admin_u_change_invite_resend">%1$s への招待を再送</string>
+    <string name="admin_u_change_invite_resend_effect">メールが再度送信されます。Tailscale では 1 分に 1 回までです。</string>
+    <string name="admin_u_change_invite_delete">%1$s への招待を削除</string>
+    <string name="admin_u_change_invite_delete_effect">招待とそのリンクは使えなくなります。その招待で参加することはできなくなります。</string>
+
+    <!-- デバイスの共有 -->
+    <string name="admin_u_share_device">デバイスを共有</string>
+    <string name="admin_u_share_device_sub">外部の人と共有</string>
+    <string name="admin_u_share_pick">共有するデバイス</string>
+    <string name="admin_u_share_title">%1$s を共有</string>
+    <string name="admin_u_share_help">共有すると、別のテールネットの人がこの 1 台のデバイスにだけアクセスできます。招待はメールかリンクで送ります。</string>
+    <string name="admin_u_share_none">誰とも共有していません。</string>
+    <string name="admin_u_share_new">新しい共有の招待</string>
+    <string name="admin_u_share_create">招待を作成</string>
+    <string name="admin_u_share_email_help">メールアドレスを入れない場合は、自分で転送できるリンクが得られます。</string>
+    <string name="admin_u_share_multi">複数回使用</string>
+    <string name="admin_u_share_multi_help">リンクは 1 回ではなく、最大 1,000 回まで承諾できます。</string>
+    <string name="admin_u_share_exit">出口ノードを許可</string>
+    <string name="admin_u_share_exit_help">デバイスが出口ノードとして名乗り出ている場合、相手はそのデバイス経由でトラフィックを流せます。</string>
+    <string name="admin_u_share_accepted">承諾済み</string>
+    <string name="admin_u_share_pending">まだ承諾されていません</string>
+    <string name="admin_u_share_created">作成: %1$s</string>
+    <string name="admin_u_share_delete">削除</string>
+    <string name="admin_u_reveal_share_title">%1$s の共有リンク</string>
+    <string name="admin_u_reveal_share_text">このリンクを開いた人は、そのデバイスを自分のテールネットに取り込めます。共有する本人にだけ渡してください。</string>
+    <string name="admin_u_change_share_create">%1$s を共有</string>
+    <string name="admin_u_change_share_email_effect">このデバイスへの招待が %1$s に送られます。</string>
+    <string name="admin_u_change_share_link_effect">このデバイスへのリンクが得られます。転送してください。</string>
+    <string name="admin_u_warn_share_multi">リンクは最大 1,000 回まで承諾でき、持っている人は誰でも承諾できます。</string>
+    <string name="admin_u_warn_share_exit">相手はこのデバイスを出口ノードとして使えます。</string>
+    <string name="admin_u_change_share_delete">%1$s の共有を 1 件削除</string>
+    <string name="admin_u_change_share_delete_effect">招待とそのリンクは使えなくなります。</string>
+    <string name="admin_u_warn_share_accepted">%1$s は承諾済みです。削除するとこのデバイスへのアクセスが失われる可能性があります。</string>
+</resources>

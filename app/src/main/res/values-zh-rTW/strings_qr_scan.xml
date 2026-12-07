@@ -4,6 +4,7 @@
     <string name="qr_scan_action">掃描 QR 碼</string>
     <string name="qr_scan_title">掃描 QR 碼</string>
     <string name="qr_scan_hint">將鏡頭對準 QR 碼</string>
+    <string name="qr_scan_hint_more">TailSocks 連結會開啟對應畫面，TailCat 位址會建立新連線。其他內容僅供顯示。</string>
     <string name="qr_scan_gallery">從圖庫選擇</string>
     <string name="qr_scan_torch_on">打開手電筒</string>
     <string name="qr_scan_torch_off">關閉手電筒</string>
@@ -13,12 +14,19 @@
     <string name="qr_scan_camera_text">相機只會在屏幕亮起時工作，只會用來掃碼，不會紀錄或上傳至他處</string>
     <string name="qr_scan_allow">允許存取相機</string>
     <string name="qr_scan_denied_title">無相機權限</string>
+    <string name="qr_scan_denied_text">請允許相機掃描，或從圖庫選取 QR 碼的截圖或照片。</string>
     <string name="qr_scan_blocked_title">無相機存取權</string>
+    <string name="qr_scan_blocked_text">Android 將不再詢問。請在 TailSocks 的應用程式設定中允許相機，或從圖庫選取 QR 碼圖片。</string>
     <string name="qr_scan_open_settings">打開設定</string>
     <string name="qr_scan_no_camera_title">沒有相機</string>
+    <string name="qr_scan_no_camera_text">此裝置沒有相機。請從圖庫選取 QR 碼的截圖或照片。</string>
+    <string name="qr_scan_failed_title">相機未能啟動</string>
+    <string name="qr_scan_failed_text">可能被其他應用程式佔用。請重試，或從圖庫選取 QR 碼圖片。</string>
     <string name="qr_scan_retry">重試</string>
     <!-- What was read -->
     <string name="qr_scan_result_title">QR 碼</string>
+    <string name="qr_scan_result_help">不是 TailSocks 連結或 TailCat 位址，因此未開啟任何內容。</string>
+    <string name="qr_scan_result_web_help">這是網頁連結，不是 TailSocks 連結：未開啟任何內容。只有在信任其目的地時才開啟。</string>
     <string name="qr_scan_open">打開</string>
     <string name="qr_scan_no_app">沒有應用可以打開</string>
     <string name="qr_scan_no_tailcat">此二維碼中無 TailCat 地址</string>

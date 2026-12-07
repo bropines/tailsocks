@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the large line is, over the address a television shows instead of opening it -->
+    <string name="link_address">頁面位址</string>
+    <!-- Home screen tile: the page of remote management (Settings → Advanced → Beta on a phone) -->
+    <string name="tile_remote_title">用手機管理</string>
+    <string name="tile_remote_off">已關閉</string>
+    <string name="tile_remote_waiting">已開啟，等待配對</string>
+    <plurals name="tile_remote_paired">
+        <item quantity="other">已配對 %d 台裝置</item>
+    </plurals>
+    <string name="tile_remote_mode">此模式下無法使用</string>
+    <string name="tile_remote_stopped">已開啟，隨連線啟動</string>
+    <string name="tile_remote_busy">已開啟，連接埠被佔用</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_dev_claude">程式設計協助：Anthropic 的 Claude</string>
+    <string name="egg_vibe_question">在學氛圍程式設計嗎，Potter？</string>
+    <string name="egg_vibe_answer">對。那又怎樣？</string>
+</resources>

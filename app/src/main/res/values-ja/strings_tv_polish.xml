@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Words a television is told instead of a phone's, where the phone's are worth keeping on a phone
-  (chosen at run time by isTv): a battery and a charger, a phone as the device in hand. And the
-  words the walk through the app in Russian found written into the code.
---><resources>
-    </resources>
+<resources>
+    <string name="client_prefs_relay_desc_tv">直接通信できないテイルネットのデバイス同士のトラフィックを、DERP サーバーの代わりに UDP で中継します。\n• データ通信量がかかります：他のデバイスの接続が、この端末を経由します。\n• テイルネットのアクセスポリシーがこの端末にリレーの利用を許可している場合にのみ使われます（tailscale.com/cap/relay）。管理コンソールのビジュアルポリシーエディターで、その許可を追加できます。\n• キャリア NAT の背後では、他のデバイスがこの端末に到達しにくいです。ルーターで固定ポートを転送すると役立ちます。\n• 公式の Tailscale Android アプリではこれはできません。TailSocks は独自のデーモンを動かしており、それができます。コーディネーションサーバーは、この端末に対してこれを引き続きオフにできます。その場合、この行にその旨が表示されます。</string>
+    <string name="client_prefs_connector_desc_tv">テイルネットがアプリコネクター（SaaS アプリや、既知のアドレスだけを許可するサイト）経由でルーティングするトラフィックを、この端末のインターネット接続から送り出します。\n• この端末にタグが必要で、そのタグ用のアプリコネクターを管理コンソール（Apps）で設定し、それを許可するアクセスルールが必要です。\n• データ通信量がかかります：そのトラフィックはこの端末から出ていきます。</string>
+    <string name="tka_state_off_help_tv">何も確認されません。参加できるかどうかは、コーディネーションサーバーだけが決めます。信頼できるデバイスで「tailscale lock init」を実行するとオンになります。</string>
+    <string name="first_start_chip_proxy">プロキシモード</string>
+    <string name="first_start_chip_vpn">VPN（TUN）モード</string>
+    <string name="settings_diag_service_script">サービススクリプトのパス</string>
+</resources>

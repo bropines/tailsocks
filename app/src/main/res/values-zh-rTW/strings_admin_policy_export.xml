@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Policy tab: copying the policy file, and the network's map for an AI agent. -->
+    <string name="admin_pex_copy">複製政策</string>
+    <string name="admin_pex_copy_ai">為 AI 助理複製</string>
+    <string name="admin_pex_share_ai">為 AI 助理分享…</string>
+    <string name="admin_pex_help">兩者都會要求驗證指紋或螢幕鎖。給 AI 助理的文字是一項任務說明，以及網路的地圖——使用者、群組、每台裝置及其位址，還有政策；將它貼到與助理的對話中即可，本機不會傳送任何內容。</string>
+    <string name="admin_pex_unlock_policy">複製政策</string>
+    <string name="admin_pex_unlock_ai">為 AI 助理複製</string>
+    <string name="admin_pex_unlock_share">為 AI 助理分享</string>
+    <string name="admin_pex_unlock_subtitle">其中包含你的網路地圖</string>
+    <string name="admin_pex_copied_policy">政策已複製。它是你網路的存取地圖：只貼到你信任的地方。</string>
+    <string name="admin_pex_copied_ai">已為 AI 助理複製：任務說明、%1$d 台裝置及政策——你網路的完整地圖。</string>
+    <string name="admin_pex_clip_policy">Tailnet 政策</string>
+    <string name="admin_pex_clip_ai">供 AI 助理使用的 Tailnet 地圖</string>
+    <!-- The text for an AI agent (Markdown). Written to the agent, in the app's language. -->
+    <string name="admin_pex_title">我的 Tailscale 網路地圖</string>
+    <string name="admin_pex_title_hs">我的 Headscale 網路地圖</string>
+    <string name="admin_pex_task">以下是我的 Tailscale 網路的完整地圖：政策檔案和每台裝置。請先閱讀 Tailscale 目前的文件——它會變動，而且政策可能使用你所知道之外的較新功能：</string>
+    <string name="admin_pex_task_hs">以下是我在 Headscale（Tailscale 用戶端的自架控制伺服器）上的網路完整地圖：政策檔案和每台裝置。請先閱讀 Headscale 目前的文件——它只支援部分 Tailscale 政策——以及 Tailscale 的文件，了解其遵循的語法：</string>
+    <string name="admin_pex_task_end">接著請問我需要什麼。在我說可以之前，不要更改任何內容。當你建議修改政策時，請提供政策檔案中修改後的完整段落（例如整個 \"grants\" 清單），以及對應的測試（\"tests\" 中的項目）。</string>
+    <string name="admin_pex_link_syntax">政策檔案語法</string>
+    <string name="admin_pex_link_acls">ACL</string>
+    <string name="admin_pex_link_grants">授權</string>
+    <string name="admin_pex_link_tags">標籤</string>
+    <string name="admin_pex_link_tests">測試</string>
+    <string name="admin_pex_link_autogroups">自動群組</string>
+    <string name="admin_pex_link_remote">TailSocks 遠端管理（TCP 連接埠 28115）</string>
+    <string name="admin_pex_link_hs_policy">Headscale：政策</string>
+    <string name="admin_pex_link_hs_features">Headscale：支援的功能</string>
+    <string name="admin_pex_h_tailnet">Tailnet</string>
+    <string name="admin_pex_tailnet_name">名稱：%1$s</string>
+    <string name="admin_pex_tailnet_dns">MagicDNS 網域：%1$s</string>
+    <string name="admin_pex_server_tailscale">控制伺服器：Tailscale</string>
+    <string name="admin_pex_server_hs">控制伺服器：Headscale %1$s</string>
+    <string name="admin_pex_hs_policy_db">政策保存在 Headscale 的資料庫中，透過其 API 設定。</string>
+    <string name="admin_pex_hs_policy_file">政策是 Headscale 伺服器上的一個檔案：變更需在該檔案中進行。</string>
+    <string name="admin_pex_hs_no_roles">Headscale 沒有使用者角色；帶標籤的裝置不屬於任何使用者。</string>
+    <string name="admin_pex_external">政策在管理主控台之外管理（例如來自 Git 儲存庫）：變更需在那裡進行。</string>
+    <string name="admin_pex_made">地圖產生時間：%1$s</string>
+    <string name="admin_pex_h_users">使用者（%1$d）</string>
+    <!-- Column headers of the users table, separated by |. -->
+    <string name="admin_pex_users_cols">登入名稱|名稱|角色</string>
+    <string name="admin_pex_h_groups">群組（依政策中的定義）</string>
+    <string name="admin_pex_h_devices">裝置（%1$d）</string>
+    <!-- Column headers of the devices table, separated by |. -->
+    <string name="admin_pex_devices_cols">裝置|擁有者或標籤|系統|用戶端|Tailscale IPv4|Tailscale IPv6|線上|出口節點|子網路由|金鑰有效期</string>
+    <string name="admin_pex_h_policy">政策檔案</string>
+    <string name="admin_pex_none">無</string>
+    <string name="admin_pex_not_loaded">未載入</string>
+    <string name="admin_pex_unknown">未知</string>
+    <string name="admin_pex_policy_unparsed">政策檔案無法解析；請見下方。</string>
+    <string name="admin_pex_shared_in">從其他 tailnet 分享而來</string>
+    <string name="admin_pex_not_authorized">未授權</string>
+    <string name="admin_pex_online">線上</string>
+    <string name="admin_pex_last_seen">最後上線 %1$s</string>
+    <string name="admin_pex_offline">離線</string>
+    <string name="admin_pex_approved">已核准</string>
+    <string name="admin_pex_not_approved">未核准</string>
+    <string name="admin_pex_advertised">已通告，%1$s</string>
+    <string name="admin_pex_expiry_off">永不（已停用有效期）</string>
+</resources>

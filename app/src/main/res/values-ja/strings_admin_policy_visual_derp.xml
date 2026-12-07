@@ -1,3 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- ビジュアルポリシーエディターのリレーページ: Tailscale の DERP リージョンを、ポリシーの derpMap で除外または使用します。 -->
+    <string name="admin_pv_derp_page">リレー</string>
+    <!-- 幅の狭いページレールでアイコンの下に表示されます（約 80dp）。 -->
+    <string name="admin_pv_derp_page_short">リレー</string>
+    <string name="admin_pv_derp_title">リレーサーバー（DERP）</string>
+    <string name="admin_pv_derp_help">リレーは、直接接続できないデバイス同士（厳格な NAT やファイアウォールの背後にあるものなど）の通信を中継し、直接の経路を見つける手助けもします。リージョンを除外すると影響するのは、リレー経由の接続だけです。そのリージョンをホームリレーにしていたデバイスは、残っている最も近いリレーに移ります。レイテンシーは、デバイスが最後に報告した値の中央値です。</string>
+    <string name="admin_pv_derp_in_use">使用中の Tailscale リージョン: %2$d 件中 %1$d 件</string>
+    <string name="admin_pv_derp_loading">Tailscale のリレー一覧を読み込んでいます…</string>
+    <string name="admin_pv_derp_failed_hint">Tailscale の一覧がない場合、ファイルですでに除外されているリージョンだけが表示されます。</string>
+    <string name="admin_pv_derp_none_left">リレーが 1 つも残っていません。直接接続できないデバイス同士は通信できなくなります。</string>
+    <string name="admin_pv_derp_omit">OmitDefaultRegions がオンです。Tailscale のリージョンは一切使われず、ファイル内のものだけが使われます。</string>
+    <string name="admin_pv_derp_headscale">Headscale のリレーマップは、ポリシーではなく Headscale 自身の設定（config.yaml の derp セクション）から読み込まれます。ここにはファイルの内容を表示しています。編集は JSON で行います。</string>
+    <string name="admin_pv_derp_lock_spelling">リレーマップは \"%1$s\" と記述されています。サーバーはこれを読み取ります。エディターでは扱わず、JSON で編集してください。</string>
+    <string name="admin_pv_derp_lock_shape">リレーマップがリージョンのオブジェクトとして記述されていません。JSON で編集してください。</string>
+    <string name="admin_pv_derp_lock_twice">リージョン、またはリージョン番号が 2 回記述されています。最後のものだけが有効です。JSON で編集してください。</string>
+
+    <string name="admin_pv_derp_group_home">デバイスのホームリレー</string>
+    <string name="admin_pv_derp_group_other">その他のリージョン</string>
+    <string name="admin_pv_derp_group_all">Tailscale のリージョン</string>
+    <string name="admin_pv_derp_group_file">ファイルで除外</string>
+    <string name="admin_pv_derp_group_own">ファイルで定義されたリージョン</string>
+
+    <string name="admin_pv_derp_region">リージョン %1$s</string>
+    <plurals name="admin_pv_derp_servers">
+        <item quantity="other">%d&#160;台のサーバー</item>
+    </plurals>
+    <plurals name="admin_pv_derp_home">
+        <item quantity="other">%d 台のデバイスのホーム</item>
+    </plurals>
+    <string name="admin_pv_derp_latency">%1$d&#160;ms</string>
+    <plurals name="admin_pv_derp_latency_desc">
+        <item quantity="other">レイテンシーの中央値 %1$d ms、%2$d 台のデバイスから</item>
+    </plurals>
+    <string name="admin_pv_derp_used">使用中</string>
+    <string name="admin_pv_derp_excluded">除外</string>
+    <string name="admin_pv_derp_replaced">ファイル内のリージョンに置き換えられています</string>
+    <string name="admin_pv_derp_unknown">Tailscale の現在の一覧にありません</string>
+    <string name="admin_pv_derp_last">残っている最後のリレーのため、除外できません</string>
+    <string name="admin_pv_derp_odd_entry">リージョンとして記述されていません。JSON を参照してください</string>
+
+    <string name="admin_pv_derp_confirm_title">%1$s を除外しますか？</string>
+    <plurals name="admin_pv_derp_confirm_homes">
+        <item quantity="other">%1$d 台のデバイスのホームリレーです: %2$s。これらは別のリレー（通常は残っている最も近いもの）に移ります。直接接続には影響しません。</item>
+    </plurals>
+    <string name="admin_pv_derp_confirm_more">%1$s ほか %2$d 件</string>
+    <string name="admin_pv_derp_confirm_only_own">ファイルで定義されたリージョンだけが残ります: %1$d 件。これらが動作しなくなると、直接接続できないデバイス同士は通信できなくなります。</string>
+    <string name="admin_pv_derp_confirm_ok">除外</string>
+</resources>

@@ -1,3 +1,274 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's safety pipeline, profiles and credential handling (4.9.0). --><resources>
-    </resources>
+<!-- The admin console's safety pipeline, profiles and credential handling (4.9.0). -->
+<resources>
+    <!-- Opening the console -->
+    <string name="admin2_view_unlock_title">管理コンソールのロックを解除</string>
+    <string name="admin2_view_unlock_subtitle">テイルネットのデバイスとユーザーが表示されます</string>
+    <string name="admin2_view_unlock_unavailable">この端末ではロック解除の画面を表示できないため、コンソールはロックされたままです。</string>
+
+    <!-- Read-only states -->
+    <string name="admin2_readonly_no_lock_title">読み取り専用: 画面ロックなし</string>
+    <string name="admin2_readonly_no_lock_desc">変更は指紋、顔認証、または画面ロックで解除しますが、この端末には画面ロックがありません。変更するにはシステム設定で PIN、パターン、またはパスワードを設定してください。それまではテイルネットを表示するだけです。</string>
+    <string name="admin2_readonly_profile_title">読み取り専用プロファイル</string>
+    <string name="admin2_readonly_profile_desc">このプロファイルでは変更を行いません。変更を許可するにはプロファイルを編集してください。ロック解除が必要です。</string>
+    <string name="admin2_readonly_scope_title">この認証情報は読み取りのみ可能です</string>
+
+    <!-- Unlocking a change -->
+    <string name="admin2_write_unlock_title">変更を確認</string>
+    <string name="admin2_unlock_cancelled">キャンセルされました。何も変更されていません。</string>
+    <string name="admin2_unlock_lockout">試行回数が多すぎます。しばらくしてから再試行してください。何も変更されていません。</string>
+    <string name="admin2_unlock_unavailable">この端末ではロック解除の画面を利用できません。何も変更されていません。</string>
+    <string name="admin2_unlock_not_proven">端末のキーストアがこのロック解除を受け付けませんでした。PIN、パターン、またはパスワードを使用してください。何も変更されていません。</string>
+    <string name="admin2_unlock_no_lock">変更するには画面ロックを設定してください。何も変更されていません。</string>
+    <string name="admin2_unlock_error">ロック解除に失敗しました。何も変更されていません。</string>
+
+    <!-- Refusals -->
+    <string name="admin2_refused_read_only">このプロファイルは読み取り専用です。何も変更されていません。</string>
+    <string name="admin2_refused_not_allowed">この認証情報ではその操作は許可されていません。何も変更されていません。</string>
+    <string name="admin2_refused_own_credential">これはコンソール自身が使用しているキーです。Web の管理コンソールで取り消すか、先にこのプロファイルを別の認証情報に切り替えてください。</string>
+    <string name="admin2_refused_own_user">これはご自身のユーザーです。別の管理者アカウントから変更してください。</string>
+    <string name="admin2_refused_shared">このデバイスは別のテイルネットから共有されています。変更できるのはそのテイルネットだけです。</string>
+    <string name="admin2_refused_gates">確認されていないため、何も変更されていません。</string>
+    <string name="admin2_refused_policy">ポリシーファイルは専用のエディターで編集します。</string>
+
+    <!-- The confirm dialog -->
+    <string name="admin2_class_low">低リスク</string>
+    <string name="admin2_class_medium">ロック解除が必要</string>
+    <string name="admin2_class_high">高リスク</string>
+    <string name="admin2_class_policy">ポリシーの変更</string>
+    <string name="admin2_confirm_target">対象</string>
+    <string name="admin2_confirm_diff">変更内容</string>
+    <string name="admin2_confirm_before">変更前</string>
+    <string name="admin2_confirm_after">変更後</string>
+    <string name="admin2_confirm_nothing">なし</string>
+    <string name="admin2_confirm_type">確認のため %1$s と入力</string>
+    <string name="admin2_confirm_type_label">名前</string>
+    <string name="admin2_confirm_unlock_note">送信する前に、指紋、顔認証、または画面ロックで解除します。</string>
+    <string name="admin2_confirm_apply">解除して適用</string>
+    <string name="admin2_confirm_this_device">これは現在お使いの端末です。テイルネットへの接続が切れる可能性があります。</string>
+    <string name="admin2_applying">適用中…</string>
+
+    <!-- Outcomes -->
+    <string name="admin2_outcome_verified">%1$s: 完了し、確認済みです</string>
+    <string name="admin2_outcome_applied">%1$s: 完了しました</string>
+    <string name="admin2_outcome_mismatch">%1$s: 送信しましたが、サーバーには別の状態が表示されています。最新の状態を確認するには更新してください。</string>
+    <string name="admin2_outcome_failed">%1$s: 失敗しました。%2$s</string>
+    <string name="admin2_undo">元に戻す</string>
+
+    <!-- API errors -->
+    <string name="admin2_error_unauthorized">認証情報が拒否されました。期限切れか取り消されています。プロファイルで差し替えてください。</string>
+    <string name="admin2_error_payment">お使いの Tailscale プランではこの機能は含まれていません。</string>
+    <string name="admin2_error_forbidden_scope">許可されていません: この認証情報には %1$s スコープが必要です。</string>
+    <string name="admin2_error_forbidden">この認証情報では許可されていません。</string>
+    <string name="admin2_error_not_found">見つかりませんでした。すでに削除された可能性があります。</string>
+    <string name="admin2_error_conflict">競合しています: 別の場所で変更されています。更新してから再試行してください。</string>
+    <string name="admin2_error_precondition">読み込み後にサーバー上で変更されています。更新してから再試行してください。</string>
+    <string name="admin2_error_bad_request">サーバーがリクエストを拒否しました: %1$s</string>
+    <string name="admin2_error_bad_request_plain">サーバーがリクエストを拒否しました。</string>
+    <string name="admin2_error_rate_limited">リクエストが多すぎます。1 分ほどしてから再試行してください。</string>
+    <string name="admin2_error_server">サーバーでエラーが発生しました (%1$d)。しばらくしてから再試行してください。</string>
+    <string name="admin2_error_network">API に接続できません: %1$s</string>
+    <string name="admin2_error_decode">サーバーの応答を読み取れませんでした (%1$s)。</string>
+    <string name="admin2_error_unsupported">このサーバーはその操作に対応していません。</string>
+    <string name="admin2_error_other">問題が発生しました: %1$s</string>
+    <string name="admin2_error_request_id">リクエスト %1$s</string>
+    <string name="admin2_retry">再試行</string>
+    <plurals name="admin2_unreadable_items">
+        <item quantity="other">%d 件を読み取れなかったため、表示されません。</item>
+    </plurals>
+
+    <!-- Credentials -->
+    <string name="admin2_credential_missing">このプロファイルには認証情報が保存されていません。</string>
+    <string name="admin2_credential_unreadable">保存されている認証情報を開けなくなりました。バックアップを復元したか、端末のキーストアがリセットされた可能性があります。もう一度入力してください。</string>
+    <string name="admin2_credential_fix">認証情報を入力</string>
+    <string name="admin2_secret_show">表示</string>
+    <string name="admin2_secret_hide">非表示</string>
+    <string name="admin2_secret_stored">保存済みです。そのままにする場合は空欄のままにしてください。</string>
+    <string name="admin2_secret_copy">コピー</string>
+    <string name="admin2_secret_saved">保存しました</string>
+    <string name="admin2_secret_copied">コピーしました。クリップボードには機密情報として設定されています。</string>
+    <string name="admin2_secret_once">表示は一度だけです。今すぐコピーしてください。コンソールはこの値を保持しません。</string>
+    <string name="admin2_webhook_secret_title">Webhook 署名シークレット</string>
+    <string name="admin2_webhook_secret_text">各イベントの Tailscale-Webhook-Signature ヘッダーを検証するために使用します。</string>
+
+    <!-- Profiles -->
+    <string name="admin2_profile_add">プロファイルを追加</string>
+    <string name="admin2_profile_new_title">新しい管理プロファイル</string>
+    <string name="admin2_profile_edit_title">プロファイルを編集</string>
+    <string name="admin2_profile_edit">このプロファイルを編集</string>
+    <string name="admin2_profile_delete">このプロファイルを削除</string>
+    <string name="admin2_profile_delete_title">プロファイルを削除しますか?</string>
+    <string name="admin2_profile_delete_text">%1$s と保存されている認証情報をこの端末から削除します。テイルネット内の設定は変更されません。</string>
+    <string name="admin2_profile_intro">プロファイルは、コントロールサーバーと認証情報の組み合わせです。TailSocks が接続しているアカウントには依存しません。</string>
+    <string name="admin2_profile_name">プロファイル名</string>
+    <string name="admin2_profile_name_placeholder">例: 自宅のテイルネット</string>
+    <string name="admin2_profile_advanced">サーバーとテイルネット</string>
+    <string name="admin2_profile_base_url">API アドレス</string>
+    <string name="admin2_profile_base_url_help">HTTPS のみです。この端末自身 (127.0.0.1、localhost) への HTTP は許可されています。</string>
+    <string name="admin2_profile_url_https">https:// を使用してください。http:// はプライベートネットワーク (LAN、テイルネット、この端末) への接続に限り使用できます。認証情報が暗号化されずにインターネット上へ送信されることはありません。</string>
+    <string name="admin2_profile_url_malformed">コンソールで使用できないアドレスです。例: https://api.tailscale.com</string>
+    <string name="admin2_profile_url_userinfo">アドレスにユーザー名とパスワードを含めないでください。</string>
+    <string name="admin2_profile_tailnet">テイルネット ID</string>
+    <string name="admin2_profile_tailnet_help">認証情報に紐づくテイルネットを使う場合は「-」のままにしてください。または、コンソールの一般設定にあるテイルネット ID を入力します。</string>
+    <string name="admin2_profile_read_only">読み取り専用</string>
+    <string name="admin2_profile_read_only_desc">認証情報で許可されている内容に関係なく、このプロファイルからは変更を行いません。さらに安全なのは、読み取りスコープのみを持つ OAuth クライアントを使うことです。その場合は Tailscale 側でも制限されます。</string>
+    <string name="admin2_profile_save">保存</string>
+    <string name="admin2_profile_save_anyway">確認せずに保存</string>
+    <string name="admin2_profile_checking">認証情報を確認しています…</string>
+    <string name="admin2_profile_check_failed">認証情報が機能しませんでした。%1$s</string>
+    <string name="admin2_profile_secret_required">認証情報を入力してください。</string>
+    <string name="admin2_profile_client_id_required">OAuth クライアント ID を入力してください。</string>
+    <string name="admin2_profile_switch_title">管理プロファイル</string>
+    <string name="admin2_profile_read_only_badge">読み取り専用</string>
+    <string name="admin2_auth_token_help">管理コンソール (設定 → キー) で発行する個人用 API アクセストークンです。ご自身の役割で動作し、1〜90 日で期限切れになります。</string>
+    <string name="admin2_auth_oauth_help">OAuth クライアントは付与されたスコープだけで動作し、期限切れになりません。読み取りスコープのみのクライアントを使うと、コンソールを完全な読み取り専用にできます。</string>
+    <string name="admin2_unlock_to_allow_writes">%1$s からの変更を許可</string>
+    <string name="admin2_settings_none">未設定</string>
+
+    <!-- Devices -->
+    <plurals name="admin2_devices_count">
+        <item quantity="other">%d 台のデバイス</item>
+    </plurals>
+    <string name="admin2_device_online">オンライン</string>
+    <string name="admin2_device_last_seen">最終確認: %1$s</string>
+    <string name="admin2_device_shared">共有されています</string>
+    <string name="admin2_device_this_phone">この端末</string>
+    <string name="admin2_device_multiple_connections">複数のマシンがこのノードキーで接続しています。状態がデバイス間でコピーされた可能性があります。</string>
+    <string name="admin2_device_lock_error">テイルネットロック: %1$s</string>
+    <string name="admin2_device_rename_help">MagicDNS 名は name.%1$s になります。使用できるのは英字、数字、ハイフンです。</string>
+    <string name="admin2_device_tags_owner_warning">タグを設定すると、デバイスの所有者が変わり、%1$s に属さなくなります。</string>
+    <string name="admin2_device_tags_none">タグなし</string>
+    <string name="admin2_device_tags_new">タグを追加</string>
+    <string name="admin2_device_tags_invalid">タグは tag: で始まり、ポリシーの tagOwners で定義されている必要があります。</string>
+    <string name="admin2_device_routes_unreadable">ルートを読み込めませんでした。</string>
+
+    <!-- Users -->
+    <string name="admin2_user_you">あなた</string>
+    <string name="admin2_role_owner">オーナー</string>
+    <string name="admin2_role_admin">管理者</string>
+    <string name="admin2_role_it_admin">IT 管理者</string>
+    <string name="admin2_role_network_admin">ネットワーク管理者</string>
+    <string name="admin2_role_billing_admin">請求管理者</string>
+    <string name="admin2_role_auditor">監査担当者</string>
+    <string name="admin2_role_member">メンバー</string>
+    <string name="admin2_status_active">有効</string>
+    <string name="admin2_status_idle">アイドル</string>
+    <string name="admin2_status_suspended">停止中</string>
+    <string name="admin2_status_needs_approval">承認が必要</string>
+    <string name="admin2_status_over_billing_limit">請求の上限を超過</string>
+    <string name="admin2_user_type_member">メンバー</string>
+    <string name="admin2_user_type_shared">テイルネットと共有</string>
+    <plurals name="admin2_user_devices">
+        <item quantity="other">%d 台のデバイス</item>
+    </plurals>
+
+    <!-- Keys -->
+    <string name="admin2_key_type_auth">認証キー</string>
+    <string name="admin2_key_type_api">API トークン</string>
+    <string name="admin2_key_type_client">OAuth クライアント</string>
+    <string name="admin2_key_type_federated">フェデレーション ID</string>
+    <string name="admin2_key_type_unknown">キー</string>
+    <string name="admin2_key_reusable">再利用可能</string>
+    <string name="admin2_key_reusable_desc">複数のデバイスを登録できます。</string>
+    <string name="admin2_key_ephemeral_desc">このキーで登録されたデバイスは、オフラインになった後すぐに削除されます。</string>
+    <string name="admin2_key_preauth_desc">このキーで登録されたデバイスは、デバイスの承認をスキップします。</string>
+
+    <!-- Webhooks -->
+    <plurals name="admin2_webhook_events">
+        <item quantity="other">%d 件のイベント</item>
+    </plurals>
+    <string name="admin2_webhook_provider">形式</string>
+    <string name="admin2_webhook_provider_plain">プレーン JSON</string>
+
+    <!-- Tailnet settings -->
+    <string name="admin2_settings_https_title">HTTPS 証明書</string>
+    <string name="admin2_settings_route_selection_title">ルートの選択</string>
+    <string name="admin2_route_failover">アクティブ・パッシブのフェイルオーバー</string>
+    <string name="admin2_route_regional">リージョン別ルーティング</string>
+    <string name="admin2_route_regional_failover">フェイルオーバー付きリージョン別ルーティング</string>
+    <string name="admin2_settings_unknown">未設定</string>
+
+    <!-- The console's own log -->
+    <string name="admin2_result_verified">完了、確認済み</string>
+    <string name="admin2_result_applied">完了</string>
+    <string name="admin2_result_mismatch">指定どおりではありません</string>
+    <string name="admin2_result_failed">失敗</string>
+    <string name="admin2_result_refused">停止</string>
+
+    <!-- Changes: titles and effects -->
+    <string name="admin2_change_rename">%1$s の名前を変更</string>
+    <string name="admin2_change_rename_effect">MagicDNS では %1$s になります。古い名前へのリンクは機能しなくなります。</string>
+    <string name="admin2_change_tags">%1$s のタグを変更</string>
+    <string name="admin2_change_tags_effect">到達できる範囲は、これらのタグに対するポリシーに従います。</string>
+    <string name="admin2_change_routes">%1$s のルートを変更</string>
+    <string name="admin2_change_routes_effect">承認されたルートのトラフィックはこのデバイスを経由します。</string>
+    <string name="admin2_change_exit_on">%1$s を出口ノードとして使用</string>
+    <string name="admin2_change_exit_off">%1$s を出口ノードとして使用するのをやめる</string>
+    <string name="admin2_change_exit_effect">デバイスはインターネットのトラフィックをすべてこの経由で送信できるようになります。</string>
+    <string name="admin2_change_authorize">%1$s を承認</string>
+    <string name="admin2_change_authorize_effect">デバイスがテイルネットに参加します。</string>
+    <string name="admin2_change_deauthorize">%1$s の承認を取り消す</string>
+    <string name="admin2_change_deauthorize_effect">再度承認されるまで、デバイスはテイルネットから切断されます。</string>
+    <string name="admin2_change_expiry_off">%1$s のキーの有効期限を無効化</string>
+    <string name="admin2_change_expiry_off_effect">ノードキーは期限切れになりません。</string>
+    <string name="admin2_change_expiry_on">%1$s のキーの有効期限を有効化</string>
+    <string name="admin2_change_expiry_on_effect">キーは元の期限で切れます。その期限を過ぎている場合は、デバイスで再度ログインが必要です。</string>
+    <string name="admin2_change_expire">%1$s のキーを期限切れにする</string>
+    <string name="admin2_change_expire_effect">デバイスはログアウトされ、再度認証が必要になります。</string>
+    <string name="admin2_change_delete_device">%1$s を削除</string>
+    <string name="admin2_change_delete_device_effect">デバイスはテイルネットから削除されます。取り消しはできません。再度ログインが必要になります。</string>
+    <string name="admin2_change_key_create">認証キーを生成</string>
+    <string name="admin2_change_key_create_effect">テイルネットにデバイスを登録できる新しいキーです。</string>
+    <string name="admin2_change_key_revoke">%1$s を取り消す</string>
+    <string name="admin2_change_key_revoke_effect">すぐに使えなくなります。すでにこのキーで登録されたデバイスはそのまま残ります。</string>
+    <string name="admin2_change_user_approve">%1$s を承認</string>
+    <string name="admin2_change_user_approve_effect">ユーザーはテイルネットに参加できるようになります。</string>
+    <string name="admin2_change_user_role">%1$s の役割を変更</string>
+    <string name="admin2_change_user_role_effect">テイルネットとそのコンソールで、ユーザーができることは役割に応じて変わります。</string>
+    <string name="admin2_change_user_suspend">%1$s を停止</string>
+    <string name="admin2_change_user_suspend_effect">ユーザーはテイルネットにアクセスできなくなり、そのデバイスも同様です。</string>
+    <string name="admin2_change_user_restore">%1$s を復元</string>
+    <string name="admin2_change_user_restore_effect">ユーザーとそのデバイスのアクセスが元に戻ります。</string>
+    <string name="admin2_change_user_delete">%1$s を削除</string>
+    <string name="admin2_change_user_delete_effect">ユーザーとそのデバイスはテイルネットから削除されます。取り消しはできません。</string>
+    <string name="admin2_change_magicdns_on">MagicDNS を有効にする</string>
+    <string name="admin2_change_magicdns_off">MagicDNS を無効にする</string>
+    <string name="admin2_change_magicdns_on_effect">デバイスにテイルネット内の名前が付きます。</string>
+    <string name="admin2_change_magicdns_off_effect">host.tailnet.ts.net のような名前は解決されなくなります。</string>
+    <string name="admin2_change_nameservers">グローバルネームサーバーを変更</string>
+    <string name="admin2_change_nameservers_effect">テイルネット外の名前には、デバイスがこれらのリゾルバーを使用します。</string>
+    <string name="admin2_change_nameservers_none_effect">グローバルネームサーバーがすべて削除され、MagicDNS も一緒に無効になります。</string>
+    <string name="admin2_change_split_add">%1$s を専用のネームサーバーに転送</string>
+    <string name="admin2_change_split_add_effect">%1$s 配下の名前は %2$s が解決します。</string>
+    <string name="admin2_change_split_remove">%1$s の転送を停止</string>
+    <string name="admin2_change_split_remove_effect">%1$s 配下の名前は再びグローバルネームサーバーへ送られます。</string>
+    <string name="admin2_change_search">検索ドメインを変更</string>
+    <string name="admin2_change_search_effect">短い名前は、これらのドメインの下で検索されます。</string>
+    <string name="admin2_change_setting">「%1$s」を変更</string>
+    <string name="admin2_change_setting_effect">テイルネット全体の設定です。すべてのデバイスとユーザーに適用されます。</string>
+    <string name="admin2_change_webhook_create">Webhook を追加</string>
+    <string name="admin2_change_webhook_create_effect">テイルネットのイベントが %1$s に送信されます。</string>
+    <string name="admin2_change_webhook_test">%1$s をテスト</string>
+    <string name="admin2_change_webhook_delete">%1$s への Webhook を削除</string>
+    <string name="admin2_change_webhook_delete_effect">このアドレスへのイベント送信が止まります。取り消しはできません。</string>
+    <string name="admin2_change_service_host_on">%2$s のホストとして %1$s を承認</string>
+    <string name="admin2_change_service_host_off">%2$s のホストとしての %1$s を取り消す</string>
+    <string name="admin2_change_service_host_effect">承認されたホストはサービスのトラフィックを受信します。</string>
+    <string name="admin2_change_service_publish">テイルネットで %1$s を公開</string>
+    <string name="admin2_change_service_publish_effect">この端末のポートでサービスを定義し、この端末をそのホストとして承認します。</string>
+    <string name="admin2_diff_name">名前</string>
+    <string name="admin2_diff_tags">タグ</string>
+    <string name="admin2_diff_routes">承認済みルート</string>
+    <string name="admin2_diff_role">役割</string>
+    <string name="admin2_diff_status">状態</string>
+    <string name="admin2_diff_authorized">承認済み</string>
+    <string name="admin2_diff_device">デバイス</string>
+    <string name="admin2_diff_key">キー</string>
+    <string name="admin2_diff_nameservers">ネームサーバー</string>
+    <string name="admin2_diff_search">検索ドメイン</string>
+    <string name="admin2_diff_url">アドレス</string>
+    <string name="admin2_yes">はい</string>
+    <string name="admin2_no">いいえ</string>
+    <string name="admin2_on">オン</string>
+    <string name="admin2_off">オフ</string>
+</resources>

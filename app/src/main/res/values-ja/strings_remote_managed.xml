@@ -1,3 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Remote management, the managed device's own page (ui/RemoteManagedScreen.kt): the two switches
+         beyond the main one, what a paired device may do, and the newer lines of the log -->
+    <string name="remote_managed_switch_help">この画面のコードでペアリングしたデバイスは、このTailSocksの状態を見ることができ、テイルネット経由でその一部を変更できます。具体的な内容は「ペアリングしたデバイスができること」に一覧表示されています。</string>
+
+    <!-- Full control -->
+    <string name="remote_full_title">フルコントロール</string>
+    <string name="remote_full_help">このアカウントのペアリング済みデバイスは、このデバイスを出口ノードまたはルーターとして提供できるようになります。さらにファイルへのネットワークアクセスも有効にすると、このデバイスのストレージにあるすべてのファイル名を確認して、任意のファイルを自分側へ送信したり、共有フォルダーを追加したり、シークレットを消去したうえでアプリのログを読んだりできます。\n• ここでのみオンにできます。ペアリング済みデバイスはオフにすることだけができます。\n• ゲストは、ここで一定時間フル権限が与えられている間だけこの機能を使えます。</string>
+    <string name="remote_full_confirm_title">フルコントロールをオンにしますか?</string>
+    <string name="remote_full_confirm_text">このアカウントのペアリング済みのすべてのデバイスが、このデバイスを出口ノードまたはルーターとして提供できるようになります。ファイルへのネットワークアクセスも有効にすると、このデバイスのストレージにあるすべてのファイル名が見え、任意のファイルを自分側へ送信したり、共有フォルダーを追加したり、ログを読んだりできるようになります。\n\nペアリング済みの端末を持つ人は、これらすべてを利用できます。</string>
+    <string name="remote_full_confirm_yes">オンにする</string>
+
+    <!-- Guests -->
+    <string name="remote_guests_title">ほかの人のデバイスがゲストとしてペアリングできるようにする</string>
+    <string name="remote_guests_help_lasts">ゲストはステータスを確認し、出口ノードを選べます。ペアリングは %1$s 後に自動的に終了します。</string>
+    <string name="remote_guests_help_plain">ゲストはステータスを確認し、出口ノードを選べます。</string>
+    <string name="remote_guests_help_off">• オフ: このアカウントの自分のデバイスだけがペアリングでき、すでにペアリングされているゲストは、再びオンにするまで拒否されます。</string>
+    <string name="remote_guests_help_off_tagged">• このデバイスはタグ付けされているため所有者がいません。この設定をオフにすると、誰もペアリングできず、すでにペアリングされているゲストは、再びオンにするまで拒否されます。</string>
+    <string name="remote_paired_help_owners">今は、このデバイスと同じアカウントでサインインしているデバイスだけがペアリングできます。ゲストは入れません。所有者としてペアリングされ、取り消されるまで有効です。</string>
+    <string name="remote_paired_nobody">今は誰もペアリングできません。このデバイスはタグ付けされていて所有者がおらず、ゲストも入れません。</string>
+    <string name="remote_paired_guest_refused">ゲストがオフの間は拒否されています</string>
+    <!-- %1$s is "3 days ago", "just now" -->
+    <string name="remote_paired_since">%1$s にペアリング</string>
+
+    <!-- What a paired device may do: every line is put together from the bridge's own lists.
+         The names in a list are joined with remote_access_list_more, and, in a sentence, the last
+         one with remote_access_list_last. -->
+    <string name="remote_access_title">ペアリングしたデバイスができること</string>
+    <string name="remote_access_guest">ゲスト</string>
+    <string name="remote_access_owner">所有者</string>
+    <string name="remote_access_owner_full">所有者 (フルコントロールオン)</string>
+    <string name="remote_access_full">フルコントロールあり</string>
+    <string name="remote_access_never">誰もできない</string>
+    <string name="remote_access_not_applied">TailSocks が動作していないため、上のスイッチはまだ適用されていません。動作すると、この一覧にも反映されます。</string>
+    <string name="remote_access_list_more">%1$s、%2$s</string>
+    <string name="remote_access_list_last">%1$sと%2$s</string>
+    <string name="remote_access_guests_off">ペアリングも管理もできません: ゲストは入れません</string>
+    <string name="remote_access_like_guest">ゲストができること すべて</string>
+    <string name="remote_access_see">%1$s を見る</string>
+    <string name="remote_access_set">変更: %1$s</string>
+    <string name="remote_access_set_guarded">変更 (確認されない場合は元に戻す): %1$s</string>
+    <string name="remote_access_set_on_only">オンにのみ可能、オフにはできない: %1$s</string>
+    <string name="remote_access_set_off_only">オフにのみ可能、オンにはできない: %1$s</string>
+    <string name="remote_access_set_needs_full">オフにする (オンにするにはフルコントロールが必要): %1$s</string>
+    <string name="remote_access_set_with_full">オンにする: %1$s</string>
+    <string name="remote_access_permissions">権限の画面をここに表示するよう依頼する (許可はあなたが行います): %1$s</string>
+
+    <!-- What can be seen: fits after remote_access_see -->
+    <string name="remote_can_status">ステータス</string>
+    <string name="remote_can_exit_nodes">出口ノード</string>
+    <string name="remote_can_settings">設定</string>
+    <string name="remote_can_files">受信したファイルの一覧</string>
+    <string name="remote_can_folders">共有フォルダーとそのパス</string>
+    <string name="remote_can_storage_list">このデバイスのストレージにあるすべてのファイル名</string>
+    <string name="remote_can_diag_report">診断レポート</string>
+    <string name="remote_can_diag_log">シークレットを消去したアプリのログ</string>
+    <!-- What can be done: each begins a line or follows a comma -->
+    <string name="remote_can_exit_node_set">出口ノードを選ぶ</string>
+    <string name="remote_can_settings_set">設定を変更する</string>
+    <string name="remote_can_action">アクションを実行する</string>
+    <string name="remote_can_files_delete">受信したファイルを削除する</string>
+    <string name="remote_can_unpair">自身のペアリングを解除する</string>
+    <string name="remote_can_permission_request">権限の画面をここに表示するよう依頼する</string>
+    <string name="remote_can_confirm">自身の変更を確認する</string>
+    <string name="remote_can_identify">この画面に自身の名前を表示する</string>
+    <string name="remote_can_shares_remove">フォルダーの共有を停止する</string>
+    <string name="remote_can_shares_add">別のフォルダーを共有する</string>
+    <string name="remote_can_storage_send">ストレージ内の任意のファイルを自分側へ送信する</string>
+    <string name="remote_can_act_reconnect">再接続する</string>
+    <string name="remote_can_act_reconnect_relays">リレーサーバーに再接続する</string>
+    <string name="remote_can_act_receive_folder_default">動作しなくなった受信フォルダーをリセットする</string>
+    <string name="remote_can_act_save_received">待機中のファイルを受信フォルダーに保存する</string>
+    <!-- Settings: each follows a colon, in a list -->
+    <string name="remote_can_set_accept_routes">サブネットルートの受け入れ</string>
+    <string name="remote_can_set_exit_node_lan_access">出口ノード利用時の LAN アクセス</string>
+    <string name="remote_can_set_tun_mode">TUN モード</string>
+    <string name="remote_can_set_auto_reconnect">自動再接続</string>
+    <string name="remote_can_set_auto_start">再起動後の自動開始</string>
+    <string name="remote_can_set_keep_awake">接続をスリープさせない設定</string>
+    <string name="remote_can_set_taildrive_enabled">フォルダーの共有 (Taildrive)</string>
+    <string name="remote_can_set_taildrive_proxy_enabled">Taildrive プロキシ</string>
+    <string name="remote_can_set_advertise_exit_node">このデバイスを出口ノードとして提供すること</string>
+    <string name="remote_can_set_advertise_routes">提供するサブネットルート</string>
+    <string name="remote_can_set_full_control">フルコントロール</string>
+    <string name="remote_can_set_exit_node">出口ノード</string>
+    <!-- A permission is named by the Permissions screen's own strings (RemotePromptRules.title); the VPN consent has no row there -->
+    <string name="remote_perm_vpn">VPN 接続</string>
+    <!-- What nobody may: each begins the line or follows a comma -->
+    <string name="remote_never_stop">TailSocks を完全に停止する</string>
+    <string name="remote_never_sign_out">サインアウトする</string>
+    <string name="remote_never_account">アカウントまたはログインサーバーを変更する</string>
+    <string name="remote_never_credentials">パスワードやキーを読み取る、または設定する</string>
+    <string name="remote_never_control_proxy">コントロールプレーンのプロキシや検閲回避機能を変更する</string>
+    <string name="remote_never_root_mode">Root Modeに触れる</string>
+    <string name="remote_never_grant_permission">権限を付与する</string>
+    <string name="remote_never_full_control_on">フルコントロールをオンにする</string>
+
+    <!-- The log: the lines of the newer operations -->
+    <string name="remote_log_permission">権限を依頼: %1$s</string>
+    <string name="remote_log_confirmed">確認済み: %1$s</string>
+    <string name="remote_log_reverted">元に戻しました: %1$s</string>
+    <string name="remote_log_reverted_unconfirmed">元に戻しました: %1$s (未確認)</string>
+    <string name="remote_log_reverted_none">出口ノードを削除しました: 変更は確認されず、その前のノードも存在しなくなりました</string>
+    <string name="remote_log_identify">この画面に自身の名前を表示するよう依頼</string>
+    <string name="remote_log_share_added">フォルダーを共有</string>
+    <string name="remote_log_share_removed">フォルダーの共有を停止</string>
+    <string name="remote_log_file_sent">そのデバイスへファイルを送信</string>
+    <string name="remote_log_browse">ストレージを閲覧</string>
+    <string name="remote_log_diag">診断</string>
+    <string name="remote_log_diag_log">アプリのログを読み取り</string>
+    <string name="remote_log_diag_report">診断レポートを読み取り</string>
+    <!-- "%1$s (%2$s)": a setting and its value, a request and what came of it -->
+    <string name="remote_log_on">オン</string>
+    <string name="remote_log_off">オフ</string>
+    <string name="remote_log_none">なし</string>
+    <string name="remote_log_result_shown">画面に表示しました</string>
+    <string name="remote_log_result_notified">通知を表示しました</string>
+    <string name="remote_log_result_waiting">TailSocks を開くまで待機しています</string>
+    <string name="remote_log_result_unseen">何も表示できませんでした</string>
+    <!-- What the bridge remarks on a line when the app did not simply do as asked -->
+    <string name="remote_log_remark_pending">アプリはまだ応答していません</string>
+    <string name="remote_log_remark_late">遅れて適用されました</string>
+    <string name="remote_log_remark_failed_late">遅れて失敗しました</string>
+    <string name="remote_log_remark_not_asked">アプリには依頼されませんでした</string>
+    <string name="remote_log_remark_bad_answer">アプリの応答を理解できませんでした</string>
+    <string name="remote_log_remark_not_put_back">アプリは元に戻すことを拒否しました</string>
+</resources>

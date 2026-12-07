@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exit-node guard: the selected exit node went offline (core/ExitNodeGuard.kt). -->
+<resources>
+    <string name="exitguard_channel">出口ノードの通知</string>
+    <string name="exitguard_offline_title">出口ノード %1$s がオフラインです</string>
+    <string name="exitguard_offline_text">出口ノードが戻るまで、この端末はインターネットに接続できません。当面は直接接続に切り替えてください。%1$s が戻ると、出口ノードは自動的に再びオンになります。</string>
+    <string name="exitguard_action_direct">戻るまで直接接続</string>
+    <string name="exitguard_action_off">出口ノードをオフ</string>
+    <string name="exitguard_paused_title">直接接続中: %1$s がオフラインです</string>
+    <string name="exitguard_paused_text">トラフィックは出口ノードなしで送信されます。%1$s がオンラインに戻ると、すぐに再び経由するようになります。</string>
+    <string name="exitguard_action_forget">復元しない</string>
+    <string name="exitguard_restored_title">出口ノード %1$s が戻りました</string>
+    <string name="exitguard_restored_text">トラフィックは再びこの出口ノードを経由します。</string>
+    <string name="main_exit_node_paused_label">出口ノードを一時停止中</string>
+    <string name="settings_exit_guard_auto_title">出口ノードがオフラインのとき自動で直接接続</string>
+    <string name="settings_exit_guard_auto_desc">この設定がオフの場合、まず通知で確認します。オンの場合、出口ノードが切断されるとすぐにトラフィックが直接送信され、この端末自身のアドレスが表示されます。出口ノードが戻ると、再びオンになります。</string>
+</resources>

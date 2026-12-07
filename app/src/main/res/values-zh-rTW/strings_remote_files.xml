@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Remote management: network access to a device's files (appctr/remote_files.go). The
+         managed device's own switch, the question before it is turned on, and the managing
+         device's lock before it shows another device's files. -->
+    <!-- The managed device's page -->
+    <string name="remote_netfiles_title">網路檔案存取</string>
+    <string name="remote_netfiles_help">允許擁有完整權限的已配對裝置瀏覽本裝置的儲存空間並取走檔案、查看和編輯本裝置的共用資料夾，以及讀取本裝置的記錄和診斷報告。\n• 關閉後，無論完整控制如何設定，遠端的任何人都拿不到這些內容。\n• 臨時獲得完整權限的訪客，只有在授予時此項已開啟，才能存取檔案。\n• 此項只能在本裝置上開啟，其他地方不行。</string>
+    <string name="remote_netfiles_confirm_title">要向網路開放本裝置的檔案嗎？</string>
+    <string name="remote_netfiles_confirm_text">擁有完整權限的已配對裝置將能查看本裝置儲存空間中每個檔案的名稱、把其中任意檔案傳送給自己、查看、新增和移除共用資料夾，以及讀取應用程式的記錄和診斷報告。\n\n記錄中的敏感資訊會被抹除，但過濾器終究只是過濾器。掌握這樣一台裝置的人，就掌握了以上這一切。</string>
+    <string name="remote_netfiles_confirm_lock">接下來，請用本裝置的螢幕鎖確認。</string>
+    <string name="remote_netfiles_confirm_no_lock">本裝置沒有螢幕鎖，因此這次選擇就是唯一的確認。</string>
+    <string name="remote_netfiles_confirm_yes">開放檔案</string>
+    <string name="remote_netfiles_prompt_title">向網路開放檔案</string>
+    <string name="remote_netfiles_lock_failed">無法請求本裝置的螢幕鎖，因此檔案保持關閉。</string>
+    <string name="remote_netfiles_lockout">嘗試次數過多：螢幕鎖已暫時停用。檔案保持關閉。</string>
+    <string name="remote_access_with_files">網路檔案存取關閉時保持關閉</string>
+    <string name="remote_never_files_on">開啟網路檔案存取</string>
+    <!-- The question that gives a guest full rights, where the files are closed -->
+    <string name="remote_elevate_files_closed">檔案保持關閉：本裝置的網路檔案存取已關閉，因此這些權限不包括本裝置的儲存空間、共用資料夾、記錄或報告——即使之後才開啟也一樣。</string>
+    <string name="remote_elevate_full_help_no_files">將本裝置作為出口節點或路由器提供——僅限此訪客、僅限這一次。</string>
+    <!-- The log of recent remote changes; each follows "Refused: " -->
+    <!-- %1$s: what was asked for, "to see the diagnostics report" -->
+    <string name="remote_denied_op_needs_files">網路檔案存取已關閉，此操作需要它才能%1$s</string>
+    <!-- %1$s: a setting and the value asked for, "the Taildrive proxy (off)" -->
+    <string name="remote_denied_setting_needs_files">%1$s — 網路檔案存取已關閉</string>
+    <!-- The managing device: the files closed there -->
+    <!-- %1$s: the managed device -->
+    <string name="rmanage_files_closed">%1$s 上的檔案存取已關閉</string>
+    <string name="rmanage_files_closed_short">檔案存取已關閉</string>
+    <string name="rmanage_files_closed_hint">請在該裝置上開啟：遠端管理 → 網路檔案存取。</string>
+    <string name="rmanage_files_closed_hint_full">請在該裝置上開啟：遠端管理 → 完整控制和網路檔案存取。</string>
+    <string name="rmanage_files_closed_rights">該裝置授予本裝置的完整權限不包括檔案。</string>
+    <string name="rmanage_lock_files_closed">該裝置的網路檔案存取已關閉。</string>
+    <!-- The managing device: its own lock before another device's files -->
+    <!-- %1$s: the managed device -->
+    <string name="rmanage_files_unlock_title">%1$s 的檔案</string>
+    <string name="rmanage_files_unlock_subtitle">請確認是你本人</string>
+    <string name="rmanage_shares_show">顯示共用資料夾</string>
+    <string name="rmanage_files_lock_help">會先請求本裝置的螢幕鎖。驗證後，在此頁面開啟期間會保持 5 分鐘有效。</string>
+    <string name="rmanage_files_no_lock">本裝置沒有螢幕鎖，因此任何使用本裝置的人都能開啟 %1$s 的檔案。</string>
+    <string name="rmanage_files_unlock_failed">無法在本裝置上請求螢幕鎖，因此未開啟任何內容。</string>
+    <string name="rmanage_files_unlock_lockout">嘗試次數過多：螢幕鎖已暫時停用。</string>
+</resources>

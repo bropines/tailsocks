@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The link MTU finding on the network check. Kept apart from strings.xml so work
-     on it does not collide with edits there; Android merges every file in values/. --><resources>
-    </resources>
+<!-- ネットワークチェックにおけるリンク MTU の検出。strings.xml の編集と衝突しないよう、
+     別ファイルにしています。Android は values/ 以下のすべてのファイルをまとめます。 -->
+<resources>
+    <string name="netcheck_mtu_small">このネットワークの MTU は %1$d です。直接接続には %2$d が必要です。大きなパケットは失われるおそれがありますが、リレー経由の通信には影響しません。</string>
+    <string name="netcheck_mtu_help">Tailscale は各パケットを WireGuard でラップし、最大 80 バイトを追加します。ネットワークがそれを 1 つのまとまりとして通せない場合、分割された断片がよく破棄されます。小さなリクエストは通りますが、直接経路での大きな応答が届かなくなります。一方、リレー経由の通信は問題ありません。この設定はアプリではなく、ネットワークまたはホストの側にあります。例えば、同じコンピューターの別の VPN や、仮想マシンのアダプターです。インターフェースの MTU を 1500 に上げると解決します。</string>
+    <string name="netcheck_report_mtu_small">リンク MTU: ⚠️ %2$s で %1$d（直接接続には %3$d が必要）\n</string>
+</resources>

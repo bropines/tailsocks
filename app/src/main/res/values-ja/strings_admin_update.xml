@@ -1,3 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="admin_update_in_console">Tailscale コンソールでアップデート</string>
+    <string name="admin_update_action">アップデート</string>
+    <string name="admin_update_help">Tailscale の API ではクライアントをアップデートできません。この操作では、ブラウザと同じアカウントでサインインした Web コンソールでマシンを開きます。「アップデートを開始」ボタンは、マシンで自動アップデートがオンで、オンラインで、Mac ではない場合に表示されます。</string>
+</resources>

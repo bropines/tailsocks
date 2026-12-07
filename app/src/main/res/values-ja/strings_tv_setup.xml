@@ -1,3 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- スマートフォンが送るキーを使って、テレビにサインインします。tvkey_*: テレビの画面; keysend_*: スマートフォンのシート。テレビのコードをスキャンして開きます。 -->
+
+    <!-- テレビ: サインイン画面の入口 -->
+    <string name="tvkey_entry">スマートフォンのキーを使う</string>
+
+    <!-- テレビ: コード -->
+    <string name="tvkey_title">スマートフォンのキー</string>
+    <string name="tvkey_opening">コードを準備しています…</string>
+    <string name="tvkey_scan_line">スマートフォンの TailSocks でこのコードをスキャンしてください</string>
+    <string name="tvkey_scan_help">スキャナーは、アプリのメイン画面上部のバーにあります。スマートフォンは認証キーを要求し、暗号化してここに送ります。両方のデバイスが同じネットワークにある場合はローカルネットワーク経由、そうでなければインターネット上のリレー経由になります。リレーは内容を読めません。この画面で確認するまで、キーは使われません。</string>
+    <string name="tvkey_scan_help_lan">スキャナーは、アプリのメイン画面上部のバーにあります。このテレビはインターネット上のリレーに到達できなかったため、スマートフォンを同じ Wi-Fi または有線ネットワークに接続する必要があります。スマートフォンの VPN が妨げになる場合があります。スマートフォンは認証キーを要求し、暗号化してここに送ります。この画面で確認するまで、キーは使われません。</string>
+    <string name="tvkey_this_tv">スマートフォンから見たこのテレビ: %1$s · %2$s</string>
+    <string name="tvkey_this_tv_named">スマートフォンから見たこのテレビ: %1$s</string>
+    <string name="tvkey_any_network">スマートフォンは同じネットワークにある必要はありません</string>
+    <string name="tvkey_same_network">このコードは、このテレビのネットワーク上でのみ使えます</string>
+    <string name="tvkey_waiting">スマートフォンを待っています · 残り %1$s</string>
+    <plurals name="tvkey_refused">
+        <item quantity="other">キーではないリクエスト %d 件を拒否しました</item>
+    </plurals>
+
+    <!-- テレビ: キーが届いた -->
+    <string name="tvkey_offer_title">キーが届きました。使用しますか?</string>
+    <string name="tvkey_offer_from">送信元</string>
+    <string name="tvkey_offer_key">キー</string>
+    <string name="tvkey_offer_server">サーバー</string>
+    <string name="tvkey_offer_named" translatable="false">%1$s · %2$s</string>
+    <string name="tvkey_offer_relay">リレー経由</string>
+    <string name="tvkey_offer_relay_unnamed">リレー経由</string>
+    <string name="tvkey_kind_tailscale_auth">Tailscale 認証キー</string>
+    <string name="tvkey_kind_tailscale_client">Tailscale OAuth クライアントシークレット</string>
+    <string name="tvkey_kind_headscale_auth">Headscale 事前認証キー</string>
+    <string name="tvkey_kind_other">このアプリが認識しない種類のキー</string>
+    <string name="tvkey_server_same">変更なし: %1$s</string>
+    <string name="tvkey_server_new">このテレビが現在使用しているサーバーとは異なります</string>
+    <string name="tvkey_server_default" translatable="false">Tailscale</string>
+    <string name="tvkey_check_label">コードを確認</string>
+    <string name="tvkey_check_help">スマートフォンに同じコードが表示されている場合のみ確定してください。別のコードが表示されている場合、またはキーを送っていない場合は拒否してください。</string>
+    <string name="tvkey_offer_time">あなたの回答を待っています · 残り %1$s</string>
+    <string name="tvkey_reject">拒否</string>
+
+    <!-- テレビ: 回答の後 -->
+    <string name="tvkey_signing_in">キーでサインインしています…</string>
+    <string name="tvkey_signed_in">サインインしました</string>
+    <string name="tvkey_new_code">新しいコード</string>
+
+    <!-- テレビ: コードもキーもない理由。それぞれ 1 文 -->
+    <string name="tvkey_stop_no_network">このテレビはローカルネットワークに接続されておらず、リレーにも到達できませんでした。Wi-Fi またはケーブルで接続してください。</string>
+    <string name="tvkey_stop_cannot_listen">テレビは、ローカルネットワークでもリレー経由でも、スマートフォンからの接続待ちを開始できませんでした。</string>
+    <string name="tvkey_stop_too_many">キーではないリクエストが多すぎたため、コードは取り消されました。</string>
+    <string name="tvkey_stop_network_changed">テレビのネットワークが変わったため、このコードではテレビに接続できなくなりました。</string>
+    <string name="tvkey_stop_service">TailSocks が停止または再起動されたため、コードも終了しました。</string>
+    <string name="tvkey_stop_expired">スマートフォンがキーを送る前に、コードの期限が切れました。</string>
+    <string name="tvkey_stop_not_answered">時間内に誰も回答しなかったため、キーは破棄されました。</string>
+    <string name="tvkey_stop_rejected">キーは拒否されました。このテレビでは何も変わっていません。</string>
+    <string name="tvkey_stop_key_gone">キーは時間内に受け取られず、なくなりました。スマートフォンから送り直してください。</string>
+    <string name="tvkey_stop_not_signed_in">このキーではテレビにサインインできませんでした。使い切られた、期限切れ、または別のサーバーのキーの可能性があります。キーは削除され、テレビは以前の状態に戻っています。</string>
+    <string name="tvkey_stop_unknown">コードで問題が発生しました。</string>
+
+    <!-- スマートフォン: 入力画面 -->
+    <string name="keysend_title">このテレビにキーを送る</string>
+    <string name="keysend_target">送信先のテレビ %1$s · %2$s</string>
+    <string name="keysend_target_named">送信先のテレビ %1$s</string>
+    <string name="keysend_road_lan">ローカルネットワーク経由</string>
+    <string name="keysend_road_both">ローカルネットワーク経由。失敗した場合はリレー経由</string>
+    <string name="keysend_road_relay">リレー経由</string>
+    <string name="keysend_target_help">テレビは、コードの横に同じ名前を表示し、アドレスがあれば同じアドレスも表示します。異なる場合は、スキャンしたコードがそのテレビのものではありません。送信しないでください。</string>
+    <string name="keysend_key_label">認証キー</string>
+    <string name="keysend_key_help">テールネットの管理コンソール (設定 → キー) の認証キー、または Headscale の事前認証キーです。1 回限りで事前承認されたキーが最も安全です。このテレビがキーを使い切ります。キーは暗号化されてテレビに送られ (ローカルネットワーク経由、または内容を読めないリレー経由)、再表示されず、このスマートフォンにも保存されません。</string>
+    <string name="keysend_paste">貼り付け</string>
+    <string name="keysend_paste_empty">クリップボードにテキストがありません</string>
+    <string name="keysend_key_summary" translatable="false">%1$s · %2$s</string>
+    <plurals name="keysend_key_chars">
+        <item quantity="other">%d 文字</item>
+    </plurals>
+    <string name="keysend_key_bad">認証キーに空白は使えません。英字、数字、記号のみです。</string>
+    <string name="keysend_key_long">認証キーとしては長すぎます。</string>
+    <string name="keysend_key_api">これは API アクセストークンです。テレビには認証キーが必要です。</string>
+    <string name="keysend_key_unknown">Tailscale または Headscale のキーには見えません。そのまま送信されます。</string>
+    <string name="keysend_server_label">ログインサーバー (任意)</string>
+    <string name="keysend_server_help">Headscale など、自分で運用するサーバーのキーの場合にのみ入力してください。空欄のままなら、テレビのサーバーは変わりません。</string>
+    <string name="keysend_server_bad">サーバーのアドレスは https://example.com のような形式です</string>
+
+    <!-- スマートフォン: 送信 -->
+    <string name="keysend_sending">キーをテレビに送信しています…</string>
+    <string name="keysend_sending_lan">ローカルネットワーク経由でキーを送信しています…</string>
+    <string name="keysend_sending_relay">リレー経由でキーを送信しています。最大で 30 秒ほどかかる場合があります…</string>
+    <string name="keysend_compare">テレビに同じコードが表示されていることを確認し、テレビで確定してください。</string>
+    <string name="keysend_compare_help">テレビに別のコードが表示されている場合、他の人のキーが先に届いています。テレビで拒否してください。ここに表示されていないコードは、テレビで決して確定しないでください。</string>
+    <string name="keysend_sent_to">%1$s に送信しました</string>
+    <string name="keysend_sent_relay">リレー経由で送信しました</string>
+    <string name="keysend_stop_waiting">待つのをやめる</string>
+    <string name="keysend_done">完了</string>
+    <string name="keysend_rescan">新しいコードをスキャン</string>
+    <string name="keysend_edit">キーの入力に戻る</string>
+    <string name="keysend_network_hint">このコードにはリレーがありません。テレビはインターネットに接続されていないか、リレーに到達できませんでした。そのため、スマートフォンはテレビ自身の Wi-Fi または有線ネットワークに接続されている必要があります。このスマートフォンの VPN が妨げになる場合があり、ゲスト用ネットワークではデバイス同士が分離されていることがよくあります。</string>
+
+    <!-- スマートフォン: 終了の仕方。タイトルと 1 〜 2 文 -->
+    <string name="keysend_end_confirmed_title">テレビで確定されました</string>
+    <string name="keysend_end_confirmed_text">テレビがキーを受け取り、サインインしています。</string>
+    <string name="keysend_end_rejected_title">テレビで拒否されました</string>
+    <string name="keysend_end_rejected_text">キーは使用されませんでした。</string>
+    <string name="keysend_end_expired_title">テレビから回答がありません</string>
+    <string name="keysend_end_expired_text">時間内に誰も確定しなかったため、テレビはキーを破棄しました。</string>
+    <string name="keysend_end_cancelled_title">テレビがコードを閉じました</string>
+    <string name="keysend_end_cancelled_text">誰も回答する前にコードの画面が消えたため、テレビはキーを破棄しました。</string>
+    <string name="keysend_end_lost_title">接続が切れました</string>
+    <string name="keysend_end_lost_text">キーはテレビに届きましたが、その回答が戻ってきませんでした。テレビの画面に終了の経緯が表示されています。</string>
+    <string name="keysend_end_taken_title">テレビにはすでにキーがあります</string>
+    <string name="keysend_end_taken_text">別のデバイスが先にキーを送ったため、あなたのキーは受け付けられませんでした。心当たりがなければ、テレビでそのキーを拒否してください。</string>
+    <string name="keysend_end_unsupported_title">テレビでは使えません</string>
+    <string name="keysend_end_unsupported_text">テレビの TailSocks は別のバージョンです。両方のデバイスでアプリを更新してください。</string>
+    <string name="keysend_end_closed_title">このコードはもう使えません</string>
+    <string name="keysend_end_closed_text">テレビはそこにありますが、もう接続を待っていません。コードは使用済み、期限切れ、または閉じられました。</string>
+    <string name="keysend_end_unreachable_title">テレビに接続できませんでした</string>
+    <string name="keysend_end_unreachable_text">ローカルネットワークでもリレーでも応答がありませんでした。テレビがオンラインで、まだこのコードを表示しているか確認してください。</string>
+    <string name="keysend_end_wrong_network_title">別のネットワーク</string>
+    <string name="keysend_end_wrong_network_text">このスマートフォンは、テレビのどのネットワークにも接続されていません。</string>
+    <string name="keysend_end_relay_unavailable_title">リレーに到達できません</string>
+    <string name="keysend_end_relay_unavailable_text">このスマートフォンのネットワーク上でテレビが見つからず、スマートフォンはリレーに到達できません。スマートフォンのインターネット接続と VPN を確認するか、テレビと同じネットワークに接続してください。</string>
+    <string name="keysend_end_no_answer_title">テレビが応答しませんでした</string>
+    <string name="keysend_end_no_answer_text">キーは送信されましたが、何も戻ってきませんでした。今テレビがキーについて尋ねている場合は、そこで拒否してから、もう一度試してください。</string>
+    <string name="keysend_end_invalid_code_title">コードが壊れています</string>
+    <string name="keysend_end_invalid_code_text">テレビのセットアップコードの形式ですが、読み取れません。もう一度スキャンしてください。</string>
+    <string name="keysend_end_newer_code_title">新しい TailSocks で作られたコードです</string>
+    <string name="keysend_end_newer_code_text">そのテレビにキーを送るには、このスマートフォンのアプリを更新してください。</string>
+    <string name="keysend_end_invalid_key_title">キーを送信できません</string>
+    <string name="keysend_end_invalid_server_title">サーバーのアドレスを送信できません</string>
+    <string name="keysend_end_busy_title">まだ送信中です</string>
+    <string name="keysend_end_busy_text">前のキーがまだ送信中です。少し待ってから、もう一度試してください。</string>
+    <string name="keysend_end_unknown_title">問題が発生しました</string>
+    <string name="keysend_end_unknown_text">キーが届いたかどうかは、テレビの画面に表示されています。</string>
+</resources>

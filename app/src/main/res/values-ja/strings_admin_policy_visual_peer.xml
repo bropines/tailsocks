@@ -1,3 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="admin_pvr_page">ピアリレー</string>
+    <string name="admin_pvr_page_short">ピアリレー</string>
+    <string name="admin_pvr_help">ピアリレーは、直接接続できない 2 台のデバイスの通信を中継する、テイルネット内のデバイスです。通常は Tailscale の DERP サーバーより高速です。ここのルールで、どのデバイスがどのリレーを使えるかを指定します。リレー自体はデバイス上で、tailscale set --relay-server-port=40000 により有効にします。その UDP ポートに到達できる必要があります。双方に Tailscale 1.86 以降が必要で、Android、iOS、Apple TV はリレーになれません。</string>
+    <string name="admin_pvr_add">ルールを追加</string>
+    <string name="admin_pvr_pane_empty">ルールを選ぶと、内容を確認・変更できます</string>
+    <string name="admin_pvr_empty">ピアリレーはまだありません。直接接続できないデバイスは、Tailscale の DERP サーバーを経由します。</string>
+    <string name="admin_pvr_coverage">%1$s、対象 %2$s</string>
+    <plurals name="admin_pvr_n_relays">
+        <item quantity="other">%d 台のリレー</item>
+    </plurals>
+    <plurals name="admin_pvr_n_clients">
+        <item quantity="other">%d 台のデバイス</item>
+    </plurals>
+    <plurals name="admin_pvr_n_out">
+        <item quantity="other">%d 台が対象外</item>
+    </plurals>
+    <string name="admin_pvr_c_relays">リレー</string>
+    <string name="admin_pvr_c_for">対象</string>
+    <string name="admin_pvr_c_also">その他</string>
+    <string name="admin_pvr_also_via">%s 経由</string>
+    <string name="admin_pvr_also_posture">%s のみ</string>
+    <string name="admin_pvr_note_os">%1$s：%2$s はリレーできません</string>
+    <string name="admin_pvr_note_old">%1$s：Tailscale %2$s です。ピアリレーには 1.86 が必要です</string>
+    <string name="admin_pvr_note_shared">%1$s：別のテイルネットから共有されており、リレーは自分のテイルネットのものだけに対応します</string>
+    <string name="admin_pvr_rule_title">ピアリレーのルール %d</string>
+    <string name="admin_pvr_mixed">アクセスルールでもあります：%s</string>
+    <string name="admin_pvr_mixed_help">対象となるデバイスは、このルールが与えるアクセスのものなので、アクセスのページで変更します。ここで編集するには、リレーを独立したルールにしてください。</string>
+    <string name="admin_pvr_split">独立したルールにする</string>
+    <string name="admin_pvr_open_access">アクセスで開く</string>
+    <string name="admin_pvr_open">開く</string>
+    <string name="admin_pvr_f_relays">リレーのデバイス</string>
+    <string name="admin_pvr_f_relays_help">中継するデバイスを、タグ、ホスト、IP セット、または Tailscale アドレスで指定します。各デバイスは、そこでリレーを有効にした場合のみ中継します：tailscale set --relay-server-port=40000。</string>
+    <string name="admin_pvr_f_clients">利用できるデバイス</string>
+    <string name="admin_pvr_f_clients_help">オフィスやクラウドネットワークなど、厳しい NAT やファイアウォールの背後で固定の場所にあるデバイス。ネットワークを移動するスマホやノートパソコンは含めず、全員にも指定しないでください。対象の各デバイスがリレーを試みるためです。</string>
+    <string name="admin_pvr_d_relays">リレーになるデバイス</string>
+    <string name="admin_pvr_d_clients">利用するデバイス</string>
+    <string name="admin_pvr_d_none">一覧にあるデバイスはありません</string>
+    <string name="admin_pvr_d_help">コンソールのデバイス一覧から判定します。判定できるのはデバイスの動作しているものだけで、リレーが有効かどうかはわかりません。有効かどうかはデバイス上で設定されており、tailscale status で確認できます。</string>
+    <string name="admin_pvr_delete">ルールを削除</string>
+    <string name="admin_pvr_delete_cap">リレーを削除</string>
+    <string name="admin_pvr_deleted">ピアリレーのルールを削除しました</string>
+    <string name="admin_pvr_deleted_cap">ルールからリレーを削除しました</string>
+    <string name="admin_pvr_new">新しいピアリレーのルール</string>
+    <string name="admin_pvr_new_sub">どのデバイスがリレーになり、誰のためにリレーするか</string>
+    <string name="admin_pvr_create_hint">先に、リレーと、それを利用できるデバイスを選んでください。</string>
+    <string name="admin_pvr_risk_relay">全員のためのリレー</string>
+    <string name="admin_pvr_risk_relay_help">この種類のすべてのデバイスがリレーを試み、そのトラフィックがより遠回りになる可能性があります。Tailscale は、代わりに厳しい NAT の背後のデバイスを指定することを勧めています。</string>
+</resources>

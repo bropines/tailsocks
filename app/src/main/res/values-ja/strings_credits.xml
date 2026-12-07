@@ -1,3 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- About → credits -->
+    <string name="main_dev_claude">コーディング支援: Anthropic の Claude</string>
+    <!-- A long press on that row -->
+    <string name="egg_vibe_question">ポッター、バイブコーディングを覚えてるところ?</string>
+    <string name="egg_vibe_answer">うん。それがどうかした?</string>
+</resources>

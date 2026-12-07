@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="client_prefs_relay_desc_tv">在無法直連的 tailnet 裝置之間經 UDP 中繼流量，替代 DERP 伺服器。\n• 消耗流量：其他裝置的連線會經過此裝置。\n• 僅在 tailnet 訪問策略授予本裝置中繼許可權時可用（tailscale.com/cap/relay）；管理員介面中的視覺化策略編輯器可以新增該授權。\n• 在運營商 NAT 後方，其他裝置很難連到本裝置；在路由器上轉發固定埠會有所幫助。\n• Android 官方 Tailscale 應用無法這樣做；TailSocks 執行自己的守護程序，因此可以。協調伺服器仍可對本裝置關閉它——屆時此行會說明。</string>
+    <string name="client_prefs_connector_desc_tv">將 tailnet 經應用聯結器路由的流量（SaaS 應用、只放行已知地址的網站）從此裝置的網際網路連線發出。\n• 需要為本裝置設定標籤，並在管理員介面（應用）中為該標籤配置應用聯結器和允許的訪問規則。\n• 消耗流量：這些流量會從此裝置發出。</string>
+    <string name="tka_state_off_help_tv">不進行任何校驗：由協調伺服器單獨決定誰能加入。可在受信任的裝置上透過“tailscale lock init”開啟。</string>
+    <string name="first_start_chip_proxy">代理模式</string>
+    <string name="first_start_chip_vpn">VPN（TUN）模式</string>
+    <string name="settings_diag_service_script">服務指令碼路徑</string>
+</resources>

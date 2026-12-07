@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The "best exit node" entry of the exit-node pickers: the node tailscaled
-  recommends (LocalAPI suggest-exit-node), applied once. A file of its own so
-  it lands without touching strings.xml.
---><resources>
-    </resources>
+  出口ノードの選択画面にある「最適な出口ノード」の項目: tailscaled が推奨するノード
+  (LocalAPI suggest-exit-node) を、一度だけ適用します。strings.xml に触れずに済むよう専用ファイルです。
+-->
+<resources>
+    <string name="exit_best_title">最適な出口ノード</string>
+    <!-- デーモンに問い合わせている間。 -->
+    <string name="exit_best_asking">Tailscale に問い合わせ中…</string>
+    <!-- 一覧で推奨ノードの横に付くマークのコンテンツの説明。 -->
+    <string name="exit_best_suggested_cd">Tailscale の推奨</string>
+
+    <!-- 推奨がない理由。それぞれ短い 1 行。 -->
+    <string name="exit_best_not_running">接続すると利用できます</string>
+    <string name="exit_best_no_relay">リレーはまだ計測されていません</string>
+    <string name="exit_best_none_recommended">オンラインの推奨出口ノードはありません</string>
+    <string name="exit_best_failed">Tailscale が応答しませんでした</string>
+</resources>

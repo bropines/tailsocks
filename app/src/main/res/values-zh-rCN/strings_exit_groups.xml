@@ -6,6 +6,8 @@
     <string name="exit_groups_no_match">没有匹配项</string>
     <string name="exit_groups_best_in">%1$s 最佳</string>
     <string name="exit_groups_best_node">当前：%1$s</string>
+    <string name="exit_groups_expanded">已展开</string>
+    <string name="exit_groups_collapsed">已折叠</string>
     <plurals name="exit_groups_nodes">
         <item quantity="other">%d 个节点</item>
     </plurals>

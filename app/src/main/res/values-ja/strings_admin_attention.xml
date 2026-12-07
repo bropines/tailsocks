@@ -1,3 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's "Needs attention" home and its background checks (4.9.0). --><resources>
-    </resources>
+<!-- 管理コンソールの「要対応」ホームと、そのバックグラウンドチェック（4.9.0）。 -->
+<resources>
+    <string name="admin_attention_tab">要対応</string>
+
+    <!-- 一覧 -->
+    <plurals name="admin_attention_count">
+        <item quantity="other">%d 件の対応が必要です</item>
+    </plurals>
+    <string name="admin_attention_empty_title">対応が必要なものはありません</string>
+    <string name="admin_attention_empty_text">承認を待っているデバイスやユーザーはなく、1 週間以内に期限切れになるキーもありません。</string>
+    <string name="admin_attention_not_checked">この認証情報では確認していません: %1$s</string>
+    <string name="admin_attention_source_users">ユーザー</string>
+    <string name="admin_attention_source_keys">認証キー</string>
+    <string name="admin_attention_scanning">各デバイスのルートを読み込んでいます…</string>
+    <plurals name="admin_attention_scan_capped">
+        <item quantity="other">%2$d 台のうち %1$d 台のデバイスでルートを読み込みました。</item>
+    </plurals>
+
+    <string name="admin_attention_section_approvals">承認待ち</string>
+    <string name="admin_attention_section_credential">このコンソール</string>
+    <string name="admin_attention_section_expiry">期限切れが近いキー</string>
+    <string name="admin_attention_section_problems">問題</string>
+    <string name="admin_attention_section_routes">承認待ちのルート</string>
+    <string name="admin_attention_section_updates">利用可能なアップデート</string>
+
+    <string name="admin_attention_device_approval">承認待ちのデバイス</string>
+    <string name="admin_attention_user_approval">承認待ちのユーザー</string>
+    <string name="admin_attention_credential_refused">このコンソールの認証情報が拒否されました</string>
+    <string name="admin_attention_credential_refused_short">拒否: 期限切れまたは取り消されています</string>
+    <string name="admin_attention_credential_refused_desc">期限切れまたは取り消されています。テールネットを再び読み込むには、プロファイルで認証情報を入れ替えてください。</string>
+    <string name="admin_attention_credential_expiring">期限: %1$s</string>
+    <string name="admin_attention_credential_name">このコンソールの認証情報</string>
+    <string name="admin_attention_device_key_expiring">デバイスキーの期限: %1$s</string>
+    <string name="admin_attention_device_key_expired">デバイスキーの期限切れ: %1$s</string>
+    <string name="admin_attention_auth_key_expiring">認証キーの期限: %1$s</string>
+    <string name="admin_attention_lock_error">Tailnet Lock のエラー</string>
+    <string name="admin_attention_lock_error_desc">Web の管理コンソールでデバイスに署名するか、削除してください: %1$s</string>
+    <string name="admin_attention_multiple">複数のマシンがこのデバイスのキーを使っています</string>
+    <string name="admin_attention_multiple_desc">状態が別のマシンにコピーされたようです。デバイスを確認し、そのコピーが自分のものでない場合はキーを期限切れにしてください。</string>
+    <string name="admin_attention_routes">まだ承認されていないルートを公開しています</string>
+    <string name="admin_attention_exit_node">自身を出口ノードとして公開しています</string>
+    <string name="admin_attention_exit_node_route">出口ノード</string>
+    <string name="admin_attention_update">%1$s を実行中です。アップデートがあります</string>
+    <string name="admin_attention_update_plain">アップデートがあります</string>
+
+    <plurals name="admin_attention_in_days">
+        <item quantity="other">%d 日後</item>
+    </plurals>
+    <plurals name="admin_attention_in_hours">
+        <item quantity="other">%d 時間後</item>
+    </plurals>
+    <string name="admin_attention_within_hour">1 時間以内</string>
+    <plurals name="admin_attention_days_ago">
+        <item quantity="other">%d 日前</item>
+    </plurals>
+    <plurals name="admin_attention_hours_ago">
+        <item quantity="other">%d 時間前</item>
+    </plurals>
+    <string name="admin_attention_just_now">たった今</string>
+
+    <!-- 操作 -->
+    <string name="admin_attention_approve">承認</string>
+    <string name="admin_attention_reject">拒否</string>
+    <string name="admin_attention_open">開く</string>
+    <string name="admin_attention_open_keys">キー</string>
+    <string name="admin_attention_replace">置き換え</string>
+    <string name="admin_attention_reject_device">%1$s を拒否</string>
+    <string name="admin_attention_reject_device_effect">Tailscale には拒否の操作がありません。デバイスは削除されます。ログインすれば、もう一度参加を申請できます。</string>
+    <string name="admin_attention_reject_user">%1$s を拒否</string>
+    <string name="admin_attention_reject_user_effect">Tailscale には拒否の操作がありません。ユーザーは削除されます。再びサインインすれば、改めて申請できます。</string>
+
+    <!-- バックグラウンドチェック -->
+    <string name="admin_attention_checks_title">バックグラウンドで確認</string>
+    <string name="admin_attention_checks_desc">定期的にこのテールネットを読み込み、承認を待っている新しいデバイスやユーザー、期限切れが近いキーのそれぞれについて、一度だけ通知します。読み取りのみを行います。通知の「承認」と「拒否」は、引き続きロック解除を求めます。</string>
+    <string name="admin_attention_checks_read_only">このプロファイルは読み取り専用のため、通知はコンソールを開くだけです。</string>
+    <string name="admin_attention_checks_interval">確認の頻度</string>
+    <string name="admin_attention_interval_15">15 分ごと</string>
+    <string name="admin_attention_interval_60">1 時間ごと</string>
+    <string name="admin_attention_interval_360">6 時間ごと</string>
+    <string name="admin_attention_checks_notifications_off">TailSocks の通知がオフです。確認は行われますが、何も表示されません。</string>
+    <string name="admin_attention_checks_allow">許可</string>
+
+    <!-- 通知 -->
+    <string name="admin_attention_channel">管理者アラート</string>
+    <string name="admin_attention_channel_desc">管理しているテールネットで承認を待つデバイスやユーザー、期限切れが近いキー</string>
+    <plurals name="admin_attention_notif_expiry_title">
+        <item quantity="other">%d 件のキーの期限が近づいています</item>
+    </plurals>
+    <plurals name="admin_attention_notif_more">
+        <item quantity="other">ほか %d 件</item>
+    </plurals>
+    <string name="admin_attention_open_console">コンソールを開く</string>
+
+    <!-- 通知からの承認または拒否 -->
+    <string name="admin_attention_action_checking">%1$s を確認しています…</string>
+    <string name="admin_attention_action_gone">%1$s はもうテールネットにありません。何も変更されませんでした。</string>
+    <string name="admin_attention_action_not_pending">%1$s はもう承認を待っていません。何も変更されませんでした。</string>
+    <string name="admin_attention_action_read_failed">%1$s を確認できなかったため、何も変更されませんでした: %2$s</string>
+    <string name="admin_attention_action_profile_gone">その管理者プロファイルはもうありません。</string>
+</resources>

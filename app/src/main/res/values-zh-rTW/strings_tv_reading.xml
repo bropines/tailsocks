@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The text size button of the logs and the console; %1$d is the size in percent. -->
+    <string name="tv_text_size">文字 %1$d%%</string>
+    <!-- Logs: the buttons of the top bar and the in-app save. -->
+    <string name="tv_logs_logcat">Logcat</string>
+    <string name="tv_logs_unfold_long">展開長條目</string>
+    <string name="tv_logs_fold_long">收合長條目</string>
+    <!-- Under a long entry that is cut short; %1$d is how many lines are hidden. -->
+    <string name="tv_logs_folded_more">… 另有 %1$d 行（展開長條目）</string>
+    <string name="tv_logs_to_start">跳到開頭</string>
+    <string name="tv_logs_save_title">記錄儲存資料夾</string>
+    <string name="tv_logs_save_here">儲存到這裡</string>
+    <string name="tv_logs_saved_title">記錄已儲存</string>
+    <string name="tv_logs_saved_where">檔案位於：</string>
+    <!-- Console: the command line, and the twins of what a held button does on a phone. -->
+    <string name="tv_console_wrap">自動換行</string>
+    <string name="tv_console_edit_title">命令</string>
+    <!-- %1$s is a command. -->
+    <string name="tv_console_insert_cd">將 %1$s 填入命令輸入欄</string>
+    <string name="tv_console_delete_cd">刪除 %1$s</string>
+    <!-- Peers: a value to read from the sofa instead of a copy to paste. -->
+    <string name="tv_peer_show_as">顯示為…</string>
+    <string name="tv_peer_press_to_measure">按 OK 鍵開始測量</string>
+    <string name="tv_value_show">放大顯示</string>
+    <string name="tv_value_scan">用手機相機掃描此 QR 碼</string>
+    <!-- Licences. -->
+    <string name="tv_licenses_help">TailSocks 建構於此處列出的開放原始碼軟體之上，各自遵循其授權條款。選取一個元件即可閱讀其授權；用方向鍵捲動文字。</string>
+    <!-- The live state card. -->
+    <string name="tv_diag_live_help">此頁面開啟期間每 2 秒重新整理一次；紅色表示有問題。用方向鍵捲動卡片；「檢查 SOCKS5」會再次測試該連接埠。</string>
+    <string name="tv_diag_live_recheck">檢查 SOCKS5</string>
+</resources>

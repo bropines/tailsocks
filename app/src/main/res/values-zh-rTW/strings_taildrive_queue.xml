@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_queue_downloading">正在下載</string>
+    <plurals name="taildrive_queue_in_queue">
+        <item quantity="other">佇列中有 %d 項</item>
+    </plurals>
+    <plurals name="taildrive_queue_files_done">
+        <item quantity="other">已完成 %1$d／%2$d 個檔案</item>
+    </plurals>
+    <plurals name="taildrive_queue_files_done_counting">
+        <item quantity="other">目前已完成 %1$d／%2$d 個檔案</item>
+    </plurals>
+    <string name="taildrive_queue_and_more">%1$s 及另外 %2$d 項</string>
+    <plurals name="taildrive_queue_finished">
+        <item quantity="other">已完成 %d 項下載</item>
+    </plurals>
+    <string name="taildrive_queue_clear">清除已完成</string>
+    <string name="taildrive_queue_show">顯示所有下載</string>
+    <string name="taildrive_queue_hide">隱藏列表</string>
+    <plurals name="taildrive_queue_notify_files">
+        <item quantity="other">正在下載 %d 個檔案</item>
+    </plurals>
+    <plurals name="taildrive_queue_downloads">
+        <item quantity="other">%d 項下載</item>
+    </plurals>
+    <string name="taildrive_queue_cancel_all">全部取消</string>
+    <string name="taildrive_parallel_title">並行下載</string>
+    <plurals name="taildrive_parallel_desc">
+        <item quantity="other">一次最多 %1$d 個檔案。網路良好時較多較快；網路較慢時較少較為溫和。</item>
+    </plurals>
+    <string name="taildrive_parallel_one">逐一下載</string>
+    <string name="taildrive_parallel_two">慢速網路下較省資源</string>
+    <string name="taildrive_parallel_three">預設</string>
+    <string name="taildrive_parallel_four">網路良好時最快</string>
+    <string name="search_sum_taildrive_parallel">同時從 Taildrive 分享下載多少個檔案</string>
+    <string name="search_kw_taildrive_parallel">並行, 同時, 並發, 一次多個, 下載佇列, 下載, 速度, 執行緒, taildrive</string>
+    <string name="taildrive_queue_cancel_item">取消此下載</string>
+    <string name="taildrive_queue_dismiss_item">從列表中移除</string>
+</resources>

@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Taildrive on a television and the way into the other devices' shares (ui/TaildriveActivity.kt,
-     ui/TaildriveParts.kt). Kept apart from strings.xml; Android merges every file under values/. --><resources>
-    </resources>
+<!-- テレビでの Taildrive、および他のデバイスの共有への入口（ui/TaildriveActivity.kt、
+     ui/TaildriveParts.kt）。strings.xml とは別です。Android は values/ 以下のすべてのファイルをまとめます。 -->
+<resources>
+    <!-- taildrive_enable_needs_access と同じ内容で、指の代わりにリモコンで操作する画面向けです。 -->
+    <string name="taildrive_enable_needs_access_tv">まだファイルにアクセスできません。許可するには OK を押してください</string>
+
+    <!-- 他のデバイスの共有への入口: 行と、アイコンの説明。 -->
+    <string name="taildrive_browse_title">他のデバイスの共有を参照</string>
+    <string name="taildrive_browse_desc">他のデバイスがこの端末と共有しているフォルダを開き、そのファイルを再生します。</string>
+
+    <!-- システムにフォルダピッカーがない場合の共有の追加: アプリ独自のものを使います。 -->
+    <string name="taildrive_add_browse_title">フォルダを選択</string>
+    <string name="taildrive_add_browse_desc">この端末のストレージを参照します</string>
+    <string name="taildrive_pick_title">共有するフォルダを選択</string>
+    <string name="taildrive_pick_confirm">このフォルダを共有</string>
+
+    <!-- クリップボードがない画面での、アドレスのカード。 -->
+    <string name="taildrive_address_title">WebDAV アドレス</string>
+    <string name="taildrive_address_login_hidden">プロキシがログインを求めます。</string>
+    <string name="taildrive_address_show_login">ログインを表示</string>
+    <string name="taildrive_address_hide_login">ログインを隠す</string>
+    <string name="taildrive_address_qr">スマートフォンやノートパソコンで読み取ると、そこでアドレスを開けます。</string>
+    <string name="taildrive_address_qr_login">コードにはログインが含まれます。</string>
+
+    <!-- 共有の削除: テレビでのみ確認します。%1$s は共有の名前です。 -->
+    <string name="taildrive_remove_title">「%1$s」の共有を停止しますか？</string>
+    <string name="taildrive_remove_body">フォルダはこの端末に残ります。他のデバイスはもう開けなくなります。</string>
+    <string name="taildrive_remove_confirm">共有を停止</string>
+</resources>

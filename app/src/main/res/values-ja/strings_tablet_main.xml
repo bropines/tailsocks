@@ -1,3 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home screen's dashboard on a large window (ui/MainDashboard.kt). --><resources>
-    </resources>
+<!-- 大きなウィンドウでのホーム画面のダッシュボード (ui/MainDashboard.kt)。 -->
+<resources>
+    <!-- デバイスのカード: デバイス画面への入口 -->
+    <string name="tablet_main_peers_all">すべてのピア</string>
+    <!-- サービスは起動しているが、テールネットの一覧がまだ届いていないときのデバイスのカード -->
+    <string name="tablet_main_peers_waiting">デバイス一覧を待っています…</string>
+    <!-- サービスが停止、サインアウト、または遮断されているときのデバイスのカード -->
+    <string name="tablet_main_peers_offline">接続すると、ここにデバイスが表示されます</string>
+    <!-- このデバイスしかないテールネットでのデバイスのカード -->
+    <string name="tablet_main_peers_none">このテールネットにはまだ他のデバイスがありません</string>
+</resources>

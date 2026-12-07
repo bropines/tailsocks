@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_guard_refused">送信されませんでした：TailSocks 自身のファイルは、他のアプリから共有できません。</string>
+</resources>

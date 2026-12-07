@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_dns_rescue_title">tailnet 的 DNS 失效時使用備用 DNS</string>
+    <string name="settings_dns_rescue_desc">當 tailnet 的 DNS 伺服器拒絕回應或沒有回應時，網域名稱會改向上方的備用伺服器查詢，以免故障時手機失去 DNS。若你的 tailnet DNS 是必須不可繞過的過濾器（NextDNS、Pi-hole、AdGuard Home），請關閉此項。</string>
+</resources>

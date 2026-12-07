@@ -1,7 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The in-app file browser (ui/FileBrowser.kt), which picks files and folders where the system
-  has no picker. A file of its own so it lands without touching strings.xml; Android merges
-  every values/*.xml into one table. The caller may pass its own title and confirm label.
---><resources>
-    </resources>
+  アプリ内のファイルブラウザー (ui/FileBrowser.kt)。システムのピッカーがない場合に、
+  ファイルとフォルダーを選びます。strings.xml に触れずに済むよう専用ファイルにしてあります。
+  Android は values/*.xml をすべて 1 つの表にまとめます。呼び出し元は独自のタイトルと確認ラベルを渡せます。
+-->
+<resources>
+    <!-- 既定のタイトル。 -->
+    <string name="file_browser_title_files">ファイルを選択</string>
+    <string name="file_browser_title_file">ファイルを選択</string>
+    <string name="file_browser_title_folder">フォルダーを選択</string>
+    <plurals name="file_browser_selected_format">
+        <item quantity="other">%d 件のファイルを選択中</item>
+    </plurals>
+
+    <!-- 開始する場所。 -->
+    <string name="file_browser_places">ストレージ</string>
+    <string name="file_browser_internal">内部ストレージ</string>
+    <string name="file_browser_downloads">ダウンロード</string>
+    <string name="file_browser_removable">取り外し可能なストレージ</string>
+
+    <!-- 行とボタン。 -->
+    <string name="file_browser_up">上へ</string>
+    <string name="file_browser_choose_folder">このフォルダーを選択</string>
+    <plurals name="file_browser_choose_files">
+        <item quantity="other">%d 件のファイルを選択</item>
+    </plurals>
+    <string name="file_browser_hidden_show">隠しファイルを表示</string>
+    <string name="file_browser_hidden_hide">隠しファイルを非表示</string>
+    <string name="file_browser_read_only">このアプリはこのフォルダーに書き込めません</string>
+    <string name="file_browser_file_format">%1$s · %2$s</string>
+
+    <!-- 側面パネル。 -->
+    <string name="file_browser_current_folder">現在のフォルダー</string>
+    <string name="file_browser_hint_files">ファイルを選ぶと確認でき、フォルダーを選ぶと開きます。</string>
+    <string name="file_browser_hint_file">ファイルを選ぶと選択され、フォルダーを選ぶと開きます。</string>
+    <string name="file_browser_hint_folder">目的のフォルダーを開いてから、選択してください。</string>
+    <string name="file_browser_hint_places">探す場所を選んでください。</string>
+
+    <!-- 表示するものがないフォルダー。 -->
+    <string name="file_browser_empty_title">このフォルダーは空です</string>
+    <string name="file_browser_empty_body">ここに表示するものはありません。</string>
+    <string name="file_browser_empty_hidden">隠しファイルは表示されていません。</string>
+    <string name="file_browser_go_up">上の階層へ</string>
+
+    <!-- 開けないフォルダー。 -->
+    <string name="file_browser_unreadable_title">このフォルダーは開けません</string>
+    <string name="file_browser_unreadable_gone">もうありません。ドライブが取り外された可能性があります。</string>
+    <string name="file_browser_unreadable_denied">Android は、このアプリがこれを読むことを許可していません。</string>
+
+    <!-- ファイルへのアクセスはまだありません。 -->
+    <string name="file_browser_no_access_title">ファイルへのアクセスはまだありません</string>
+    <string name="file_browser_no_access_all_files">すべてのファイルへのアクセスがないと、アプリは自身のフォルダーしか見えません。</string>
+    <string name="file_browser_no_access_storage">ストレージの権限がないと、アプリはファイルを見られません。</string>
+    <string name="file_browser_grant_all_files">すべてのファイルへのアクセスを許可</string>
+    <string name="file_browser_grant_storage">ストレージへのアクセスを許可</string>
+    <string name="file_browser_limited">一部のファイルやフォルダーが隠れている場合があります</string>
+    <!-- %1$s はパソコンで実行するコマンドで、1 行です。 -->
+    <string name="file_browser_grant_unavailable_format">このデバイスにはその設定画面がありません。パソコンから次を実行してください: %1$s</string>
+    <!-- すべてのファイルへのアクセスを許可されていない別のデバイスのストレージ。%1$s はその名前です。 -->
+    <string name="file_browser_remote_no_access_title">%1$s はまだストレージを読めません</string>
+    <string name="file_browser_remote_no_access_body">そちらですべてのファイルへのアクセスが許可されるまで、そのアプリは自身のフォルダーしか見えません。</string>
+</resources>

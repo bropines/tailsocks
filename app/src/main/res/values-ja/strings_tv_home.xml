@@ -1,3 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- The logged-out card, on a phone: the link for another device to open -->
+    <string name="signin_other_device">別のデバイスでサインイン</string>
+    <string name="signin_other_device_help">任意のスマートフォンまたはコンピューターでリンクを開いてサインインすると、このデバイスは自動的に続行します。サインインした人がこのデバイスの参加先 tailnet を決めるため、リンクは tailnet のオーナーにだけ送ってください。</string>
+    <!-- %1$s: the device's name, %2$s: the link -->
+    <string name="signin_share_message">「%1$s」(TailSocks) のサインインリンク: %2$s\nリンクを開いてサインインすると、このデバイスが tailnet に参加します。</string>
+
+    <!-- The same on a television: a screen of its own -->
+    <string name="tv_signin_title">スマートフォンからサインイン</string>
+    <string name="tv_signin_step">スマートフォンのカメラでコードを読み取り、サインインしてください。この画面は自動的に続行します。</string>
+    <string name="tv_signin_or_link">または、任意のデバイスで開く:</string>
+    <string name="tv_signin_preparing">コードを取得しています…</string>
+    <string name="tv_signin_waiting">サインインを待っています…</string>
+    <string name="tv_signin_slow">サインインサーバーが応答していません。接続がブロックされているネットワークでは、先にプロキシまたはバイパスを設定してください。</string>
+    <string name="tv_signin_new_code">新しいコード</string>
+    <string name="tv_signin_new_code_hint">新しいコード: スマートフォンでこのコードが受け付けられない場合に使います。</string>
+    <string name="tv_signin_new_code_failed">新しいコードを取得できません: %1$s</string>
+    <string name="tv_signin_not_ready">サービスはまだサインインを待っていません。しばらくしてから再試行してください</string>
+    <string name="tv_signin_later">後で</string>
+    <string name="tv_signin_open">サインイン</string>
+
+    <!-- Home on a television: the remote's OK instead of a tap (the status card, the exit node row) -->
+    <string name="tv_home_start">OK を押して開始</string>
+    <string name="tv_home_active">サービス実行中 • OK で停止</string>
+    <string name="tv_home_active_root">システムが tailscale0 経由でルーティング中 • OK で停止</string>
+    <string name="tv_home_active_root_yielded">tailnet のみ — 別の VPN がデバイスを使用中 • OK で停止</string>
+    <string name="tv_home_active_root_shared">別の VPN が除外したアプリを通信中 • OK で停止</string>
+    <string name="tv_home_degraded">%1$s • OK で停止</string>
+    <string name="tv_home_needs_login">下でサインインしてください • OK で停止</string>
+    <string name="tv_home_exit_node_none">OK を押して出口ノードを選択</string>
+
+    <!-- Stopping asks first: OK on a remote is pressed by accident -->
+    <string name="tv_stop_title">TailSocks を停止しますか？</string>
+    <string name="tv_stop_text">再び開始するまで、tailnet への接続が切断されます。</string>
+
+    <!-- Onboarding on a television: the login step -->
+    <string name="tv_onboarding_login_desc">サインインにはスマートフォンが必要です。サービスが開始すると、この画面にカメラで読み取るコードが表示されます。認証キーを使う方法もあり、後からでも設定できます。</string>
+
+    <!-- Sign-in after a key the server did not accept; %1$s is the daemon's own reason. -->
+    <string name="tv_signin_key_refused">認証キーが受け付けられませんでした。</string>
+    <string name="tv_signin_key_refused_reason">認証キーが受け付けられませんでした: %1$s</string>
+</resources>

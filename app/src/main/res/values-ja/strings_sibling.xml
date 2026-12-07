@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- もう一方のビルドのアプリが動作中に起動する前に表示されるダイアログ（ui/SiblingDialog.kt）。 -->
+    <string name="sibling_title_dev">TailSocks dev はすでに動作中です</string>
+    <string name="sibling_title_release">TailSocks はすでに動作中です</string>
+    <string name="sibling_text_same_node">同じこのデバイスとしてサインインしています。一方のバックアップがもう一方に復元されたものです。同じデバイス ID を持つ 2 つのアプリは、互いにテールネットから切断し合います。</string>
+    <string name="sibling_text_root_tun">どちらも tailscale0 インターフェースを使うルートモードです。ルートとルールを共有しているため、起動するたびに相手の設定が壊れます。</string>
+    <string name="sibling_text_vpn_slot">VPN 接続を保持していますが、Android で VPN 接続は 1 つだけです。ここで起動すると、もう一方のアプリから VPN 接続が奪われます。</string>
+    <string name="sibling_text_ports">同じ SOCKS5、HTTP、または DNS プロキシのポートをすでに待ち受けているため、この起動はそれを奪えません。どちらかのポートを変更してください。</string>
+    <string name="sibling_action_open">開く</string>
+    <string name="sibling_action_start_anyway">それでも開始</string>
+</resources>

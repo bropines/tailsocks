@@ -1,3 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="remote_netfiles_title">ファイルへのネットワークアクセス</string>
+    <string name="remote_netfiles_help">フルの権限を持つペアリング済みのデバイスが、この端末のストレージを閲覧してファイルを取得したり、共有フォルダを見て編集したり、ログと診断レポートを読んだりできるようにします。\n• オフの場合、フルコントロールの設定に関わらず、遠隔からこれらは一切利用できません。\n• しばらくの間フルの権限を与えられたゲストは、与えられた時点でこの設定がオンだった場合にのみファイルを利用できます。\n• この設定はこの端末でのみ切り替えます。</string>
+    <string name="remote_netfiles_confirm_title">この端末のファイルをネットワークに公開しますか？</string>
+    <string name="remote_netfiles_confirm_text">フルの権限を持つペアリング済みのデバイスは、この端末のストレージにあるすべてのファイル名を見られるようになり、任意のファイルを自分に送らせることができます。また、共有フォルダの参照・追加・削除や、アプリのログと診断レポートの読み取りもできます。\n\nログからシークレットは取り除かれていますが、フィルターはあくまでフィルターです。そのようなデバイスを持つ人は、これらすべてを手にします。</string>
+    <string name="remote_netfiles_confirm_lock">次に、この端末の画面ロックで確認してください。</string>
+    <string name="remote_netfiles_confirm_no_lock">この端末には画面ロックがないため、この回答だけが確認になります。</string>
+    <string name="remote_netfiles_confirm_yes">ファイルを公開</string>
+    <string name="remote_netfiles_prompt_title">ファイルをネットワークに公開</string>
+    <string name="remote_netfiles_lock_failed">この端末の画面ロックを確認できなかったため、ファイルは閉じたままです。</string>
+    <string name="remote_netfiles_lockout">試行回数が多すぎるため、しばらくロックされています。ファイルは閉じたままです。</string>
+    <string name="remote_access_with_files">ファイルへのネットワークアクセスがオフの間は閉じています</string>
+    <string name="remote_never_files_on">ファイルへのネットワークアクセスをオンにする</string>
+
+    <string name="remote_elevate_files_closed">ファイルは閉じたままです。ここではファイルへのネットワークアクセスがオフのため、この権限にはこの端末のストレージ、共有フォルダ、ログ、レポートは含まれません。後からオンにしても同じです。</string>
+    <string name="remote_elevate_full_help_no_files">このゲストとこの時間だけ、この端末を出口ノードまたはルーターとして提供します。</string>
+
+    <string name="remote_denied_op_needs_files">ファイルへのネットワークアクセスがオフで、%1$s にはそれが必要です</string>
+    <string name="remote_denied_setting_needs_files">%1$s — ファイルへのネットワークアクセスがオフです</string>
+
+    <string name="rmanage_files_closed">%1$s のファイルは閉じています</string>
+    <string name="rmanage_files_closed_short">ファイルが閉じています</string>
+    <string name="rmanage_files_closed_hint">そちらで開けます：リモート管理 → ファイルへのネットワークアクセス。</string>
+    <string name="rmanage_files_closed_hint_full">そちらで開けます：リモート管理 → フルコントロールと、ファイルへのネットワークアクセス。</string>
+    <string name="rmanage_files_closed_rights">そちらでこのデバイスに与えられたフルの権限には、ファイルは含まれません。</string>
+    <string name="rmanage_lock_files_closed">そちらではファイルへのネットワークアクセスがオフです。</string>
+
+    <string name="rmanage_files_unlock_title">%1$s のファイル</string>
+    <string name="rmanage_files_unlock_subtitle">本人であることを確認してください</string>
+    <string name="rmanage_shares_show">共有フォルダを表示</string>
+    <string name="rmanage_files_lock_help">まずこの端末の画面ロックが求められます。その後、このページを開いている間は 5 分間有効です。</string>
+    <string name="rmanage_files_no_lock">この端末には画面ロックがないため、この端末を使える人は誰でも %1$s のファイルを開けます。</string>
+    <string name="rmanage_files_unlock_failed">ここで画面ロックを確認できなかったため、何も開かれませんでした。</string>
+    <string name="rmanage_files_unlock_lockout">試行回数が多すぎるため、しばらくロックされています。</string>
+</resources>

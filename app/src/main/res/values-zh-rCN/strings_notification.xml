@@ -36,4 +36,5 @@
     <string name="notif_connection_lost">连接已断开</string>
     <string name="notif_connection_lost_text">守护进程意外停止</string>
     <string name="notif_root_failed">Root 守护进程启动失败</string>
+    <string name="notif_root_failed_text">Root 模式无法启动其守护进程，连接保持关闭。日志中的 ROOT 标签页会说明原因。</string>
 </resources>

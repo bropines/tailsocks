@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_lan_title">允許區域網訪問</string>
+    <string name="taildrive_lan_off_desc">只有本裝置上的應用可以開啟代理。開啟後，它也會響應你網路中的其他裝置，並要求其登入。</string>
+    <string name="taildrive_lan_on_desc">你網路中的其他裝置可憑登入資訊開啟代理。若無需登入，同一 Wi-Fi 下的任何人都能開啟你 tailnet 中共享的所有資料夾，因此開啟此項期間會始終要求驗證。關閉後，將恢復為你之前所選的設定。</string>
+    <string name="taildrive_lan_on_open_desc">你網路中的其他裝置可以開啟代理，且不會要求它們登入。</string>
+    <string name="taildrive_lan_custom_desc">監聽 %1$s，這是手動設定的地址。選擇此項可改為區域網或僅本裝置。</string>
+    <string name="taildrive_lan_custom_badge">自定義</string>
+    <string name="taildrive_lan_auth_locked">在允許區域網訪問期間保持開啟。</string>
+    <string name="taildrive_lan_choice_text">代理監聽 %1$s，這是手動設定的地址。</string>
+    <string name="taildrive_lan_choice_on_desc">監聽所有網路介面。將要求登入。</string>
+    <string name="taildrive_lan_choice_off_title">僅本裝置</string>
+    <string name="taildrive_lan_choice_off_desc">監聽 127.0.0.1。</string>
+    <string name="taildrive_lan_open_title">區域網訪問無需登入</string>
+    <string name="taildrive_lan_open_text">此代理此前已被設定為無登入響應區域網，目前依然如此：同一 Wi-Fi 下的任何人都能開啟你 tailnet 中共享的所有資料夾。要求登入可以堵上這一漏洞。當前正在使用該代理的應用和裝置將需要登入，且在允許區域網訪問期間會一直要求登入。</string>
+    <string name="taildrive_lan_open_action">要求登入</string>
+    <string name="taildrive_lan_advanced">高階</string>
+    <string name="taildrive_lan_bind_help">代理監聽的地址。127.0.0.1 表示僅本裝置，0.0.0.0 表示所有網路介面：上面的開關用於設定這兩者。其他地址將按原樣使用，此時開關會將其顯示為自定義。</string>
+    <string name="taildrive_address_this_device">只有本裝置上的應用可以開啟它。要從其他裝置訪問，請開啟“允許區域網訪問”。</string>
+    <string name="taildrive_address_no_network">本裝置當前未連線任何區域網，因此只有本機應用可以開啟代理。請連線 Wi-Fi 或網線。</string>
+    <string name="taildrive_address_also">也可透過 %1$s 訪問</string>
+</resources>

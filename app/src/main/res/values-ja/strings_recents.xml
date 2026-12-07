@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_hide_recents_title">最近使用したアプリから隠す</string>
+    <string name="settings_hide_recents_desc">TailSocks は最近使用したアプリの一覧から消えます。アイコンまたは通知から開けます。接続は動き続けます。</string>
+</resources>

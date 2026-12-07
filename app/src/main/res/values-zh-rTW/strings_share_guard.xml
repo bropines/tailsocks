@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_guard_refused">未傳送:無法從其他應用分享 TailSocks 自身的檔案。</string>
+</resources>

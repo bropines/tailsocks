@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name_service">TailSocks スイッチ</string>
+    <string name="widget_name_exit">TailSocks の出口ノード</string>
+    <string name="widget_desc_service">TailSocks を開始または停止し、接続状態を確認します</string>
+    <string name="widget_desc_exit">出口ノードを選ぶか、使わないようにします</string>
+
+    <string name="widget_service_start">開始</string>
+    <string name="widget_service_stop">停止</string>
+    <string name="widget_refresh">更新</string>
+    <string name="widget_copy_ip">テイルネットのアドレスをコピー</string>
+
+    <string name="widget_exit_node_title">出口ノード</string>
+    <string name="widget_exit_node_inactive">使用していません</string>
+    <string name="widget_exit_node_format">出口：%1$s</string>
+    <string name="widget_exit_direct">直接</string>
+    <string name="widget_toast_exit_disabled">出口ノードをオフにしました</string>
+    <string name="widget_toast_exit_routing_format">%1$s 経由でルーティング中</string>
+    <string name="widget_toast_exit_unknown">その出口ノードは認識されなくなりました。一覧を更新しました</string>
+
+    <string name="widget_config_title">ウィジェットの出口ノード</string>
+    <string name="widget_config_help">このウィジェットに表示するノードにチェックを入れ、矢印で並べ替えます。何もチェックしなければ、すべての出口ノードを表示します。使用中のノードは、チェックの有無に関わらず常に表示されます。</string>
+    <string name="widget_config_show_best">「最適な出口ノード」を表示</string>
+    <string name="widget_config_show_best_desc">Tailscale が今推奨しているノードを選ぶボタンです。</string>
+    <string name="widget_config_favourites">このウィジェットに表示</string>
+    <string name="widget_config_others">その他の出口ノード</string>
+    <string name="widget_config_all">出口ノード</string>
+    <string name="widget_config_gone">今はテイルネットにありません</string>
+    <string name="widget_offline">オフライン</string>
+    <string name="widget_config_move_up">上へ移動</string>
+    <string name="widget_config_move_down">下へ移動</string>
+</resources>

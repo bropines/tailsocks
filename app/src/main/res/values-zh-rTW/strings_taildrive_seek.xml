@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_seek_title">在其他應用程式中拖動進度</string>
+    <string name="taildrive_seek_desc_off">關閉：其他應用程式以串流方式取得 Taildrive 檔案——複製會以全速進行，播放器只能從頭播放、無法拖動進度。TailSocks 自家的瀏覽器在代理開啟時，仍會透過 Taildrive 代理的連結把影片和音樂交給播放器，該連結可以拖動進度。</string>
+    <string name="taildrive_seek_desc_on">開啟：播放器可以在其他應用程式從 Taildrive 開啟的影片中任意跳轉。但每次讀取都會經過 TailSocks，因此複製檔案會較慢——當 TailSocks 不在畫面上時尤其慢。</string>
+    <string name="search_sum_taildrive_seek">其他應用程式能否在 Taildrive 檔案中拖動進度，或以全速複製</string>
+    <string name="search_kw_taildrive_seek">拖動進度, 快進, 快退, 影片, 視訊, 播放器, 串流播放, 複製速度, 檔案管理員, 文件, 其他應用程式, taildrive</string>
+</resources>

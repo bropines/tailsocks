@@ -2,6 +2,7 @@
 <resources>
     <!-- Settings → Appearance: how QR codes look (ui/QrStyle.kt) -->
     <string name="qr_style_title">QR 碼</string>
+    <string name="qr_style_note">本應用程式顯示給其他相機掃描的 QR 碼外觀。無論採用哪種樣式，角落方塊都保持實心，QR 碼維持淺底深色，任何相機都能辨識。</string>
     <string name="qr_style_sample">簡易 QR 碼</string>
     <string name="qr_style_squares">方形</string>
     <string name="qr_style_rounded">圓角</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="peer_path_relay">中繼</string>
+    <string name="peer_path_idle">閒置</string>
+    <string name="peer_path_via">經由</string>
+    <string name="peer_state_peer_relay_format">透過對等中繼 %1$s</string>
+    <string name="peer_status_peer_relay_format">對等中繼：%1$s</string>
+    <string name="peer_status_home_relay_format">歸屬中繼：%1$s</string>
+    <string name="peer_route_direct_local">直連，本地網路</string>
+    <string name="peer_route_direct_internet">直連，經由網際網路</string>
+    <string name="peer_route_relay_format">經由 DERP 中繼 · %1$s</string>
+    <string name="peer_route_peer_relay_format">經由對等中繼 · %1$s</string>
+    <string name="peer_route_home">本裝置的歸屬 DERP 中繼</string>
+    <string name="peer_route_home_format">本裝置的歸屬 DERP 中繼 · %1$s</string>
+    <string name="peer_route_not_yet">尚無流量</string>
+    <string name="peer_route_not_yet_format">尚無流量 · 歸屬中繼 %1$s</string>
+    <string name="peer_path_help">DERP 中繼是 Tailscale 的伺服器；對等中繼是你自己的某臺裝置。當兩臺裝置無法直連時，兩者都能轉發流量，且仍為端到端加密，而對等中繼通常快得多。Tailscale 會持續尋找直連路徑，一旦可用便立即切換。</string>
+    <string name="peer_ping_summary">最快 %1$d ms · 平均 %2$d ms · 最慢 %3$d ms</string>
+</resources>

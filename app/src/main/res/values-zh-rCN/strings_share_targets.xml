@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Sharing & access → Share with your tailnet (core/ShareTargets.kt). -->
+    <string name="settings_share_targets_title">分享菜单中的设备</string>
+    <string name="settings_share_targets_desc">tailnet 设备会出现在系统分享菜单中；轻点一次即可发送文件。Android 10+。</string>
+    <!-- Settings → Sharing & access → Choose devices (ui/ShareTargetsSheet.kt). -->
+    <string name="share_targets_pick_row">选择设备</string>
+    <string name="share_targets_pick_summary_auto">自动：最近及在线的设备</string>
+    <string name="share_targets_pick_summary">已固定：%1$d · 已隐藏：%2$d</string>
+    <string name="share_targets_pick_title">分享菜单中的设备</string>
+    <string name="share_targets_pick_desc">「自动」模式下，设备在线或最近接收过文件时即会显示。固定的设备始终排在最前；隐藏的设备永不显示。菜单中最多放入 %1$d 台，系统面板可能显示更少。</string>
+    <string name="share_targets_pick_over_capacity">固定的设备超出容量：菜单中只放入前 %1$d 台。</string>
+    <string name="share_targets_pick_not_running">请连接以查看你的设备。</string>
+    <string name="share_targets_pick_empty">此 tailnet 中没有可接收文件的设备。</string>
+    <string name="share_targets_mode_auto">自动</string>
+    <string name="share_targets_mode_pinned">固定</string>
+    <string name="share_targets_mode_hidden">隐藏</string>
+    <string name="share_targets_pin_all">全部固定</string>
+    <string name="share_targets_reset">重置为自动</string>
+    <string name="share_targets_online">在线</string>
+    <string name="share_targets_offline">离线</string>
+</resources>

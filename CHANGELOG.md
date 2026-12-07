@@ -16,6 +16,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - DERP relays over WebSocket when a proxy or DPI cuts DERP's own connection upgrade. Tried only after the usual connection fails.
 - Links can open in a sheet over the app: your browser in a partial tab, half the screen, pulled up for more or swiped away to come back. **Appearance → Open links** chooses a sheet (the default), a full tab or the browser app; a browser without sheets opens a tab, and a device without a browser still shows the address and its QR code.
 - A device's ping: a tap on its connection card measures a series (3 round trips by default), holding it measures until you let go, with a tick when it begins; the card shows up to 20 bars, the oldest leaving at the left, and under many of them the fastest, average and slowest. **Appearance → Ping of a device** sets how many round trips and how far apart, for Ping all too, and the look: bars, lines, dashes or a graph, with a preview. Bars are coloured by latency, green, amber or red in the theme's own tones, and a bar of a relayed answer is hatched.
+- The app in Japanese, and complete in Traditional and Simplified Chinese: every screen, the first in all three made with machine translation. Corrections are welcome on Weblate (see docs/TRANSLATING.md). Japanese can be picked in Appearance and in Android's per-app language settings.
 
 ### Fixed
 

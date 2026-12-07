@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- Settings → Backup: the restart a full restore asks for. Kept apart from strings.xml so
+     work on it does not collide with edits there; Android merges every file in values/. -->
+    <string name="settings_restore_restart_title">重启应用？</string>
+    <string name="settings_restore_restart_body">备份已恢复。其设置需在应用重启后才生效：在此之前，应用仍在内存中使用旧设置；而一旦你更改任何设置，或连接保存其状态，就会把旧值写回，覆盖恢复的内容。\n\n「立即重启」会停止连接（在 Root 模式下也会停止守护进程）并重新打开应用；之后请在主屏幕上重新开始连接。\n\n「稍后」会保留已恢复的文件：在更改任何内容之前，请自行停止连接并强制停止应用。</string>
+    <string name="settings_restore_restart_now">立即重启</string>
+    <string name="settings_restore_restart_later">稍后</string>
+    <string name="settings_restore_restarting">正在重启…</string>
+</resources>

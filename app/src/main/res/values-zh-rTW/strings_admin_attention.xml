@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The admin console's "Needs attention" home and its background checks (4.9.0). -->
+<resources>
+    <string name="admin_attention_tab">需要處理</string>
+
+    <!-- The list -->
+    <plurals name="admin_attention_count">
+        <item quantity="other">%d 項需要處理</item>
+    </plurals>
+    <string name="admin_attention_empty_title">沒有需要處理的事項</string>
+    <string name="admin_attention_empty_text">沒有裝置或使用者等待核准，一週內也沒有金鑰到期。</string>
+    <string name="admin_attention_not_checked">未以此憑證檢查：%1$s</string>
+    <string name="admin_attention_source_users">使用者</string>
+    <string name="admin_attention_source_keys">驗證金鑰</string>
+    <string name="admin_attention_scanning">正在讀取每台裝置的路由…</string>
+    <plurals name="admin_attention_scan_capped">
+        <item quantity="other">已讀取 %2$d 台裝置中 %1$d 台的路由。</item>
+    </plurals>
+
+    <string name="admin_attention_section_approvals">等待核准</string>
+    <string name="admin_attention_section_credential">此主控台</string>
+    <string name="admin_attention_section_expiry">即將到期的金鑰</string>
+    <string name="admin_attention_section_problems">問題</string>
+    <string name="admin_attention_section_routes">等待核准的路由</string>
+    <string name="admin_attention_section_updates">有可用的更新</string>
+
+    <string name="admin_attention_device_approval">裝置等待核准</string>
+    <string name="admin_attention_user_approval">使用者等待核准</string>
+    <string name="admin_attention_credential_refused">此主控台的憑證遭拒</string>
+    <string name="admin_attention_credential_refused_short">已拒絕：已過期或已撤銷</string>
+    <string name="admin_attention_credential_refused_desc">憑證已過期或已撤銷。請在設定檔中更換，才能重新讀取 tailnet。</string>
+    <string name="admin_attention_credential_expiring">%1$s 到期</string>
+    <string name="admin_attention_credential_name">此主控台的憑證</string>
+    <string name="admin_attention_device_key_expiring">裝置金鑰 %1$s 到期</string>
+    <string name="admin_attention_device_key_expired">裝置金鑰已於 %1$s 到期</string>
+    <string name="admin_attention_auth_key_expiring">驗證金鑰 %1$s 到期</string>
+    <string name="admin_attention_lock_error">Tailnet Lock 錯誤</string>
+    <string name="admin_attention_lock_error_desc">請在網頁版管理主控台為裝置簽署或將其移除：%1$s</string>
+    <string name="admin_attention_multiple">有多台機器使用此裝置的金鑰</string>
+    <string name="admin_attention_multiple_desc">其狀態很可能已被複製到另一台機器。請檢查該裝置；若副本不是你的，請讓其金鑰過期。</string>
+    <string name="admin_attention_routes">通告了尚未核准的路由</string>
+    <string name="admin_attention_exit_node">自薦為出口節點</string>
+    <string name="admin_attention_exit_node_route">出口節點</string>
+    <string name="admin_attention_update">執行 %1$s；有可用的更新</string>
+    <string name="admin_attention_update_plain">有可用的更新</string>
+
+    <plurals name="admin_attention_in_days">
+        <item quantity="other">%d 天後</item>
+    </plurals>
+    <plurals name="admin_attention_in_hours">
+        <item quantity="other">%d 小時後</item>
+    </plurals>
+    <string name="admin_attention_within_hour">一小時內</string>
+    <plurals name="admin_attention_days_ago">
+        <item quantity="other">%d 天前</item>
+    </plurals>
+    <plurals name="admin_attention_hours_ago">
+        <item quantity="other">%d 小時前</item>
+    </plurals>
+    <string name="admin_attention_just_now">剛剛</string>
+
+    <!-- Actions -->
+    <string name="admin_attention_approve">核准</string>
+    <string name="admin_attention_reject">拒絕</string>
+    <string name="admin_attention_open">開啟</string>
+    <string name="admin_attention_open_keys">金鑰</string>
+    <string name="admin_attention_replace">更換</string>
+    <string name="admin_attention_reject_device">拒絕 %1$s</string>
+    <string name="admin_attention_reject_device_effect">Tailscale 沒有拒絕功能：裝置會被刪除。它可以重新登入以再次申請加入。</string>
+    <string name="admin_attention_reject_user">拒絕 %1$s</string>
+    <string name="admin_attention_reject_user_effect">Tailscale 沒有拒絕功能：使用者會被刪除。對方可以重新登入以再次申請。</string>
+
+    <!-- Background checks -->
+    <string name="admin_attention_checks_title">在背景檢查</string>
+    <string name="admin_attention_checks_desc">會定期讀取此 tailnet，並就每台等待核准的新裝置或使用者，以及每把即將到期的金鑰，各通知你一次。它只會讀取：在通知中按「核准」或「拒絕」仍需要解鎖。</string>
+    <string name="admin_attention_checks_read_only">此設定檔為唯讀，因此其通知只會開啟主控台。</string>
+    <string name="admin_attention_checks_interval">檢查頻率</string>
+    <string name="admin_attention_interval_15">每 15 分鐘</string>
+    <string name="admin_attention_interval_60">每小時</string>
+    <string name="admin_attention_interval_360">每 6 小時</string>
+    <string name="admin_attention_checks_notifications_off">TailSocks 的通知已關閉：檢查照常執行，但不會顯示任何內容。</string>
+    <string name="admin_attention_checks_allow">允許</string>
+
+    <!-- Notifications -->
+    <string name="admin_attention_channel">管理提醒</string>
+    <string name="admin_attention_channel_desc">你所管理的 tailnet 中等待核准的裝置與使用者，以及即將到期的金鑰</string>
+    <plurals name="admin_attention_notif_expiry_title">
+        <item quantity="other">%d 個金鑰即將到期</item>
+    </plurals>
+    <plurals name="admin_attention_notif_more">
+        <item quantity="other">另有 %d 項</item>
+    </plurals>
+    <string name="admin_attention_open_console">開啟主控台</string>
+
+    <!-- Approve or Reject from a notification -->
+    <string name="admin_attention_action_checking">正在檢查 %1$s…</string>
+    <string name="admin_attention_action_gone">%1$s 已不在 tailnet 中；未進行任何變更。</string>
+    <string name="admin_attention_action_not_pending">%1$s 不再等待核准；未進行任何變更。</string>
+    <string name="admin_attention_action_read_failed">無法檢查 %1$s，因此未進行任何變更：%2$s</string>
+    <string name="admin_attention_action_profile_gone">該管理設定檔已不存在。</string>
+</resources>

@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="core_netmap_cache_section">不依賴伺服器啟動</string>
+    <string name="core_netmap_cache_help">守護程式可以把最近一次網路對映儲存在裝置上，啟動時先據此連線你的裝置，無需等待協調伺服器應答 — 這樣即使伺服器被封鎖或響應緩慢，tailnet 也能建立。伺服器透過 cache-network-maps 節點屬性為每臺裝置啟用此項；tailnet 策略可用 disable-cache-network-maps 撤銷。在伺服器應答之前，裝置只知道已儲存的對映：新增或移除的裝置、變更的訪問規則以及線上狀態，都要等到那時才能同步。</string>
+    <string name="core_netmap_cache_title">從已儲存的網路對映啟動</string>
+    <string name="core_netmap_cache_desc">關閉時，不使用已儲存的對映，並在下次聯絡伺服器時將其刪除。更改此項會重啟連線。</string>
+    <string name="core_netmap_cache_status_granted">伺服器允許此裝置保留對映。</string>
+    <string name="core_netmap_cache_status_withheld">伺服器不允許此裝置保留對映；將不使用對映啟動。</string>
+    <string name="core_netmap_cache_status_offline">未聯絡到協調伺服器：正在使用裝置已有的對映執行。</string>
+    <string name="core_netmap_cache_status_unknown">連線後即可檢視伺服器是否允許。</string>
+    <string name="core_netmap_cache_clear_title">清除網路對映快取</string>
+    <string name="core_netmap_cache_clear_desc">刪除所有賬號已儲存的對映。只要上面的開關處於開啟狀態，從伺服器獲取的下一個對映就會被重新儲存。</string>
+    <string name="core_netmap_cache_cleared">網路對映快取已清除</string>
+    <string name="core_netmap_cache_clear_failed">無法清除快取：%1$s</string>
+    <string name="core_control_port_section">控制連線</string>
+    <string name="core_control_port_help">Tailscale 通常以明文 80 埠建立控制連線，握手透過後便一直保持。有些網路會放行該握手，隨後悄悄丟棄資料流：裝置雖然登入成功，卻始終收不到網路對映，應用卡在“正在連線”。走 443 埠時，整個互動都處於 TLS 之內。</string>
     <string name="core_control_port_title">僅限 443 端口</string>
+    <string name="core_control_port_desc">關閉時，會優先嚐試 80 埠，與官方客戶端一致。僅當你的網路無法連通協調伺服器的 443 埠時才應關閉此項。更改此項會重啟連線。</string>
 </resources>

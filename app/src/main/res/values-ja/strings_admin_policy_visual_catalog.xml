@@ -1,3 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- ビジュアルポリシーエディターのカタログ: アプリの機能、デバイス属性、宣言的なノード共有。 -->
+    <!-- 機能の名前と、Tailscale がその成熟度を示す表記: 「Group visibility (alpha)」。 -->
+    <string name="admin_pvc_staged">%1$s（%2$s）</string>
+    <string name="admin_pvc_alpha">アルファ</string>
+    <string name="admin_pvc_beta">ベータ</string>
+
+    <!-- アプリの機能（Grant）。 -->
+    <string name="admin_pvc_cap_relay_help">ルールの接続元が直接接続できない場合に、接続先をピアリレーとして使えるようにします。</string>
+    <string name="admin_pvc_cap_webui">デバイスの Web インターフェース</string>
+    <string name="admin_pvc_cap_secrets">シークレット（setec）</string>
+    <string name="admin_pvc_cap_pam">特権アクセス（PAM）</string>
+    <string name="admin_pvc_cap_pam_help">Tailscale PAM: 接続元が接続先のサービス（データベース、SSH、Kubernetes、S3）でできることを指定します。権限は JSON で設定します。</string>
+    <string name="admin_pvc_cap_tailsql">TailSQL のクエリ</string>
+    <string name="admin_pvc_cap_golink">Golink 管理</string>
+
+    <!-- デバイス属性（nodeAttrs）によるアプリの機能。 -->
+    <string name="admin_pvc_node_groups">グループの可視性</string>
+    <string name="admin_pvc_node_groups_help">これらのデバイスは、接続してくるユーザーがどのグループに属しているかを把握します。tsnet または LocalAPI でそれを読み取るアプリケーション用です。デバイスには Tailscale 1.97.8 以降が必要です。</string>
+    <string name="admin_pvc_node_connectors">アプリコネクター</string>
+    <string name="admin_pvc_node_connectors_help">これらのデバイスをアプリコネクターにします。テールネットに代わって、指定したドメインに接続します。</string>
+
+    <!-- デバイス属性: ネットマップのキャッシュ（Tailscale 1.98、クライアント機能 135）。 -->
+    <string name="admin_pvc_attr_cache">ネットマップをキャッシュする</string>
+    <string name="admin_pvc_attr_cache_help">デバイスはネットマップをディスクに保存し、コントロールサーバーが応答する前に、起動時からそれを使って接続します。起動が速くなり、コントロールが遅いときもピアに接続できます。Tailscale 1.98 以降が必要です。</string>
+    <string name="admin_pvc_attr_no_cache">ネットマップを一切キャッシュしない</string>
+    <string name="admin_pvc_attr_no_cache_help">Tailscale の既定値を上書きし、これらのデバイスではキャッシュをオフにします。「ネットマップをキャッシュする」より優先されます。</string>
+    <string name="admin_pvc_attr_cache_both">両方がオンです: キャッシュしないが優先されるため、これらのデバイスはキャッシュしません</string>
+    <!-- Headscale でスイッチの下にある場合: 属性は受け付けられますが、読み取るのは Tailscale のコントロールプレーンだけです。 -->
+    <string name="admin_pvc_attr_no_effect">Headscale では効果がありません</string>
+
+    <!-- デバイスポスチャー。 -->
+    <string name="admin_pvc_on_failure_help">onFailure（ベータ）は、条件を満たさないデバイスのユーザーに表示されるものです。コンソールのバッジ、クライアントの警告または通知、または指定したメッセージのいずれかです。</string>
+    <string name="admin_pvc_pa_title">確認する属性</string>
+    <string name="admin_pvc_pa_summary">OS とクライアントのバージョン、国、パブリック IP、MDM と EDR</string>
+    <string name="admin_pvc_pa_operators">演算子: ==、!=、IN、NOT IN、IS SET、NOT SET、および数値やバージョンに対する &lt;、&lt;=、&gt;=、&gt;。属性を持たないデバイスは、演算子に関係なく一致しません。</string>
+    <string name="admin_pvc_pa_from_device">デバイスが報告</string>
+    <string name="admin_pvc_pa_from_control">Tailscale が把握</string>
+    <string name="admin_pvc_pa_from_integration">MDM と EDR の連携から</string>
+    <string name="admin_pvc_pa_from_custom">独自の属性</string>
+    <!-- 属性の追加ボタン。スクリーンリーダーが読み上げる内容です。%s は属性の名前です。 -->
+    <string name="admin_pvc_pa_use">%s で条件を始める</string>
+    <string name="admin_pvc_pa_os">オペレーティングシステム</string>
+    <string name="admin_pvc_pa_os_help">macos、windows、linux、ios、android、freebsd、openbsd、illumos、またはブラウザの SSH コンソール用の js。</string>
+    <string name="admin_pvc_pa_os_version">OS のバージョン</string>
+    <string name="admin_pvc_pa_os_version_help">引用符で囲んだバージョン。&lt;、&lt;=、&gt;=、&gt; でバージョンとして比較されます。</string>
+    <string name="admin_pvc_pa_ts_version">Tailscale のバージョン</string>
+    <string name="admin_pvc_pa_ts_version_help">クライアントのバージョンを引用符で囲みます。バージョンとして比較されます。</string>
+    <string name="admin_pvc_pa_track">リリースのトラック</string>
+    <string name="admin_pvc_pa_track_help">stable または unstable。</string>
+    <string name="admin_pvc_pa_auto_update">自動アップデート</string>
+    <string name="admin_pvc_pa_auto_update_help">Tailscale 独自の自動アップデートの場合のみ true です。アプリストアからのアップデートは false として扱われます。</string>
+    <string name="admin_pvc_pa_encrypted">暗号化されたクライアントの状態</string>
+    <string name="admin_pvc_pa_encrypted_help">クライアントが状態を保存時に暗号化しているかどうか。true または false。</string>
+    <string name="admin_pvc_pa_country">国</string>
+    <string name="admin_pvc_pa_country_help">デバイスのパブリック IP の国を、2 文字の英大文字（ISO 3166-1）で指定します。Standard プラン以上です。</string>
+    <string name="admin_pvc_pa_public_ip">パブリック IP アドレス</string>
+    <string name="admin_pvc_pa_public_ip_help">デバイスが Tailscale に接続する際のアドレスです。アドレス、CIDR、または IP セットに対して ==、!=、IN、NOT IN で比較します。ベータ版です。先にコンソールの設定でオンにしてください。Standard プラン以上です。</string>
+    <!-- %1$s は連携の製品名、%2$s は連携が報告する属性です。 -->
+    <string name="admin_pvc_pa_integration_help">%2$s: 連携が接続されると %1$s が報告します。Standard プラン以上です。</string>
+    <string name="admin_pvc_pa_custom">カスタム属性</string>
+    <string name="admin_pvc_pa_custom_help">API またはデバイスのプロビジョニングで、custom: の下に設定します。Premium プラン以上です。</string>
+
+    <!-- 宣言的なノード共有: ポリシーの externalTailnets セクション。 -->
+    <string name="admin_pvc_ext_title">宣言的なノード共有</string>
+    <string name="admin_pvc_ext_help">ポリシーを通じて、信頼されたテールネット同士でデバイスを共有します。双方が同意する必要があります。以下の各テールネットは、このファイルが信頼しているものです。ここでの Grant は、そのグループとタグを group://エイリアス/名前 として指定します。JSON で編集します。</string>
+    <string name="admin_pvc_ext_id">テールネット ID: %s</string>
+    <string name="admin_pvc_ext_incoming_yes">そのテールネットからの接続を受け入れます</string>
+    <string name="admin_pvc_ext_incoming_no">そのテールネットからの接続を受け入れません</string>
+    <string name="admin_pvc_ext_refs">ここで指定できるもの: %s</string>
+    <string name="admin_pvc_ext_refs_none">このテールネットのものは何も指定できません</string>
+    <plurals name="admin_pvc_ext_used">
+        <item quantity="other">%d 件の Grant で指定されています</item>
+    </plurals>
+    <!-- 別のテールネットのグループまたはタグ: 「partner の group:eng」。 -->
+    <string name="admin_pvc_ext_selector">%2$s の %1$s</string>
+</resources>

@@ -1,3 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- 設定 → 外観: このアプリが表示する QR コードの見た目 (ui/QrStyle.kt) -->
+    <string name="qr_style_title">QR コード</string>
+    <string name="qr_style_note">このアプリが別のカメラ向けに表示するコードの見た目です。どのスタイルでも、隅の四角は塗りつぶされ、明るい背景に暗いコードになるため、どのカメラでも読み取れます。</string>
+    <string name="qr_style_sample">QR コードのサンプル</string>
+    <string name="qr_style_squares">四角</string>
+    <string name="qr_style_rounded">角丸</string>
+    <string name="qr_style_dots">ドット</string>
+    <string name="qr_palette_theme">テーマ</string>
+    <string name="qr_palette_mono">白黒</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The switch in the picker's header; each names the view it leads to. -->
+    <string name="exit_map_show_map">在地圖上顯示</string>
+    <string name="exit_map_show_list">以清單顯示</string>
+    <!-- The button that returns the map to the view it opened with. -->
+    <string name="exit_map_reset">顯示所有出口節點</string>
+    <!-- Under the map while no dot has been tapped. -->
+    <string name="exit_map_hint">點按圓點可查看該處的出口節點。</string>
+    <!-- Heading over nodes that carry no location and are drawn at their DERP relay. %1$s: the relay's city. -->
+    <string name="exit_map_near_relay">位於 %1$s 中繼附近（約略位置）</string>
+    <!-- Under the map when it has such nodes: what a hollow dot means. -->
+    <string name="exit_map_approximate_note">空心圓點為推測位置：該節點未回報位置，因此繪製在其中繼處。</string>
+    <!-- The way back to the list for nodes the map cannot place. %1$d: how many. -->
+    <string name="exit_map_unplaced">位置未知的出口節點：%1$d</string>
+    <!-- Spoken for a dot. %1$s: the place, %2$d: how many exit nodes are there. -->
+    <string name="exit_map_marker_cd">%1$s，出口節點：%2$d</string>
+    <!-- Spoken for a numbered circle that stands for several places. %1$d: how many exit nodes. -->
+    <string name="exit_map_area_cd">此區域的出口節點：%1$d</string>
+</resources>

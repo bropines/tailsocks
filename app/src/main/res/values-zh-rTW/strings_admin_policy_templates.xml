@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_pvt_catalog">範本</string>
+    <string name="admin_pvt_all">所有範本</string>
+    <string name="admin_pvt_all_help">現成的規則：遠端管理、Taildrive、訪客、對等中繼等。每項都會先顯示將寫入的內容，然後才生效。</string>
+    <string name="admin_pvt_search">尋找範本</string>
+    <string name="admin_pvt_none_found">沒有符合的範本。</string>
+    <string name="admin_pvt_refresh">檢查新範本</string>
+    <string name="admin_pvt_status_bundled">應用程式內建的範本。</string>
+    <string name="admin_pvt_status_checked">已於 %1$s 檢查新範本。</string>
+    <string name="admin_pvt_status_checking">正在檢查新範本…</string>
+    <string name="admin_pvt_status_error">無法檢查新範本：%1$s。現有範本仍可使用。</string>
+    <string name="admin_pvt_updated">已更新</string>
+    <string name="admin_pvt_hs_partial">在 Headscale 上部分可用</string>
+    <string name="admin_pvt_hs_none">在 Headscale 上不可用</string>
+    <string name="admin_pvt_cat_all">全部</string>
+    <string name="admin_pvt_cat_access">存取</string>
+    <string name="admin_pvt_cat_ssh">SSH</string>
+    <string name="admin_pvt_cat_exit_nodes">出口節點</string>
+    <string name="admin_pvt_cat_subnets">子網路</string>
+    <string name="admin_pvt_cat_taildrive">Taildrive</string>
+    <string name="admin_pvt_cat_remote">遠端管理</string>
+    <string name="admin_pvt_cat_relays">中繼</string>
+    <string name="admin_pvt_cat_dns">DNS</string>
+    <string name="admin_pvt_cat_funnel">Funnel</string>
+    <string name="admin_pvt_cat_k8s">Kubernetes</string>
+    <string name="admin_pvt_cat_guests">訪客</string>
+    <string name="admin_pvt_cat_baseline">基本</string>
+    <string name="admin_pvt_back">所有範本</string>
+    <string name="admin_pvt_preview">套用後將新增的內容</string>
+    <string name="admin_pvt_preview_fill">填寫上方欄位即可預覽將新增的內容。</string>
+    <string name="admin_pvt_nothing">政策中已包含全部內容：無需新增。</string>
+    <plurals name="admin_pvt_kept">
+        <item quantity="other">政策中已有的 %d 個部分不會重複寫入。</item>
+    </plurals>
+    <string name="admin_pvt_apply">套用</string>
+    <string name="admin_pvt_apply_hint">請先填寫所需欄位。</string>
+    <string name="admin_pvt_applied">已從「%1$s」新增</string>
+    <string name="admin_pvt_read_more">了解更多</string>
+    <string name="admin_pvt_text_problem">不是此欄位接受的值</string>
+    <string name="admin_pvt_self_tags">標籤不擁有任何裝置</string>
+    <string name="admin_pvt_self_tags_help">「他們自己的裝置」僅適用於人：使用者、群組或所有成員。請移除 %1$s，或移除「他們自己的裝置」。</string>
+    <string name="admin_pvt_bad_value">%1$s：「%2$s」不適用於此處</string>
+    <string name="admin_pvt_conflict">%1$s 在政策中已是 %2$s，而非 %3$s</string>
+    <string name="admin_pvt_conflict_help">請在它自己的頁面上修改，或在此選擇其他值。</string>
+    <string name="admin_pvt_not_on_headscale_help">Headscale 的政策不接受此範本寫入的內容。</string>
+    <string name="admin_pvt_unwritable">無法寫入此政策：%1$s</string>
+</resources>

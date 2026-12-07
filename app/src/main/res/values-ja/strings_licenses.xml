@@ -1,3 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Open-source licenses (ui/LicensesActivity.kt), from About. --><resources>
-    </resources>
+<!-- Open-source licenses (ui/LicensesActivity.kt), from About. -->
+<resources>
+    <string name="licenses_title">オープンソースライセンス</string>
+    <string name="licenses_count">%d 個のコンポーネント</string>
+    <string name="licenses_help">TailSocks は、ここに記載されたオープンソースソフトウェアをもとに構築されています。それぞれ個別のライセンスの下で提供されています。コンポーネントをタップすると、ライセンス全文とプロジェクトのページが表示されます。</string>
+    <string name="licenses_section_app">このアプリ</string>
+    <string name="licenses_section_go">Go コア: tailscaled、CLI、ブリッジ</string>
+    <string name="licenses_section_android">Android ライブラリ</string>
+    <string name="licenses_section_native">ネイティブライブラリ</string>
+    <string name="licenses_section_other">上記に同梱されているもの</string>
+    <string name="licenses_parts">%d 個のライブラリ</string>
+    <string name="licenses_includes">含まれるもの</string>
+    <string name="licenses_open_page">プロジェクトのページ</string>
+    <string name="licenses_load_failed">ライセンス一覧を読み込めませんでした。</string>
+</resources>

@@ -1,3 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="remote_denied_wrong_token">ペアリングキーが、この端末が渡したものと一致しません</string>
+    <string name="remote_denied_user_changed">この端末は今、別のアカウントに属しています</string>
+    <string name="remote_denied_class_lost_owner">オーナーとしてペアリングしていましたが、もうオーナーではありません。もう一度ペアリングが必要です</string>
+    <string name="remote_denied_class_lost_guest">ゲストは現在、接続を許可されていません</string>
+    <string name="remote_denied_op_needs_full">フルコントロールがオフのため、%1$s はできません</string>
+    <string name="remote_denied_op_not_allowed">%1$s は許可されていません</string>
+    <string name="remote_denied_to_see">%1$s の閲覧</string>
+    <string name="remote_denied_to_do">%1$s の変更</string>
+    <string name="remote_denied_setting_only_at_device">%1$s — この方向では、デバイス本体でのみ変更できます</string>
+    <string name="remote_denied_setting_needs_full">%1$s — フルコントロールがオフです</string>
+    <string name="remote_denied_setting_unknown">遠隔から変更できない設定です：%1$s</string>
+    <string name="remote_denied_action_unknown">遠隔から実行できない操作です：%1$s</string>
+    <string name="remote_denied_permission_unknown">遠隔から求めることのできない権限です：%1$s</string>
+    <string name="remote_denied_file_outside_storage">この端末のストレージの外にあるファイル：%1$s</string>
+</resources>

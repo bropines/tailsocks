@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 設定 → 共有とアクセス → テールネットと共有 (core/ShareTargets.kt)。 -->
+    <string name="settings_share_targets_title">共有メニューのデバイス</string>
+    <string name="settings_share_targets_desc">テールネットのデバイスがシステムの共有メニューに表示され、1 回タップするとファイルを送信できます。Android 10 以降。</string>
+    <!-- 設定 → 共有とアクセス → デバイスを選択 (ui/ShareTargetsSheet.kt)。 -->
+    <string name="share_targets_pick_row">デバイスを選択</string>
+    <string name="share_targets_pick_summary_auto">自動: 最近使ったデバイスとオンラインのデバイス</string>
+    <string name="share_targets_pick_summary">固定: %1$d · 非表示: %2$d</string>
+    <string name="share_targets_pick_title">共有メニューのデバイス</string>
+    <string name="share_targets_pick_desc">自動では、デバイスがオンラインのとき、または最近ファイルを受け取ったときに表示されます。固定したものは常に先頭に並び、非表示のものは決して表示されません。最大 %1$d 件がメニューに入り、システムのシートではそれより少なく表示される場合があります。</string>
+    <string name="share_targets_pick_over_capacity">収まらないほど多くのデバイスが固定されています。メニューに入るのは最初の %1$d 件だけです。</string>
+    <string name="share_targets_pick_not_running">デバイスを確認するには接続してください。</string>
+    <string name="share_targets_pick_empty">このテールネットには、ファイルを受け取れるデバイスがありません。</string>
+    <string name="share_targets_mode_auto">自動</string>
+    <string name="share_targets_mode_pinned">固定</string>
+    <string name="share_targets_mode_hidden">非表示</string>
+    <string name="share_targets_pin_all">すべて固定</string>
+    <string name="share_targets_reset">自動に戻す</string>
+    <string name="share_targets_online">オンライン</string>
+    <string name="share_targets_offline">オフライン</string>
+</resources>

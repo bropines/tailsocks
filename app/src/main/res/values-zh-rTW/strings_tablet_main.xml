@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_main_peers_all">所有裝置</string>
+    <string name="tablet_main_peers_waiting">正在等待裝置列表…</string>
+    <string name="tablet_main_peers_offline">連線後，你的裝置會顯示在這裡</string>
+    <string name="tablet_main_peers_none">此 tailnet 上還沒有其他裝置</string>
+</resources>

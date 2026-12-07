@@ -1,5 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The share browser's downloads, its path bar and its link switch (ui/TaildriveBrowser.kt,
-     ui/TaildriveDownloadUi.kt, ui/TaildrivePathBar.kt, core/TaildriveDownloads.kt), and the
-     download folder of Settings (ui/TaildriveDownloadSetting.kt). --><resources>
-    </resources>
+<!-- 共有ブラウザのダウンロード、パスバー、リンクスイッチ (ui/TaildriveBrowser.kt,
+     ui/TaildriveDownloadUi.kt, ui/TaildrivePathBar.kt, core/TaildriveDownloads.kt)、
+     および設定のダウンロードフォルダー (ui/TaildriveDownloadSetting.kt)。 -->
+<resources>
+    <!-- 行のボタン、選択モードでのバーのボタン。 -->
+    <string name="taildrive_download">ダウンロード</string>
+    <!-- ファイル行のボタンのコンテンツの説明。 -->
+    <string name="taildrive_download_file">%1$s をダウンロード</string>
+    <!-- 長押しができない場合 (テレビ) に、バーから選択モードへ入る方法。 -->
+    <string name="taildrive_select">選択</string>
+    <string name="taildrive_select_all">すべて選択</string>
+    <string name="taildrive_select_none">選択を解除</string>
+    <plurals name="taildrive_selected">
+        <item quantity="other">%d 件選択中</item>
+    </plurals>
+
+    <!-- フォルダーを含むダウンロードの前に確認します。数値はフォルダーを集計するにつれて埋まります。 -->
+    <string name="taildrive_download_folders_title">選択にフォルダーが含まれています</string>
+    <string name="taildrive_download_folders_body">フォルダーは中身すべてと一緒にダウンロードされます: %1$s — %2$s。</string>
+    <!-- フォルダーをまだ集計中の場合。%2$s は省略記号で終わります。 -->
+    <string name="taildrive_download_folders_body_counting">フォルダーは中身すべてと一緒にダウンロードされます: %1$s — %2$s</string>
+    <plurals name="taildrive_download_folders">
+        <item quantity="other">%d 個のフォルダー</item>
+    </plurals>
+    <plurals name="taildrive_download_files">
+        <item quantity="other">%d 件のファイル</item>
+    </plurals>
+    <string name="taildrive_download_files_size" translatable="false">%1$s、%2$s</string>
+    <string name="taildrive_download_counting">集計中…</string>
+    <string name="taildrive_download_counting_so_far">ここまで %1$s、集計中…</string>
+    <string name="taildrive_download_all">すべてダウンロード</string>
+    <string name="taildrive_download_files_only">ファイルのみ</string>
+
+    <!-- ダウンロードの保存先を選びます。 -->
+    <string name="taildrive_download_pick_title">保存先</string>
+    <string name="taildrive_download_pick_confirm">ここに保存</string>
+    <string name="taildrive_download_folder_lost">ダウンロードフォルダーはもう使えません。保存先を選んでください。</string>
+    <string name="taildrive_download_taildrop_unwritable">Taildrop フォルダーには今は書き込めません。保存先を選んでください。</string>
+
+    <!-- 実行中と終了時のダウンロード: ページのパネルと通知。 -->
+    <string name="taildrive_download_channel">Taildrive のダウンロード</string>
+    <string name="taildrive_download_to">%1$s にダウンロード中</string>
+    <plurals name="taildrive_download_saved">
+        <item quantity="other">%2$s に %1$d 件のファイルを保存しました</item>
+    </plurals>
+    <string name="taildrive_download_nothing_saved">何もダウンロードされませんでした</string>
+    <string name="taildrive_download_cancelled">ダウンロードをキャンセルしました</string>
+    <string name="taildrive_download_stopped">Taildrive が停止したため、ダウンロードは途中で打ち切られました。</string>
+    <plurals name="taildrive_download_missing">
+        <item quantity="other">%d 件はダウンロードされていません</item>
+    </plurals>
+    <string name="taildrive_download_failure" translatable="false">%1$s — %2$s</string>
+    <string name="taildrive_download_reason_not_found">見つかりません</string>
+    <string name="taildrive_download_reason_denied">アクセス不可</string>
+    <string name="taildrive_download_reason_timeout">時間内に応答なし</string>
+    <string name="taildrive_download_reason_network">接続が切れました</string>
+    <string name="taildrive_download_reason_incomplete">不完全な状態で届きました</string>
+    <string name="taildrive_download_reason_write">ここには書き込めませんでした</string>
+    <string name="taildrive_download_reason_unlisted">フォルダーを読み取れませんでした</string>
+    <string name="taildrive_download_open_folder">フォルダーを開く</string>
+    <!-- そのために選んだフォルダーにダウンロードした後。 -->
+    <string name="taildrive_download_keep">今後はここに保存</string>
+    <string name="taildrive_download_keep_help">今後、ダウンロードは確認なしでこのフォルダーに保存されます。設定 → 共有とアクセス → Taildrive のダウンロードで変更できます。</string>
+    <string name="taildrive_download_kept">ダウンロードは %1$s に保存されるようになりました</string>
+
+    <!-- 設定 → 共有とアクセス → ストレージ。 -->
+    <string name="taildrive_download_folder_title">Taildrive のダウンロード</string>
+    <string name="taildrive_download_folder_ask">毎回確認します。他のデバイスの共有からダウンロードするファイルは、ダウンロードごとに選んだ場所に保存されます。</string>
+    <string name="taildrive_download_folder_set_format">%1$s。他のデバイスの共有からダウンロードしたファイルは、ここに保存されます。</string>
+    <string name="taildrive_download_folder_taildrop_format">Taildrop と同じ: %1$s</string>
+    <!-- 行のダイアログの 3 つの選択肢。最初のものが既定です。 -->
+    <string name="taildrive_download_mode_taildrop">Taildrop と同じ</string>
+    <string name="taildrive_download_folder_reset">毎回確認</string>
+    <string name="taildrive_download_mode_ask_note">ダウンロードごとにフォルダーを選びます</string>
+    <string name="taildrive_download_mode_choose">フォルダーを選択</string>
+    <string name="taildrive_download_mode_choose_note">一度選ぶと記憶されます</string>
+    <string name="taildrive_download_mode_picker_help">Android では、アプリがストレージのルートやダウンロード自体を選ぶことはできません。その中のフォルダーを選ぶか、作成してください。</string>
+    <!-- 設定の検索がこの行を認識する文字列 (ui/SettingsCatalog.kt)。 -->
+    <string name="search_sum_taildrive_download_folder">Taildrive の共有からダウンロードしたファイルの保存先</string>
+    <string name="search_kw_taildrive_download_folder">ダウンロードフォルダー, ダウンロード, 保存先, ダウンロード先, 共有, 毎回確認, Taildrop と同じ</string>
+
+    <!-- タイトルの下のパス: 名前を押すとその階層を開きます。入力欄では直接入力できます。 -->
+    <string name="taildrive_path_edit">パスを入力</string>
+    <string name="taildrive_path_field">パス</string>
+    <string name="taildrive_path_placeholder">device/share/folder</string>
+    <string name="taildrive_path_go">移動</string>
+    <string name="taildrive_path_looking">検索中…</string>
+    <string name="taildrive_path_missing">%2$s に「%1$s」はありません</string>
+    <string name="taildrive_path_go_to">%1$s へ移動</string>
+    <string name="taildrive_path_failed">%1$s を読み取れませんでした</string>
+
+    <!-- バーのリンクスイッチ: 押したときに何をするかを示します。 -->
+    <string name="taildrive_link_on">ファイルはリンク経由で開きます。直接受け付けないプレーヤー向け、または Android 7 でのシーク用です</string>
+    <string name="taildrive_link_off">ファイルは直接開きます</string>
+    <string name="taildrive_link_needs_proxy">リンクには Taildrive プロキシが必要です。オンにしますか?</string>
+    <string name="taildrive_link_turn_on">オンにする</string>
+    <!-- オンなのにプロキシがない間の、スイッチのコンテンツの説明とツールチップ。 -->
+    <string name="taildrive_link_proxy_off_desc">リンク経由でファイルを開く — プロキシはオフです</string>
+    <string name="taildrive_link_opened_directly">プロキシはオフです — 直接開きました</string>
+    <string name="taildrive_link_opened_directly_silent">プロキシが応答していません — 直接開きました</string>
+    <string name="taildrive_link_opened_no_seek">プロキシはオフです — 直接開きました。シークにはプロキシが必要です</string>
+    <string name="taildrive_link_opened_no_seek_silent">プロキシが応答していません — 直接開きました。シークにはプロキシが必要です</string>
+    <string name="taildrive_link_turn_on_proxy">プロキシをオンにする</string>
+</resources>

@@ -1,7 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Settings where a device is not offered everything in its usual place (core/DeviceProfile.kt):
-  the Advanced page a television's settings end with, saving and reading backups through the
-  app's own file browser, and Tailnet Lock on a device that cannot sign.
---><resources>
-    </resources>
+  デバイスが通常の場所にすべては表示されない設定 (core/DeviceProfile.kt): テレビの設定の最後にある
+  詳細ページ、アプリ独自のファイルブラウザーを使ったバックアップの保存と読み込み、署名できないデバイスでの Tailnet Lock。
+-->
+<resources>
+    <!-- 設定 → 詳細: ハブの最後の行と、その先のページ。 -->
+    <string name="tv_settings_advanced">詳細</string>
+    <string name="tv_settings_advanced_desc">テーマ、ルートモード、バックアップ、診断、ログ、コンソール、DNS、Serve</string>
+    <string name="tv_settings_more">その他の設定</string>
+    <string name="tv_settings_theme">テーマとアイコン</string>
+    <string name="tv_settings_theme_desc">ライトまたはダーク、カラーパレット、アプリのアイコン</string>
+    <string name="tv_settings_root">ルートモード</string>
+    <string name="tv_settings_root_desc">root 化されたデバイス向け: デーモンは su 経由で動作し、VPN の枠は空いたままになります</string>
+
+    <!-- システムのファイルピッカーを使わないバックアップ。 -->
+    <string name="tv_settings_backup_save_title">バックアップの保存先</string>
+    <string name="tv_settings_backup_save_here">ここに保存</string>
+    <string name="tv_settings_backup_pick_title">バックアップファイルを選択</string>
+
+    <!-- 署名を確定できないデバイスでの Tailnet Lock。 -->
+    <string name="tka_waiting_other_device">署名は画面ロックで確定しますが、テレビには画面ロックがありません。これらのノードには、信頼されたキーを持つスマートフォンまたはパソコンから署名してください。</string>
+    <string name="tka_key_help_show">Tailnet Lock におけるこのデバイス自身のキーです。OK を押すと、スマートフォンのカメラで読み取れる QR コードとして表示されます。</string>
+    <string name="tka_sign_me_help_show">信頼されたキーを持つデバイスで実行すると、このデバイスを参加させられます。OK を押すと、スマートフォンのカメラで読み取れる QR コードとして表示されます。</string>
+</resources>

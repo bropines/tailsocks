@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Appearance → where links to web pages open (ui/OpenLink.kt). -->
+    <string name="settings_links_title">打开链接</string>
+    <string name="settings_links_sheet">面板</string>
+    <string name="settings_links_tab">标签页</string>
+    <string name="settings_links_browser">浏览器</string>
+    <string name="settings_links_sheet_desc">在 TailSocks 之上以面板形式显示你的浏览器：上拉可查看更多，下滑即可返回。无法显示面板的浏览器会改为打开标签页。</string>
+    <string name="settings_links_tab_desc">在 TailSocks 之上以完整标签页显示你的浏览器；按返回键即可回到这里。</string>
+    <string name="settings_links_browser_desc">网页在浏览器应用中打开。</string>
+    <string name="search_kw_links">链接, 浏览器, 面板, 标签页, 自定义标签页, 网页, 打开方式</string>
+    <string name="settings_ping_title">设备的延迟测量</string>
+    <string name="settings_ping_desc">轻触设备的连接卡片会测量这么多次往返；长按则会一直测量，直到松手。「全部测延迟」会以同样的方式测量每台设备。</string>
+    <string name="settings_ping_count">往返次数</string>
+    <string name="settings_ping_interval">两次往返之间</string>
+    <string name="settings_ping_seconds">%1$s 秒</string>
+    <string name="search_kw_ping">ping, 延迟, 往返, 间隔, 次数, 设备</string>
+    <string name="settings_ping_style">外观</string>
+    <string name="settings_ping_style_bars">柱状</string>
+    <string name="settings_ping_style_lines">折线</string>
+    <string name="settings_ping_style_dashed">虚线</string>
+    <string name="settings_ping_style_graph">图表</string>
+</resources>

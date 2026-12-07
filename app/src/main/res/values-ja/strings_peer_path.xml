@@ -4,5 +4,32 @@
   node of the tailnet), or through one of Tailscale's DERP relays. Shared by
   the Peers list, a peer's details and the large window's device rows; the
   older words they also use live in strings.xml and strings_states.xml.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- Peer row, after the address: the kind of path, then the DERP region (fra) or its city. -->
+    <string name="peer_path_relay">リレー</string>
+    <string name="peer_path_idle">アイドル</string>
+    <!-- Before a peer relay node's name on a row too narrow for "peer relay" as well: "via homelab-nas". -->
+    <string name="peer_path_via">経由</string>
+    <!-- The row as a screen reader states it; %1$s is the relay node's name. -->
+    <string name="peer_state_peer_relay_format">ピアリレー %1$s 経由</string>
+    <!-- A city with its DERP region code: "Frankfurt (fra)". -->
+
+    <!-- The details sheet's status chips. %1$s is a node's name or a city. -->
+    <string name="peer_status_peer_relay_format">ピアリレー: %1$s</string>
+    <string name="peer_status_home_relay_format">ホームリレー: %1$s</string>
+
+    <!-- The route card's caption under the endpoint, the relay or the city. -->
+    <string name="peer_route_direct_local">直接接続、ローカルネットワーク</string>
+    <string name="peer_route_direct_internet">直接接続、インターネット経由</string>
+    <string name="peer_route_relay_format">DERP リレー経由 · %1$s</string>
+    <string name="peer_route_peer_relay_format">ピアリレー経由 · %1$s</string>
+    <string name="peer_route_home">このデバイスのホーム DERP リレー</string>
+    <string name="peer_route_home_format">このデバイスのホーム DERP リレー · %1$s</string>
+    <string name="peer_route_not_yet">まだトラフィックはありません</string>
+    <string name="peer_route_not_yet_format">まだトラフィックはありません · ホームリレー %1$s</string>
+
+    <!-- Folded under the route card; the first sentence is what shows. -->
+    <string name="peer_path_help">DERP リレーは Tailscale のサーバーの 1 つで、ピアリレーは自分のデバイスの 1 つです。2 台のデバイスが直接通信できない場合、どちらも通信を中継します（エンドツーエンドで暗号化されたままです）。ピアリレーは通常ずっと高速です。Tailscale は直接の経路を探し続け、使えるようになるとすぐそちらに切り替えます。</string>
+    <string name="peer_ping_summary">最速 %1$d ms · 平均 %2$d ms · 最遅 %3$d ms</string>
+</resources>

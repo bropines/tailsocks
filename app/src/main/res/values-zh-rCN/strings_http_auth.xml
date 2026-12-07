@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- Local proxies → HTTP proxy: it asks for the SOCKS5 user name and password (TS_HTTP_PROXY_AUTH, patch 41). -->
+    <string name="settings_http_auth_title">要求输入密码</string>
+    <string name="settings_http_auth_desc">HTTP 代理会要求输入 SOCKS5 的用户名与密码。Android 自带的 Wi-Fi 代理设置无法发送它们，因此使用该设置的应用将无法连通。更改此项时，TailSocks 会重新连接。</string>
+    <string name="settings_http_auth_needs_socks">请先设置 SOCKS5 的用户名与密码。HTTP 代理使用同样的凭据。</string>
+    <string name="settings_http_auth_mistake">HTTP 代理无法要求此用户名和密码：%1$s</string>
+    <string name="http_auth_problem_colon">用户名包含冒号</string>
+    <string name="http_auth_problem_control">用户名或密码包含控制字符</string>
+    <string name="http_auth_refused_title">检查 HTTP 代理密码</string>
+    <string name="http_auth_refused_text">HTTP 代理无法要求 SOCKS5 的用户名与密码：%1$s。TailSocks 未能启动，也未应用新设置。请在「本地代理」中修改，或关闭 HTTP 代理的密码。</string>
+</resources>

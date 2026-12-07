@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="settings_update_beta_title">ベータ版を受け取る</string>
+    <string name="settings_update_beta_desc">アップデート確認では、ベータ版も提供されます。ベータ版は、リリースより前にテストのために公開される次のバージョンのビルドです。動作しない機能が含まれている可能性があります。元に戻すには、この設定をオフにし、正式版が公開されたら次の安定版をインストールしてください。</string>
+    <string name="search_kw_update_beta">プレリリース, ベータ, テストビルド, テスト, 早期アクセス, アップデートチャンネル, 不安定, ナイトリー, インサイダー, pre-release, beta</string>
+    <string name="main_about_beta_name">%1$s ベータ版</string>
+</resources>

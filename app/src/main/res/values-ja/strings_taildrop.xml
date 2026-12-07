@@ -3,5 +3,102 @@
   The Taildrop page of the Files screen — inbox, send-to-device list, history — and its
   sheets. A file of its own so it lands without touching strings.xml; Android merges every
   values/*.xml into one table.
---><resources>
-    </resources>
+-->
+<resources>
+    <!-- Section headings on the Taildrop page. -->
+    <string name="taildrop_section_inbox">受信箱</string>
+    <string name="taildrop_section_send">デバイスに送信</string>
+    <string name="taildrop_section_history">履歴</string>
+
+    <!-- Send section. -->
+    <string name="taildrop_send_empty">現在ファイルを受信できるデバイスはありません</string>
+    <string name="taildrop_all_devices_format">すべてのデバイス · %1$d</string>
+    <plurals name="taildrop_refused_more">
+        <item quantity="other">ほかに %d 台のデバイスはファイルを受信できません</item>
+    </plurals>
+    <string name="taildrop_devices_no_match">一致するデバイスはありません</string>
+    <!-- Title of the device sheet after files were picked with the button. -->
+    <plurals name="taildrop_send_files_to">
+        <item quantity="other">%d 件のファイルを送信先…</item>
+    </plurals>
+
+    <!-- History rows. -->
+    <string name="taildrop_all_history_format">すべての履歴 · %1$d</string>
+    <string name="taildrop_to_format">送信先: %1$s</string>
+    <string name="taildrop_from_format">送信元: %1$s</string>
+    <string name="taildrop_unknown_device">不明なデバイス</string>
+    <string name="taildrop_result_sent">送信済み</string>
+    <string name="taildrop_result_received">受信済み</string>
+    <string name="taildrop_result_failed">失敗</string>
+
+    <!-- History sheet. -->
+    <string name="taildrop_history_search">ファイルまたはデバイスで検索…</string>
+    <string name="taildrop_history_no_match">一致する項目はありません</string>
+    <string name="taildrop_filter_all">すべて</string>
+    <string name="taildrop_filter_sent">送信済み</string>
+    <string name="taildrop_filter_received">受信済み</string>
+    <string name="taildrop_filter_failed">失敗</string>
+    <string name="taildrop_history_export">CSV で書き出す</string>
+    <string name="taildrop_history_export_chooser">Taildrop の履歴を共有</string>
+    <string name="taildrop_history_export_failed_format">書き出せませんでした: %1$s</string>
+    <string name="taildrop_history_clear">履歴を消去</string>
+    <string name="taildrop_history_clear_title">履歴を消去しますか？</string>
+    <plurals name="taildrop_history_clear_text">
+        <item quantity="other">%d 件の項目を削除します。ファイル自体は元の場所に残ります。</item>
+    </plurals>
+
+    <!-- Details sheet of one entry. -->
+    <string name="taildrop_entry_delete">項目を削除</string>
+    <string name="taildrop_details_file">ファイル</string>
+    <string name="taildrop_details_device">デバイス</string>
+    <string name="taildrop_details_transfer">転送</string>
+    <string name="taildrop_details_on_phone">このデバイス上</string>
+    <string name="taildrop_details_size">サイズ</string>
+    <string name="taildrop_details_type">種類</string>
+    <string name="taildrop_details_name">名前</string>
+    <string name="taildrop_details_ip">Tailscale IP</string>
+    <string name="taildrop_details_os">OS</string>
+    <string name="taildrop_details_node_id">ノード ID</string>
+    <string name="taildrop_details_time">日付</string>
+    <string name="taildrop_details_duration">所要時間</string>
+    <string name="taildrop_details_speed">平均速度</string>
+    <string name="taildrop_details_route">ルート</string>
+    <string name="taildrop_details_attempt">試行</string>
+    <string name="taildrop_details_http">HTTP ステータス</string>
+    <string name="taildrop_details_error">エラー</string>
+    <string name="taildrop_details_source">送信元</string>
+    <string name="taildrop_details_saved_to">保存先</string>
+    <string name="taildrop_details_deleted">削除済み</string>
+    <string name="taildrop_route_direct_format">直接接続 · %1$s</string>
+    <string name="taildrop_route_peer_relay_format">ピアリレー · %1$s</string>
+    <string name="taildrop_route_derp_format">DERP リレー · %1$s</string>
+    <string name="taildrop_source_files">ファイル画面</string>
+    <string name="taildrop_source_share">共有シート</string>
+    <string name="taildrop_source_peers">デバイス画面</string>
+    <string name="taildrop_duration_seconds_format">%1$.1f 秒</string>
+    <string name="taildrop_duration_minutes_format">%1$d 分 %2$d 秒</string>
+    <string name="taildrop_speed_format">%1$s/秒</string>
+
+    <!-- A send that could not even start. -->
+    <string name="taildrop_error_unreadable">ファイルを読み取れませんでした</string>
+
+    <!-- The default folder: received files are moved there on arrival. -->
+    <string name="taildrop_saved_to_format">%1$s に保存しました</string>
+    <string name="taildrop_show_in_folder">フォルダで表示</string>
+    <string name="taildrop_copy_folder_path">フォルダのパスをコピー</string>
+    <string name="taildrop_folder_path_copied_format">パスをコピーしました: %1$s</string>
+    <string name="taildrop_hide">非表示</string>
+    <string name="taildrop_folder_unavailable_format">フォルダを開けるアプリがありません。ファイルは %1$s にあります</string>
+    <string name="taildrop_save_failed">自動保存できませんでした。ファイルはここで待機しています</string>
+    <string name="taildrop_details_save_error">未保存</string>
+    <!-- Second line of the "File received" notification. -->
+    <string name="taildrop_notif_not_saved_format">%1$s に保存できませんでした。ファイルは Taildrop の受信箱にあります</string>
+    <!-- The inbox's hint while no default folder is chosen. -->
+    <string name="taildrop_folder_hint">フォルダを選ぶと、受信したファイルは自動的にそこへ保存されます。それまでは、保存されるのを待ってアプリ内に残ります。</string>
+    <string name="taildrop_folder_hint_choose">フォルダを選択</string>
+    <string name="taildrop_folder_hint_dismiss">ヒントを隠す</string>
+    <string name="taildrop_folder_chosen_format">受信したファイルは %1$s に保存されます</string>
+    <!-- Settings → Sharing & access → Storage, under the folder row. -->
+    <string name="settings_taildrop_folder_set_format">%1$s。受信したファイルは自動的にここへ保存されます。</string>
+    <string name="settings_taildrop_folder_none">未設定です。フォルダを選ぶと、受信したファイルは自動的にそこへ保存されます。設定しない場合は、保存するまでアプリ内に残ります。</string>
+</resources>

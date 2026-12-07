@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_timeline_title">連線歷史</string>
+    <string name="connection_timeline_hours">%d 小時</string>
+    <string name="connection_timeline_now">現在</string>
+    <string name="connection_timeline_kind_recovering">正在連線或恢復</string>
+    <string name="connection_timeline_kind_waiting_network">等待網路</string>
+    <string name="connection_timeline_kind_needs_you">需要操作</string>
+    <string name="connection_timeline_kind_no_data">無資料</string>
+    <string name="connection_timeline_span_closed">%1$s–%2$s · %3$s</string>
+    <string name="connection_timeline_span_since">自 %1$s 起 · %2$s</string>
+    <string name="connection_timeline_span_until">至 %1$s</string>
+    <string name="connection_timeline_span_whole">整個時段</string>
+    <string name="connection_timeline_duration_under_minute">不到 1 分鐘</string>
+    <string name="connection_timeline_duration_minutes">%d 分鐘</string>
+    <string name="connection_timeline_duration_hours_minutes">%1$d 小時 %2$d 分鐘</string>
+    <string name="connection_timeline_summary">執行期間 %1$d%% 的時間已連線 · %2$s</string>
+    <string name="connection_timeline_no_interruptions">無中斷</string>
+    <plurals name="connection_timeline_interruptions">
+        <item quantity="other">%d 次中斷</item>
+    </plurals>
+    <string name="connection_timeline_summary_off">此時段內未執行</string>
+    <string name="connection_timeline_summary_empty">尚無歷史紀錄，服務執行期間會逐步記錄。</string>
+    <string name="connection_timeline_hint">選取時間條上的一段以查看詳情</string>
+</resources>

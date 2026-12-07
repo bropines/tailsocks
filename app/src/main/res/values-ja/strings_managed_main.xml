@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The devices this one manages, on the main screen (ui/ManagedOnMain.kt). A device is its own
-  name there, and whether it is online is said in the words of the list in Settings
-  (strings_remote_manage.xml); these are for the entry that leads to all of them.
---><resources>
-    </resources>
+  この端末が管理しているデバイスの、メイン画面での表示（ui/ManagedOnMain.kt）。そこでは各デバイスはその名前で示され、
+  オンラインかどうかは設定の一覧（strings_remote_manage.xml）の表現で示されます。これらはすべてへの入口のためのものです。
+-->
+<resources>
+    <!-- ダッシュボードのタイル: 管理しているすべてのデバイスの一覧を開きます -->
+    <string name="managed_all">管理デバイス</string>
+    <!-- オンラインかどうかがわからない間の 2 行目: デバイスの数 -->
+    <plurals name="managed_count">
+        <item quantity="other">%d 台のデバイス</item>
+    </plurals>
+    <!-- スマートフォンのピル: 同じ入口と、デバイスの数 -->
+    <string name="managed_all_count">すべてのデバイス · %d</string>
+    <!-- 設定 → 外観: これらすべての切り替え -->
+    <string name="settings_managed_on_main_title">メイン画面に管理デバイスを表示</string>
+    <string name="settings_managed_on_main_desc">最後に管理したデバイスと、その他のデバイス用のボタンを表示します。この端末が別のデバイスを管理している場合に表示されます。</string>
+</resources>

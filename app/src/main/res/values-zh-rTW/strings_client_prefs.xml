@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="client_prefs_sect_security">安全</string>
+    <string name="client_prefs_lan_title">允許區域網訪問</string>
+    <string name="client_prefs_lan_desc">使用出口節點承載流量時，仍可直接訪問本網路的裝置——印表機、NAS、路由器。\n• 關閉：包括本地網路在內的一切都經出口節點。\n• 不使用出口節點時此項無影響。</string>
+    <string name="client_prefs_shields_title">阻止入站連線</string>
+    <string name="client_prefs_shields_desc">拒絕其他 tailnet 裝置向此裝置發起的一切連線，無論訪問規則是否允許。\n• Taildrop、Taildrive、Serve、共享代理以及作為出口節點或中繼的本裝置都將不再應答他人。\n• 本裝置主動發起的連線不受影響。\n• Funnel 開啟時無法啟用。</string>
+    <string name="client_prefs_posture_title">上報裝置合規狀態</string>
+    <string name="client_prefs_posture_desc">面向透過訪問規則檢查裝置（合規檢查）的組織。\n• tailnet 請求時，守護程序會上報裝置序列號和網路介面的 MAC 地址。\n• 在 Android 上幾乎沒有或完全沒有：序列號只提供給裝置管理（MDM）應用，且未 root 時 Android 不會嚮應用透露 MAC 地址。\n• 作業系統及其版本總會上報——見“上報真實作業系統”。</string>
+    <string name="client_prefs_relay_title">充當對等中繼</string>
+    <string name="client_prefs_relay_desc">在無法直連的 tailnet 裝置之間經 UDP 中繼流量，替代 DERP 伺服器。\n• 消耗電量和流量：其他裝置的連線會經過此手機——最好在 Wi-Fi 且充電時使用。\n• 僅在 tailnet 訪問策略授予本裝置中繼許可權時可用（tailscale.com/cap/relay）；管理終端中的視覺化策略編輯器可以新增該授權。\n• 在移動資料或運營商 NAT 後方，其他裝置很難連到本機；在路由器上轉發固定埠會有所幫助。\n• Android 官方 Tailscale 應用無法這樣做；TailSocks 執行自己的守護程序，因此可以。協調伺服器仍可對本裝置關閉它——屆時此行會說明。</string>
+    <string name="client_prefs_relay_refused_by_control">協調伺服器已對本裝置關閉中繼</string>
+    <string name="client_prefs_relay_port_title">中繼 UDP 埠</string>
+    <string name="client_prefs_relay_port_any">任意空閒埠</string>
+    <string name="client_prefs_relay_port_desc">留空或 0：任意空閒埠，每次啟動都會更換。選擇固定埠即可在路由器上轉發。</string>
+    <string name="client_prefs_relay_port_invalid">不是有效的 UDP 埠：請使用 0 到 65535 之間的數字。</string>
+    <plurals name="client_prefs_relay_sessions"><item quantity="other">當前中繼 %1$d 個連線</item></plurals>
+    <string name="client_prefs_connector_title">應用聯結器</string>
+    <string name="client_prefs_connector_desc">將 tailnet 經應用聯結器路由的流量（SaaS 應用、只放行已知地址的網站）從此手機的網際網路連線發出。\n• 需要為本裝置設定標籤，並在管理終端（應用）中為該標籤配置應用聯結器和允許的訪問規則。\n• 消耗電量和流量：這些流量會從此手機發出。</string>
+    <string name="client_prefs_ssh_title">Tailscale SSH</string>
+    <string name="client_prefs_ssh_desc">按 tailnet 的 SSH 規則，tailnet 裝置可用 ssh root@… 或 ssh shell@… 在此手機開啟 shell。\n• 僅 Root 模式：守護程序以 root 執行，並以 root 或 shell 使用者（adb 所用使用者）啟動每個會話。\n• 誰可以進入、以哪個使用者身份、是否需先在瀏覽器確認（檢查模式），均由 tailnet 策略的 ssh 規則決定。沒有相應規則則無人可進入。\n• scp 和 SFTP 同樣可用。會話起始於 /data/local/tmp。</string>
+    <string name="client_prefs_ssh_root_only">僅 Root 模式可用</string>
+    <string name="client_prefs_set_by_flag">由額外引數 %1$s 設定</string>
+    <string name="client_prefs_refused">守護程序拒絕：%1$s</string>
+    <string name="tka_title">Tailnet Lock</string>
+    <string name="tka_row_help">節點只有經受信任裝置為其金鑰簽名後才能加入。開啟以檢視本機金鑰和等待簽名的節點。</string>
+    <string name="tka_summary_offline">連線後顯示狀態</string>
+    <string name="tka_summary_off">此 tailnet 中未啟用</string>
+    <string name="tka_summary_signed">開啟 · 此裝置已簽名</string>
+    <string name="tka_summary_signer">開啟 · 此裝置可為節點簽名</string>
+    <string name="tka_summary_locked_out">開啟 · 此裝置被鎖定在外</string>
+    <plurals name="tka_summary_waiting"><item quantity="other">%1$d 個節點等待簽名</item></plurals>
+    <string name="tka_screen_help">啟用 Tailnet Lock 後，節點須經持有受信任金鑰的裝置簽名才能加入 tailnet——僅靠協調伺服器無法新增節點。此螢幕顯示本裝置所見的鎖定狀態；若本裝置持有受信任金鑰，還可為等待中的節點簽名。啟用鎖定、增刪受信任金鑰需在受信任裝置上透過 CLI 完成。</string>
+    <string name="tka_offline">連線後可檢視 Tailnet Lock 狀態。</string>
+    <string name="tka_load_failed">守護程序未響應：%1$s</string>
+    <string name="tka_state_on">Tailnet Lock 已啟用</string>
+    <string name="tka_state_off">Tailnet Lock 未啟用</string>
+    <string name="tka_state_off_help">沒有任何校驗：由協調伺服器單獨決定誰能加入。可在受信任裝置上用“tailscale lock init”啟用；若要讓此手機也能為節點簽名，該命令需要下方此裝置的金鑰。</string>
+    <plurals name="tka_trusted_keys"><item quantity="other">%1$d 個受信任簽名金鑰</item></plurals>
+    <string name="tka_sect_device">此裝置</string>
+    <string name="tka_device_signer">持有受信任金鑰：可為節點簽名</string>
+    <string name="tka_device_signed">已簽名：已在 tailnet 中</string>
+    <string name="tka_device_locked_out">未簽名：在被受信任裝置簽名前與 tailnet 隔離</string>
+    <string name="tka_device_no_key">尚無金鑰：此配置登入後即會出現</string>
+    <string name="tka_key_title">此裝置的 Tailnet Lock 金鑰</string>
+    <string name="tka_key_help">在受信任裝置上執行“tailscale lock add …”將其新增為受信任金鑰，即可從此手機為節點簽名。點按複製。</string>
+    <string name="tka_sign_me_title">在受信任裝置上執行的命令</string>
+    <string name="tka_sign_me_help">在持有受信任金鑰的裝置上執行此命令，即可讓此手機加入。點按複製。</string>
+    <string name="tka_sect_waiting">等待簽名</string>
+    <string name="tka_waiting_none">沒有節點在等待簽名。</string>
+    <string name="tka_waiting_not_signer">只有持有受信任金鑰的裝置才能為其簽名。</string>
+    <string name="tka_waiting_no_lock">設定鎖屏密碼後才能從此手機為節點簽名。</string>
+    <string name="tka_sign">簽名</string>
+    <string name="tka_sign_dialog_title">為“%1$s”簽名？</string>
+    <string name="tka_sign_dialog_body">%1$s\n%2$s\n節點金鑰 %3$s\n\n此手機的金鑰將為該節點簽名，它隨即在 Tailnet Lock 下加入 tailnet。只為認識的節點簽名。接下來，手機將要求解鎖。</string>
+    <string name="tka_sign_unlock_title">為“%1$s”簽名</string>
+    <string name="tka_signed">“%1$s”已簽名。</string>
+    <string name="tka_sign_failed">簽名失敗：%1$s</string>
+    <string name="tka_copied">已複製</string>
+</resources>

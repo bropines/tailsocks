@@ -1,3 +1,222 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The visual policy editor's rule pages: Access, SSH, Tests; their editors; and the kit's later additions. --><resources>
-    </resources>
+<!-- ビジュアルポリシーエディターのルールページ: アクセス、SSH、テスト、それぞれのエディター、およびキットの追加分。 -->
+<resources>
+    <!-- キットの追加分。 -->
+    <string name="admin_pv_more_count">+%1$d</string>
+    <string name="admin_pv_picker_broad">多くのルールに必要な範囲より広く開きます</string>
+    <string name="admin_pv_group_logins">ログイン名</string>
+    <string name="admin_pv_json">JSON</string>
+    <string name="admin_pv_line">%1$d 行目</string>
+    <string name="admin_pv_not_now">今はしない</string>
+    <string name="admin_pv_pane_empty">ルールを選ぶと、ここに表示されます</string>
+
+    <!-- カードの行: 狭い列に表示されるため短くします。 -->
+    <string name="admin_pv_c_who">対象</string>
+    <string name="admin_pv_c_reach">接続先</string>
+    <string name="admin_pv_c_ports">ポート</string>
+    <string name="admin_pv_c_via">経由</string>
+    <string name="admin_pv_c_apps">追加</string>
+    <string name="admin_pv_c_posture">ポスチャー</string>
+    <string name="admin_pv_c_proto_only">%1$s のみ</string>
+    <string name="admin_pv_c_nothing">まだありません</string>
+    <string name="admin_pv_c_ssh_to">SSH 接続先</string>
+    <string name="admin_pv_c_ssh_as">ユーザー</string>
+    <string name="admin_pv_c_from">接続元</string>
+    <string name="admin_pv_c_test_accept">接続できる</string>
+    <string name="admin_pv_c_test_deny">遮断される</string>
+    <string name="admin_pv_c_sshtest_accept">接続できる</string>
+    <string name="admin_pv_c_sshtest_check">再確認</string>
+    <string name="admin_pv_c_sshtest_deny">拒否される</string>
+    <string name="admin_pv_kind_acl">ACL</string>
+    <string name="admin_pv_kind_grant">Grant</string>
+
+    <!-- 言葉で表したポート。 -->
+    <string name="admin_pv_port_all">すべてのポート</string>
+    <string name="admin_pv_port_ssh">SSH (22)</string>
+    <string name="admin_pv_port_https">HTTPS (443)</string>
+    <string name="admin_pv_port_web">Web (80, 443)</string>
+    <string name="admin_pv_port_http">HTTP (80)</string>
+    <string name="admin_pv_port_dns">DNS (53)</string>
+    <string name="admin_pv_port_rdp">RDP (3389)</string>
+    <string name="admin_pv_ip_proto_all">%1$s、すべてのポート</string>
+    <string name="admin_pv_ip_proto_ports">%1$s %2$s</string>
+    <string name="admin_pv_chip_all">すべてのポート</string>
+    <string name="admin_pv_chip_ssh">SSH</string>
+    <string name="admin_pv_chip_https">HTTPS</string>
+    <string name="admin_pv_chip_web">Web</string>
+    <string name="admin_pv_chip_http">HTTP</string>
+    <string name="admin_pv_chip_dns">DNS</string>
+    <string name="admin_pv_chip_rdp">RDP</string>
+    <string name="admin_pv_chip_other">その他…</string>
+    <string name="admin_pv_ports_list">ポート</string>
+    <string name="admin_pv_ports_hint">22, 80,443, 8000-8999 または *</string>
+    <string name="admin_pv_port_one">ポート</string>
+    <string name="admin_pv_port_one_hint">ポート番号を 1 つ入力します。テストはそのポートだけを確認します。</string>
+    <string name="admin_pv_ip_other">別のポートまたはプロトコル</string>
+    <string name="admin_pv_ip_hint">8080, tcp:8443, udp:3478 または icmp:*</string>
+    <string name="admin_pv_ip_none">ポートが選ばれていません。この Grant はまだ何も開放しません。</string>
+    <string name="admin_pv_ip_none_apps">ポートがありません。この Grant はアプリの機能だけを与え、ネットワークへのアクセスはありません。</string>
+
+    <!-- 接続先。 -->
+    <string name="admin_pv_dest_title">接続先</string>
+    <string name="admin_pv_dest_ports_for">%1$s のポート</string>
+    <string name="admin_pv_dest_host">デバイスまたはアドレス</string>
+    <string name="admin_pv_dest_ports">ポート</string>
+    <string name="admin_pv_dest_port">ポート</string>
+    <string name="admin_pv_dest_remove">削除</string>
+
+    <!-- 対象範囲。 -->
+    <string name="admin_pv_cov_title">この接続が結ぶ相手</string>
+    <string name="admin_pv_cov_internet">インターネット</string>
+    <string name="admin_pv_cov_self">本人のデバイス</string>
+    <string name="admin_pv_cov_more">ほか</string>
+    <string name="admin_pv_and">%1$s と %2$s</string>
+    <string name="admin_pv_cov_from">接続元</string>
+    <string name="admin_pv_cov_to">接続先</string>
+    <string name="admin_pv_cov_said">%1$s に接続します</string>
+    <string name="admin_pv_cov_help">この端末では、コンソールのデバイス一覧をもとに数えています。正式な判断はサーバーが行います。サーバーは共有されたデバイスや、この端末では解決できない情報も把握しています。</string>
+    <string name="admin_pv_server_check">%1$s が接続できる先をサーバーに確認</string>
+    <string name="admin_pv_server_none">この下書きでは、%1$s はどこにも接続できません。</string>
+    <string name="admin_pv_server_failed">サーバーから回答を得られませんでした。もう一度試すか、レビューで確認してください。</string>
+
+    <!-- エディター（共通）。 -->
+    <string name="admin_pv_more_options">その他のオプション</string>
+    <string name="admin_pv_more_summary">プロトコル、デバイスのポスチャー</string>
+    <string name="admin_pv_note">メモ</string>
+    <string name="admin_pv_note_heading">このルールの上に表示する見出し</string>
+    <string name="admin_pv_note_placeholder">これが必要な理由、依頼した人</string>
+    <string name="admin_pv_note_save">保存</string>
+    <string name="admin_pv_note_help">ファイル内でこのルールの直前に // コメントとして書かれます。ルールと一緒に移動します。</string>
+    <string name="admin_pv_note_heading_help">このコメントは、その下にあるルールの見出しになります。変更すると見出しも変わり、ルールを移動または削除しても残ります。</string>
+    <string name="admin_pv_action_delete">削除</string>
+    <string name="admin_pv_action_duplicate">複製</string>
+    <string name="admin_pv_action_test">テストを追加</string>
+    <string name="admin_pv_action_convert">Grant に変換</string>
+    <string name="admin_pv_action_discard">破棄</string>
+
+    <!-- アクセスページ。 -->
+    <plurals name="admin_pv_access_count">
+        <item quantity="other">アクセスルール %d 件</item>
+    </plurals>
+    <string name="admin_pv_access_help">ルールは加算されます。いずれかのルールが許可した接続だけが通ります。ほかの接続は通りません。並び順は見やすくするためだけのものです。</string>
+    <string name="admin_pv_add_rule">ルールを追加</string>
+    <string name="admin_pv_add_here">「%1$s」の下にルールを追加</string>
+    <string name="admin_pv_divider_grants">Grant</string>
+    <string name="admin_pv_divider_acls">ACL ルール</string>
+    <string name="admin_pv_access_empty">このポリシーにはまだアクセスルールがありません</string>
+    <string name="admin_pv_templates">テンプレートから始める</string>
+    <string name="admin_pv_rule_title">アクセスルール</string>
+    <string name="admin_pv_rule_new">新しいアクセスルール</string>
+    <string name="admin_pv_rule_new_note">対象と接続先が決まると、ポリシーに書き込まれます。それまでは何も変わりません。</string>
+    <string name="admin_pv_rule_new_note_grant">対象、接続先、ポートが決まると、ポリシーに書き込まれます。それまでは何も変わりません。</string>
+    <string name="admin_pv_f_who">対象</string>
+    <string name="admin_pv_f_reach">接続できる先</string>
+    <string name="admin_pv_f_reach_acl_help">接続先ごとに個別のポートがあります。タップすると変更できます。</string>
+    <string name="admin_pv_f_ports">ポートとプロトコル</string>
+    <string name="admin_pv_f_via">経由先のみ</string>
+    <string name="admin_pv_f_via_help">トラフィックは、これらのタグを持つデバイス（出口ノード、サブネットルーター、アプリコネクター）を経由しなければなりません。</string>
+    <string name="admin_pv_f_via_acl_help">デバイスを経由するのは Grant だけです。ここでデバイスを選ぶと、このルールは Grant になります。</string>
+    <string name="admin_pv_f_via_acl_ports">デバイスを経由するのは Grant だけで、1 つの Grant にはポートの一覧が 1 つだけです。すべての接続先に同じポートを設定するか、「Grant に変換」を使ってください。</string>
+    <string name="admin_pv_f_posture">条件を満たすデバイスからのみ</string>
+    <string name="admin_pv_f_posture_help">接続する時点で、接続元のデバイスがこれらのデバイスポスチャーを満たしている必要があります。</string>
+    <string name="admin_pv_f_proto">プロトコル</string>
+    <string name="admin_pv_f_proto_help">「すべて」は TCP、UDP、ICMP を意味します。1 つ選ぶと、そのプロトコルだけを許可します。</string>
+    <string name="admin_pv_proto_any">すべて</string>
+    <string name="admin_pv_proto_other">プロトコル名または番号</string>
+    <string name="admin_pv_proto_hint">sctp、gre、esp、または 0 から 255 までの IANA 番号</string>
+    <string name="admin_pv_proto_bad">プロトコル名、または 0 から 255 までの番号ではありません</string>
+    <string name="admin_pv_f_apps">アプリの機能</string>
+    <string name="admin_pv_f_apps_help">接続先のアプリで、これらのユーザーができることを指定します。設定は JSON で編集します。この Grant のそのほかの部分はここで編集します。</string>
+    <string name="admin_pv_app_drive">Taildrive の共有</string>
+    <string name="admin_pv_app_tsidp">tsidp でのサインイン</string>
+    <string name="admin_pv_app_kubernetes">Kubernetes API</string>
+    <string name="admin_pv_app_relay">ピアリレー</string>
+    <string name="admin_pv_rule_deleted">ルールを削除しました</string>
+    <string name="admin_pv_rule_duplicated">ルールの下にコピーを追加しました</string>
+    <plurals name="admin_pv_converted">
+        <item quantity="other">%d 件の Grant に変換しました</item>
+    </plurals>
+    <string name="admin_pv_deleted_offer">そのアクセスは削除されました。再び許可されてしまったら失敗するテストを追加しますか？</string>
+    <string name="admin_pv_deleted_offer_action">テストを追加</string>
+    <string name="admin_pv_test_added">テストを追加しました</string>
+    <string name="admin_pv_test_none">このルールにはテストできる内容がありません。テストには、接続元として 1 人のユーザー、グループ、タグ、またはホストと、ポートが必要です。</string>
+
+    <!-- SSH ページ。 -->
+    <plurals name="admin_pv_ssh_count">
+        <item quantity="other">SSH ルール %d 件</item>
+    </plurals>
+    <string name="admin_pv_ssh_help">どのユーザーがどのデバイスに Tailscale SSH セッションを開けるか、およびどのログイン名で開けるかを指定します。確認を求めるルールは、接続を許可するルールより優先されます。</string>
+    <string name="admin_pv_ssh_add">SSH ルールを追加</string>
+    <string name="admin_pv_ssh_empty">SSH ルールがありません。まだ誰も Tailscale SSH を使えません</string>
+    <string name="admin_pv_ssh_title">SSH ルール</string>
+    <string name="admin_pv_ssh_new">新しい SSH ルール</string>
+    <string name="admin_pv_ssh_new_note">対象、接続先デバイス、ユーザーが決まると、ポリシーに書き込まれます。それまでは何も変わりません。</string>
+    <string name="admin_pv_f_ssh_to">SSH 接続先</string>
+    <string name="admin_pv_f_ssh_to_help">タグ付きデバイス、ユーザー自身のデバイス、またはすべての人向けの「本人のデバイス」を指定できます。</string>
+    <string name="admin_pv_f_ssh_as">ユーザー</string>
+    <string name="admin_pv_f_ssh_as_help">接続先でのログイン名です。root、任意の名前、または「root 以外のすべてのユーザー」を指定できます。</string>
+    <string name="admin_pv_f_ssh_mode">モード</string>
+    <string name="admin_pv_ssh_accept">許可</string>
+    <string name="admin_pv_ssh_check">確認</string>
+    <string name="admin_pv_ssh_accept_help">ルールで指定された人は、すぐにセッションを開けます。</string>
+    <string name="admin_pv_ssh_check_help">前回の確認から下の期間を過ぎている場合、本人はブラウザで再度サインインします。その後、セッションが開きます。</string>
+    <string name="admin_pv_ssh_check_every">%1$s ごとに確認</string>
+    <string name="admin_pv_ssh_check_always">毎回確認</string>
+    <string name="admin_pv_hours">%1$s 時間</string>
+    <string name="admin_pv_f_ssh_period">次の確認までの時間</string>
+    <string name="admin_pv_ssh_period_always">毎回</string>
+    <string name="admin_pv_ssh_period_hint">30m、2h、1h30m のように入力します。1 分から 168 時間までです</string>
+    <string name="admin_pv_ssh_period_bad">1m から 168h までで、30m、2h、1h30m のように入力します</string>
+    <string name="admin_pv_ssh_more_summary">環境変数、デバイスのポスチャー</string>
+    <string name="admin_pv_f_env">セッションが設定してよい環境変数</string>
+    <string name="admin_pv_f_env_help">SSH クライアントが渡してよい名前です。例えば Git 用の GIT_* など。* と ? は任意の文字に一致します。</string>
+    <string name="admin_pv_f_env_bad">英字、数字、_、およびワイルドカードの * と ? を使えます</string>
+    <string name="admin_pv_ssh_port22">アクセスルールでは、全員に対してポート 22 が開放されていません</string>
+    <string name="admin_pv_ssh_port22_help">Tailscale SSH には、このルールに加えて接続も必要です。同じ人がこれらのデバイスにポート 22 で接続できるようにするアクセスルールです。</string>
+    <string name="admin_pv_ssh_port22_add">そのアクセスルールを追加</string>
+    <string name="admin_pv_ssh_port22_added">ポート 22 のアクセスルールを追加しました</string>
+    <string name="admin_pv_ssh_deleted">SSH ルールを削除しました</string>
+
+    <!-- テストページ。 -->
+    <plurals name="admin_pv_tests_count">
+        <item quantity="other">テスト %d 件</item>
+    </plurals>
+    <plurals name="admin_pv_sshtests_count">
+        <item quantity="other">SSH テスト %d 件</item>
+    </plurals>
+    <string name="admin_pv_tests_help">ポリシーを保存するとき、サーバーがすべてのテストを実行します。テストに失敗するポリシーは保存されません。</string>
+    <string name="admin_pv_tests_empty">テストは、ポリシーが重要な接続を許可し、遮断し続けることを確認します</string>
+    <string name="admin_pv_tests_none">アクセステストはまだありません。</string>
+    <string name="admin_pv_sshtests_none">SSH テストはまだありません。</string>
+    <string name="admin_pv_divider_sshtests">SSH テスト</string>
+    <string name="admin_pv_test_add">テストを追加</string>
+    <string name="admin_pv_sshtest_add">SSH テストを追加</string>
+    <string name="admin_pv_test_from_rule">ルールから作成</string>
+    <string name="admin_pv_test_from_rule_title">どのルールからテストを作成しますか？</string>
+    <string name="admin_pv_test_title">アクセステスト</string>
+    <string name="admin_pv_test_new">新しいアクセステスト</string>
+    <string name="admin_pv_test_new_note">接続元と接続先を 1 つずつ決めると、ポリシーに書き込まれます。それまでは何も変わりません。</string>
+    <string name="admin_pv_sshtest_title">SSH テスト</string>
+    <string name="admin_pv_sshtest_new">新しい SSH テスト</string>
+    <string name="admin_pv_sshtest_new_note">接続元、デバイス、ユーザーが決まると、ポリシーに書き込まれます。それまでは何も変わりません。</string>
+    <string name="admin_pv_f_test_src">接続元</string>
+    <string name="admin_pv_f_test_src_help">ユーザー、グループ、タグ、ホスト、またはアドレスのいずれか 1 つです。テストはそこから接続を確認します。</string>
+    <string name="admin_pv_f_sshtest_src_help">ユーザー、グループ、またはタグのいずれか 1 つです。テストはその人として確認します。</string>
+    <string name="admin_pv_f_test_accept">接続できる必要がある先</string>
+    <string name="admin_pv_f_test_accept_help">これらのいずれかにそのポートで接続できない場合、ポリシーは保存されません。</string>
+    <string name="admin_pv_f_test_deny">接続できてはいけない先</string>
+    <string name="admin_pv_f_test_deny_help">これらのいずれかにそのポートで接続できてしまう場合、ポリシーは保存されません。</string>
+    <string name="admin_pv_test_more_summary">プロトコル</string>
+    <string name="admin_pv_f_test_posture">デバイスポスチャーの属性</string>
+    <string name="admin_pv_f_test_posture_help">接続元のデバイスが、これらの属性を持っているものとしてテストされます。JSON で編集します。</string>
+    <string name="admin_pv_f_sshtest_accept">接続できる必要があるユーザー</string>
+    <string name="admin_pv_f_sshtest_accept_help">これらのログインが確認なしで開ける必要があります。そうでない場合、ポリシーは保存されません。</string>
+    <string name="admin_pv_f_sshtest_check">確認後に接続できるユーザー</string>
+    <string name="admin_pv_f_sshtest_check_help">これらのログインで、新たなサインインが求められる必要があります。そうでない場合、ポリシーは保存されません。</string>
+    <string name="admin_pv_f_sshtest_deny">拒否されるユーザー</string>
+    <string name="admin_pv_f_sshtest_deny_help">これらのいずれかのログインでセッションを開けてしまう場合、ポリシーは保存されません。</string>
+    <string name="admin_pv_test_deleted">テストを削除しました</string>
+    <string name="admin_pv_test_duplicated">テストの下にコピーを追加しました</string>
+    <string name="admin_pv_test_delete_title">このテストを削除しますか？</string>
+    <string name="admin_pv_test_delete_text">テストはポリシーを守ります。サーバーは、テストを壊す変更を拒否します。テストがないと、このアクセスを開いたり閉じたりする変更が気づかれずに通ってしまいます。元に戻すと、テストは復元されます。</string>
+</resources>

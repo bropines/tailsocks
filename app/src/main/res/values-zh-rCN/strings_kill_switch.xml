@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- The exit node kill switch (core/ExitKillSwitch.kt): its settings and the warning while it blocks. -->
+    <string name="settings_kill_switch_title">出口节点 kill switch（测试版）</string>
+    <string name="settings_kill_switch_desc">在代理和 VPN 模式下，防止流量绕过所选出口节点。若出口节点无法使用（已被移除、密钥已过期，或 TailSocks 仍在连接），TailSocks 的代理、VPN 和 DNS 都不会直接发出。主屏幕会说明原因。没有出口节点时，网站与本地网络照常工作。\n• 选择出口节点时，TailSocks 会关闭其直连，因此应用可能需要重新连接。\n• 看似 tailnet 设备但不在你的 tailnet 中的地址，永远不会被直接访问。\n• 若上面允许了本地网络访问，你的本地网络仍可访问。\n• 排除在 VPN 之外的应用不受保护；VPN 启动之前的时段，以及 TailSocks 停止期间同样不受保护。为此，请在 Android 设置中使用「始终开启的 VPN」和「无 VPN 时阻止连接」。\n• 更改此项时，TailSocks 会重新连接。</string>
+    <string name="settings_kill_switch_in_root_desc">Root 模式不使用此项，它在 Root 模式设置中有自己的 kill switch。</string>
+    <string name="settings_kill_switch_cgnat_title">允许其他网络使用 100.64.x.x</string>
+    <string name="settings_kill_switch_cgnat_desc">kill switch 不会阻止 100.64.0.0–100.127.255.255 中不属于你 tailnet 的地址。若你的运营商或其他网络使用这些地址，请开启此项。若某个 tailnet 设备消失，发往其地址的请求可能直接发出，并到达另一台设备。</string>
+    <string name="settings_kill_switch_root_title">Root 模式下的出口节点 kill switch（实验性）</string>
+    <string name="settings_kill_switch_root_desc">尚未在设备上测试。防止 TailSocks 的代理及其自身 DNS 绕过出口节点。使用全系统隧道时，连接中断后，它还会阻止其他应用的流量绕过出口节点。\n• 若连接或登录丢失，网络将保持阻断，包括你可能需要用来登录的浏览器。关闭出口节点或停止 TailSocks 即可恢复。\n• 若 TailSocks 崩溃，网络可能保持阻断，直到你打开并停止它，或重启手机。\n• 仍存在缺口：TailSocks 启动或重新连接期间，或因错误而关闭时，流量可能直接发出。系统 DNS 也可能直接发出。\n• 若另一个 VPN 控制路由，全系统保护将失效。排除的应用不受保护。\n• 更改此项时，TailSocks 会重新连接。</string>
+    <string name="settings_exit_guard_auto_off_desc">kill switch 开启期间此项关闭：否则你的流量会直接发出并暴露本机地址。你仍可从通知中手动开启。关闭 kill switch 后，你的选择会恢复。</string>
+    <string name="health_kill_switch">Kill switch 正在阻断流量</string>
+    <string name="health_kill_switch_text">通往所选出口节点的路由不存在，因此 TailSocks 正在阻断本应绕过它的流量。若连接时看到此提示，请稍等片刻。若持续出现，请选择其他出口节点或将其关闭。没有出口节点时，网站将看到本机地址。</string>
+    <string name="settings_kill_switch_dns_title">从本机发出的备用 DNS</string>
+    <string name="settings_kill_switch_dns_desc">仅当 DNS 无法通过出口节点工作时使用。TailSocks 会直接询问你的备用 DNS 服务器，因此它们能看到网站名称与本机地址。访问网站的连接仍不会绕过出口节点。\n• 若服务器回答该名称不存在，TailSocks 不会再从本机询问。\n• tailnet、分流 DNS 与本地网络名称绝不会以此方式查询。\n• 若没有通往出口节点的路由，TailSocks 的代理不会查询网站名称，因为连接本来也会被阻断。\n• 主屏幕会显示何时直接查询名称。\n• 更改此项时，TailSocks 会重新连接。</string>
+    <string name="settings_kill_switch_dns_off_desc">备用 DNS 关闭时不可用：直接请求可能绕过你的 DNS 过滤。要使用此项，请在 DNS 设置中开启「tailnet 的 DNS 失效时使用备用 DNS」。</string>
+    <string name="health_kill_switch_dns">DNS 请求正在直接发出</string>
+    <string name="health_kill_switch_dns_text">DNS 未能通过出口节点工作，因此 TailSocks 按你的允许从本机发起了查询。DNS 服务器能看到网站名称与本机地址。访问网站的连接仍不会绕过出口节点。你可以在出口节点设置中关闭此项。</string>
+    <string name="settings_kill_switch_allow_title">允许绕过出口节点的网络</string>
+    <string name="settings_kill_switch_allow_desc">即使出口节点正常工作，TailSocks 也会直接连接这些网络。请用逗号分隔。默认列表为空。\n• 若 DNS 服务器位于这些网络之一，部分 DNS 请求也可能直接发出。附加了搜索域的公共名称也可能被发往那里。\n• tailnet 设备与已接受的子网路由始终经由 Tailscale，即使它们在列表中。\n• 此项适用于 TailSocks 的代理、其 DNS 以及 hev-socks5-tunnel 引擎，但不适用于原生 VPN 引擎中的应用流量，或 Root 模式的全系统隧道。在那里，它只影响代理与 DNS，而且在 Root 模式下，Android 仍可能将它们经由出口节点路由。\n• 有列表时，选择了出口节点后 TailSocks 自身的 DNS 代理不会使用备用 DoH：其地址可能在列表中。\n• 若列表有误，TailSocks 不会启动，并会说明原因。\n• 更改此项时，TailSocks 会重新连接。</string>
+    <string name="settings_kill_switch_allow_note">发往这些网络的连接将绕过出口节点。若某个 DNS 服务器位于其中，部分 DNS 请求也会绕过。</string>
+    <string name="settings_kill_switch_allow_mistake">请检查列表：%1$s</string>
+    <string name="kill_switch_allow_refused_title">检查 kill switch 允许的网络</string>
+    <string name="kill_switch_allow_refused_text">列表有误，因此 TailSocks 未能以此启动，也未应用新设置：%1$s。请在出口节点设置中修正。</string>
+    <string name="main_exit_node_blocked_label">流量已被阻断</string>
+    <string name="main_exit_node_blocked_desc">没有通往以下目标的路由：%1$s</string>
+</resources>

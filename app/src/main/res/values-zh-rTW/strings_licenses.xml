@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_title">開放原始碼授權</string>
+    <string name="licenses_count">%d 個元件</string>
+    <string name="licenses_help">TailSocks 建立於此處列出的開放原始碼軟體之上，各自依其授權條款發布。點選元件即可查看完整授權文字與專案頁面。</string>
+    <string name="licenses_section_app">本應用程式</string>
+    <string name="licenses_section_go">Go 核心：tailscaled、CLI 與橋接層</string>
+    <string name="licenses_section_android">Android 程式庫</string>
+    <string name="licenses_section_native">原生程式庫</string>
+    <string name="licenses_section_other">隨上述元件一併打包</string>
+    <string name="licenses_parts">%d 個程式庫</string>
+    <string name="licenses_includes">包含</string>
+    <string name="licenses_open_page">專案頁面</string>
+    <string name="licenses_load_failed">無法讀取授權列表。</string>
+</resources>

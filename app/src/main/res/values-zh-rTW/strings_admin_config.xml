@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The admin console's configuration tabs: policy file, DNS, webhooks, tailnet settings. -->
+<resources>
+    <string name="admin_cfg_tab_policy">政策</string>
+    <string name="admin_cfg_apply">套用</string>
+    <string name="admin_cfg_reset">重設</string>
+    <string name="admin_cfg_scope_missing">此憑證無法變更：需要 %1$s 範圍。</string>
+    <string name="admin_cfg_scope_needed">需要 %1$s 範圍</string>
+    <string name="admin_cfg_confirm_phrase">輸入「%1$s」以確認</string>
+    <string name="admin_cfg_confirm_phrase_label">片語</string>
+
+    <!-- Policy file: the viewer -->
+    <string name="admin_cfg_policy_title">政策檔案</string>
+    <string name="admin_cfg_policy_version">版本 %1$s</string>
+    <plurals name="admin_cfg_policy_lines">
+        <item quantity="other">%d 行</item>
+    </plurals>
+    <string name="admin_cfg_policy_help">誰可以在 tailnet 中存取什麼，包括 SSH 規則、標籤與測試，完全依伺服器保存的內容呈現（含註解）。變更會在此處與伺服器端檢查，與此版本比較，只有在期間檔案未被他人更動時才會送出。</string>
+    <string name="admin_cfg_policy_edit">編輯</string>
+    <string name="admin_cfg_policy_search">搜尋政策</string>
+    <string name="admin_cfg_policy_search_clear">清除搜尋</string>
+    <string name="admin_cfg_policy_search_count">第 %1$d 行，共 %2$d 行</string>
+    <string name="admin_cfg_policy_search_none">找不到</string>
+    <string name="admin_cfg_policy_search_prev">上一個符合項目</string>
+    <string name="admin_cfg_policy_search_next">下一個符合項目</string>
+    <string name="admin_cfg_policy_revert">上一個版本</string>
+    <string name="admin_cfg_policy_revert_help">本機在政策上次變更前保存的版本（%1$s）。還原會經過與變更相同的所有檢查。</string>
+    <string name="admin_cfg_policy_revert_action">還原</string>
+    <string name="admin_cfg_policy_ro_external_title">在主控台之外管理</string>
+    <string name="admin_cfg_policy_ro_external_text">tailnet 的設定顯示政策來自其他地方，例如 GitOps 或 Terraform：在此編輯會被覆寫，因此為唯讀。請在管理它的地方變更。</string>
+    <string name="admin_cfg_policy_ro_scope_title">唯讀政策</string>
+    <string name="admin_cfg_policy_ro_scope_text">此憑證可以讀取政策檔案，但無法變更：這需要 policy_file 範圍。</string>
+
+    <!-- Policy file: the editor -->
+    <string name="admin_cfg_policy_editor">編輯政策</string>
+    <string name="admin_cfg_policy_revert_editor">還原政策</string>
+    <string name="admin_cfg_policy_editor_base">基於版本 %1$s</string>
+    <string name="admin_cfg_policy_review">檢視</string>
+    <string name="admin_cfg_policy_local_ok">可以解析為政策檔案。伺服器會在檢視時再次檢查。</string>
+    <string name="admin_cfg_policy_goto">第 %1$d 行</string>
+    <string name="admin_cfg_policy_discard_title">捨棄你的編輯？</string>
+    <string name="admin_cfg_policy_discard_text">尚未送出任何內容；政策維持原樣。</string>
+    <string name="admin_cfg_policy_discard">捨棄</string>
+    <string name="admin_cfg_policy_keep_editing">繼續編輯</string>
+
+    <string name="admin_cfg_issue_string">第 %1$d 行：字串未封閉。</string>
+    <string name="admin_cfg_issue_comment">第 %1$d 行：/* 註解未封閉。</string>
+    <string name="admin_cfg_issue_unclosed">第 %2$d 行開啟的 %1$s 從未封閉。</string>
+    <string name="admin_cfg_issue_mismatched">第 %1$d 行：%2$s 無法對應第 %3$d 行開啟的內容。</string>
+    <string name="admin_cfg_issue_end">第 %1$d 行：檔案過早結束。</string>
+    <string name="admin_cfg_issue_unexpected">第 %1$d 行：此處不應出現 %2$s。</string>
+    <string name="admin_cfg_issue_colon">第 %1$d 行：鍵後面缺少冒號。</string>
+    <string name="admin_cfg_issue_comma">第 %1$d 行：此處前面缺少逗號。</string>
+    <string name="admin_cfg_issue_not_object">政策必須是由大括號包住的一個物件。</string>
+    <string name="admin_cfg_issue_empty">檔案是空的。</string>
+
+    <!-- Policy file: the review -->
+    <string name="admin_cfg_review_title">檢視變更</string>
+    <string name="admin_cfg_review_counts">+%1$d −%2$d 行</string>
+    <string name="admin_cfg_review_apply">套用政策…</string>
+    <string name="admin_cfg_review_apply_revert">還原政策…</string>
+    <string name="admin_cfg_review_apply_help">接著輸入「%1$s」並解鎖；只有在檔案仍是你開始時的版本時，才會送出。</string>
+    <string name="admin_cfg_review_not_sent">未套用</string>
+    <string name="admin_cfg_step_local">在本機讀取</string>
+    <string name="admin_cfg_step_server">伺服器檢查，包含測試</string>
+    <string name="admin_cfg_step_diff">與目前版本比較</string>
+    <string name="admin_cfg_step_risks">它會開放什麼</string>
+    <string name="admin_cfg_step_access">本機自身的存取權</string>
+    <string name="admin_cfg_step_waiting">等待中</string>
+    <string name="admin_cfg_step_running">檢查中</string>
+    <string name="admin_cfg_step_passed">通過</string>
+    <string name="admin_cfg_step_warned">見下方</string>
+    <string name="admin_cfg_step_failed">失敗</string>
+    <string name="admin_cfg_step_local_failed">檔案無法解析為政策</string>
+    <string name="admin_cfg_step_server_failed">伺服器拒絕了它</string>
+    <string name="admin_cfg_step_server_unreachable">伺服器無法檢查它</string>
+    <string name="admin_cfg_risks_title">它會開放什麼</string>
+    <string name="admin_cfg_risks_none">此檢查所知的風險項目中，沒有新增的內容。</string>
+    <string name="admin_cfg_diff_title">變更內容</string>
+    <string name="admin_cfg_diff_none">文字與目前版本相同：沒有需要送出的內容。</string>
+    <plurals name="admin_cfg_diff_folded">
+        <item quantity="other">⋯ %d 行未變更</item>
+    </plurals>
+    <string name="admin_cfg_access_title">本機的存取權</string>
+    <string name="admin_cfg_access_kept">就預覽所示，本機保有原本的存取權。</string>
+    <string name="admin_cfg_access_lost_user">以 %1$s 身分，本機將無法連到：%2$s</string>
+    <string name="admin_cfg_access_lost_ipport">將不再被允許在 %1$s 連到本機：%2$s</string>
+    <string name="admin_cfg_access_skipped">本機不是此 tailnet 的節點，因此未檢查其自身的存取權。</string>
+    <string name="admin_cfg_access_failed">無法執行存取檢查：%1$s</string>
+    <string name="admin_cfg_access_help">伺服器會預覽在目前政策與新政策下，哪些規則符合本機使用者及其位址在 22 與 443 連接埠上的存取。接著會將符合的結果與裝置清單比對：僅改寫措辭的規則會標示為如此，失去的存取權則會列出所影響的裝置與連接埠。</string>
+
+    <string name="admin_cfg_risk_wildcard_src">所有人作為來源</string>
+    <string name="admin_cfg_risk_wildcard_src_help">「*」作為來源時，tailnet 中每位使用者與每台裝置都能使用此規則。</string>
+    <string name="admin_cfg_risk_wildcard_dst">所有裝置作為目的地</string>
+    <string name="admin_cfg_risk_wildcard_dst_help">「*」作為目的地時，會在這些連接埠上連到 tailnet 中的每台裝置。</string>
+    <string name="admin_cfg_risk_danger_all_help">所有人，包括從其他 tailnet 分享進來的使用者與裝置。</string>
+    <string name="admin_cfg_risk_ssh_wildcard">含萬用字元的 SSH</string>
+    <string name="admin_cfg_risk_ssh_wildcard_help">SSH 規則的來源、目的地或使用者中含有「*」時，開放的 shell 範圍會遠大於單一主機或群組。</string>
+    <string name="admin_cfg_risk_ssh_root">不經檢查即以 root 身分 SSH</string>
+    <string name="admin_cfg_risk_ssh_root_help">「accept」讓這些使用者無需重新驗證即可以 root 登入；「check」則會要求驗證。</string>
+    <string name="admin_cfg_risk_autoapprover">範圍過寬的自動核准</string>
+    <string name="admin_cfg_risk_autoapprover_help">此群組中任何人宣告的路由或出口節點，都會在無管理員審視的情況下獲得核准。</string>
+    <string name="admin_cfg_risk_wide_route">寬範圍路由自動核准</string>
+    <string name="admin_cfg_risk_wide_route_help">/8 或更寬（IPv6 /32）的路由，最大可達整個網際網路，會被自動核准。</string>
+    <string name="admin_cfg_risk_funnel">向所有人開放 Funnel</string>
+    <string name="admin_cfg_risk_funnel_help">Funnel 會將服務發布到公共網際網路；此設定讓每位成員或裝置都能開啟它。</string>
+    <string name="admin_cfg_risk_tests">測試減少</string>
+    <string name="admin_cfg_risk_tests_help">測試是伺服器用來檢查每次政策變更的依據；移除測試即移除這道防護。</string>
+
+    <!-- Policy file: the write -->
+    <string name="admin_cfg_policy_change_title">套用政策檔案</string>
+    <string name="admin_cfg_policy_revert_title">還原政策檔案</string>
+    <string name="admin_cfg_policy_change_effect">所有裝置會在數秒內依新規則運作。被取代的版本會保留在本機，供還原使用。</string>
+    <string name="admin_cfg_policy_phrase">套用政策</string>
+    <string name="admin_cfg_policy_lines_label">政策檔案</string>
+    <plurals name="admin_cfg_policy_more">
+        <item quantity="other">…另有 %d 項風險</item>
+    </plurals>
+    <string name="admin_cfg_policy_rejected">伺服器在再次檢查時拒絕了它：%1$s</string>
+    <string name="admin_cfg_policy_conflict_unread">已在其他地方變更，且無法讀取新版本：%1$s</string>
+    <string name="admin_cfg_conflict_title">已在其他地方變更</string>
+    <string name="admin_cfg_conflict_text">政策檔案在你開啟後被變更，你的編輯未送出。他人的內容與你的內容目前都尚未遺失。</string>
+    <string name="admin_cfg_conflict_mergeable">你的編輯與他人的變更涉及不同的行：可以將你的編輯套用在他人的版本之上，並再次檢視。</string>
+    <string name="admin_cfg_conflict_overlap">你的編輯與他人的變更涉及同一處，約在第 %1$s 行附近。</string>
+    <string name="admin_cfg_conflict_reapply">將我的編輯套用到他人的版本</string>
+    <string name="admin_cfg_conflict_edit">基於他人的版本編輯</string>
+    <string name="admin_cfg_conflict_discard">捨棄我的編輯</string>
+
+    <!-- Who can reach -->
+    <string name="admin_cfg_reach_open">誰可以連線…</string>
+    <string name="admin_cfg_reach_title">誰可以連線…</string>
+    <string name="admin_cfg_reach_help">伺服器會顯示已儲存政策中，哪些規則讓流量通過：連到某裝置的某個連接埠，或來自某位使用者。不會有任何變更。</string>
+    <string name="admin_cfg_reach_by_device">依裝置</string>
+    <string name="admin_cfg_reach_by_user">依使用者</string>
+    <string name="admin_cfg_reach_pick_device">選擇裝置</string>
+    <string name="admin_cfg_reach_this_phone">本機</string>
+    <string name="admin_cfg_reach_port">連接埠</string>
+    <string name="admin_cfg_reach_port_invalid">連接埠範圍為 1 到 65535。</string>
+    <string name="admin_cfg_reach_user">使用者的登入名稱</string>
+    <string name="admin_cfg_reach_choose">選擇</string>
+    <string name="admin_cfg_reach_check">檢查</string>
+    <string name="admin_cfg_reach_result_ipport">允許流量連到 %1$s 的規則</string>
+    <string name="admin_cfg_reach_result_user">適用於 %1$s 的規則</string>
+    <string name="admin_cfg_reach_none_ipport">沒有任何規則允許任何人在此連接埠連到它。</string>
+    <string name="admin_cfg_reach_none_user">沒有任何規則允許此使用者存取任何內容。</string>
+    <string name="admin_cfg_reach_from">來源</string>
+    <string name="admin_cfg_reach_to">目的地</string>
+    <string name="admin_cfg_reach_rule_line">第 %1$d 行的規則</string>
+
+    <!-- DNS -->
+    <string name="admin_cfg_dns_preferences">偏好設定</string>
+    <string name="admin_cfg_dns_magic_help">每台裝置都會在 tailnet 中取得一個名稱，例如 host.tailnet.ts.net，其他裝置可以解析它。</string>
+    <string name="admin_cfg_dns_magic_needs_ns">沒有全域名稱伺服器：伺服器可能會拒絕在沒有它的情況下開啟 MagicDNS。</string>
+    <string name="admin_cfg_dns_magic_off_effect">類似 host.tailnet.ts.net 的名稱會在所有裝置上停止解析；裝置只能依位址互相連線，任何以名稱設定的項目都會失效。</string>
+    <string name="admin_cfg_dns_override">覆寫本機 DNS</string>
+    <string name="admin_cfg_dns_override_help">裝置會對所有名稱使用下方的全域名稱伺服器，而不是其所在網路提供的 DNS。</string>
+    <string name="admin_cfg_dns_override_needs_ns">請先新增全域名稱伺服器：若沒有，裝置將沒有解析器。</string>
+    <string name="admin_cfg_dns_legacy_only">此伺服器只有較舊的 DNS API，無法設定此項。</string>
+    <string name="admin_cfg_dns_override_on">覆寫本機 DNS</string>
+    <string name="admin_cfg_dns_override_off">停止覆寫本機 DNS</string>
+    <string name="admin_cfg_dns_override_on_effect">所有裝置都透過全域名稱伺服器解析每個名稱，忽略其所在網路的 DNS。</string>
+    <string name="admin_cfg_dns_override_off_effect">裝置會針對 tailnet 以外的名稱，改回使用其所在網路的 DNS。</string>
+    <string name="admin_cfg_dns_ns_help">tailnet 以外名稱的解析器：IPv4 或 IPv6 位址，或 DNS-over-HTTPS URL。「出口節點」表示裝置透過出口節點時仍使用該解析器。</string>
+    <string name="admin_cfg_dns_ns_placeholder">1.1.1.1 或 https://…</string>
+    <string name="admin_cfg_dns_exit_chip">出口節點</string>
+    <string name="admin_cfg_dns_exit_label">使用出口節點時也使用這些</string>
+    <string name="admin_cfg_dns_with_exit">%1$s（搭配出口節點）</string>
+    <string name="admin_cfg_dns_remove">移除 %1$s</string>
+    <string name="admin_cfg_dns_ns_none_magic_effect">最後一個全域名稱伺服器會被移除，伺服器也會隨之關閉 MagicDNS：在重新開啟 MagicDNS 之前，類似 host.tailnet.ts.net 的名稱將無法解析。</string>
+    <string name="admin_cfg_dns_ns_none_override_effect">「覆寫本機 DNS」已開啟：沒有全域名稱伺服器時，裝置將無法解析 tailnet 以外的名稱。</string>
+    <string name="admin_cfg_dns_split_help">某個網域底下的名稱會交給該網域自己的解析器，例如透過子網路由器連線的辦公室 DNS。</string>
+    <string name="admin_cfg_dns_split_change">變更 %1$s 的解析器</string>
+    <string name="admin_cfg_dns_search_help">簡短名稱會在這些網域下嘗試：「wiki」會變成 wiki.example.com。</string>
+    <string name="admin_cfg_dns_err_empty">請輸入值。</string>
+    <string name="admin_cfg_dns_err_resolver">IPv4 或 IPv6 位址，或 https:// 開頭的 DoH URL。</string>
+    <string name="admin_cfg_dns_err_doh">DNS-over-HTTPS URL 必須以 https:// 開頭並包含主機。</string>
+    <string name="admin_cfg_dns_err_domain">網域：字母、數字與連字號，以點分隔各段標籤。</string>
+    <string name="admin_cfg_dns_err_duplicate">已在清單中。</string>
+
+    <!-- Webhooks -->
+    <string name="admin_cfg_wh_help">Tailscale 會在事件發生時將其傳送到這些位址：例如有新裝置待核准、金鑰即將到期。手機無法接收它們；這些位址是給聊天工具或伺服器使用的。</string>
+    <string name="admin_cfg_wh_created">建立於 %1$s</string>
+    <string name="admin_cfg_wh_creator">建立者</string>
+    <string name="admin_cfg_wh_created_label">建立時間</string>
+    <string name="admin_cfg_wh_modified_label">最後變更</string>
+    <string name="admin_cfg_wh_events">事件</string>
+    <string name="admin_cfg_wh_events_none">請至少選擇一個事件。</string>
+    <string name="admin_cfg_wh_save_events">儲存事件</string>
+    <string name="admin_cfg_wh_test">傳送測試事件</string>
+    <string name="admin_cfg_wh_test_help">立即排入佇列；端點會在數秒內收到類型為「test」的事件。</string>
+    <string name="admin_cfg_wh_test_sent">已為 %1$s 排入測試事件。</string>
+    <string name="admin_cfg_wh_rotate">輪換密鑰</string>
+    <string name="admin_cfg_wh_rotate_help">產生新的簽章密鑰，只顯示一次。舊的密鑰會立即失效。</string>
+    <string name="admin_cfg_wh_delete">刪除 Webhook</string>
+    <string name="admin_cfg_wh_create">建立</string>
+    <string name="admin_cfg_wh_url_help">https，使用 443 或 80 連接埠，且可從網際網路連線。</string>
+    <string name="admin_cfg_wh_url_empty">請輸入端點的位址。</string>
+    <string name="admin_cfg_wh_url_bad">不是 Tailscale 可以傳送到的位址。</string>
+    <string name="admin_cfg_wh_url_https">位址必須以 https:// 開頭。</string>
+    <string name="admin_cfg_wh_url_port">Tailscale 只會傳送到 443 或 80 連接埠。</string>
+    <string name="admin_cfg_wh_url_credentials">位址中不可包含使用者名稱或密碼：每個事件都由密鑰簽章。</string>
+    <string name="admin_cfg_wh_create_effect">此後事件會傳送到 %1$s。其簽章密鑰將接著顯示一次。</string>
+    <string name="admin_cfg_wh_update_title">變更 %1$s 的事件</string>
+    <string name="admin_cfg_wh_update_effect">只有所選的事件會傳送到此端點。</string>
+    <string name="admin_cfg_wh_rotate_title">輪換 %1$s 的密鑰</string>
+    <string name="admin_cfg_wh_rotate_effect">將產生新的簽章密鑰並顯示一次；舊密鑰會立即失效。</string>
+    <string name="admin_cfg_wh_rotate_warning">在端點取得新密鑰之前，它會將每個事件視為偽造並加以拒絕。</string>
+    <string name="admin_cfg_wh_secret">簽章密鑰</string>
+    <string name="admin_cfg_wh_secret_current">目前</string>
+    <string name="admin_cfg_wh_secret_new">新密鑰，只顯示一次</string>
+    <string name="admin_cfg_wh_group_devices">裝置</string>
+    <string name="admin_cfg_wh_group_lock">Tailnet Lock</string>
+    <string name="admin_cfg_wh_group_users">使用者</string>
+    <string name="admin_cfg_wh_group_policy">政策</string>
+    <string name="admin_cfg_wh_group_routing">路由</string>
+    <string name="admin_cfg_wh_ev_node_created">已新增裝置</string>
+    <string name="admin_cfg_wh_ev_node_needs_approval">裝置需要核准</string>
+    <string name="admin_cfg_wh_ev_node_approved">裝置已核准</string>
+    <string name="admin_cfg_wh_ev_node_key_expiring">裝置金鑰將在一天內到期</string>
+    <string name="admin_cfg_wh_ev_node_key_expired">裝置金鑰已到期</string>
+    <string name="admin_cfg_wh_ev_node_deleted">裝置已移除</string>
+    <string name="admin_cfg_wh_ev_node_signed">裝置已簽署</string>
+    <string name="admin_cfg_wh_ev_node_needs_signature">裝置需要簽章</string>
+    <string name="admin_cfg_wh_ev_policy_update">政策檔案已變更</string>
+    <string name="admin_cfg_wh_ev_user_created">使用者已加入</string>
+    <string name="admin_cfg_wh_ev_user_needs_approval">使用者需要核准</string>
+    <string name="admin_cfg_wh_ev_user_suspended">使用者已停用</string>
+    <string name="admin_cfg_wh_ev_user_restored">使用者已恢復</string>
+    <string name="admin_cfg_wh_ev_user_deleted">使用者已刪除</string>
+    <string name="admin_cfg_wh_ev_user_approved">使用者已核准</string>
+    <string name="admin_cfg_wh_ev_user_role_updated">使用者的角色已變更</string>
+    <string name="admin_cfg_wh_ev_subnet_forwarding">子網路由器的 IP 轉送已關閉</string>
+    <string name="admin_cfg_wh_ev_exit_forwarding">出口節點的 IP 轉送已關閉</string>
+
+    <!-- Tailnet settings -->
+    <string name="admin_cfg_set_network">網路</string>
+    <string name="admin_cfg_set_logging">記錄與身分</string>
+    <string name="admin_cfg_set_policy">政策檔案</string>
+    <string name="admin_cfg_set_unreadable">此憑證無法讀取（需要 %1$s）。</string>
+    <string name="admin_cfg_set_regional_routing">區域路由：%1$s。它會跟隨路由選擇設定。</string>
+    <string name="admin_cfg_set_devices_approval_help">新裝置必須等待管理員核准才能連線。</string>
+    <string name="admin_cfg_set_users_approval_help">新使用者必須等待管理員核准才能加入。</string>
+    <string name="admin_cfg_set_key_duration_help">裝置在必須重新驗證之前可保持登入的時間；1 到 180 天。</string>
+    <string name="admin_cfg_set_external_help">你的哪些使用者可以加入受邀的其他 tailnet。</string>
+    <string name="admin_cfg_set_auto_updates_help">Tailscale 會在支援的裝置上自動更新。</string>
+    <string name="admin_cfg_set_https_help">裝置可以取得其 tailnet 名稱的 TLS 憑證，Serve 與 Funnel 會使用。每個此類名稱都會公開發布在 Certificate Transparency 記錄中。</string>
+    <string name="admin_cfg_set_route_selection_help">同一路由由多台子網路由器提供時，如何選擇其中一台。</string>
+    <string name="admin_cfg_set_flow_logs_help">Tailscale 會記錄裝置之間的每個連線：誰、與誰、何時、傳輸多少。</string>
+    <string name="admin_cfg_set_posture_help">裝置會將序號等識別資訊回報給裝置狀態整合服務。</string>
+    <string name="admin_cfg_set_acls_external">外部管理</string>
+    <string name="admin_cfg_set_acls_external_help">將政策標記為在其他地方管理（GitOps、Terraform）：主控台與本應用程式都會停止編輯它。</string>
+    <string name="admin_cfg_set_acls_link">管理位置</string>
+    <string name="admin_cfg_set_acls_link_help">主控台顯示的連結，指向政策實際所在的位置；必須是 https，或留空。</string>
+    <string name="admin_cfg_set_acls_link_bad">含主機的 https:// 連結，或留空。</string>
+    <string name="admin_cfg_set_acls_link_edit">編輯連結</string>
+    <string name="admin_cfg_set_devices_approval_off">新裝置無需管理員核准即可加入：任何能登入或持有驗證金鑰的人都能立即新增裝置。</string>
+    <string name="admin_cfg_set_devices_approval_on">新裝置必須等待管理員核准；已加入的裝置維持不變。</string>
+    <string name="admin_cfg_set_users_approval_off">新使用者無需管理員核准即可加入。</string>
+    <string name="admin_cfg_set_users_approval_on">新使用者必須等待管理員核准；已加入的使用者維持不變。</string>
+    <string name="admin_cfg_set_key_duration_up">裝置在必須重新驗證之前會保持登入更久：遺失或遭竊的裝置也會保有存取權更久。</string>
+    <string name="admin_cfg_set_key_duration_down">裝置會更早重新驗證，從下次登入起生效。</string>
+    <string name="admin_cfg_set_external_wider">更多使用者可以加入其他 tailnet，並將其裝置帶到那裡。</string>
+    <string name="admin_cfg_set_external_narrower">可以加入其他 tailnet 的使用者會減少。</string>
+    <string name="admin_cfg_set_auto_updates_on">Tailscale 會在每台支援的裝置上自動更新。</string>
+    <string name="admin_cfg_set_auto_updates_off">裝置只會在擁有者更新時才更新。</string>
+    <string name="admin_cfg_set_https_on">裝置可以取得憑證，而每個取得憑證的名稱都會永久公開發布在 Certificate Transparency 記錄中。</string>
+    <string name="admin_cfg_set_https_off">不再核發新憑證：隨著現有憑證到期，透過 HTTPS 的 Serve 與 Funnel 將停止運作。</string>
+    <string name="admin_cfg_set_route_selection_effect">每台裝置都會以新方式在提供相同路由的子網路由器之間做選擇。</string>
+    <string name="admin_cfg_set_flow_logs_on">tailnet 中的每個連線都會被 Tailscale 記錄並保存：誰與誰通訊、何時、傳輸多少。</string>
+    <string name="admin_cfg_set_flow_logs_off">不再記錄連線；已保存的記錄會自行過期。</string>
+    <string name="admin_cfg_set_posture_on">裝置將開始把序號等識別資訊回報給裝置狀態整合服務。</string>
+    <string name="admin_cfg_set_posture_off">裝置將停止回報身分；依賴它的裝置狀態規則可能不再相符。</string>
+    <string name="admin_cfg_set_acls_external_on">政策將無法再於主控台或此處編輯；預期應由你的外部流程提供。</string>
+    <string name="admin_cfg_set_acls_external_off">政策可以重新在主控台中編輯；外部流程可能會覆寫這些編輯。</string>
+    <string name="admin_cfg_set_acls_link_effect">主控台會連結到此位址，作為政策的管理位置。</string>
+    <string name="admin_cfg_access_rewritten_user">以 %1$s 身分：規則措辭有改寫（%2$s），但 tailnet 中沒有裝置失去存取權。</string>
+    <string name="admin_cfg_access_rewritten_ipport">可連到本機 %1$s 的對象：規則措辭有改寫（%2$s），但沒有裝置失去存取權。</string>
+    <string name="admin_cfg_access_ports_but">除 %1$s 以外的所有連接埠</string>
+    <plurals name="admin_cfg_access_ports">
+        <item quantity="other">連接埠 %1$s</item>
+    </plurals>
+    <plurals name="admin_cfg_access_more">
+        <item quantity="other">另有 %1$d 項</item>
+    </plurals>
+</resources>

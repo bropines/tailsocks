@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_open_browseronly_title">沒有可播放此檔案的播放器</string>
+    <string name="taildrive_open_browseronly_body">本裝置上沒有能透過連結播放此類檔案的應用 — 只有網頁瀏覽器能開啟。請安裝支援網路連結的影片播放器，例如 VLC，或在另一臺裝置上開啟該地址。</string>
+    <string name="taildrive_open_in_browser">仍用瀏覽器開啟</string>
+    <string name="taildrive_open_via_link">透過連結開啟檔案</string>
+</resources>

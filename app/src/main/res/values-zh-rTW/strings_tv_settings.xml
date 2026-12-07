@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_settings_advanced">高階</string>
+    <string name="tv_settings_advanced_desc">主題、Root 模式、備份、診斷、日誌、終端、DNS、Serve</string>
+    <string name="tv_settings_more">更多設定</string>
+    <string name="tv_settings_theme">主題與圖示</string>
+    <string name="tv_settings_theme_desc">淺色或深色、配色方案、應用圖示</string>
+    <string name="tv_settings_root">Root 模式</string>
+    <string name="tv_settings_root_desc">適用於已 root 的裝置：守護程式透過 su 執行，VPN 槽位保持空閒</string>
+    <string name="tv_settings_backup_save_title">備份儲存位置</string>
+    <string name="tv_settings_backup_save_here">儲存到這裡</string>
+    <string name="tv_settings_backup_pick_title">選擇備份檔案</string>
+    <string name="tka_waiting_other_device">確認簽名需要螢幕鎖，而電視沒有螢幕鎖。請用持有受信任金鑰的手機或電腦為這些節點簽名。</string>
+    <string name="tka_key_help_show">本裝置在 Tailnet Lock 中的金鑰。按 OK 鍵將其顯示為QR 碼，供手機攝像頭掃描。</string>
+    <string name="tka_sign_me_help_show">在持有受信任金鑰的裝置上執行它，即可讓本裝置加入。按 OK 鍵將其顯示為QR 碼，供手機攝像頭掃描。</string>
+</resources>

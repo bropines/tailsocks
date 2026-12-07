@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_pvr_page">對等中繼</string>
+    <string name="admin_pvr_page_short">對等中繼</string>
+    <string name="admin_pvr_help">對等中繼是 tailnet 中為無法直連的兩臺裝置轉發流量的裝置，通常比 Tailscale 的 DERP 伺服器更快。此處的規則指定哪些裝置可以使用哪些中繼。中繼本身需在裝置上開啟：tailscale set --relay-server-port=40000，並確保該 UDP 埠可達。兩端都需要 Tailscale 1.86 或更新版本；Android、iOS 和 Apple TV 無法充當對等中繼。</string>
+    <string name="admin_pvr_add">新增規則</string>
+    <string name="admin_pvr_pane_empty">選擇一條規則以檢視和修改</string>
+    <string name="admin_pvr_empty">還沒有對等中繼：無法直連的裝置將經由 Tailscale 的 DERP 伺服器</string>
+    <string name="admin_pvr_coverage">%1$s，供 %2$s 使用</string>
+    <plurals name="admin_pvr_n_relays">
+        <item quantity="other">%d 箇中繼</item>
+    </plurals>
+    <plurals name="admin_pvr_n_clients">
+        <item quantity="other">%d 臺裝置</item>
+    </plurals>
+    <plurals name="admin_pvr_n_out">
+        <item quantity="other">%d 個被排除</item>
+    </plurals>
+    <string name="admin_pvr_c_relays">中繼</string>
+    <string name="admin_pvr_c_for">供</string>
+    <string name="admin_pvr_c_also">附加</string>
+    <string name="admin_pvr_also_via">經由 %s</string>
+    <string name="admin_pvr_also_posture">僅限 %s</string>
+    <string name="admin_pvr_note_os">%1$s：%2$s 無法充當對等中繼</string>
+    <string name="admin_pvr_note_old">%1$s：Tailscale %2$s，對等中繼需要 1.86</string>
+    <string name="admin_pvr_note_shared">%1$s：來自其他 tailnet 的共享裝置，而對等中繼只服務本 tailnet</string>
+    <string name="admin_pvr_rule_title">對等中繼規則 %d</string>
+    <string name="admin_pvr_mixed">同時是訪問規則：%s</string>
+    <string name="admin_pvr_mixed_help">其裝置隨所授權的訪問一同確定，需在「訪問」頁面修改。把中繼拆分為獨立規則即可在此編輯。</string>
+    <string name="admin_pvr_split">拆分為獨立規則</string>
+    <string name="admin_pvr_open_access">在「訪問」中開啟</string>
+    <string name="admin_pvr_open">開啟</string>
+    <string name="admin_pvr_f_relays">中繼裝置</string>
+    <string name="admin_pvr_f_relays_help">充當對等中繼的裝置，可用標籤、主機、IP 集或 Tailscale 地址指定。每臺裝置都要在本地開啟後才會中繼：tailscale set --relay-server-port=40000。</string>
+    <string name="admin_pvr_f_clients">可使用中繼的裝置</string>
+    <string name="admin_pvr_f_clients_help">固定在一處、位於嚴格 NAT 或防火牆之後的裝置，如辦公室或雲網路。不要選經常更換網路的手機和筆記本，也不要選所有人：它們都會嘗試使用中繼。</string>
+    <string name="admin_pvr_d_relays">將作為中繼</string>
+    <string name="admin_pvr_d_clients">將使用中繼</string>
+    <string name="admin_pvr_d_none">列表中沒有裝置</string>
+    <string name="admin_pvr_d_help">依據管理控制檯的裝置列表。它只說明裝置的執行環境，不代表其中繼已開啟：中繼開關設定在裝置上，可用 tailscale status 檢視。</string>
+    <string name="admin_pvr_delete">刪除規則</string>
+    <string name="admin_pvr_delete_cap">移除中繼</string>
+    <string name="admin_pvr_deleted">對等中繼規則已刪除</string>
+    <string name="admin_pvr_deleted_cap">已從規則中移除中繼</string>
+    <string name="admin_pvr_new">新建對等中繼規則</string>
+    <string name="admin_pvr_new_sub">哪些裝置中繼，供誰使用</string>
+    <string name="admin_pvr_create_hint">請先選擇中繼和可使用它們的裝置。</string>
+    <string name="admin_pvr_risk_relay">面向所有人的中繼</string>
+    <string name="admin_pvr_risk_relay_help">這類裝置都會嘗試使用中繼，其流量可能繞遠路。Tailscale 建議改為指定位於嚴格 NAT 之後的裝置。</string>
+</resources>

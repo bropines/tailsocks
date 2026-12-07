@@ -8,6 +8,7 @@
 <resources>
     <!-- Peer row, after the address: the kind of path, then the DERP region (fra) or its city. -->
     <string name="peer_path_relay">中继</string>
+    <string name="peer_path_idle">空闲</string>
     <!-- Before a peer relay node's name on a row too narrow for "peer relay" as well: "via homelab-nas". -->
     <string name="peer_path_via">经由</string>
     <!-- The row as a screen reader states it; %1$s is the relay node's name. -->
@@ -29,4 +30,5 @@
 
     <!-- Folded under the route card; the first sentence is what shows. -->
     <string name="peer_path_help">DERP 中继是 Tailscale 的服务器；对等中继是你自己的某台设备。当两台设备无法直连时，两者都能转发流量，且仍为端到端加密，而对等中继通常快得多。Tailscale 会持续寻找直连路径，一旦可用便立即切换。</string>
+    <string name="peer_ping_summary">最快 %1$d 毫秒 · 平均 %2$d 毫秒 · 最慢 %3$d 毫秒</string>
 </resources>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Advanced → What this device exposes (ui/ExposureScreen.kt, core/Exposure.kt). -->
+    <string name="exposure_title">此裝置對外暴露的內容</string>
+    <string name="exposure_entry_desc">此裝置上所有正在監聽或可被存取的項目、誰能存取，以及將其關閉的開關</string>
+    <string name="exposure_card">安全性</string>
+    <!-- The Advanced row of the settings list on a phone or a tablet: what its page holds there. -->
+    <string name="exposure_advanced_desc">此裝置對外暴露的內容；測試版：遠端管理</string>
+    <string name="search_kw_exposure">開放連接埠, 監聽, 暴露, 安全性, 可達, 誰能連線, 防火牆, 入站, 黑盒</string>
+    <!-- The line at the top. -->
+    <plurals name="exposure_sum_internet">
+        <item quantity="other">%1$d 項對公開網際網路開放</item>
+    </plurals>
+    <plurals name="exposure_sum_tailnet">
+        <item quantity="other">%1$d 項可從 tailnet 存取</item>
+    </plurals>
+    <plurals name="exposure_sum_lan">
+        <item quantity="other">%1$d 項來自本地網路</item>
+    </plurals>
+    <string name="exposure_sum_no_internet">公開網際網路無任何可達項目</string>
+    <string name="exposure_sum_quiet">此處沒有任何項目可從 tailnet、本地網路或網際網路存取</string>
+    <string name="exposure_stopped">TailSocks 已停止：這是它啟動後會開放的內容。</string>
+    <string name="exposure_shields">已阻擋入站連線：任何 tailnet 裝置都無法對此裝置開啟連線。</string>
+    <string name="exposure_reading">正在查看…</string>
+    <!-- The groups. -->
+    <string name="exposure_group_internet">公開網際網路</string>
+    <string name="exposure_group_internet_note">網際網路上的任何人都能存取這些項目。</string>
+    <string name="exposure_group_tailnet">Tailnet</string>
+    <string name="exposure_group_lan">本地網路</string>
+    <string name="exposure_group_device">僅此裝置</string>
+    <string name="exposure_group_off">關閉</string>
+    <!-- A row's state line: "On · 127.0.0.1:48115 · this device only". -->
+    <string name="exposure_on">開啟</string>
+    <string name="exposure_off">關閉</string>
+    <string name="exposure_reach_device">僅此裝置</string>
+    <string name="exposure_reach_tailnet">tailnet</string>
+    <string name="exposure_reach_lan">本地網路</string>
+    <string name="exposure_reach_lan_tailnet">本地網路和 tailnet</string>
+    <string name="exposure_reach_internet">公開網際網路</string>
+    <string name="exposure_password">有密碼</string>
+    <string name="exposure_no_password">無密碼</string>
+    <string name="exposure_login">需要登入</string>
+    <string name="exposure_no_login">無需登入</string>
+    <plurals name="exposure_folders">
+        <item quantity="other">%1$d 個資料夾</item>
+    </plurals>
+    <string name="exposure_whole_storage">整個儲存空間</string>
+    <plurals name="exposure_paired">
+        <item quantity="other">%1$d 台已配對裝置</item>
+    </plurals>
+    <string name="exposure_none_paired">無已配對裝置</string>
+    <plurals name="exposure_owners">
+        <item quantity="other">%1$d 位擁有者</item>
+    </plurals>
+    <string name="exposure_owner">擁有者</string>
+    <string name="exposure_guest">訪客</string>
+    <string name="exposure_until">至 %1$s</string>
+    <plurals name="exposure_routes">
+        <item quantity="other">%1$d 條路由</item>
+    </plurals>
+    <plurals name="exposure_keys">
+        <item quantity="other">%1$d 個用戶端金鑰</item>
+    </plurals>
+    <string name="exposure_anyone">知道位址的任何人</string>
+    <string name="exposure_ports">連接埠 %1$s</string>
+    <string name="exposure_inbox">到收件匣</string>
+    <string name="exposure_to_folder">到 %1$s</string>
+    <string name="exposure_changes_allowed">允許修改</string>
+    <string name="exposure_reading_only">唯讀</string>
+    <string name="exposure_port_any">任意空閒連接埠</string>
+    <string name="exposure_random_loopback">隨機迴路位址</string>
+    <string name="exposure_ports_interface">所有位址</string>
+    <string name="exposure_note_policy_unknown">目前尚不清楚 tailnet 的政策</string>
+    <string name="exposure_note_policy_denied">tailnet 的政策不允許共用</string>
+    <string name="exposure_note_no_storage">無法存取儲存空間</string>
+    <string name="exposure_note_no_token">沒有權杖：所有廣播都會被拒絕</string>
+    <string name="exposure_note_not_known">僅在 TailSocks 執行時可知</string>
+    <string name="exposure_note_not_checked">未檢查</string>
+    <string name="exposure_note_blocked">入站連線已被阻擋</string>
+    <!-- What a press does, for a screen reader. -->
+    <string name="exposure_turn_off">關閉</string>
+    <string name="exposure_close_tailnet">對 tailnet 關閉</string>
+    <string name="exposure_other_apps_close">全部對 tailnet 關閉</string>
+    <string name="exposure_open_setting">開啟其設定</string>
+    <!-- The rows: a title and a folded explanation each. -->
+    <string name="exposure_funnel">Funnel</string>
+    <string name="exposure_funnel_help">透過此裝置的公開名稱提供的連接埠，網際網路上的任何人都能開啟。連線時無需 tailnet 帳號。</string>
+    <string name="exposure_tailcat_server">TailCat 伺服器</string>
+    <string name="exposure_tailcat_server_help">此裝置作為 TailCat 伺服器：持有其位址的用戶端可從任何地方，透過 Tailscale 的中繼存取它分配的各連接埠，以及它提供的出口節點（若有）。若未設定用戶端金鑰清單，知道位址的任何人都能存取。</string>
+    <string name="exposure_remote">遠端管理</string>
+    <string name="exposure_remote_help">已配對的 TailSocks 裝置可透過 tailnet 管理此裝置。tailnet 中的其他裝置都會被拒絕，且只有在此處顯示配對碼時才能嘗試輸入。</string>
+    <string name="exposure_remote_full">完整控制</string>
+    <string name="exposure_remote_full_help">已配對的擁有者可執行基本功能以外的操作：分享資料夾、提供出口節點、通告路由、讀取診斷資訊。</string>
+    <string name="exposure_remote_files">檔案的網路存取</string>
+    <string name="exposure_remote_files_help">已配對的裝置可以列出此裝置的資料夾，並透過 tailnet 傳送或取得檔案。</string>
+    <string name="exposure_remote_elevated">暫時的完整權限</string>
+    <string name="exposure_remote_elevated_help">某位訪客已獲得擁有者權限，直到所示時間為止。時間到會自動結束；關閉此開關則立即結束。</string>
+    <string name="exposure_taildrive_shares">Taildrive 資料夾</string>
+    <string name="exposure_taildrive_shares_help">此裝置中可供 tailnet 裝置開啟的資料夾——前提是 tailnet 政策授予其 Taildrive 權限。</string>
+    <string name="exposure_taildrop">Taildrop 接收</string>
+    <string name="exposure_taildrop_help">TailSocks 執行期間，你自己的裝置——以及 tailnet 政策允許傳送檔案的任何裝置——都能將檔案傳送到這裡。它沒有開關：只有阻擋入站連線才能停止。</string>
+    <string name="exposure_serve">Serve</string>
+    <string name="exposure_serve_help">此裝置向 tailnet 提供的連接埠：網頁、轉發到本機服務的代理、TCP 轉送。</string>
+    <string name="exposure_exit_node">已提供出口節點</string>
+    <string name="exposure_exit_node_help">tailnet 管理員批准此提供後，tailnet 裝置可將全部網際網路流量經由此裝置送出。</string>
+    <string name="exposure_routes_title">子網路由</string>
+    <string name="exposure_routes_help">tailnet 管理員批准路由後，tailnet 裝置可透過此裝置存取這些網路。</string>
+    <string name="exposure_ssh_help">依 tailnet 政策中 ssh 規則放行的連線，可在此裝置上開啟 shell（root 或 shell 使用者）。scp 和 SFTP 也可使用。</string>
+    <string name="exposure_app_connector">應用程式連接器</string>
+    <string name="exposure_app_connector_help">tailnet 經應用程式連接器路由的流量，會從此裝置的網際網路連線送出。</string>
+    <string name="exposure_relay">對等中繼</string>
+    <string name="exposure_relay_help">無法直接連線的 tailnet 裝置，在政策允許時會透過此裝置的 UDP 連接埠中轉流量。該連接埠在此裝置的實際網路上開放。</string>
+    <string name="exposure_lan_access">對本地網路開放的代理</string>
+    <string name="exposure_lan_access_help">SOCKS5 代理、HTTP 代理和 DNS 代理會監聽所有位址：同一 Wi-Fi 上的任何人都能使用。使用 Root 模式的介面時，tailnet 也能使用。</string>
+    <string name="exposure_socks5">SOCKS5 代理</string>
+    <string name="exposure_socks5_help">應用程式透過它將流量送入 tailnet，再經出口節點送出。能存取它的人都在使用此裝置的連線；使用者名稱和密碼可阻擋他人。</string>
+    <string name="exposure_http">HTTP 代理</string>
+    <string name="exposure_http_help">為使用 HTTP 的應用程式提供相同功能。除非它要求密碼（本地代理 → HTTP 代理），否則能存取它的人都可以使用。</string>
+    <string name="exposure_dns">DNS 代理</string>
+    <string name="exposure_dns_help">負責網域名稱解析，包括 MagicDNS 名稱：能存取它的人都可以查詢 tailnet 的名稱。</string>
+    <string name="exposure_web_ui">Web 介面</string>
+    <string name="exposure_web_ui_help">Tailscale 為此裝置提供的網頁：打開的人可以看到裝置狀態，並可為其登入。</string>
+    <string name="exposure_drive_proxy">Taildrive 代理</string>
+    <string name="exposure_drive_proxy_help">通往 tailnet 與此裝置共用之每個資料夾的 WebDAV 入口：能存取它的人可以用此裝置的身分開啟這些資料夾。對本地網路開放時，一律會要求登入。</string>
+    <string name="exposure_tailcat_forwards">TailCat 轉送</string>
+    <string name="exposure_tailcat_forwards_help">通往 TailCat 伺服器的本機連接埠，以及 TailCat 的 SOCKS5 代理。它們監聽 127.0.0.1。</string>
+    <string name="exposure_byedpi">DPI 繞過代理</string>
+    <string name="exposure_byedpi_help">ByeDPI 用於控制連線的代理，位於隨機迴路位址上，此裝置以外的任何人都無法存取。</string>
+    <string name="exposure_device_ports">此裝置的連接埠</string>
+    <string name="exposure_other_apps">其他應用程式的服務</string>
+    <string name="exposure_other_apps_all">除 TailSocks 自身之外的所有連接埠</string>
+    <string name="exposure_other_apps_help">此裝置上其他應用程式的伺服器——網路 adb、SSH 伺服器、Syncthing——會回應存取規則允許的 tailnet 裝置，與代理模式下的任何 Tailscale 節點相同。TailSocks 自己的代理不會回應，除非你將其開放。設定 → 本地代理 中的嚴格模式也會關閉其餘部分。</string>
+    <string name="exposure_other_apps_help_strict">嚴格模式已開啟：此裝置上其他應用程式的伺服器中，tailnet 裝置只能存取 設定 → 本地代理 中列出的連接埠。</string>
+    <string name="exposure_device_ports_help_vpn">tailnet 位址位於 Android 的 VPN 上：存取規則允許的 tailnet 裝置，可以存取其他應用程式中監聽所有位址的每個連接埠。TailSocks 本身位於該 VPN 之外，因此它自己的代理都不會回應 tailnet。阻擋入站連線即可關閉全部。</string>
+    <string name="exposure_device_ports_help_interface">tailnet 位址位於實際網路介面上：存取規則允許的 tailnet 裝置，可以存取所有監聽全部位址的連接埠——包括其他應用程式的連接埠。阻擋入站連線即可關閉全部。</string>
+    <string name="exposure_root_tun">核心介面（Root）</string>
+    <string name="exposure_root_tun_help">tailscale0 在 Android VPN 之下承載 tailnet：tailnet 可以到達此裝置自身的網路堆疊，包括所有監聽全部位址的應用程式。</string>
+    <string name="exposure_root_boot">開機腳本（Root）</string>
+    <string name="exposure_root_boot_help">在應用程式之前於開機時啟動 Tailscale：無需開啟 TailSocks，此清單所示的內容就會開放。</string>
+    <string name="exposure_root_cli">CLI 包裝程式（Root）</string>
+    <string name="exposure_root_cli_help">具備 root 權限的 shell 和應用程式可以執行 %1$s 並控制此裝置的 Tailscale。它會安裝到 /data/adb/service.d，並以模組形式覆蓋 /system/bin。</string>
+    <string name="exposure_automation">自動化廣播</string>
+    <string name="exposure_automation_help">知道權杖的本機應用程式——Tasker、MacroDroid——可以連線與中斷，並切換出口節點和帳號。</string>
+    <string name="exposure_app_functions">AppFunctions</string>
+    <string name="exposure_app_functions_help">Android 允許的助理應用程式可以讀取連線、裝置和帳號資訊；若允許外部自動化，它們還可以連線並變更設定。</string>
+    <!-- Appended to a listener's explanation: why it is reached from where it is. -->
+    <string name="exposure_why_device">只有本機應用程式能存取它。</string>
+    <string name="exposure_why_opened">它對 tailnet 開放（設定 → 本地代理）：tailnet 裝置可透過此裝置的 tailnet 位址存取它。</string>
+    <string name="exposure_why_wildcard">它監聽所有位址：本地網路和 tailnet 都能存取它。</string>
+    <string name="exposure_why_wildcard_opened">它監聽所有位址（本地網路可存取），且對 tailnet 開放（設定 → 本地代理）。</string>
+    <string name="exposure_why_wildcard_closed">它監聽所有位址：本地網路可以存取。此模式下 tailnet 無法存取。</string>
+    <string name="exposure_why_lan">它監聽本地網路的一個位址，因此本地網路可以存取它。</string>
+    <string name="exposure_why_tailnet">它監聽此裝置的 tailnet 位址。</string>
+</resources>

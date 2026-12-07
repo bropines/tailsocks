@@ -1,3 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="search_stop_words">の, を, に, は, が, で, と, へ, も, や, から, まで, どう, どこ, なに, 何, 方法, 変更, 設定, 切り替え, 有効, 無効, ください, できる, する, 使う, how, do, does, i, to, the, a, an, can, could, you, is, are, it, my, me, of, in, on, off, at, for, and, or, with, what, where, which, why, change, set, setup, configure, enable, disable, turn, switch, make, use, find, get, want, need, please, option, options, setting, settings</string>
+
+    <string name="search_kw_appearance">見た目, デザイン, スタイル, UI, 外観, カスタマイズ, 個人設定, look, design</string>
+    <string name="search_kw_account">プロファイル, ログイン, サインイン, ノード, 接続, アカウント設定, アカウント, account, profile, sign in</string>
+    <string name="search_kw_tunnel">VPN, TUN, 接続モード, 接続方法, トラフィックの経路, デバイス全体, すべてのアプリ, システム全体, vpn, tun</string>
+    <string name="search_kw_proxies">SOCKS, SOCKS5, HTTP プロキシ, ローカルプロキシ, リスナー, 127.0.0.1, localhost, ループバック, NekoBox, v2ray, sing-box, アプリ用プロキシ</string>
+    <string name="search_kw_dns">リゾルバー, ネームサーバー, 名前解決, ドメイン名, スプリット DNS, 100.100.100.100, DNS</string>
+    <string name="search_kw_bypass">検閲, ブロック, ブロックされている, 検閲回避, 制限解除, 迂回, ファイアウォール, 制限されたネットワーク, 接続できない, ログインできない, RKN, Great Firewall, TSPU, ホワイトリスト, censorship, firewall</string>
+    <string name="search_kw_sharing">ファイル, ファイルを送る, ファイルを受け取る, 共有, 公開, サービスを公開, 送信, 受信</string>
+    <string name="search_kw_background">バックグラウンド, 常駐, バックグラウンドで終了, 接続維持, 切断, 勝手に切れる</string>
+    <string name="search_kw_backup">設定を保存, 新しいスマホに移行, 移行, 設定をコピー, 暗号化アーカイブ, バックアップ, 引っ越し</string>
+    <string name="search_kw_automation">自動化, インテント, ブロードキャスト, スクリプト, 外部制御, API, Tasker, automation</string>
+    <string name="search_kw_diagnostics">デバッグ, トラブルシューティング, バグレポート, 問題, 動かない, 開発者オプション, 診断</string>
+    <string name="search_kw_advanced">実験的, ベータ, ラボ, 詳細, 高度, experimental, beta</string>
+
+    <string name="search_kw_theme">ダークモード, ライトモード, ナイトモード, ダークテーマ, ライトテーマ, システムのテーマ, 昼, 夜, 暗い, 明るい</string>
+    <string name="search_kw_language">言語, 言語設定, 言語を変更, 日本語, 英語, ロシア語, 翻訳, ロケール, language, locale</string>
+    <string name="search_kw_ui_scale">フォントサイズ, 文字サイズ, 拡大, 縮小, 大きい文字, 表示サイズ, 表示密度, ズーム, 文字の大きさ</string>
+    <string name="search_kw_interface">TV モード, テレビ, Android TV, タブレットモード, スマホモード, リモコン, leanback, TV の画面, デバイスの種類, tv</string>
+    <string name="search_kw_palette">色, カラー, アクセント, プリセット, エメラルド, ラベンダー, サファイア, アンバー, モノクローム, Tokyo Night, テーマカラー</string>
+    <string name="search_kw_app_icon">ランチャーアイコン, ロゴ, アイコンを変更, ホーム画面のアイコン, アイコン</string>
+    <string name="search_kw_qr_style">QR, QR コード, コードのスタイル, ドット, 角丸, 四角</string>
+    <string name="search_kw_dynamic_color">Material You, Monet, 壁紙の色, システムの色, ダイナミックテーマ</string>
+    <string name="search_kw_amoled">AMOLED, OLED, 純黒, 真っ黒, 黒テーマ, 黒い背景</string>
+    <string name="search_kw_show_changelog">変更履歴, 新機能, リリースノート, 更新内容, お知らせ, changelog</string>
+    <string name="search_kw_managed_on_main">メイン画面, ホーム画面, リモート管理, 管理対象のデバイス, ピル, 非表示, テレビ, TV</string>
+    <string name="search_kw_connection_summary">メイン画面, ホーム画面, ステータスカード, ダッシュボード, オンラインのデバイス, コンパクト</string>
+    <string name="search_kw_update_check">アップデート, 更新, 新しいバージョン, GitHub リリース, 自動更新, 更新確認</string>
+
+    <string name="search_kw_login_server">Headscale, コントロールサーバー, コーディネーションサーバー, カスタムサーバー, セルフホスト, ログイン URL, サーバー URL, ionscale, サーバーのアドレス</string>
+    <string name="search_kw_auth_key">キー, authkey, 事前認証キー, preauthkey, tskey, ログインキー, トークン, ブラウザなしで登録</string>
+    <string name="search_kw_device_name">ホスト名, 名前, 名前を変更, マシン名, ノード名</string>
+    <string name="search_kw_exit_node">VPN サーバー, VPN の国, 場所, インターネットの経路, IP を変える, IP を隠す, Mullvad, 出口ノード, exit node</string>
+    <string name="search_kw_exit_node_lan">ローカルネットワーク, LAN, プリンター, NAS, ルーター, Chromecast, 出口ノード使用時のローカル機器</string>
+    <string name="search_kw_accept_routes">サブネット, ルートを受け入れる, サブネットルーター, ノードの向こうの LAN, ルート</string>
+    <string name="search_kw_advertise_exit_node">出口ノードになる, インターネットを共有, 出口ノードを告知, スマホを VPN サーバーに, 出口ノードとして動作</string>
+    <string name="search_kw_honest_hostinfo">OS, Android, Linux, 機種, hostinfo, 偽装, Linux のふりをする, 管理コンソールに Linux と表示</string>
+    <string name="search_kw_shields_up">Shields Up, ファイアウォール, 受信をブロック, インバウンド, プライバシー</string>
+    <string name="search_kw_posture">ポスチャー, コンプライアンス, シリアル番号, 組織のチェック, デバイスのチェック</string>
+    <string name="search_kw_tailnet_lock">TKA, ノードの署名, 署名キー, 信頼済みキー, ロック, ノードキー, Tailnet Lock</string>
+    <string name="search_kw_advertise_routes">サブネットルーター, LAN を共有, サブネットを公開, CIDR, 192.168, ルートを告知</string>
+    <string name="search_kw_advertise_tags">タグ, ACL タグ, tag:, アクセス制御</string>
+    <string name="search_kw_relay">ピアリレー, リレーサーバー, UDP リレー, リレーのトラフィック, DERP の代わり</string>
+    <string name="search_kw_relay_port">リレーポート, UDP ポート, ポート転送, 固定ポート</string>
+    <string name="search_kw_app_connector">コネクター, SaaS, ドメインのルーティング, アプリコネクター</string>
+    <string name="search_kw_ssh">SSH, シェル, ターミナル, リモートシェル, SFTP, SCP, root シェル, adb shell</string>
+    <string name="search_kw_logout">ログアウト, サインアウト, リセット, アカウントを削除, 忘れる, ノードキーを削除, 再ログイン, log out</string>
+
+    <string name="search_kw_mode_proxy">プロキシモード, SOCKS モード, VPN なし, VPN 権限なし, ユーザースペース, アプリごとのプロキシ, 別の VPN と併用, AdGuard</string>
+    <string name="search_kw_mode_vpn">VPN, TUN, VPN モード, デバイス全体, すべてのアプリ, システム VPN, VPNService, キルスイッチ, 常時 VPN, 常にオン, VPN なしでは接続をブロック, 鍵アイコン, kill switch</string>
+    <string name="search_kw_mode_root">Root, su, Magisk, KernelSU, APatch, root 化, スーパーユーザー, tailscale0, カーネルインターフェース</string>
+    <string name="search_kw_tun_engine">エンジン, ネイティブ TUN, hev, hev-socks5-tunnel, tun2socks, 互換性</string>
+    <string name="search_kw_tun_uses_socks">hev プロキシ, トンネル用の SOCKS5, トンネル用の SOCKS ポート</string>
+    <string name="search_kw_tun_transparent">透過, ロックダウン, VPN なしの接続, キルスイッチ, すべてのトラフィック, インターネットなし, フルトンネル</string>
+    <string name="search_kw_tun_swap">入れ替え, その場で, 再起動, 再起動して反映, 再接続, 出口ノードの切り替え, トンネルを作り直す</string>
+    <string name="search_kw_tun_ipv6">IPv6, v6, IPv6 漏れ, IPv6 のルート</string>
+    <string name="search_kw_tun_address">TUN アドレス, インターフェースのアドレス, ゲートウェイ, 10.0.0.1, TUN の IP</string>
+    <string name="search_kw_tun_excluded_cidrs">IP を除外, サブネットをバイパス, スプリットトンネリング, CIDR, LAN をバイパス, ネットワークを除外</string>
+    <string name="search_kw_tun_excluded_apps">アプリごと, スプリットトンネリング, アプリをバイパス, アプリの例外, VPN 外のアプリ, 銀行アプリ, ホワイトリスト, 含めるモード, 許可リスト, 選んだアプリだけ</string>
+    <string name="search_kw_root_tun">ネイティブ TUN, tailscale0, カーネル TUN, Linux インターフェース</string>
+    <string name="search_kw_root_service">起動スクリプト, service.d, Magisk サービス, KernelSU, 起動時に開始, システムサービス, スクリプトを再インストール</string>
+    <string name="search_kw_root_cli">CLI, tailscale コマンド, Termux, コマンドライン, シェル, ターミナル</string>
+    <string name="search_kw_root_vpn_bypass">別の VPN, 共存, fwmark, VPN の競合, ソケットを保護</string>
+    <string name="search_kw_root_take_device">別の VPN を上書き, デフォルトルート, ルーティングを強制, 優先度</string>
+    <string name="search_kw_root_kill_daemon">デーモンを停止, デーモンを強制終了, SIGTERM, tailscaled プロセス</string>
+
+    <string name="search_kw_socks5_address">ポート, SOCKS ポート, 待ち受けアドレス, バインド, 127.0.0.1, 48115, ポートを変更, プロキシのアドレス</string>
+    <string name="search_kw_socks5_username">ログイン, ユーザー, プロキシ認証, 認証, 認証情報</string>
+    <string name="search_kw_socks5_password">パスワード, プロキシ認証, 認証, 秘密</string>
+    <string name="search_kw_sagernet_link">NekoBox, 共有リンク, SOCKS リンク, リンクをコピー, socks5 URL, v2rayNG, プロキシをインポート</string>
+    <string name="search_kw_http_enable">HTTP プロキシ, HTTPS プロキシ, CONNECT プロキシ, ブラウザのプロキシ, Wi-Fi プロキシ</string>
+    <string name="search_kw_http_auth">HTTP パスワード, HTTP ログイン, プロキシ認証, ベーシック認証, 407, ユーザー名</string>
+    <string name="search_kw_http_address">HTTP ポート, 8080, ポート, 待ち受けアドレス</string>
+    <string name="search_kw_lan_access">LAN, Wi-Fi, テザリング, ホットスポット, プロキシを共有, 0.0.0.0, 他の機器, テレビ用プロキシ</string>
+
+    <string name="search_kw_magicdns">DNS を受け入れる, テイルネットの名前, 短い名前, ts.net, ホスト名, MagicDNS</string>
+    <string name="search_kw_dns_proxy_address">DNS ポート, 1053, ローカル DNS, DNS の待ち受け, プライベート DNS, AdGuard の上流</string>
+    <string name="search_kw_root_dns_redirect">システム DNS, 端末全体の DNS, DNS リダイレクト, iptables, すべてのアプリで MagicDNS</string>
+    <string name="search_kw_dns_fallbacks">フォールバック DNS, 8.8.8.8, 1.1.1.1, 上流 DNS, バックアップ DNS, Google DNS, Cloudflare</string>
+    <string name="search_kw_doh_fallback">DoH, DNS over HTTPS, セキュア DNS, 暗号化 DNS</string>
+    <string name="search_kw_dns_screen">DNS の状態, リゾルバー, 名前の検索, nslookup, dig, 名前をテスト, DNS レコード, 検索ドメイン</string>
+
+    <string name="search_kw_control_proxy">ログイン用のプロキシ, 上流プロキシ, Tailscale 用のプロキシ, ログインできない, コーディネーションサーバーがブロックされている, プリセット, プロキシリンクを取り込む, ホスト, ポート, ユーザー名, パスワード</string>
+    <string name="search_kw_byedpi">ByeDPI, DPI, DPI 回避, desync, GoodbyeDPI, zapret, DPI 対策, SNI, RKN</string>
+    <string name="search_kw_byedpi_flags">引数, desync オプション, 戦略, split, fake, disorder</string>
+    <string name="search_kw_byedpi_ipv6">IPv4 のみ, v6, ハンドシェイクの失敗, ByeDPI で IPv6 なし</string>
+    <string name="search_kw_control_port">ポート 80, HTTPS のみ, TLS, コントロール接続, HTTP がブロックされている, ファイアウォール</string>
+    <string name="search_kw_netmap_cache">オフライン起動, netmap キャッシュ, サーバーなしで起動, キャッシュされたマップ, コントロールに届かない, オフラインで動く</string>
+    <string name="search_kw_netmap_cache_clear">キャッシュを削除, ネットワークマップをリセット, キャッシュを消去</string>
+
+    <string name="search_kw_taildrop_folder">ダウンロードフォルダ, 受信したファイル, 保存先, ファイルの保存場所, ダウンロード, 受信フォルダ</string>
+    <string name="search_kw_share_targets">直接共有, 共有シート, 共有メニュー, デバイスに送る, Taildrop, クイック共有, 近くの共有</string>
+    <string name="search_kw_share_targets_pick">デバイスを選ぶ, ピン留め, 非表示, 共有メニューのデバイス, 共有シート, 直接共有</string>
+    <string name="search_kw_taildrive">共有フォルダ, フォルダを共有, WebDAV, ネットワークドライブ, ファイル共有, Taildrive</string>
+    <string name="search_kw_serve">公開, ポートを公開, リバースプロキシ, HTTPS 証明書, 公開 URL, Web サーバー, localhost へのトンネル, ngrok, Serve</string>
+    <string name="search_kw_web_ui">Web インターフェース, Tailscale の Web, ブラウザから管理, 8080, Web クライアント, Web UI</string>
+    <string name="search_kw_web_ui_address">Web UI のポート, 127.0.0.1:8080, 待ち受けアドレス, ポート</string>
+
+    <string name="search_kw_permissions">バッテリー最適化, 電池, 通知, すべてのファイルへのアクセス, アラーム, 制限なし, バックグラウンド制限, 権限</string>
+    <string name="search_kw_autostart">自動起動, 起動, スタートアップ, 起動時に開始, 再起動後, ブート時</string>
+    <string name="search_kw_hide_recents">最近使用したアプリ, 最近のアプリ, 履歴, 概要, タスク一覧, アプリを隠す, マルチタスク</string>
+    <string name="search_kw_auto_reconnect">再接続, 接続が切れる, デーモンを再起動, 何度も切断, 復旧</string>
+    <string name="search_kw_auto_reconnect_attempts">試行回数, 再試行, 再試行回数, 再起動の上限</string>
+    <string name="search_kw_watchdog">ウォッチドッグ, サービスが強制終了, サービスを再起動, アラーム, バックグラウンドで終了, Xiaomi, MIUI, 止まり続ける</string>
+    <string name="search_kw_keep_awake">バッテリー, ウェイクロック, WakeLock, ディープスリープ, Doze, スタンバイ, 電池の消費, 画面オフ</string>
+
+    <string name="search_kw_backup_full">バックアップ, すべて保存, すべてのアカウント, アーカイブ, パスワード</string>
+    <string name="search_kw_restore_full">復元, バックアップを読み込む, 復旧, 新しいスマホ</string>
+    <string name="search_kw_profile_export">書き出し, JSON, プロファイルを保存, 設定を共有, 設定を書き出す</string>
+    <string name="search_kw_profile_import">読み込み, JSON, プロファイルを読み込む, 設定を読み込む</string>
+
+    <string name="search_kw_automation_enable">Tasker, MacroDroid, 自動化, ブロードキャスト インテント, adb, 外部制御, ショートカット, スクリプト</string>
+    <string name="search_kw_automation_token">トークン, 秘密, キー, オートメーションのパスワード, トークンを生成, トークンをコピー</string>
+    <string name="search_kw_admin_console">管理パネル, API キー, OAuth, デバイスを管理, ACL, テイルネットの管理, アクセストークン</string>
+
+    <string name="search_kw_live_state">状態, ステータス, 接続状態, 何が問題か, SOCKS5 の確認, デーモンの状態, 現在</string>
+    <string name="search_kw_detailed_logs">詳細, デバッグログ, 詳細ログ, ログレベル, ログを増やす</string>
+    <string name="search_kw_extra_args">フラグ, tailscale up, コマンドラインフラグ, カスタムフラグ, 詳細オプション, 追加の引数</string>
+    <string name="search_kw_root_daemon_info">ソケットのパス, ログファイル, サービススクリプトのパス, デーモンの状態, ルーティングの確認, ip rule, iptables, パス</string>
+    <string name="search_kw_logs">ログ, ジャーナル, logcat, ログを書き出す, ログを共有, エラー</string>
+    <string name="search_kw_console">ターミナル, コマンド, CLI, tailscale status, tailscale ping, シェル</string>
+    <string name="search_kw_netcheck">netcheck, DERP, 遅延, Ping, NAT の種類, UDP, リレーの地域, 接続性</string>
+    <string name="search_kw_show_onboarding">ようこそ, チュートリアル, セットアップ, はじめに, 初回起動</string>
+
+    <string name="search_kw_remote_management">リモート操作, 別のデバイスから管理, ペアリング, ペア, スマホからテレビを操作, フルコントロール, ファイルへのネットワークアクセス</string>
+    <string name="search_kw_exit_guard_auto">出口ノードがオフライン, フェイルオーバー, フォールバック, インターネットがない, 出口ノードが停止, 出口ノードを一時停止, 自動</string>
+    <string name="search_kw_main_blocks">メイン画面, ホーム画面, 非表示, 表示, ブロック, カード, タイル, レイアウト, 速度グラフ, タイムライン, テイルネットマップ, カスタマイズ</string>
+    <string name="search_kw_dns_rescue">DNS レスキュー, フォールバック, 迂回, フィルター, NextDNS, Pi-hole, AdGuard, DNS リーク, SERVFAIL, 拒否</string>
+    <string name="search_kw_main_hidden">非表示, 削除済み, 外したもの, メイン画面, ホーム画面, タイル, 開く, 戻す, 復元</string>
+    <string name="search_kw_gestures_back">戻るジェスチャー, 予測型の戻る, スワイプで戻る, プレビュー, アニメーション, Android 14, 戻る</string>
+    <string name="search_kw_gesture_peer">スワイプ, ジェスチャー, スライド, デバイス, ピア, ノード, ファイルを送る, IP をコピー, ショートカット</string>
+    <string name="search_kw_gesture_status">スワイプ, ジェスチャー, スライド, メイン画面, ホーム画面, ステータスカード, 次のアカウント, アカウントを切り替え, 出口ノード, ショートカット</string>
+    <string name="search_kw_gesture_file">スワイプ, ジェスチャー, スライド, ファイル, Taildrop, 非表示, 開く, 共有, 受信, ショートカット</string>
+    <string name="search_kw_kill_switch">キルスイッチ, killswitch, リーク, IP のリーク, DNS リーク, 実際のアドレス, トラフィックをブロック, 出口ノードの保護, フェイルクローズ, kill switch</string>
+    <string name="search_kw_kill_switch_cgnat">CGNAT, 100.64, キャリア, 別のネットワーク, キルスイッチの例外</string>
+    <string name="search_kw_kill_switch_root">キルスイッチ, killswitch, リーク, DNS リーク, トラフィックをブロック, Root, 到達不能, 実験的</string>
+    <string name="search_kw_kill_switch_dns">DNS のフォールバック, 直接 DNS, DNS リーク, 出口ノードの DNS, DNS が動かない, キルスイッチの DNS</string>
+    <string name="search_kw_kill_switch_allow">許可するネットワーク, 例外, 出口ノードを迂回, スプリット, ローカルネットワーク, サブネット, CIDR, 別の VPN, キルスイッチの例外</string>
+</resources>

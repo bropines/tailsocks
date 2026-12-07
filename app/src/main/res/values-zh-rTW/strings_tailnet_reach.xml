@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tailnet_reach_card">可從 tailnet 訪問</string>
+    <string name="tailnet_reach_intro">關閉時，這裡的代理僅供此裝置使用。開啟後，你的 tailnet 中訪問規則允許的所有裝置都可以透過本機的 tailnet 地址使用它。遠端管理、Taildrop、Taildrive 資料夾和 Serve 不需要這些開關。</string>
+    <string name="tailnet_reach_vpn">當前由原生 TUN 引擎承載 tailnet，而 TailSocks 本身在該 VPN 之外：無論是否開放，tailnet 都訪問不到這些代理。這些開關在代理模式和 hev 引擎下有效。</string>
+    <string name="tailnet_reach_interface">當前由 Root 模式的介面承載 tailnet：監聽所有地址（本地網路訪問）的服務本來就能從 tailnet 訪問，其他服務則不能。這些開關在代理模式和 hev 引擎下有效。</string>
+    <string name="tailnet_reach_socks5">來自 tailnet 的 SOCKS5</string>
+    <string name="tailnet_reach_socks5_help">開放後，你的 tailnet 中其他裝置可以以此裝置的身份進入其本地網路並訪問網際網路。</string>
+    <string name="tailnet_reach_udp">保護 SOCKS5 的 UDP，不讓 tailnet 上的其他裝置使用</string>
+    <string name="tailnet_reach_udp_help">SOCKS5 代理只在應用程式連線時要求密碼，之後的 UDP 不會再要求。開啟後，它只接受使用該應用程式的那台裝置所送出的 UDP：本機，或使用此代理的 tailnet 裝置。除非其他裝置上的應用程式無法透過代理使用 UDP，否則請保持開啟。</string>
+    <string name="tailnet_reach_udp_off">此保護已關閉。tailnet 上找到應用程式 UDP 連接埠的裝置，可能不需要密碼就能透過代理傳送資料。若它比應用程式更早抵達，就可能取代該應用程式的位置。</string>
+    <string name="tailnet_reach_http">來自 tailnet 的 HTTP 代理</string>
+    <string name="tailnet_reach_http_help">開放後，你的 tailnet 中其他裝置可以以此裝置的身份進入其本地網路並訪問網際網路。它從不要求密碼。</string>
+    <string name="tailnet_reach_dns">來自 tailnet 的 DNS 代理</string>
+    <string name="tailnet_reach_dns_help">開放後，你的 tailnet 中其他裝置可以透過此裝置解析域名，包括 MagicDNS 和分流 DNS 名稱。</string>
+    <string name="tailnet_reach_drive">來自 tailnet 的 Taildrive 代理</string>
+    <string name="tailnet_reach_drive_help">開放後，你的 tailnet 中其他裝置可以以此裝置的身份開啟它可開啟的 Taildrive 資料夾。</string>
+    <string name="tailnet_reach_state_closed">僅此裝置。</string>
+    <string name="tailnet_reach_state_open">已在 %1$s 開放。</string>
+    <string name="tailnet_reach_state_open_port">已在本機 tailnet 地址的埠 %1$s 上開放。</string>
+    <string name="tailnet_reach_state_off">代理已關閉。</string>
+    <string name="tailnet_reach_state_alias">它監聽 %1$s，此地址無法放行 tailnet：127.0.0.1 才可以。</string>
+    <string name="tailnet_reach_state_interface">此模式下 tailnet 訪問不到它。</string>
+    <string name="tailnet_reach_state_interface_wildcard">此模式下無論開關如何，tailnet 都會透過本地網路訪問到達它。</string>
+    <string name="tailnet_reach_socks5_no_password">SOCKS5 代理沒有使用者名稱或密碼：你的 tailnet 中訪問規則允許的所有裝置都可以使用它。</string>
+    <string name="tailnet_reach_set_password">設定密碼</string>
+    <string name="tailnet_reach_drive_no_login">Taildrive 代理不要求登入：你的 tailnet 中訪問規則允許的所有裝置都可以透過它開啟你的 Taildrive 資料夾。請在 Taildrive 的設定中開啟登入。</string>
+    <string name="tailnet_reach_socks5_ask_title">對 tailnet 開放 SOCKS5？</string>
+    <string name="tailnet_reach_socks5_ask_text">它沒有使用者名稱或密碼。你的 tailnet 中訪問規則允許的任何裝置都可以藉由此裝置進入其本地網路並訪問網際網路。請先設定密碼，並只把密碼交給應使用該代理的裝置。</string>
+    <string name="tailnet_reach_set_password_and_open">設定密碼並開放</string>
+    <string name="tailnet_reach_open_anyway">無密碼開放</string>
+    <string name="tailnet_reach_strict">嚴格：同時關閉其他一切</string>
+    <string name="tailnet_reach_strict_help">在代理模式下，本機其他應用的服務——網路 adb、SSH 伺服器、Syncthing——可從 tailnet 訪問，與使用者態網路中的任何 Tailscale 節點相同。嚴格模式會一併關閉它們；請在下方開放你需要的埠。</string>
+    <string name="tailnet_reach_extra">同時開放這些埠</string>
+    <string name="tailnet_reach_extra_desc">tailnet 仍可訪問的其他應用埠，用逗號分隔：5555, 8022。預設為 TCP；UDP 請寫 udp:1234。</string>
+    <string name="tailnet_reach_extra_bad">不是埠：%1$s。埠是 1 到 65535 之間的數字；UDP 請寫 udp:1234。</string>
+    <string name="tailnet_reach_extra_own">%1$s：TailSocks 自身的埠，由其自己的開關開放。</string>
+    <string name="search_kw_tailnet_socks5">tailnet 的 socks5, 共享代理, 給其他裝置的代理, tailnet 代理, 把手機當代理, 可達, 開放埠, 暴露</string>
+    <string name="search_kw_tailnet_udp_guard">udp, socks5 udp, udp associate, 保護 udp, quic, 無密碼代理, 安全, 可連線, 暴露</string>
+    <string name="search_kw_tailnet_http_proxy">tailnet 的 http 代理, 共享 http 代理, 給其他裝置的代理, 可達, 開放埠, 暴露</string>
+    <string name="search_kw_tailnet_dns_proxy">tailnet 的 dns, 共享 dns, 給其他裝置的解析, 可達, 開放埠, 暴露</string>
+    <string name="search_kw_tailnet_drive_proxy">tailnet 的 taildrive 代理, tailnet 的 webdav, 共享 taildrive, 可達, 開放埠, 暴露</string>
+    <string name="search_kw_tailnet_strict">嚴格, 關閉埠, 其他應用, 網路 adb, 無線 adb, ssh, syncthing, 開放埠, 防火牆, 可達, 暴露</string>
+    <string name="search_kw_tailnet_extra_ports">開放埠, 允許埠, adb 5555, ssh 8022, 其他應用, 嚴格, 防火牆例外</string>
+    <string name="search_need_tailnet_strict">開啟嚴格模式後顯示</string>
+</resources>

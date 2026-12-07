@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Network diagnostics. Kept apart from strings.xml so work on this screen does
-     not collide with edits there; Android merges every file in values/. --><resources>
-    </resources>
+     not collide with edits there; Android merges every file in values/. -->
+<resources>
+    <string name="netcheck_home_derp">ホーム DERP: %1$s</string>
+    <string name="netcheck_home_derp_latency">ホーム DERP: %1$s · %2$d ms</string>
+    <string name="netcheck_latency_ms">%1$s ms</string>
+    <string name="netcheck_no_home_derp">ホーム DERP なし</string>
+    <string name="netcheck_no_home_derp_help">直接の経路が失敗すると、ピアはこのデバイスのホームリレー経由で接続します。ホームリレーがない場合は直接接続のみが機能します。DERP サーバーに HTTPS で到達できないか、ネットワークマップがまだ届いていない可能性があります。</string>
+    <string name="netcheck_report_home_derp">ホーム DERP: %1$s\n</string>
+    <string name="netcheck_report_no_home_derp">ホーム DERP: ❌ なし（直接接続のみ機能します）\n</string>
+    <string name="netcheck_starting_service">サービスを開始しています…</string>
+    <string name="netcheck_starting_service_desc">接続されると診断を実行します。</string>
+    <string name="netcheck_service_stopped">サービスが開始せずに停止しました。理由はログに記録されています。</string>
+    <!-- The verdict right after a start: Running, but control has not marked this node online yet. -->
+    <string name="netcheck_confirming">接続中</string>
+    <string name="netcheck_confirming_desc">コーディネーションサーバーがまだこのデバイスを確認していません。</string>
+</resources>

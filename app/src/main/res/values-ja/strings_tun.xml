@@ -1,3 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- TUN mode: the engine picker on the TUN settings page -->
+    <string name="tun_engine_title">TUN エンジン</string>
+    <string name="tun_engine_native">ネイティブ</string>
+    <string name="tun_engine_native_short">推奨: tailscaled がトンネルを実行します</string>
+    <string name="tun_engine_hev_short">互換性: ローカルの SOCKS5 プロキシ経由</string>
+    <string name="tun_engine_native_desc">ネイティブ: tailscaled がトンネル自体を実行します。MagicDNS、スプリット DNS、出口ノードはデーモンから直接提供されます。\n• 出口ノードのオン/オフや、受け入れるサブネットルートの変更では、トンネルがその場で再構築されます。それが失敗した場合にのみ、デーモンが数秒間再起動されます。\n• MTU は 1280 です。この端末で動作が不安定な場合は、hev-socks5-tunnel に切り替えてください。</string>
+    <string name="tun_engine_hev_desc">hev-socks5-tunnel は互換性エンジンです。すべてのパケットはローカルの SOCKS5 プロキシを経由します。\n• ネイティブエンジンがこの端末で不安定な場合に使用してください。\n• エンジンを切り替えると、デーモンが数秒間再起動されます。</string>
+    <!-- Root Mode with the native TUN: the same excluded ranges, as throw routes in the daemon's table -->
+    <string name="settings_root_excluded_cidrs_desc">出口ノードがオンの間も実際のネットワークに残すサブネットのカンマ区切りリストです。VPN モードと同じリストです。リンクローカルアドレスは常にこのリストに含まれます。</string>
+    <!-- TUN mode on, the VPN slot taken by another VPN app (TunVpnService.isDisplaced) -->
+    <string name="main_tun_displaced_desc">別の VPN アプリが VPN の枠を使用しました。TailSocks はプロキシとして動作を続けます。枠を取り戻すには再接続してください。</string>
+    <!-- TUN card: the native engine's in-place device swap (patch 24) -->
+    <string name="settings_tun_swap_title">トンネルをその場で再構築</string>
+    <string name="settings_tun_swap_desc">出口ノードのオン/オフや新しいサブネットルートにより、実行中のデーモンは新しいトンネルへ移行します。オフの場合は、代わりにデーモンが数秒間再起動します。</string>
+    <!-- TUN card: transparent mode (TunTransparent, patch 25) -->
+    <string name="settings_tun_transparent_title">トランスペアレントモード</string>
+    <string name="settings_tun_transparent_off">オフ</string>
+    <string name="settings_tun_transparent_lockdown">Android のロックダウン中</string>
+    <string name="settings_tun_transparent_always">常時</string>
+    <string name="settings_tun_transparent_off_short">出口ノードがない場合、VPN を通るのはテイルネットのみです</string>
+    <string name="settings_tun_transparent_lockdown_short">Android のロックダウンがオンの間のみ</string>
+    <string name="settings_tun_transparent_always_short">出口ノードの有無に関係なく、すべてのトラフィックが TailSocks を経由します</string>
+    <string name="settings_tun_transparent_off_desc">オフ。出口ノードがない場合、VPN を通るのはテイルネットのみです。Android の「VPN なしの接続をブロック」がオンの場合、インターネットには接続できなくなります。</string>
+    <string name="settings_tun_transparent_lockdown_desc">Android の「VPN なしの接続をブロック」がオンで、出口ノードがない場合、TailSocks はすべてのトラフィックを受け取り、テイルネット宛てでないものは自身で送信します。そのためインターネットは引き続き利用できます。直接経路より低速で、ping は通りません。</string>
+    <string name="settings_tun_transparent_always_desc">常時: 出口ノードがなくても、すべてのトラフィックは TailSocks を経由し、テイルネット宛てでないものは直接送信されます。直接経路より低速で、ping は通りません。</string>
+</resources>

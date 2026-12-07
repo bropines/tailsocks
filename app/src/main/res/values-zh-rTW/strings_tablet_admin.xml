@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tablet_admin_rail_attention">關注</string>
+    <string name="tablet_admin_rail_users">使用者</string>
+    <string name="tablet_admin_rail_web">Web</string>
+    <string name="tablet_admin_user_pane_empty">選取的使用者詳情會顯示在這裡</string>
+    <string name="tablet_admin_service_pane_empty">選取的服務其主機會顯示在這裡</string>
+    <string name="tablet_admin_webhook_pane_empty">選取的 Webhook 事件會顯示在這裡</string>
+    <string name="tablet_admin_log_pane_empty">選取事件所造成的變更會顯示在這裡</string>
+</resources>

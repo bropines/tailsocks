@@ -1,3 +1,146 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- リモート管理 (ベータ): テールネット越しに、別のデバイスから TailSocks を管理します -->
+    <string name="remote_title">リモート管理</string>
+    <string name="remote_beta">ベータ</string>
+    <string name="remote_role_owner">オーナー</string>
+    <string name="remote_role_guest">ゲスト</string>
+    <string name="remote_dur_days">%1$d 日</string>
+    <string name="remote_dur_hours">%1$d 時間</string>
+    <string name="remote_dur_minutes">%1$d 分</string>
+    <plurals name="remote_hours">
+        <item quantity="other">%d 時間</item>
+    </plurals>
+
+    <!-- 管理されるデバイス自身の画面 -->
+    <string name="remote_switch_title">リモート管理を許可</string>
+    <string name="remote_switch_failed">この設定をこのデバイスに保存できませんでした。</string>
+    <string name="remote_reach_closing">オフにしています。TailSocks が接続を閉じるまでは、ペアリング済みのデバイスからまだ接続できます。</string>
+    <string name="remote_reach_title">他のデバイスは今は接続できません</string>
+    <string name="remote_reach_not_running">TailSocks は接続されていません。デバイスは、接続中の間だけペアリングして管理できます。</string>
+    <string name="remote_reach_not_forwarded">実行中のデーモンは、接続をリモート管理に渡していません。TailSocks を再接続してください。ルートモードでは、デーモンも再起動してください。</string>
+    <string name="remote_reach_port">ポート %1$d は別のアプリが使用中のため、接続できません。そのアプリを終了してから、TailSocks を再接続してください。</string>
+    <string name="remote_unsaved">最後の変更はまだ保存されていません。TailSocks は再試行を続けます。</string>
+
+    <string name="remote_pair_title">デバイスをペアリング</string>
+    <string name="remote_pair_show">ペアリングコードを表示</string>
+    <string name="remote_pair_new">新しいコード</string>
+    <string name="remote_pair_hide">コードを隠す</string>
+    <string name="remote_pair_hint">もう一方のデバイスで、デバイスの一覧からこのデバイスを開き、「このデバイスを管理」を選んでから、コードを入力するかスキャンしてください。コードは 1 回だけ使えます。</string>
+    <string name="remote_pair_left">有効期限 %1$s</string>
+    <plurals name="remote_pair_attempts">
+        <item quantity="other">残り %d 回の誤入力</item>
+    </plurals>
+    <string name="remote_pair_wrong">%2$s に、%1$s からの誤ったコードがありました。</string>
+    <string name="remote_pair_wrong_login">%3$s に、%1$s (%2$s) からの誤ったコードがありました。</string>
+    <string name="remote_pair_failed">コードを作成できませんでした。TailSocks が接続されているか確認してください。</string>
+    <string name="remote_pair_qr">ペアリングコードの QR コード</string>
+    <string name="remote_outcome_owner">%1$s はオーナーとしてペアリングされました。</string>
+    <string name="remote_outcome_guest">%1$s はゲストとしてペアリングされました。</string>
+    <string name="remote_outcome_expired">直前のコードは期限切れになりました。</string>
+    <string name="remote_outcome_locked">誤入力が多すぎたため、直前のコードは取り消されました。直前の試行は %1$s からでした。</string>
+
+    <string name="remote_paired_title">ペアリング済みのデバイス</string>
+    <string name="remote_paired_empty">ペアリング済みのデバイスはありません。</string>
+    <string name="remote_paired_help">このデバイスと同じアカウントにサインインしているデバイスは、オーナーとしてペアリングされ、取り消されるまで残ります。\n• それ以外のデバイスはゲストになり、状態を見て出口ノードを選べますが、それ以上はできません。\n• ゲストのペアリングは %1$s 後に自動的に終了します。</string>
+    <string name="remote_paired_tagged">このデバイスにはタグが付いているため、オーナーがいません。すべてのデバイスはゲストとしてペアリングされます。</string>
+    <string name="remote_paired_until_revoked">取り消されるまで</string>
+    <string name="remote_paired_expires_in">残り %1$s</string>
+    <string name="remote_paired_last_used">%1$s に使用</string>
+    <string name="remote_paired_never_used">まだ使用されていません</string>
+    <string name="remote_revoke">取り消し</string>
+    <string name="remote_revoke_named">%1$s を取り消し</string>
+    <string name="remote_revoke_all">すべて取り消し</string>
+    <string name="remote_revoke_all_title">すべてのデバイスを取り消しますか?</string>
+    <string name="remote_revoke_all_text">ペアリング済みのすべてのデバイスが、すぐにアクセスを失います。再度ペアリングするには、それぞれ新しいコードが必要です。</string>
+    <string name="remote_revoke_not_saved">取り消されましたが、まだ保存できていません。保存されるまでは、アプリの再起動後にデバイスが戻る可能性があります。</string>
+
+    <string name="remote_log_title">最近のリモート変更</string>
+    <string name="remote_log_empty">リモートで変更されたものはありません。</string>
+    <string name="remote_log_failed">実行されず</string>
+    <string name="remote_op_paired">ペアリング</string>
+    <string name="remote_op_pair_failed">誤ったコード</string>
+    <string name="remote_op_pair_locked">コードを取り消し</string>
+    <string name="remote_op_unpaired">自身でペアリングを解除</string>
+    <string name="remote_op_revoked">取り消し</string>
+    <string name="remote_op_revoked_all">すべて取り消し</string>
+    <string name="remote_op_expired">ペアリングの期限切れ</string>
+    <string name="remote_op_reset">ペアリングを削除</string>
+    <string name="remote_op_exit_node">出口ノード</string>
+    <string name="remote_op_setting">設定</string>
+    <string name="remote_op_action">操作</string>
+    <string name="remote_op_file_deleted">ファイルを削除</string>
+    <string name="remote_op_denied">拒否</string>
+
+    <!-- 管理するデバイス側: デバイス詳細の項目、ペアリング、管理シート -->
+    <string name="remote_manage_button">このデバイスを管理</string>
+    <string name="remote_loading">%1$s に問い合わせ中…</string>
+    <string name="remote_pair_enter">%1$s に表示されている 6 桁の数字を入力してください。</string>
+    <string name="remote_pair_where">まだコードがありませんか? そのデバイスで、設定 → 詳細 → リモート管理を開き、ペアリングコードを表示してください。</string>
+    <string name="remote_pair_code_label">ペアリングコード</string>
+    <string name="remote_pair_action">ペアリング</string>
+    <string name="remote_pair_scan">コードをスキャン</string>
+    <plurals name="remote_pair_err_wrong">
+        <item quantity="other">コードが正しくありません。残り %d 回です。</item>
+    </plurals>
+    <string name="remote_pair_err_wrong_plain">コードが正しくありません。</string>
+    <string name="remote_pair_err_locked">誤ったコードが多すぎます。デバイスで新しいコードを表示してください。</string>
+    <string name="remote_pair_err_closed">そのデバイスはコードを表示していません。そこでコードを表示してから、もう一度試してください。</string>
+    <string name="remote_pair_err_used">そのコードは使用済みです。デバイスで新しいコードを表示してください。</string>
+    <string name="remote_pair_err_not_allowed">そのデバイスは、このデバイスとのペアリングを許可していません。</string>
+    <string name="remote_pair_err_full">そのデバイスは、これ以上のペアリングを保持できません。先に、そこで 1 つ取り消してください。</string>
+    <string name="remote_pair_err_slow">試行回数が多すぎます。数秒待ってください。</string>
+    <string name="remote_pair_err_not_stored">このデバイスでペアリングを保持できなかったため、取り消されました。</string>
+    <string name="remote_pair_err_other">ペアリングできませんでした。</string>
+    <string name="remote_pair_err_other_device">そのコードは別のデバイスのものです: %1$s。</string>
+    <string name="remote_pair_err_not_code">ペアリングコードではありません。</string>
+
+    <string name="remote_problem_not_connected">このデバイスの TailSocks は接続されていません。</string>
+    <string name="remote_problem_no_peer">このデバイスからは %1$s が見えません。</string>
+    <string name="remote_problem_offline">%1$s はオフラインです。</string>
+    <string name="remote_problem_not_accepting">%1$s はオンラインですが、今はリモート管理を受け付けていません。そちらでオフにされているか、そのモードに接続できません。</string>
+    <string name="remote_problem_revoked">%1$s は、このペアリングをもう受け付けません。そちらで取り消されています。</string>
+    <string name="remote_problem_expired">%1$s へのゲストとしてのアクセスは終了しました。</string>
+    <string name="remote_problem_owner_only">この操作はオーナーだけができます。</string>
+    <string name="remote_problem_gone">それはもうありません。</string>
+    <string name="remote_problem_refused">%1$s が変更を拒否しました。</string>
+    <string name="remote_problem_refused_why">%1$s が変更を拒否しました: %2$s。</string>
+    <string name="remote_problem_slow">リクエストが多すぎます。数秒待ってください。</string>
+    <string name="remote_problem_busy">%1$s の TailSocks は処理中です。何も変更されていません。</string>
+    <string name="remote_problem_failed">%1$s がエラーを返しました。</string>
+    <string name="remote_action_pair_again">もう一度ペアリング</string>
+    <string name="remote_action_ok">OK</string>
+
+    <string name="remote_status_running">接続済み</string>
+    <string name="remote_status_not_running">未接続</string>
+    <string name="remote_state_needs_login">サインインが必要</string>
+    <string name="remote_state_needs_approval">承認待ち</string>
+    <string name="remote_state_starting">開始中</string>
+    <string name="remote_state_stopped">停止中</string>
+    <string name="remote_status_version">Tailscale %1$s</string>
+    <string name="remote_status_health_ok">問題は報告されていません</string>
+    <string name="remote_exit_node">出口ノード</string>
+    <string name="remote_exit_none">なし</string>
+    <string name="remote_exit_offline">%1$s (オフライン)</string>
+    <string name="remote_exit_offline_tag">オフライン</string>
+    <string name="remote_exit_pick_title">%1$s の出口ノード</string>
+    <string name="remote_exit_empty">このデバイスには、選択できる出口ノードがありません。</string>
+    <string name="remote_setting_accept_dns">MagicDNS</string>
+    <string name="remote_setting_accept_routes">サブネットルートを受け入れる</string>
+    <string name="remote_setting_lan">出口ノード利用時の LAN アクセス</string>
+    <string name="remote_setting_unknown">デバイスから回答がありませんでした</string>
+    <string name="remote_guest_left">ゲスト · 残り %1$s</string>
+    <string name="remote_reconnect">再接続</string>
+    <string name="remote_reconnecting">再接続しています。%1$s は数秒間、接続できなくなります。</string>
+    <string name="remote_files_title">受信したファイル</string>
+    <string name="remote_files_empty">受信したファイルはありません。</string>
+    <plurals name="remote_files_more">
+        <item quantity="other">ほか %d 件のファイル</item>
+    </plurals>
+    <string name="remote_file_delete">%1$s を削除</string>
+    <string name="remote_file_confirm">デバイスから %1$s を削除しますか?</string>
+    <string name="remote_forget">このデバイスを忘れる</string>
+    <string name="remote_forget_confirm">%1$s を忘れますか? 再び管理するには、そのデバイスの画面で新しいコードを取得する必要があります。</string>
+    <string name="remote_forget_action">忘れる</string>
+    <string name="remote_forget_local">このスマートフォンでは忘れました。%1$s には通知できず、そちらで取り消されるまで、このデバイスが一覧に残る場合があります。</string>
+</resources>

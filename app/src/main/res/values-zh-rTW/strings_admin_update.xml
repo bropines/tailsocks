@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_update_in_console">在 Tailscale 管理主控台中更新</string>
+    <string name="admin_update_action">更新</string>
+    <string name="admin_update_help">Tailscale 的 API 無法更新用戶端。此操作會在網頁版管理主控台中開啟該機器，登入狀態與瀏覽器相同：當機器開啟自動更新、在線上且不是 Mac 時，那裡才會出現「開始更新」按鈕。</string>
+</resources>

@@ -1,3 +1,246 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The visual policy editor's definitions pages: groups, tags, hosts and IP sets, auto approval, device attributes, postures. --><resources>
-    </resources>
+<!-- The visual policy editor's definitions pages: groups, tags, hosts and IP sets, auto approval, device attributes, postures. -->
+<resources>
+    <!-- Shared by the pages' editors. -->
+    <string name="admin_pvd_name">名前</string>
+    <string name="admin_pvd_rename">名前を変更</string>
+    <string name="admin_pvd_rename_title">%1$s の名前を変更しますか？</string>
+    <plurals name="admin_pvd_rename_text">
+        <item quantity="other">%1$s は、その定義と、それを使用している %3$d 箇所で %2$s に変わります。</item>
+    </plurals>
+    <string name="admin_pvd_rename_text_unused">%1$s は %2$s に変わります。ポリシーではまだ使われていません。</string>
+    <plurals name="admin_pvd_rename_hint">
+        <item quantity="other">その %d 件の使用箇所も含めて名前が変わります</item>
+    </plurals>
+    <string name="admin_pvd_apply">適用</string>
+    <string name="admin_pvd_note">メモ</string>
+    <string name="admin_pvd_note_help">ファイルでは、その上のコメントとして保存されます。</string>
+    <string name="admin_pvd_heading">その上の見出し</string>
+    <string name="admin_pvd_heading_help">このコメントは、その下の項目の見出しになります。変更すると見出しも変わります。</string>
+    <string name="admin_pvd_used_in">使用箇所</string>
+    <string name="admin_pvd_unused">まだどこでも使われていません</string>
+    <plurals name="admin_pvd_places">
+        <item quantity="other">%d 箇所で使用</item>
+    </plurals>
+    <string name="admin_pvd_line">%d 行目</string>
+    <string name="admin_pvd_show_all">すべての %d 件を表示</string>
+    <string name="admin_pvd_more">ほか %d 件</string>
+    <string name="admin_pvd_and_more">%s など</string>
+    <plurals name="admin_pvd_delete_blocked">
+        <item quantity="other">%d 箇所で使用中: 先にそこから外してから、削除してください。</item>
+    </plurals>
+    <string name="admin_pvd_deleted">%s を削除しました</string>
+    <string name="admin_pvd_delete">削除</string>
+    <string name="admin_pvd_duplicate">複製</string>
+    <string name="admin_pvd_move_up">上へ移動</string>
+    <string name="admin_pvd_move_down">下へ移動</string>
+    <string name="admin_pvd_remove_row">この行を削除</string>
+    <string name="admin_pvd_create">作成</string>
+    <string name="admin_pvd_create_needs_name">サーバーが先に受け付ける名前を付けてください。</string>
+    <string name="admin_pvd_not_on_headscale">Headscale はこれらに対応していません。含まれている間、サーバーはポリシーを拒否します。</string>
+
+    <!-- Names and addresses. -->
+    <string name="admin_pvd_name_empty">名前を入力してください</string>
+    <string name="admin_pvd_name_tag_start">タグ名は英字で始めてください</string>
+    <string name="admin_pvd_name_tag_chars">使用できるのは英字、数字、ハイフンだけです</string>
+    <string name="admin_pvd_name_service_chars">使用できるのは英小文字、数字、ハイフンだけです</string>
+    <string name="admin_pvd_name_host_chars">使用できるのは英字、数字、ドット、ハイフン、アンダースコアだけです。アドレスは使えません</string>
+    <string name="admin_pvd_name_chars">使用できるのは英字、数字、ドット、ハイフン、アンダースコアだけです</string>
+    <string name="admin_pvd_name_taken">この名前はすでに使われています</string>
+    <string name="admin_pvd_addr_empty">アドレスを入力してください</string>
+    <string name="admin_pvd_addr_bad">IP アドレスまたはネットワークではありません: 100.64.0.20、192.168.1.0/24、fd7a:115c:a1e0::1</string>
+    <string name="admin_pvd_addr_needs_prefix">プレフィックス長を追加してください: 192.168.1.0/24</string>
+    <string name="admin_pvd_addr_bits">プレフィックス長が範囲外です: IPv4 は 0〜32、IPv6 は 0〜128</string>
+
+    <!-- Where a name is used, as the rows that lead there say it. -->
+    <string name="admin_pvd_place_acl">アクセスルール %d</string>
+    <string name="admin_pvd_place_grant">Grant %d</string>
+    <string name="admin_pvd_place_ssh">SSH ルール %d</string>
+    <string name="admin_pvd_place_attr">デバイス属性 %d</string>
+    <string name="admin_pvd_place_test">テスト %d</string>
+    <string name="admin_pvd_place_ssh_test">SSH テスト %d</string>
+    <string name="admin_pvd_place_owners">%s の所有者</string>
+    <string name="admin_pvd_place_members">%s のメンバー</string>
+    <string name="admin_pvd_place_ipset">IP セット %s</string>
+    <string name="admin_pvd_place_posture">ポスチャー %s</string>
+    <string name="admin_pvd_place_default_posture">デフォルトのポスチャー</string>
+    <string name="admin_pvd_place_route">%s の自動承認</string>
+    <string name="admin_pvd_place_exit">出口ノードの自動承認</string>
+    <string name="admin_pvd_place_service">%s の自動承認</string>
+
+    <!-- Groups. -->
+    <string name="admin_pvd_groups_help">グループはユーザーの集合に名前を付けるもので、ルールでは人を一覧にする代わりに group:admins と書けます。ユーザーのタグ付きデバイスは、そのユーザーのグループではなく、タグに属します。</string>
+    <string name="admin_pvd_groups_empty">グループはルールで使うユーザーの集合に名前を付けます</string>
+    <string name="admin_pvd_groups_pane_empty">グループを選ぶと、表示と変更ができます</string>
+    <string name="admin_pvd_group_new">新しいグループ</string>
+    <string name="admin_pvd_group_members">メンバー</string>
+    <string name="admin_pvd_group_members_help">tailnet の一覧から選ぶユーザーのログイン名。まだ表示されていないログイン名は入力できます。</string>
+    <string name="admin_pvd_group_no_members">まだメンバーがいません。このグループを使うルールは誰にも届きません。</string>
+    <plurals name="admin_pvd_n_members">
+        <item quantity="other">%d 人のメンバー</item>
+    </plurals>
+    <string name="admin_pvd_group_devices">メンバーのデバイス</string>
+    <string name="admin_pvd_group_devices_help">メンバーが所有し、タグを付けていないデバイス。このグループを送信元とするルールが対象にするものです。</string>
+    <string name="admin_pvd_group_no_devices">メンバーにはタグなしのデバイスがありません</string>
+    <string name="admin_pvd_group_delete">グループを削除</string>
+
+    <!-- Tags. -->
+    <string name="admin_pvd_tags_help">タグはデバイスの役割に名前を付けるもので、ルールでは誰かのデバイスではなく tag:server を指定します。その所有者は、デバイスにそのタグを付けられる人です。</string>
+    <string name="admin_pvd_tags_empty">タグはデバイスの役割に名前を付け、誰が割り当てできるかを決めます</string>
+    <string name="admin_pvd_tags_pane_empty">タグを選ぶと、表示と変更ができます</string>
+    <string name="admin_pvd_tag_new">新しいタグ</string>
+    <string name="admin_pvd_tag_owners">所有者</string>
+    <string name="admin_pvd_tag_owners_help">このタグをデバイスに割り当てできるのは誰か: ユーザー、グループ、ほかのタグ、Admins。</string>
+    <string name="admin_pvd_tag_owners_empty">所有者がいません: 管理者だけが割り当てできます。</string>
+    <string name="admin_pvd_tag_owned_by">所有者</string>
+    <string name="admin_pvd_tag_admins_only">管理者のみ</string>
+    <string name="admin_pvd_tag_devices">このタグが付いたデバイス</string>
+    <string name="admin_pvd_tag_no_devices">このタグが付いているデバイスはありません</string>
+    <string name="admin_pvd_tag_delete">タグを削除</string>
+    <plurals name="admin_pvd_tag_delete_carried">
+        <item quantity="other">%d 台のデバイスがこのタグを持っています。デバイスは保持しますが、このタグはどこでも定義されなくなります。</item>
+    </plurals>
+    <plurals name="admin_pvd_tag_rename_carried">
+        <item quantity="other">%1$d 台のデバイスが %2$s を持っており、古いタグのままです。デバイス一覧で付け替えてください。</item>
+    </plurals>
+    <plurals name="admin_pvd_unowned_title">
+        <item quantity="other">%d 個のタグが使われていますが、所有者がいません</item>
+    </plurals>
+    <string name="admin_pvd_unowned_help">サーバーは、タグ所有者に含まれていないタグを使うルールを拒否し、誰もそのタグを割り当てられません。管理者を所有者として追加し、必要に応じて後から変更してください。</string>
+    <string name="admin_pvd_unowned_help_hs">サーバーは、タグ所有者に含まれていないタグを使うルールを拒否します。追加してから、割り当てできる人を選んでください。</string>
+    <string name="admin_pvd_unowned_add">追加</string>
+    <string name="admin_pvd_unowned_added">%s をタグ所有者に追加しました</string>
+
+    <!-- Hosts and IP sets. -->
+    <string name="admin_pvd_hosts_help">ホストはアドレスに名前を付けます。ルールでは 100.64.0.20:443 の代わりに nas:443 を指定できます。IP セットは、アドレス、ネットワーク、範囲、ホストを 1 つの名前にまとめます。</string>
+    <string name="admin_pvd_hosts_pane_empty">ホストまたは IP セットを選ぶと、表示と変更ができます</string>
+    <string name="admin_pvd_hosts_title">ホスト</string>
+    <string name="admin_pvd_hosts_empty">まだホストがありません</string>
+    <string name="admin_pvd_hosts_empty_page">ホストはルールで使うアドレスに名前を付けます</string>
+    <string name="admin_pvd_host_new">新しいホスト</string>
+    <string name="admin_pvd_host_address">アドレス</string>
+    <string name="admin_pvd_host_address_help">IP アドレスまたはネットワーク: 100.64.0.20、192.168.1.0/24、fd7a:115c:a1e0::1</string>
+    <string name="admin_pvd_host_devices">このアドレスのデバイス</string>
+    <string name="admin_pvd_host_no_device">このアドレスを持つ tailnet のデバイスはありません</string>
+    <string name="admin_pvd_host_delete">ホストを削除</string>
+    <string name="admin_pvd_host_create_hint">先に名前とアドレスを入力してください。</string>
+    <string name="admin_pvd_ipsets_title">IP セット</string>
+    <string name="admin_pvd_ipsets_help">アドレス、ネットワーク、範囲、ホストなどの集合で、順番に追加と除外を行います。ルールでは ipset:name の形で指定します。</string>
+    <string name="admin_pvd_ipsets_empty">まだ IP セットがありません</string>
+    <string name="admin_pvd_ipset_new">新しい IP セット</string>
+    <string name="admin_pvd_ipset_rows">アドレス</string>
+    <string name="admin_pvd_ipset_rows_help">上から下へ順に適用されます。後の行は、前の行で追加された一部を除外できます。</string>
+    <plurals name="admin_pvd_n_rows">
+        <item quantity="other">%d 行</item>
+    </plurals>
+    <string name="admin_pvd_ipset_op_add">追加</string>
+    <string name="admin_pvd_ipset_op_remove">除外</string>
+    <string name="admin_pvd_ipset_target">アドレス、範囲、ネットワーク、host:name、または ipset:name</string>
+    <string name="admin_pvd_ipset_target_short">アドレス、ネットワーク、または名前</string>
+    <string name="admin_pvd_ipset_add_row">行を 1 つ追加</string>
+    <string name="admin_pvd_ipset_first_row">最初のアドレス</string>
+    <string name="admin_pvd_ipset_create_hint">先に名前と最初のアドレスを入力してください。</string>
+    <string name="admin_pvd_ipset_delete">IP セットを削除</string>
+
+    <!-- Auto approval. -->
+    <string name="admin_pvd_approvers_help">デバイスが広告するルート、出口ノード、サービスは、管理者の承認を待ちます。これらのデバイスについては、その待機を省略します。</string>
+    <string name="admin_pvd_approvers_pane_empty">承認ルールを選ぶと、表示と変更ができます</string>
+    <string name="admin_pvd_approvers">自動的に承認する対象</string>
+    <string name="admin_pvd_approvers_help_short">これらのユーザーとグループのデバイス、およびこれらのタグが付いたデバイス。</string>
+    <string name="admin_pvd_approvers_empty">対象なし: 管理者が手動で承認します。</string>
+    <string name="admin_pvd_approvers_create_hint">先に承認の対象を選んでください。</string>
+    <string name="admin_pvd_approver_devices">条件を満たすデバイス</string>
+    <string name="admin_pvd_approver_no_devices">まだ条件を満たすデバイスはありません</string>
+    <plurals name="admin_pvd_qualify">
+        <item quantity="other">%d 台のデバイスが条件を満たします</item>
+    </plurals>
+    <string name="admin_pvd_approved_for">承認の対象</string>
+    <string name="admin_pvd_routes_title">サブネットルート</string>
+    <string name="admin_pvd_routes_empty">すべてのルートが管理者の承認を待ちます</string>
+    <string name="admin_pvd_route_new">新しいルート</string>
+    <string name="admin_pvd_route_prefix">ルート</string>
+    <string name="admin_pvd_route_prefix_help">プレフィックス長を付けたネットワーク: 192.168.1.0/24。これを、またはその一部を広告しているデバイスが承認されます。</string>
+    <string name="admin_pvd_route_taken">このルートはすでにあります</string>
+    <string name="admin_pvd_route_delete">ルートを削除</string>
+    <string name="admin_pvd_route_create_hint">先にルートを入力し、承認の対象を選んでください。</string>
+    <string name="admin_pvd_exit_title">出口ノード</string>
+    <string name="admin_pvd_exit_card">任意の出口ノード</string>
+    <string name="admin_pvd_exit_help">出口ノードとして名乗り出るデバイスは、条件を満たすと直ちに承認されます。</string>
+    <string name="admin_pvd_exit_empty">すべての出口ノードが管理者の承認を待ちます</string>
+    <string name="admin_pvd_exit_new">自動承認</string>
+    <string name="admin_pvd_exit_delete">自動承認を停止</string>
+    <string name="admin_pvd_exit_deleted">出口ノードは再び管理者の承認を待ちます</string>
+    <string name="admin_pvd_services_title">サービス</string>
+    <string name="admin_pvd_services_empty">すべてのサービスホストが管理者の承認を待ちます</string>
+    <string name="admin_pvd_service_new">新しいサービス</string>
+    <string name="admin_pvd_service_help">管理者が 1 台ずつ承認しなくても、この Tailscale Service をホストできるデバイス。</string>
+    <string name="admin_pvd_service_delete">削除</string>
+    <string name="admin_pvd_service_create_hint">先にサービス名を付け、承認の対象を選んでください。</string>
+
+    <!-- Device attributes. -->
+    <string name="admin_pvd_attrs_help">デバイス属性は、選んだデバイスで機能を有効にします: Funnel、Taildrive、Mullvad、NextDNS プロファイルなど。ルールは加算され、順序は関係ありません。</string>
+    <string name="admin_pvd_attrs_empty">デバイス属性は、選んだデバイスで Funnel や Taildrive などの機能を有効にします</string>
+    <string name="admin_pvd_attrs_pane_empty">ルールを選ぶと、表示と変更ができます</string>
+    <string name="admin_pvd_attr_new">新しいルール</string>
+    <string name="admin_pvd_attr_create">ルールを追加</string>
+    <string name="admin_pvd_attr_create_hint">デバイスと少なくとも 1 つの属性を選んでください。両方が設定されるまで、何も書き込まれません。</string>
+    <string name="admin_pvd_attr_targets">適用先</string>
+    <string name="admin_pvd_attr_turns_on">有効にする</string>
+    <string name="admin_pvd_attr_none">属性なし</string>
+    <string name="admin_pvd_attr_other">その他の属性</string>
+    <string name="admin_pvd_attr_other_help">そのまま書き込まれます: この編集画面では説明しない cap: の名前と属性です。</string>
+    <string name="admin_pvd_attr_type">属性を入力</string>
+    <string name="admin_pvd_attr_type_problem">空白や引用符を含まない属性を 1 つ入力してください</string>
+    <string name="admin_pvd_attr_profile">プロファイル ID</string>
+    <string name="admin_pvd_attr_profile_problem">空白を含まないプロファイル ID</string>
+    <string name="admin_pvd_attr_app">%s も許可</string>
+    <string name="admin_pvd_attr_ip_pool">%s からのアドレス</string>
+    <string name="admin_pvd_attr_json_only">JSON で編集</string>
+    <string name="admin_pvd_attr_json_only_help">アプリケーションのケイパビリティと IP プールは、記載どおりに残ります。JSON エディターで編集してください。</string>
+    <string name="admin_pvd_attr_devices">対象となるデバイス</string>
+    <string name="admin_pvd_attr_no_devices">まだ一致するデバイスはありません</string>
+    <string name="admin_pvd_attr_unresolved">%s も対象です。これはサーバーだけが判定できます。</string>
+    <string name="admin_pvd_rule_deleted">ルールを削除しました</string>
+    <string name="admin_pvd_attr_funnel">Funnel</string>
+    <string name="admin_pvd_attr_funnel_help">これらのデバイスは、Funnel でサービスをインターネットに公開できます。Headscale には Funnel がありません。</string>
+    <string name="admin_pvd_attr_drive_share">Taildrive: フォルダを共有</string>
+    <string name="admin_pvd_attr_drive_share_help">これらのデバイスは、Taildrive でフォルダを共有できます。共有を開ける人は、drive ケイパビリティの Grant で決まります。</string>
+    <string name="admin_pvd_attr_drive_access">Taildrive: 共有を開く</string>
+    <string name="admin_pvd_attr_drive_access_help">これらのデバイスは、ほかのデバイスが Taildrive で共有したフォルダを開けます。</string>
+    <string name="admin_pvd_attr_mullvad">Mullvad の出口ノード</string>
+    <string name="admin_pvd_attr_mullvad_help">これらのデバイスは Mullvad の出口ノードを使用できます。tailnet に Mullvad アドオンが必要です。</string>
+    <string name="admin_pvd_attr_random_port">ランダムな WireGuard ポート</string>
+    <string name="admin_pvd_attr_random_port_help">41641 の代わりにランダムな UDP ポートを使います。同じポートに多数のデバイスがあると誤動作するファイアウォール向けです。ポリシー全体の randomizeClientPort に代わります。</string>
+    <string name="admin_pvd_attr_no_ipv4">Tailscale IPv4 なし</string>
+    <string name="admin_pvd_attr_no_ipv4_help">これらのデバイスには 100.x アドレスが割り当てられず、Tailscale IPv6 アドレスのみになります。</string>
+    <string name="admin_pvd_attr_no_captive">キャプティブポータルの確認なし</string>
+    <string name="admin_pvd_attr_no_captive_help">クライアントは、ホテルや空港の Wi-Fi のサインインページを探さなくなります。</string>
+    <string name="admin_pvd_attr_aaaa">MagicDNS で IPv6</string>
+    <string name="admin_pvd_attr_aaaa_help">MagicDNS は、デバイスの IPv6 アドレス（AAAA レコード）でも応答します。</string>
+    <string name="admin_pvd_attr_nextdns_private">デバイス情報なしの NextDNS</string>
+    <string name="admin_pvd_attr_nextdns_private_help">デバイス名とモデルは NextDNS に送信されません。</string>
+    <string name="admin_pvd_attr_nextdns">NextDNS プロファイル</string>
+    <string name="admin_pvd_attr_nextdns_help">これらのデバイスは、tailnet のリゾルバーとして NextDNS を使い、このプロファイルを適用します。</string>
+    <string name="admin_pvd_attr_controld">Control D プロファイル</string>
+    <string name="admin_pvd_attr_controld_help">これらのデバイスは、tailnet のリゾルバーとして Control D を使い、このプロファイルを適用します。</string>
+
+    <!-- Device posture. -->
+    <string name="admin_pvd_postures_help">ポスチャーは、デバイスが満たさなければならない条件（OS、クライアントのバージョン、セキュリティソフトウェアなど）を一覧にします。それを要求するルールは、条件を満たしたデバイスだけを通します。</string>
+    <string name="admin_pvd_postures_empty">ポスチャーは、ルールで通す前にデバイスが満たすべき条件を設定します</string>
+    <string name="admin_pvd_postures_pane_empty">ポスチャーを選ぶと、表示と変更ができます</string>
+    <string name="admin_pvd_posture_new">新しいポスチャー</string>
+    <string name="admin_pvd_posture_conditions">条件</string>
+    <string name="admin_pvd_posture_conditions_help">1 行に 1 条件で、すべてを満たす必要があります: node:os == \'macos\'、node:tsVersion &gt;= \'1.80\'、node:tsReleaseTrack == \'stable\'。構文はサーバーが確認します。</string>
+    <string name="admin_pvd_posture_condition">条件 %d</string>
+    <string name="admin_pvd_posture_condition_empty">条件を入力するか、行を削除してください</string>
+    <string name="admin_pvd_posture_add_condition">条件を 1 つ追加</string>
+    <plurals name="admin_pvd_n_conditions">
+        <item quantity="other">%d 件の条件</item>
+    </plurals>
+    <string name="admin_pvd_posture_on_failure">デバイスが条件を満たさない場合: %s。編集は JSON で行います。</string>
+    <string name="admin_pvd_posture_delete">ポスチャーを削除</string>
+    <string name="admin_pvd_posture_create_hint">先に名前と最初の条件を入力してください。</string>
+    <string name="admin_pvd_default_posture">デフォルトのポスチャー</string>
+    <string name="admin_pvd_default_posture_help">独自のポスチャーを指定しないすべてのアクセスルールが必要とします。</string>
+    <string name="admin_pvd_default_posture_none">なし: 独自のポスチャーがないルールは、すべてのデバイスを通します。</string>
+</resources>

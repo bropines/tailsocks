@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Files being received over Taildrop: the Incoming cards at the top of the inbox and the
-  progress notification. A file of its own so it lands without touching strings.xml.
---><resources>
-    </resources>
+  Taildrop で受信中のファイル: 受信箱上部の「受信中」カードと進行状況の通知。strings.xml に触れずに済むよう専用ファイルです。
+-->
+<resources>
+    <!-- 進行状況の通知のチャンネル名。 -->
+    <string name="taildrop_progress_channel">Taildrop の転送</string>
+    <!-- 複数のファイルを受信している間の、進行状況の通知のタイトル。 -->
+    <plurals name="taildrop_progress_receiving_files">
+        <item quantity="other">%d 件のファイルを受信中</item>
+    </plurals>
+    <!-- 「45.2 MB / 104.9 MB」 -->
+    <string name="taildrop_progress_of_format">%1$s / %2$s</string>
+    <string name="taildrop_progress_left_seconds">残り %1$d 秒</string>
+    <string name="taildrop_progress_left_minutes">残り %1$d 分</string>
+    <string name="taildrop_progress_left_hours">残り %1$d 時間 %2$d 分</string>
+    <!-- 数秒間データが届いていません。 -->
+    <string name="taildrop_progress_stalled">データを待っています</string>
+    <!-- すべてのバイトが届き、ファイルを閉じて配置しています。 -->
+    <string name="taildrop_progress_finishing">完了処理中…</string>
+    <!-- 受信済みで、既定のフォルダーにコピーしています。 -->
+    <string name="taildrop_progress_saving">フォルダーに保存中…</string>
+    <string name="taildrop_progress_interrupted">中断されました</string>
+    <!-- 転送が最後まで行かずに止まった場合に残る通知。 -->
+    <string name="taildrop_progress_interrupted_title">受信が中断されました</string>
+    <plurals name="taildrop_progress_files">
+        <item quantity="other">%d 件のファイル</item>
+    </plurals>
+</resources>

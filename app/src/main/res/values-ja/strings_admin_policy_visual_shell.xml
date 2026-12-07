@@ -1,4 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The visual policy editor's frame: the switch between the views, undo, the page navigation,
-     the states of the whole editor, and the Network page. --><resources>
-    </resources>
+<!-- ビジュアルポリシーエディターの枠組み: 表示の切り替え、元に戻す、ページの移動、エディター全体の状態、ネットワークページ。 -->
+<resources>
+    <!-- 表示。 -->
+    <string name="admin_pv_shell_to_json">JSON で編集</string>
+    <string name="admin_pv_shell_to_visual">ビジュアルで編集</string>
+    <string name="admin_pv_shell_undo">元に戻す</string>
+    <string name="admin_pv_shell_redo">やり直す</string>
+    <string name="admin_pv_shell_edit_json">JSON を編集</string>
+    <string name="admin_pv_shell_edit_visual">ビジュアルで編集</string>
+    <string name="admin_pv_shell_view_rules">ルールを表示</string>
+    <string name="admin_pv_shell_view_title">ポリシーのルール</string>
+    <string name="admin_pv_shell_json" translatable="false">JSON</string>
+    <string name="admin_pv_shell_refused">この変更はここでは行えませんでした。JSON で編集してください。</string>
+
+    <!-- エディター全体の状態。 -->
+    <string name="admin_pv_shell_unparsable_title">ファイルをポリシーとして読み込めません</string>
+    <string name="admin_pv_shell_unparsable_text">各ページは読み取れるファイルを必要とします。JSON で修正すると、ページが再び表示されます。</string>
+    <string name="admin_pv_shell_open_json_at">%1$d 行目で JSON を開く</string>
+    <string name="admin_pv_shell_undo_last">直前の変更を元に戻す</string>
+    <string name="admin_pv_shell_duplicate_title">二重に記述されています: %1$s</string>
+    <string name="admin_pv_shell_duplicate_text">最後のコピーだけが有効なため、ここでの編集が誤った方に反映されるおそれがあります。JSON で修正するまで、ページはポリシーを表示するだけです。</string>
+    <string name="admin_pv_shell_refusal_title">サーバーがこのポリシーを拒否しました</string>
+    <plurals name="admin_pv_shell_refusal_places">
+        <item quantity="other">%d 個のカードに印が付いています</item>
+    </plurals>
+    <string name="admin_pv_shell_refusal_unplaced">このメッセージには、ここにあるルールが含まれていません。</string>
+    <string name="admin_pv_shell_refusal_stale">その後に編集されています。もう一度レビューして確認してください。</string>
+    <string name="admin_pv_shell_show_one">表示</string>
+    <string name="admin_pv_shell_refusal_prev">前のカード</string>
+    <string name="admin_pv_shell_refusal_next">次のカード</string>
+
+    <!-- ページレールの短い名前（アイコンの下に名前を表示する場合）。 -->
+    <string name="admin_pv_shell_short_approvers">承認</string>
+    <string name="admin_pv_shell_short_hosts">ホスト</string>
+    <string name="admin_pv_shell_short_attributes">属性</string>
+    <string name="admin_pv_shell_short_posture">ポスチャー</string>
+    <string name="admin_pv_shell_short_network">ネットワーク</string>
+
+    <!-- レールのページの印がスクリーンリーダーに伝える内容。 -->
+    <string name="admin_pv_shell_mark_error">サーバーが拒否しました</string>
+    <string name="admin_pv_shell_mark_risk">新しいリスク</string>
+
+    <!-- レビューの「表示」ボタンで示される要素。 -->
+    <string name="admin_pv_shell_el_acl">アクセスルール %1$d</string>
+    <string name="admin_pv_shell_el_grant">Grant %1$d</string>
+    <string name="admin_pv_shell_el_ssh">SSH ルール %1$d</string>
+    <string name="admin_pv_shell_el_attr">属性ルール %1$d</string>
+    <string name="admin_pv_shell_el_test">テスト %1$d</string>
+    <string name="admin_pv_shell_el_ssh_test">SSH テスト %1$d</string>
+    <string name="admin_pv_shell_show">表示: %1$s</string>
+
+    <!-- ネットワークページ。 -->
+    <string name="admin_pv_net_options">接続オプション</string>
+    <string name="admin_pv_net_random_port">クライアントのポートをランダムに</string>
+    <string name="admin_pv_net_random_port_help">デバイスは 41641 の代わりにランダムな UDP ポートを使います。一部のファイアウォールではこれが必要です。デバイス属性 randomize-client-port は、選んだデバイスだけに同じ設定を適用します。</string>
+    <string name="admin_pv_net_no_ipv4">IPv4 アドレスなし</string>
+    <string name="admin_pv_net_no_ipv4_help">デバイスには、100.x のアドレスは付かず、テールネットの IPv6 アドレスだけが付きます。デバイス属性 disable-ipv4 は選んだデバイスにこれを適用します。現在の推奨方法です。</string>
+    <string name="admin_pv_net_cgnat">Mac でテールネットへのルートを設定</string>
+    <string name="admin_pv_net_cgnat_help">Mac が 100.64.0.0/10 をどのようにルーティングするかを指定します。自動: 同じ Mac の別のネットワークがこの範囲を使っていない限り、範囲全体に 1 つのルートを設定します。</string>
+    <string name="admin_pv_net_cgnat_auto">自動</string>
+    <string name="admin_pv_net_cgnat_always">範囲全体に 1 つのルート</string>
+    <string name="admin_pv_net_cgnat_never">デバイスごとのルート</string>
+    <string name="admin_pv_net_cgnat_other">記述どおり: %1$s</string>
+    <string name="admin_pv_net_odd_value">このページが認識しない値として記述されています。</string>
+    <string name="admin_pv_net_other">その他のセクション</string>
+    <string name="admin_pv_net_other_help">記述どおりに保持されます。ビジュアルエディターはこれらに手を加えません。</string>
+    <string name="admin_pv_net_line">%1$d 行目</string>
+    <plurals name="admin_pv_net_fields">
+        <item quantity="other">%d 個のフィールド</item>
+    </plurals>
+    <plurals name="admin_pv_net_items">
+        <item quantity="other">%d 件の項目</item>
+    </plurals>
+</resources>

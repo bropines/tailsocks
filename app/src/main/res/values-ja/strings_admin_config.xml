@@ -1,3 +1,285 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The admin console's configuration tabs: policy file, DNS, webhooks, tailnet settings. --><resources>
-    </resources>
+<!-- 管理コンソールの設定タブ: ポリシーファイル、DNS、Webhook、テールネット設定。 -->
+<resources>
+    <string name="admin_cfg_tab_policy">ポリシー</string>
+    <string name="admin_cfg_apply">適用</string>
+    <string name="admin_cfg_reset">リセット</string>
+    <string name="admin_cfg_scope_missing">この認証情報では変更できません。%1$s スコープが必要です。</string>
+    <string name="admin_cfg_scope_needed">%1$s スコープが必要</string>
+    <string name="admin_cfg_confirm_phrase">確認のため「%1$s」と入力</string>
+    <string name="admin_cfg_confirm_phrase_label">フレーズ</string>
+
+    <!-- ポリシーファイル: 閲覧 -->
+    <string name="admin_cfg_policy_title">ポリシーファイル</string>
+    <string name="admin_cfg_policy_version">バージョン %1$s</string>
+    <plurals name="admin_cfg_policy_lines">
+        <item quantity="other">%d 行</item>
+    </plurals>
+    <string name="admin_cfg_policy_help">テールネット内で誰が何に接続できるかを、SSH ルール、タグ、テストとともに、コメントを含めてサーバーが保持しているとおりに表示します。変更はここでとサーバーで検査され、このバージョンと比較したうえで、その間にファイルを変更した人がいなければ送信されます。</string>
+    <string name="admin_cfg_policy_edit">編集</string>
+    <string name="admin_cfg_policy_search">ポリシーを検索</string>
+    <string name="admin_cfg_policy_search_clear">検索をクリア</string>
+    <string name="admin_cfg_policy_search_count">%2$d 行中 %1$d 行</string>
+    <string name="admin_cfg_policy_search_none">見つかりません</string>
+    <string name="admin_cfg_policy_search_prev">前の一致</string>
+    <string name="admin_cfg_policy_search_next">次の一致</string>
+    <string name="admin_cfg_policy_revert">前のバージョン</string>
+    <string name="admin_cfg_policy_revert_help">ポリシーを最後に変更する前に、このスマートフォンに保存されたバージョンです (%1$s)。元に戻す場合も、変更時と同じすべての検査を通ります。</string>
+    <string name="admin_cfg_policy_revert_action">元に戻す</string>
+    <string name="admin_cfg_policy_ro_external_title">コンソール外で管理されています</string>
+    <string name="admin_cfg_policy_ro_external_text">テールネットの設定では、ポリシーは GitOps や Terraform など別の場所から来るとされています。ここで編集すると上書きされるため、読み取り専用です。変更は管理元で行ってください。</string>
+    <string name="admin_cfg_policy_ro_scope_title">読み取り専用のポリシー</string>
+    <string name="admin_cfg_policy_ro_scope_text">この認証情報はポリシーファイルを読めますが、変更はできません。変更には policy_file スコープが必要です。</string>
+
+    <!-- ポリシーファイル: 編集 -->
+    <string name="admin_cfg_policy_editor">ポリシーを編集</string>
+    <string name="admin_cfg_policy_revert_editor">ポリシーを元に戻す</string>
+    <string name="admin_cfg_policy_editor_base">バージョン %1$s を基準に編集</string>
+    <string name="admin_cfg_policy_review">確認</string>
+    <string name="admin_cfg_policy_local_ok">ポリシーファイルとして読み取れます。確認時にサーバーが再度検査します。</string>
+    <string name="admin_cfg_policy_goto">%1$d 行目</string>
+    <string name="admin_cfg_policy_discard_title">編集内容を破棄しますか?</string>
+    <string name="admin_cfg_policy_discard_text">何も送信されておらず、ポリシーはそのままです。</string>
+    <string name="admin_cfg_policy_discard">破棄</string>
+    <string name="admin_cfg_policy_keep_editing">編集を続ける</string>
+
+    <string name="admin_cfg_issue_string">%1$d 行目: 文字列が閉じられていません。</string>
+    <string name="admin_cfg_issue_comment">%1$d 行目: /* のコメントが閉じられていません。</string>
+    <string name="admin_cfg_issue_unclosed">%2$d 行目で開かれた %1$s が閉じられていません。</string>
+    <string name="admin_cfg_issue_mismatched">%1$d 行目: %2$s は %3$d 行目で開かれたものと対応していません。</string>
+    <string name="admin_cfg_issue_end">%1$d 行目: ファイルが途中で終わっています。</string>
+    <string name="admin_cfg_issue_unexpected">%1$d 行目: ここに %2$s は使えません。</string>
+    <string name="admin_cfg_issue_colon">%1$d 行目: キーの後にコロンがありません。</string>
+    <string name="admin_cfg_issue_comma">%1$d 行目: この前にカンマがありません。</string>
+    <string name="admin_cfg_issue_not_object">ポリシーは波かっこで囲まれた 1 つのオブジェクトである必要があります。</string>
+    <string name="admin_cfg_issue_empty">ファイルが空です。</string>
+
+    <!-- ポリシーファイル: 確認 -->
+    <string name="admin_cfg_review_title">変更を確認</string>
+    <string name="admin_cfg_review_counts">+%1$d −%2$d 行</string>
+    <string name="admin_cfg_review_apply">ポリシーを適用…</string>
+    <string name="admin_cfg_review_apply_revert">ポリシーを元に戻す…</string>
+    <string name="admin_cfg_review_apply_help">次に「%1$s」と入力してロックを解除します。その後、開始時のバージョンから変わっていない場合にのみ送信されます。</string>
+    <string name="admin_cfg_review_not_sent">適用されていません</string>
+    <string name="admin_cfg_step_local">このスマートフォンで読み取り</string>
+    <string name="admin_cfg_step_server">サーバーでテストを含めて検査</string>
+    <string name="admin_cfg_step_diff">現在のバージョンと比較</string>
+    <string name="admin_cfg_step_risks">開かれるアクセス</string>
+    <string name="admin_cfg_step_access">このスマートフォン自身のアクセス</string>
+    <string name="admin_cfg_step_waiting">待機中</string>
+    <string name="admin_cfg_step_running">検査中</string>
+    <string name="admin_cfg_step_passed">合格</string>
+    <string name="admin_cfg_step_warned">下の内容を確認</string>
+    <string name="admin_cfg_step_failed">失敗</string>
+    <string name="admin_cfg_step_local_failed">ファイルをポリシーとして読み取れません</string>
+    <string name="admin_cfg_step_server_failed">サーバーが拒否しました</string>
+    <string name="admin_cfg_step_server_unreachable">サーバーで検査できませんでした</string>
+    <string name="admin_cfg_risks_title">開かれるアクセス</string>
+    <string name="admin_cfg_risks_none">この検査で危険とわかるものは、新たに増えていません。</string>
+    <string name="admin_cfg_diff_title">変更内容</string>
+    <string name="admin_cfg_diff_none">テキストは現在のバージョンと同じで、送信するものはありません。</string>
+    <plurals name="admin_cfg_diff_folded">
+        <item quantity="other">⋯ 変更のない %d 行</item>
+    </plurals>
+    <string name="admin_cfg_access_title">このスマートフォンのアクセス</string>
+    <string name="admin_cfg_access_kept">プレビューで確認できる範囲では、このスマートフォンは従来のアクセスを維持します。</string>
+    <string name="admin_cfg_access_lost_user">%1$s としてこのスマートフォンに届かなくなります: %2$s</string>
+    <string name="admin_cfg_access_lost_ipport">%1$s のこのスマートフォンへのアクセスが許可されなくなります: %2$s</string>
+    <string name="admin_cfg_access_skipped">このスマートフォンはこのテールネットのノードではないため、スマートフォン自身のアクセスは確認されませんでした。</string>
+    <string name="admin_cfg_access_failed">アクセスの確認を実行できませんでした: %1$s</string>
+    <string name="admin_cfg_access_help">サーバーは、現在のポリシーと新しいポリシーのそれぞれで、このスマートフォンのユーザーと、ポート 22 および 443 のアドレスに一致するルールを表示します。一致した内容はデバイス一覧と照合され、言い換えだけのルールはそう表示され、失われるアクセスは影響を受けるデバイスとポートが示されます。</string>
+
+    <string name="admin_cfg_risk_wildcard_src">送信元がすべてのユーザー</string>
+    <string name="admin_cfg_risk_wildcard_src_help">送信元の「*」は、テールネット内のすべてのユーザーとデバイスにこのルールの使用を許可します。</string>
+    <string name="admin_cfg_risk_wildcard_dst">宛先がすべてのデバイス</string>
+    <string name="admin_cfg_risk_wildcard_dst_help">宛先の「*」は、これらのポートを通じてテールネット内のすべてのデバイスに届きます。</string>
+    <string name="admin_cfg_risk_danger_all_help">他のテールネットから共有されたユーザーとデバイスを含め、すべての人が対象です。</string>
+    <string name="admin_cfg_risk_ssh_wildcard">ワイルドカードの SSH</string>
+    <string name="admin_cfg_risk_ssh_wildcard_help">送信元、宛先、ユーザーのいずれかに「*」を含む SSH ルールは、1 つのホストやグループより遥かに広くシェルを開きます。</string>
+    <string name="admin_cfg_risk_ssh_root">確認なしで root として SSH</string>
+    <string name="admin_cfg_risk_ssh_root_help">「accept」はこれらのユーザーが再認証なしで root としてログインできることを意味します。「check」なら再認証を求めます。</string>
+    <string name="admin_cfg_risk_autoapprover">広範な自動承認</string>
+    <string name="admin_cfg_risk_autoapprover_help">このグループの誰かが広告したルートや出口ノードが、管理者の確認なしに承認されます。</string>
+    <string name="admin_cfg_risk_wide_route">広範なルートが自動承認</string>
+    <string name="admin_cfg_risk_wide_route_help">/8 以上のルート (IPv6 では /32)、インターネット全体に及ぶものも自動的に承認されます。</string>
+    <string name="admin_cfg_risk_funnel">すべての人に Funnel を許可</string>
+    <string name="admin_cfg_risk_funnel_help">Funnel はサービスを公衆インターネットに公開します。これにより、すべてのメンバーとデバイスが有効にできるようになります。</string>
+    <string name="admin_cfg_risk_tests">テストの減少</string>
+    <string name="admin_cfg_risk_tests_help">テストは、ポリシーの変更ごとにサーバーが検査する項目です。削除すると、その安全装置がなくなります。</string>
+
+    <!-- ポリシーファイル: 書き込み -->
+    <string name="admin_cfg_policy_change_title">ポリシーファイルを適用</string>
+    <string name="admin_cfg_policy_revert_title">ポリシーファイルを元に戻す</string>
+    <string name="admin_cfg_policy_change_effect">すべてのデバイスが数秒以内に新しいルールに従います。置き換えられる前のバージョンは、元に戻すためにこのスマートフォンに残ります。</string>
+    <string name="admin_cfg_policy_phrase">ポリシーを適用</string>
+    <string name="admin_cfg_policy_lines_label">ポリシーファイル</string>
+    <plurals name="admin_cfg_policy_more">
+        <item quantity="other">…ほか %d 件の危険</item>
+    </plurals>
+    <string name="admin_cfg_policy_rejected">サーバーが再検査した際に拒否しました: %1$s</string>
+    <string name="admin_cfg_policy_conflict_unread">別の場所で変更されており、新しいバージョンを読み取れませんでした: %1$s</string>
+    <string name="admin_cfg_conflict_title">別の場所で変更されています</string>
+    <string name="admin_cfg_conflict_text">ポリシーファイルは、あなたが開いた後に変更されたため、編集内容は送信されていません。まだ、誰のものも、あなたのものも失われていません。</string>
+    <string name="admin_cfg_conflict_mergeable">あなたの編集と相手の編集は異なる行に関わっています。あなたの編集を相手のバージョンの上に適用し、もう一度確認できます。</string>
+    <string name="admin_cfg_conflict_overlap">あなたの編集と相手の編集は同じ箇所に関わっています。おおよそ %1$s 行目付近です。</string>
+    <string name="admin_cfg_conflict_reapply">自分の編集を相手のバージョンに適用</string>
+    <string name="admin_cfg_conflict_edit">相手のバージョンを基準に編集</string>
+    <string name="admin_cfg_conflict_discard">自分の編集を破棄</string>
+
+    <!-- 到達できる相手 -->
+    <string name="admin_cfg_reach_open">誰が到達できるか…</string>
+    <string name="admin_cfg_reach_title">誰が到達できるか…</string>
+    <string name="admin_cfg_reach_help">保存されたポリシーのどのルールが、デバイスのポートへの通信やユーザーからの通信を許可しているかを表示します。何も変更しません。</string>
+    <string name="admin_cfg_reach_by_device">デバイス</string>
+    <string name="admin_cfg_reach_by_user">ユーザー</string>
+    <string name="admin_cfg_reach_pick_device">デバイスを選択</string>
+    <string name="admin_cfg_reach_this_phone">このスマートフォン</string>
+    <string name="admin_cfg_reach_port">ポート</string>
+    <string name="admin_cfg_reach_port_invalid">1 から 65535 までのポートを入力してください。</string>
+    <string name="admin_cfg_reach_user">ユーザーのログイン名</string>
+    <string name="admin_cfg_reach_choose">選択</string>
+    <string name="admin_cfg_reach_check">確認</string>
+    <string name="admin_cfg_reach_result_ipport">%1$s に届く通信を許可しているルール</string>
+    <string name="admin_cfg_reach_result_user">%1$s に適用されるルール</string>
+    <string name="admin_cfg_reach_none_ipport">このポートに、誰かが到達することを許可するルールはありません。</string>
+    <string name="admin_cfg_reach_none_user">このユーザーが何かに到達することを許可するルールはありません。</string>
+    <string name="admin_cfg_reach_from">送信元</string>
+    <string name="admin_cfg_reach_to">宛先</string>
+    <string name="admin_cfg_reach_rule_line">%1$d 行目のルール</string>
+
+    <!-- DNS -->
+    <string name="admin_cfg_dns_preferences">設定</string>
+    <string name="admin_cfg_dns_magic_help">テールネット内のすべてのデバイスに、host.tailnet.ts.net のような名前が付けられ、他のデバイスがそれを解決できるようになります。</string>
+    <string name="admin_cfg_dns_magic_needs_ns">グローバルネームサーバーがありません。サーバーは、それがないと MagicDNS を拒否する場合があります。</string>
+    <string name="admin_cfg_dns_magic_off_effect">すべてのデバイスで host.tailnet.ts.net のような名前が解決されなくなります。デバイス同士はアドレスでのみ接続でき、名前で設定されたものは動かなくなります。</string>
+    <string name="admin_cfg_dns_override">ローカル DNS を上書き</string>
+    <string name="admin_cfg_dns_override_help">デバイスは、自分のネットワークが提供する DNS ではなく、すべての名前について下のグローバルネームサーバーを使います。</string>
+    <string name="admin_cfg_dns_override_needs_ns">先にグローバルネームサーバーを追加してください。ないと、デバイスにリゾルバーがなくなります。</string>
+    <string name="admin_cfg_dns_legacy_only">このサーバーは古い DNS API しか備えておらず、この設定はできません。</string>
+    <string name="admin_cfg_dns_override_on">ローカル DNS を上書き</string>
+    <string name="admin_cfg_dns_override_off">ローカル DNS の上書きを停止</string>
+    <string name="admin_cfg_dns_override_on_effect">すべてのデバイスは、自分のネットワークの DNS を無視して、すべての名前をグローバルネームサーバー経由で解決します。</string>
+    <string name="admin_cfg_dns_override_off_effect">デバイスは、テールネット外の名前について、自分のネットワークの DNS に戻ります。</string>
+    <string name="admin_cfg_dns_ns_help">テールネット外の名前を解決するリゾルバーです。IPv4 または IPv6 アドレス、もしくは DNS-over-HTTPS の URL を指定します。「出口ノード」は、デバイスが出口ノードを経由している間もそのリゾルバーを使い続けます。</string>
+    <string name="admin_cfg_dns_ns_placeholder">1.1.1.1 または https://…</string>
+    <string name="admin_cfg_dns_exit_chip">出口ノード</string>
+    <string name="admin_cfg_dns_exit_label">出口ノード利用時にもこれを使う</string>
+    <string name="admin_cfg_dns_with_exit">%1$s (出口ノード利用時)</string>
+    <string name="admin_cfg_dns_remove">%1$s を削除</string>
+    <string name="admin_cfg_dns_ns_none_magic_effect">最後のグローバルネームサーバーが削除され、サーバーは MagicDNS も一緒にオフにします。MagicDNS が再びオンになるまで、host.tailnet.ts.net のような名前は解決されなくなります。</string>
+    <string name="admin_cfg_dns_ns_none_override_effect">ローカル DNS の上書きがオンです。グローバルネームサーバーがないと、テールネット外の名前について、デバイスにリゾルバーがなくなります。</string>
+    <string name="admin_cfg_dns_split_help">特定のドメインの下にある名前は、そのドメイン専用のリゾルバーに送られます。たとえば、サブネットルーター経由で届く社内 DNS などです。</string>
+    <string name="admin_cfg_dns_split_change">%1$s のリゾルバーを変更</string>
+    <string name="admin_cfg_dns_search_help">短い名前は、これらのドメインを付けて試されます。たとえば「wiki」は wiki.example.com になります。</string>
+    <string name="admin_cfg_dns_err_empty">値を入力してください。</string>
+    <string name="admin_cfg_dns_err_resolver">IPv4 または IPv6 アドレス、もしくは https:// で始まる DoH の URL を入力してください。</string>
+    <string name="admin_cfg_dns_err_doh">DNS-over-HTTPS の URL は https:// で始まり、ホスト名を含む必要があります。</string>
+    <string name="admin_cfg_dns_err_domain">ドメインは、ドットで区切られたラベルの英字、数字、ハイフンで構成してください。</string>
+    <string name="admin_cfg_dns_err_duplicate">すでにリストにあります。</string>
+
+    <!-- Webhook -->
+    <string name="admin_cfg_wh_help">Tailscale は、新しいデバイスの承認が必要になったときや、キーの期限が近づいたときなど、イベントが発生するとこれらのアドレスに送信します。スマートフォンでは受信できないため、チャットやサーバー向けです。</string>
+    <string name="admin_cfg_wh_created">%1$s が作成</string>
+    <string name="admin_cfg_wh_creator">作成者</string>
+    <string name="admin_cfg_wh_created_label">作成日時</string>
+    <string name="admin_cfg_wh_modified_label">最終変更</string>
+    <string name="admin_cfg_wh_events">イベント</string>
+    <string name="admin_cfg_wh_events_none">少なくとも 1 つのイベントを選択してください。</string>
+    <string name="admin_cfg_wh_save_events">イベントを保存</string>
+    <string name="admin_cfg_wh_test">テストイベントを送信</string>
+    <string name="admin_cfg_wh_test_help">すぐにキューに入ります。エンドポイントには、数秒以内に「test」タイプのイベントが届きます。</string>
+    <string name="admin_cfg_wh_test_sent">%1$s 宛のテストイベントをキューに入れました。</string>
+    <string name="admin_cfg_wh_rotate">シークレットを再生成</string>
+    <string name="admin_cfg_wh_rotate_help">新しい署名用シークレットを作成し、一度だけ表示します。古いシークレットは直ちに無効になります。</string>
+    <string name="admin_cfg_wh_delete">Webhook を削除</string>
+    <string name="admin_cfg_wh_create">作成</string>
+    <string name="admin_cfg_wh_url_help">https で、ポート 443 または 80 を使用し、インターネットから到達できる必要があります。</string>
+    <string name="admin_cfg_wh_url_empty">エンドポイントのアドレスを入力してください。</string>
+    <string name="admin_cfg_wh_url_bad">Tailscale が送信できるアドレスではありません。</string>
+    <string name="admin_cfg_wh_url_https">アドレスは https:// で始まる必要があります。</string>
+    <string name="admin_cfg_wh_url_port">Tailscale はポート 443 または 80 にのみ送信します。</string>
+    <string name="admin_cfg_wh_url_credentials">アドレスにユーザー名やパスワードは含めないでください。各イベントはシークレットで署名されます。</string>
+    <string name="admin_cfg_wh_create_effect">今後、イベントは %1$s に送信されます。その署名用シークレットは次に一度だけ表示されます。</string>
+    <string name="admin_cfg_wh_update_title">%1$s のイベントを変更</string>
+    <string name="admin_cfg_wh_update_effect">選択したイベントだけが、このエンドポイントに送信されます。</string>
+    <string name="admin_cfg_wh_rotate_title">%1$s のシークレットを再生成</string>
+    <string name="admin_cfg_wh_rotate_effect">新しい署名用シークレットが作成され、一度だけ表示されます。古いシークレットは無効になります。</string>
+    <string name="admin_cfg_wh_rotate_warning">エンドポイントが新しいシークレットを受け取るまで、すべてのイベントは偽物として拒否されます。</string>
+    <string name="admin_cfg_wh_secret">署名用シークレット</string>
+    <string name="admin_cfg_wh_secret_current">現在</string>
+    <string name="admin_cfg_wh_secret_new">新しいもの (一度だけ表示)</string>
+    <string name="admin_cfg_wh_group_devices">デバイス</string>
+    <string name="admin_cfg_wh_group_lock">Tailnet Lock</string>
+    <string name="admin_cfg_wh_group_users">ユーザー</string>
+    <string name="admin_cfg_wh_group_policy">ポリシー</string>
+    <string name="admin_cfg_wh_group_routing">ルーティング</string>
+    <string name="admin_cfg_wh_ev_node_created">デバイスが追加されました</string>
+    <string name="admin_cfg_wh_ev_node_needs_approval">デバイスの承認が必要です</string>
+    <string name="admin_cfg_wh_ev_node_approved">デバイスが承認されました</string>
+    <string name="admin_cfg_wh_ev_node_key_expiring">デバイスのキーが 1 日以内に期限切れになります</string>
+    <string name="admin_cfg_wh_ev_node_key_expired">デバイスのキーの期限が切れました</string>
+    <string name="admin_cfg_wh_ev_node_deleted">デバイスが削除されました</string>
+    <string name="admin_cfg_wh_ev_node_signed">デバイスに署名されました</string>
+    <string name="admin_cfg_wh_ev_node_needs_signature">デバイスに署名が必要です</string>
+    <string name="admin_cfg_wh_ev_policy_update">ポリシーファイルが変更されました</string>
+    <string name="admin_cfg_wh_ev_user_created">ユーザーが参加しました</string>
+    <string name="admin_cfg_wh_ev_user_needs_approval">ユーザーの承認が必要です</string>
+    <string name="admin_cfg_wh_ev_user_suspended">ユーザーが停止されました</string>
+    <string name="admin_cfg_wh_ev_user_restored">ユーザーが復元されました</string>
+    <string name="admin_cfg_wh_ev_user_deleted">ユーザーが削除されました</string>
+    <string name="admin_cfg_wh_ev_user_approved">ユーザーが承認されました</string>
+    <string name="admin_cfg_wh_ev_user_role_updated">ユーザーの役割が変更されました</string>
+    <string name="admin_cfg_wh_ev_subnet_forwarding">サブネットルーターの IP 転送がオフになっています</string>
+    <string name="admin_cfg_wh_ev_exit_forwarding">出口ノードの IP 転送がオフになっています</string>
+
+    <!-- テールネット設定 -->
+    <string name="admin_cfg_set_network">ネットワーク</string>
+    <string name="admin_cfg_set_logging">ログとアイデンティティ</string>
+    <string name="admin_cfg_set_policy">ポリシーファイル</string>
+    <string name="admin_cfg_set_unreadable">この認証情報では読み取れません (%1$s が必要です)。</string>
+    <string name="admin_cfg_set_regional_routing">リージョナルルーティング: %1$s。ルートの選択に従います。</string>
+    <string name="admin_cfg_set_devices_approval_help">新しいデバイスは、接続する前に管理者の承認を待ちます。</string>
+    <string name="admin_cfg_set_users_approval_help">新しいユーザーは、参加する前に管理者の承認を待ちます。</string>
+    <string name="admin_cfg_set_key_duration_help">デバイスが再認証を求められるまでログインしたままでいられる期間です。1 日から 180 日まで。</string>
+    <string name="admin_cfg_set_external_help">招待された他のテールネットへの参加を許可するユーザーを決めます。</string>
+    <string name="admin_cfg_set_auto_updates_help">対応しているデバイスは、Tailscale が自分で更新されます。</string>
+    <string name="admin_cfg_set_https_help">デバイスは、テールネット名の TLS 証明書を取得できます。Serve と Funnel がこれを使います。このような名前はすべて、公開の証明書透明性ログに掲載されます。</string>
+    <string name="admin_cfg_set_route_selection_help">複数のサブネットルーターが提供するルートから、どれを選ぶかを決めます。</string>
+    <string name="admin_cfg_set_flow_logs_help">Tailscale は、デバイス間のすべての接続を、誰が、誰に、いつ、どれだけ、という形で記録します。</string>
+    <string name="admin_cfg_set_posture_help">デバイスは、シリアル番号などの識別子をデバイスポスチャーの連携先に報告します。</string>
+    <string name="admin_cfg_set_acls_external">外部で管理</string>
+    <string name="admin_cfg_set_acls_external_help">ポリシーが別の場所 (GitOps、Terraform など) で管理されていることを示します。コンソールでの編集は止まり、このアプリからの編集も止まります。</string>
+    <string name="admin_cfg_set_acls_link">管理場所</string>
+    <string name="admin_cfg_set_acls_link_help">ポリシーが実際に管理されている場所へのリンクで、コンソールが表示します。https、または空欄です。</string>
+    <string name="admin_cfg_set_acls_link_bad">ホスト名を含む https:// のリンク、または空欄にしてください。</string>
+    <string name="admin_cfg_set_acls_link_edit">リンクを編集</string>
+    <string name="admin_cfg_set_devices_approval_off">新しいデバイスは管理者の承認なしで参加します。ログインできる人や認証キーを持つ人は、すぐにデバイスを追加できます。</string>
+    <string name="admin_cfg_set_devices_approval_on">新しいデバイスは管理者の承認を待ちます。すでに参加しているデバイスはそのままです。</string>
+    <string name="admin_cfg_set_users_approval_off">新しいユーザーは、管理者の承認なしで参加します。</string>
+    <string name="admin_cfg_set_users_approval_on">新しいユーザーは管理者の承認を待ちます。すでに参加しているユーザーはそのままです。</string>
+    <string name="admin_cfg_set_key_duration_up">デバイスが再認証を求められるまでの期間が長くなります。紛失または盗難にあったデバイスのアクセスが、より長く残ります。</string>
+    <string name="admin_cfg_set_key_duration_down">次回のログインから、デバイスはより早く再認証を求められます。</string>
+    <string name="admin_cfg_set_external_wider">より多くのユーザーが、招待された他のテールネットに参加し、自分のデバイスをそこに持ち込めるようになります。</string>
+    <string name="admin_cfg_set_external_narrower">他のテールネットに参加できるユーザーが減ります。</string>
+    <string name="admin_cfg_set_auto_updates_on">対応しているすべてのデバイスで、Tailscale が自分で更新されます。</string>
+    <string name="admin_cfg_set_auto_updates_off">デバイスは、持ち主が更新したときだけ更新されます。</string>
+    <string name="admin_cfg_set_https_on">デバイスが証明書を取得できるようになります。証明書を取得したすべての名前は、公開の証明書透明性ログに永久に掲載されます。</string>
+    <string name="admin_cfg_set_https_off">新しい証明書は発行されません。現在の証明書が期限切れになると、HTTPS での Serve と Funnel は動かなくなります。</string>
+    <string name="admin_cfg_set_route_selection_effect">すべてのデバイスは、同じルートを提供するサブネットルーターの中から、新しい方法で選択します。</string>
+    <string name="admin_cfg_set_flow_logs_on">テールネット内のすべての接続が、誰が、誰に、いつ、どれだけ通信したかを含めて、Tailscale によって記録され保持されます。</string>
+    <string name="admin_cfg_set_flow_logs_off">接続はもう記録されません。すでに保持されているログは、期限が来ると自動的に消えます。</string>
+    <string name="admin_cfg_set_posture_on">デバイスは、シリアル番号などの識別子をポスチャー連携先に報告し始めます。</string>
+    <string name="admin_cfg_set_posture_off">デバイスは識別情報を報告しなくなります。それに依存するポスチャールールは一致しなくなる可能性があります。</string>
+    <string name="admin_cfg_set_acls_external_on">ポリシーはコンソールからもここからも編集できなくなります。外部のパイプラインから提供される想定です。</string>
+    <string name="admin_cfg_set_acls_external_off">ポリシーは再びコンソールで編集できます。外部のパイプラインがその編集を上書きする場合があります。</string>
+    <string name="admin_cfg_set_acls_link_effect">コンソールは、このアドレスをポリシーの管理場所としてリンクします。</string>
+    <string name="admin_cfg_access_rewritten_user">%1$s として: ルールは言い換えられています (%2$s) が、テールネットのどのデバイスも失われません。</string>
+    <string name="admin_cfg_access_rewritten_ipport">%1$s からこのスマートフォンに届くもの: ルールは言い換えられています (%2$s) が、どのデバイスもアクセスを失いません。</string>
+    <string name="admin_cfg_access_ports_but">%1$s 以外のすべてのポート</string>
+    <plurals name="admin_cfg_access_ports">
+        <item quantity="other">ポート %1$s</item>
+    </plurals>
+    <plurals name="admin_cfg_access_more">
+        <item quantity="other">ほか %1$d 件</item>
+    </plurals>
+</resources>

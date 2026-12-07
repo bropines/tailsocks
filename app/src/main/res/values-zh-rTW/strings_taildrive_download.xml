@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_download">下載</string>
+    <string name="taildrive_download_file">下載 %1$s</string>
+    <string name="taildrive_select">選取</string>
+    <string name="taildrive_select_all">全選</string>
+    <string name="taildrive_select_none">取消選取</string>
+    <plurals name="taildrive_selected">
+        <item quantity="other">已選 %d 項</item>
+    </plurals>
+    <string name="taildrive_download_folders_title">所選內容包含資料夾</string>
+    <string name="taildrive_download_folders_body">將連同其中的全部內容一起下載：%1$s — %2$s。</string>
+    <string name="taildrive_download_folders_body_counting">將連同其中的全部內容一起下載：%1$s — %2$s</string>
+    <plurals name="taildrive_download_folders">
+        <item quantity="other">%d 個資料夾</item>
+    </plurals>
+    <plurals name="taildrive_download_files">
+        <item quantity="other">%d 個檔案</item>
+    </plurals>
+    <string name="taildrive_download_counting">正在統計…</string>
+    <string name="taildrive_download_counting_so_far">已統計 %1$s，仍在統計…</string>
+    <string name="taildrive_download_all">全部下載</string>
+    <string name="taildrive_download_files_only">僅下載檔案</string>
+    <string name="taildrive_download_pick_title">儲存位置</string>
+    <string name="taildrive_download_pick_confirm">儲存到這裡</string>
+    <string name="taildrive_download_folder_lost">下載資料夾已無法使用。請選擇儲存位置。</string>
+    <string name="taildrive_download_taildrop_unwritable">Taildrop 資料夾目前無法寫入。請選擇儲存位置。</string>
+    <string name="taildrive_download_channel">Taildrive 下載</string>
+    <string name="taildrive_download_to">正在下載到 %1$s</string>
+    <plurals name="taildrive_download_saved">
+        <item quantity="other">已將 %1$d 個檔案儲存到 %2$s</item>
+    </plurals>
+    <string name="taildrive_download_nothing_saved">未下載任何內容</string>
+    <string name="taildrive_download_cancelled">已取消下載</string>
+    <string name="taildrive_download_stopped">Taildrive 已停止，下載被中斷。</string>
+    <plurals name="taildrive_download_missing">
+        <item quantity="other">%d 個項目未下載</item>
+    </plurals>
+    <string name="taildrive_download_reason_not_found">未找到</string>
+    <string name="taildrive_download_reason_denied">無權存取</string>
+    <string name="taildrive_download_reason_timeout">逾時未回應</string>
+    <string name="taildrive_download_reason_network">連線中斷</string>
+    <string name="taildrive_download_reason_incomplete">接收不完整</string>
+    <string name="taildrive_download_reason_write">無法寫入此處</string>
+    <string name="taildrive_download_reason_unlisted">無法讀取資料夾</string>
+    <string name="taildrive_download_open_folder">開啟資料夾</string>
+    <string name="taildrive_download_keep">總是儲存到此處</string>
+    <string name="taildrive_download_keep_help">下載將不再詢問，直接儲存到此資料夾。可在「設定 → 分享與存取 → Taildrive 下載」中變更。</string>
+    <string name="taildrive_download_kept">下載現在會儲存到 %1$s</string>
+    <string name="taildrive_download_folder_title">Taildrive 下載</string>
+    <string name="taildrive_download_folder_ask">每次都詢問。從其他裝置的分享下載的檔案，由你在每次下載時選擇儲存位置。</string>
+    <string name="taildrive_download_folder_set_format">%1$s。從其他裝置的分享下載的檔案會儲存到此處。</string>
+    <string name="taildrive_download_folder_taildrop_format">與 Taildrop 相同：%1$s</string>
+    <string name="taildrive_download_mode_taildrop">與 Taildrop 相同</string>
+    <string name="taildrive_download_folder_reset">每次都詢問</string>
+    <string name="taildrive_download_mode_ask_note">每次下載都選擇資料夾</string>
+    <string name="taildrive_download_mode_choose">選擇資料夾</string>
+    <string name="taildrive_download_mode_choose_note">選擇一次並記住</string>
+    <string name="taildrive_download_mode_picker_help">Android 不允許應用程式直接選取儲存空間根目錄或 Download 目錄本身，請在其中選擇或建立一個資料夾。</string>
+    <string name="search_sum_taildrive_download_folder">從 Taildrive 分享下載的檔案儲存在哪裡</string>
+    <string name="search_kw_taildrive_download_folder">下載資料夾, 下載, 儲存位置, 檔案去向, 分享, 每次都詢問, 與 taildrop 相同</string>
+    <string name="taildrive_path_edit">輸入路徑</string>
+    <string name="taildrive_path_field">路徑</string>
+    <string name="taildrive_path_placeholder">裝置/分享/資料夾</string>
+    <string name="taildrive_path_go">前往</string>
+    <string name="taildrive_path_looking">正在尋找…</string>
+    <string name="taildrive_path_missing">%2$s 中沒有「%1$s」</string>
+    <string name="taildrive_path_go_to">前往 %1$s</string>
+    <string name="taildrive_path_failed">無法讀取 %1$s</string>
+    <string name="taildrive_link_on">檔案透過連結開啟——適用於無法直接開啟檔案的播放器，或 Android 7 上的拖動進度</string>
+    <string name="taildrive_link_off">檔案直接開啟</string>
+    <string name="taildrive_link_needs_proxy">連結需要 Taildrive 代理。要開啟嗎？</string>
+    <string name="taildrive_link_turn_on">開啟</string>
+    <string name="taildrive_link_proxy_off_desc">透過連結開啟檔案——代理已關閉</string>
+    <string name="taildrive_link_opened_directly">代理已關閉——已直接開啟</string>
+    <string name="taildrive_link_opened_directly_silent">代理無回應——已直接開啟</string>
+    <string name="taildrive_link_opened_no_seek">代理已關閉——已直接開啟，而拖動進度需要代理</string>
+    <string name="taildrive_link_opened_no_seek_silent">代理無回應——已直接開啟，而拖動進度需要它</string>
+    <string name="taildrive_link_turn_on_proxy">開啟代理</string>
+</resources>

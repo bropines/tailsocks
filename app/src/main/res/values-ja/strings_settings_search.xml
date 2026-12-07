@@ -1,3 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Settings search: the field, the lines above a list of results -->
+    <string name="search_settings_hint">設定を検索</string>
+    <string name="search_recent">最近見つけたもの</string>
+    <string name="search_suggested">よく使うもの</string>
+    <string name="search_none">「%1$s」に一致するものは見つかりませんでした</string>
+    <string name="search_closest">完全に一致するものはありません。最も近いもの:</string>
+    <string name="search_read_as">「%1$s」の検索結果を表示しています</string>
+
+    <!-- Why a found setting is not on its page right now. One line each; the result then opens the row that brings it. -->
+    <string name="search_need_tun">VPN（TUN）モードで表示されます</string>
+    <string name="search_sum_tun_transparent">出口ノードがない場合、すべての通信が TailSocks を通ります: Android のロックダウン中、または常時</string>
+    <string name="search_need_tun_native">ネイティブ TUN エンジンで表示されます</string>
+    <string name="search_need_tun_hev">hev-socks5-tunnel エンジンで表示されます</string>
+    <string name="search_need_tun_or_root">VPN（TUN）モードと Root モードで表示されます</string>
+    <string name="search_need_root">Root モードで表示されます</string>
+    <string name="search_need_tun_or_root_tun">VPN（TUN）モードで表示され、ネイティブ TUN が有効な Root モードでも表示されます</string>
+    <string name="search_need_root_tun">ネイティブ TUN が有効な Root モードで表示されます</string>
+    <string name="search_need_http_proxy">HTTP プロキシを有効にすると表示されます</string>
+    <string name="search_need_auto_reconnect">自動再接続を有効にすると表示されます</string>
+    <string name="search_need_web_ui">Web インターフェースを有効にすると表示されます</string>
+    <string name="search_need_share_targets">共有メニューのデバイスを有効にすると表示されます</string>
+    <string name="search_need_automation">外部からの自動操作を許可すると表示されます</string>
+    <string name="search_need_relay">ピアリレーを有効にすると表示されます</string>
+    <string name="search_need_static_colors">ダイナミックカラーがオフの間に表示されます</string>
+
+    <!-- One line of what a setting does, for the rows that say it nowhere on their page -->
+    <string name="search_sum_theme">ライト、ダーク、またはシステムに合わせる</string>
+    <string name="search_sum_language">システムの言語、英語またはロシア語</string>
+    <string name="search_sum_palette">インターフェースのアクセントカラー</string>
+    <string name="search_sum_login_server">Tailscale ではなく、自分のコーディネーションサーバー</string>
+    <string name="search_sum_auth_key">ブラウザを使わず、事前認証キーでサインイン</string>
+    <string name="search_sum_device_name">tailnet でこのデバイスが持つ名前</string>
+    <string name="search_sum_exit_node">インターネットへのすべての通信を、tailnet の別のデバイス経由にする</string>
+    <string name="search_sum_logout">このプロファイルからサインアウトし、そのノードキーを破棄する</string>
+    <string name="search_sum_tun_engine">トンネルを動かすもの: tailscaled 自体か hev-socks5-tunnel</string>
+    <string name="search_sum_tun_uses_socks">hev エンジンがすべてのパケットを転送する先のローカルプロキシ</string>
+    <string name="search_sum_tun_excluded_apps">トンネルを通るアプリ: 除外したもの以外すべて、または選んだものだけ</string>
+    <string name="search_sum_socks5_address">SOCKS5 プロキシが待ち受けるアドレスとポート</string>
+    <string name="search_sum_socks5_username">SOCKS5 プロキシのログイン名。パスワードと一緒に設定します</string>
+    <string name="search_sum_socks5_password">SOCKS5 プロキシのパスワード。ユーザー名と一緒に設定します</string>
+    <string name="search_sum_sagernet_link">SagerNet、NekoBox などで使う、このプロキシへの socks5:// リンク</string>
+    <string name="search_sum_dns_proxy_address">tailnet の名前に応答するローカル DNS のアドレスとポート</string>
+    <string name="search_sum_dns_fallbacks">tailnet の DNS が応答しない場合に問い合わせるサーバー</string>
+    <string name="search_sum_doh_fallback">DNS-over-HTTPS サーバー。最後に試されます</string>
+    <string name="search_sum_control_proxy">自分のプロキシを経由してコーディネーションサーバーに接続</string>
+    <string name="search_sum_byedpi_flags">ByeByeDPI の起動時に指定するオプション</string>
+    <string name="search_sum_taildrop_folder">Taildrop で受信したファイルの保存先</string>
+    <string name="search_sum_web_ui_address">Web インターフェースが待ち受けるアドレスとポート</string>
+    <string name="search_sum_share_targets_pick">共有メニューに表示するデバイス: 自動、固定、または非表示</string>
+    <string name="search_sum_auto_reconnect_attempts">諦める前に、デーモンを何回再起動するか</string>
+    <string name="search_sum_backup_full">すべてのアカウントとすべての設定を、パスワード保護された 1 つのファイルに</string>
+    <string name="search_sum_restore_full">すべてのアカウントと設定を、完全バックアップの内容で置き換える</string>
+    <string name="search_sum_profile_export">開いているプロファイルの設定を JSON ファイルとして書き出す</string>
+    <string name="search_sum_profile_import">JSON ファイルからプロファイルの設定を読み込む</string>
+    <string name="search_sum_automation_token">ほかのアプリがすべてのコマンドに付けて送る必要がある秘密の値</string>
+    <string name="search_sum_live_state">デーモン、プロキシ、トンネルが今何をしているか</string>
+    <string name="search_sum_root_daemon_info">ソケットとログのパス、デーモンの状態、ルーティングの確認</string>
+    <string name="search_sum_gesture_peer">デバイス一覧のデバイスを右または左にスワイプしたときの動作</string>
+    <string name="search_sum_gesture_status">メイン画面のステータスカードを右または左にスワイプしたときの動作</string>
+    <string name="search_sum_gesture_file">受信または保存したファイルを右または左にスワイプしたときの動作</string>
+    <string name="search_need_kill_switch">キルスイッチを有効にすると表示されます</string>
+    <string name="search_sum_kill_switch">選んだ出口ノードを迂回しない</string>
+    <string name="search_sum_kill_switch_root">Root モード: 選んだ出口ノードを迂回しない</string>
+    <string name="search_sum_kill_switch_dns">キルスイッチ使用時: 最後の手段として直接の DNS リクエストを許可</string>
+    <string name="search_sum_http_auth">HTTP プロキシが SOCKS5 のパスワードを要求する</string>
+    <string name="search_sum_kill_switch_allow">キルスイッチ使用時: 直接接続するネットワーク</string>
+</resources>

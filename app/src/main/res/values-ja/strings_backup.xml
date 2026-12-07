@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → Backup: the restart a full restore asks for. Kept apart from strings.xml so
+     work on it does not collide with edits there; Android merges every file in values/. -->
+<resources>
+    <string name="settings_restore_restart_title">アプリを再起動しますか?</string>
+    <string name="settings_restore_restart_body">バックアップが復元されました。設定はアプリを再起動すると反映されます。それまでアプリはメモリ上の古い設定を保持しています。設定を変更したり、接続が状態を保存したりすると、復元した内容が古い設定で上書きされてしまいます。\n\n今すぐ再起動すると接続が停止し (Root Mode ではデーモンも停止します)、アプリが開き直されます。メイン画面から接続を再度開始してください。\n\nあとで再起動すると、復元されたファイルはそのまま残ります。何かを変更する前に、接続を停止し、アプリを強制終了してください。</string>
+    <string name="settings_restore_restart_now">今すぐ再起動</string>
+    <string name="settings_restore_restart_later">あとで</string>
+    <string name="settings_restore_restarting">再起動中…</string>
+</resources>

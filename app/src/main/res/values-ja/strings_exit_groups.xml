@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exit_groups_locations">場所</string>
+    <string name="exit_groups_search">名前、国、都市で検索</string>
+    <string name="exit_groups_no_match">一致するものはありません</string>
+    <string name="exit_groups_best_in">%1$s で最適</string>
+    <string name="exit_groups_best_node">現在：%1$s</string>
+    <string name="exit_groups_expanded">展開済み</string>
+    <string name="exit_groups_collapsed">折りたたみ済み</string>
+    <plurals name="exit_groups_nodes">
+        <item quantity="other">ノード %d 件</item>
+    </plurals>
+    <plurals name="exit_groups_cities">
+        <item quantity="other">都市 %d 件</item>
+    </plurals>
+</resources>

@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="shortcut_toggle_short">オン / オフ</string>
+    <string name="shortcut_toggle_long">TailSocks をオンまたはオフにする</string>
+    <string name="shortcut_exit_node_short">出口ノード</string>
+    <string name="shortcut_exit_node_long">出口ノードを選ぶ</string>
+    <string name="shortcut_tailcat_short">TailCat</string>
+    <string name="shortcut_tailcat_long">TailCat を開く</string>
+    <string name="shortcut_send_file_short">ファイル送信</string>
+    <string name="shortcut_send_file_long">Taildrop でファイルを送信</string>
+</resources>

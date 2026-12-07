@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrop_progress_channel">Taildrop 傳輸</string>
+    <plurals name="taildrop_progress_receiving_files"><item quantity="other">正在接收 %d 個檔案</item></plurals>
+    <string name="taildrop_progress_of_format">%1$s / %2$s</string>
+    <string name="taildrop_progress_left_seconds">剩餘 %1$d 秒</string>
+    <string name="taildrop_progress_left_minutes">剩餘 %1$d 分鐘</string>
+    <string name="taildrop_progress_left_hours">剩餘 %1$d 小時 %2$d 分</string>
+    <string name="taildrop_progress_stalled">正在等待資料</string>
+    <string name="taildrop_progress_finishing">正在收尾…</string>
+    <string name="taildrop_progress_saving">正在儲存到資料夾…</string>
+    <string name="taildrop_progress_interrupted">已中斷</string>
+    <string name="taildrop_progress_interrupted_title">接收已中斷</string>
+    <plurals name="taildrop_progress_files"><item quantity="other">%d 個檔案</item></plurals>
+</resources>

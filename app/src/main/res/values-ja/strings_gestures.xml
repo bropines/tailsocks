@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Appearance → Gestures (core/Gestures.kt, ui/GestureKit.kt). -->
+    <string name="gestures_section">ジェスチャー</string>
+    <string name="gestures_back_title">プレビュー付きの戻る操作</string>
+    <string name="gestures_back_desc">画面内の戻るジェスチャー（設定ページやフォルダなど）では、指の動きに合わせてページが縮小されるので、移動先を確認して取り消せます。Android 14 以降。</string>
+    <string name="gestures_to_end">右にスワイプ</string>
+    <string name="gestures_to_start">左にスワイプ</string>
+    <string name="gestures_peer_title">デバイスでのスワイプ</string>
+    <string name="gestures_peer_desc">デバイス一覧で</string>
+    <string name="gestures_status_title">ステータスカードでのスワイプ</string>
+    <string name="gestures_status_desc">メイン画面で</string>
+    <string name="gestures_file_title">ファイルでのスワイプ</string>
+    <string name="gestures_file_desc">ファイル画面で、受信または保存したファイルに対して</string>
+    <string name="gestures_summary">右: %1$s · 左: %2$s</string>
+
+    <string name="gesture_none">なし</string>
+    <string name="gesture_peer_send_file">ファイルを送信</string>
+    <string name="gesture_peer_ping">Ping</string>
+    <string name="gesture_peer_copy_ip">IP をコピー</string>
+    <string name="gesture_peer_exit_node">出口ノードとして使用</string>
+    <string name="gesture_peer_details">詳細</string>
+    <string name="gesture_status_next_account">次のアカウント</string>
+    <string name="gesture_status_exit_toggle">出口ノードのオン / オフ</string>
+    <string name="gesture_status_exit_picker">出口ノードを選択</string>
+    <string name="gesture_file_hide">非表示</string>
+    <string name="gesture_file_open">開く</string>
+    <string name="gesture_file_share">共有</string>
+    <string name="gesture_peer_copy_name">名前をコピー</string>
+    <string name="gesture_peer_copy_as">形式を選んでコピー…</string>
+    <string name="gesture_peer_open_web">ブラウザで開く</string>
+    <string name="gesture_status_prev_account">前のアカウント</string>
+    <string name="gesture_status_reconnect_relays">リレーに再接続</string>
+    <string name="gesture_status_open_peers">デバイスを開く</string>
+    <string name="gesture_status_open_files">ファイルを開く</string>
+    <string name="gesture_status_open_map">tailnet マップを開く</string>
+    <string name="gesture_status_open_logs">ログを開く</string>
+    <string name="gesture_status_open_settings">設定を開く</string>
+    <string name="gesture_status_scan_qr">QR コードをスキャン</string>
+    <string name="gesture_file_show_in_folder">フォルダで表示</string>
+    <string name="gesture_file_copy_folder_path">フォルダのパスをコピー</string>
+</resources>

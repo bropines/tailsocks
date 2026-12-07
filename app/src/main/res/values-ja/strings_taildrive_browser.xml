@@ -1,5 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Browser of the other devices' Taildrive shares (ui/TaildriveBrowser.kt). Kept apart from
      strings.xml so the page's text can change without touching the shared file; Android merges
-     every file under values/. --><resources>
-    </resources>
+     every file under values/. -->
+<resources>
+    <string name="taildrive_browser_title">Taildrive</string>
+    <!-- The line under the title at the top: what the list below holds. -->
+    <string name="taildrive_browser_level_devices">デバイス</string>
+    <string name="taildrive_browser_level_tailnets">テイルネット</string>
+    <string name="taildrive_browser_loading">読み込み中…</string>
+
+    <!-- Empty lists. -->
+    <string name="taildrive_browser_empty_folder">このフォルダーは空です</string>
+    <string name="taildrive_browser_empty_shares">このデバイスはあなたと何も共有していません</string>
+    <string name="taildrive_browser_empty_devices">フォルダーをあなたと共有しているデバイスはまだありません</string>
+    <string name="taildrive_browser_empty_devices_help">デバイスが Taildrive でフォルダーを共有し、テイルネットのアクセスルールがこのデバイスを許可すると、ここに表示されます。Windows と macOS では、Tailscale アプリを開いておく必要があります。</string>
+
+    <!-- Errors: a title, and under it what usually causes it. -->
+    <string name="taildrive_browser_error_unreachable">このデバイスに接続できません</string>
+    <string name="taildrive_browser_error_unreachable_help">デバイスの電源が切れているか、スリープしている可能性があります。Windows と macOS では Tailscale アプリがファイルを提供するため、開いておく必要があります。</string>
+    <string name="taildrive_browser_error_denied">この共有へのアクセスはありません</string>
+    <string name="taildrive_browser_error_denied_help">テイルネットのアクセスルールでは、このデバイスは許可されていません。管理者はポリシーで許可できます。</string>
+    <string name="taildrive_browser_error_not_found">見つかりません</string>
+    <string name="taildrive_browser_error_not_found_help">共有またはフォルダーは、もうデバイスにありません。</string>
+    <string name="taildrive_browser_error_timeout">時間内に応答がありません</string>
+    <string name="taildrive_browser_error_timeout_help">デバイスの応答が遅いか、接続が不安定です。もう一度お試しください。</string>
+    <string name="taildrive_browser_error_proxy">Taildrive プロキシが応答していません</string>
+    <string name="taildrive_browser_error_proxy_help">プロキシはオンですが、そのアドレスではまだ待ち受けていません。接続とともに起動します。ほかのアプリがポートを使用している場合は、Taildrive の設定で変更してください。</string>
+    <string name="taildrive_browser_error_failed">問題が発生しました</string>
+
+    <!-- The local proxy: what opening a file by link needs, and what other devices on the network use. -->
+    <string name="taildrive_browser_proxy_off">Taildrive プロキシはオフです</string>
+    <string name="taildrive_browser_proxy_off_help">プロキシがなくてもファイルは開けます。プロキシが必要なのは、リンクでファイルを開く場合と、ネットワーク上のほかのデバイスがこの端末を経由して共有にアクセスする場合です。</string>
+    <string name="taildrive_browser_proxy_turn_on">オンにする</string>
+    <string name="taildrive_browser_proxy_starting">プロキシを起動しています…</string>
+
+    <!-- No installed app takes the file. -->
+    <string name="taildrive_browser_noapp_title">このファイルを開けるアプリがありません</string>
+    <string name="taildrive_browser_noapp_body">VLC、Kodi、Just Player などのメディアプレーヤーをインストールするか、別のデバイスでファイルのアドレスを開いてください。</string>
+    <!-- For a file that is not media: a player is no use, and none is offered. -->
+    <string name="taildrive_browser_noapp_other_body">このデバイスには、この種類のファイルを開けるアプリがありません。そのアドレスは別のデバイスでは利用できます。</string>
+    <string name="taildrive_browser_noapp_show_address">アドレスを表示</string>
+    <string name="taildrive_browser_address_title">ファイルのアドレス</string>
+    <string name="taildrive_browser_address_help">Taildrive にアクセスできるテイルネット上のどのデバイスでも、このアドレスを開けます。スマートフォンでコードを読み取ってください。</string>
+    <string name="taildrive_browser_open_failed_title">ファイルを開けませんでした</string>
+</resources>

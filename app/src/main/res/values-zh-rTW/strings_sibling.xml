@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sibling_title_dev">TailSocks dev 已在執行中</string>
+    <string name="sibling_title_release">TailSocks 已在執行中</string>
+    <string name="sibling_text_same_node">它以同一台裝置登入，也就是其中一份備份被還原到另一個應用程式。兩個應用程式使用同一個裝置身分，會互相把對方踢出 tailnet。</string>
+    <string name="sibling_text_root_tun">兩者都使用 Root 模式與 tailscale0 介面。它們共用其路由與規則，每次啟動都會破壞對方。</string>
+    <string name="sibling_text_vpn_slot">它正佔用 VPN 連線，而 Android 只允許一個。在此啟動會把它從另一個應用程式奪走。</string>
+    <string name="sibling_text_ports">它已在監聽相同的 SOCKS5、HTTP 或 DNS 代理埠，因此這次啟動無法取得。請更改其中一個的埠。</string>
+    <string name="sibling_action_open">開啟它</string>
+    <string name="sibling_action_start_anyway">仍要啟動</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_show">顯示QR 碼</string>
+    <string name="qr_image">QR 碼</string>
+    <string name="qr_too_long">內容過長，無法生成QR 碼</string>
+    <string name="qr_share">分享</string>
+    <string name="qr_copied">已複製</string>
+    <string name="qr_show_text">顯示文字</string>
+    <string name="qr_hide_text">隱藏文字</string>
+    <string name="qr_tab_link">連結</string>
+    <string name="qr_tab_command">命令</string>
+    <string name="qr_tailcat_server_link_help">用任意手機的相機掃描，即可在 TailSocks 中開啟，並自動填入連線到此手機的配置。如果伺服器允許任何人接入，客戶端只需該地址。</string>
+    <string name="qr_tailcat_connection_link_help">用任意手機的相機掃描，即可在 TailSocks 中開啟，並自動填入此連線。代理的登入名和密碼僅留在本機。</string>
+    <string name="qr_tailcat_server_title">連線到此手機</string>
+    <string name="qr_tailcat_server_help">在電腦上用 tailcat CLI 執行的命令；TailSocks 的掃描器（TailCat 裡的“掃描QR 碼”）也能讀取。如果伺服器允許任何人接入，客戶端只需該地址。</string>
+    <string name="qr_tailcat_connection_help">用於此連線、供電腦使用的 tailcat 命令；TailSocks 的掃描器也能讀取。代理的登入名和密碼僅留在本機。</string>
+    <string name="qr_serve_title">在另一臺裝置上開啟</string>
+    <string name="qr_serve_tailnet_help">僅在 tailnet 內的裝置上可開啟。</string>
+    <string name="qr_serve_public_help">公開：透過 Funnel，在網際網路上任何位置都可開啟。</string>
+</resources>

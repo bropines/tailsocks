@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_enable_needs_access_tv">尚無權訪問檔案——按 OK 鍵授權</string>
+    <string name="taildrive_browse_title">瀏覽其他裝置的共享</string>
+    <string name="taildrive_browse_desc">開啟其他裝置與本機共享的資料夾，並播放其中的檔案。</string>
+    <string name="taildrive_add_browse_title">選擇資料夾</string>
+    <string name="taildrive_add_browse_desc">瀏覽本裝置的儲存</string>
+    <string name="taildrive_pick_title">選擇要共享的資料夾</string>
+    <string name="taildrive_pick_confirm">共享此資料夾</string>
+    <string name="taildrive_address_title">WebDAV 地址</string>
+    <string name="taildrive_address_login_hidden">代理要求登入。</string>
+    <string name="taildrive_address_show_login">顯示登入資訊</string>
+    <string name="taildrive_address_hide_login">隱藏登入資訊</string>
+    <string name="taildrive_address_qr">用手機或電腦掃描，即可在那臺裝置上開啟該地址。</string>
+    <string name="taildrive_address_qr_login">QR 碼中包含登入資訊。</string>
+    <string name="taildrive_remove_title">停止共享“%1$s”？</string>
+    <string name="taildrive_remove_body">資料夾仍保留在本裝置上。其他裝置將無法再開啟它。</string>
+    <string name="taildrive_remove_confirm">停止共享</string>
+</resources>

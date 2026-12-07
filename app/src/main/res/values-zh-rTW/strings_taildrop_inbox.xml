@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Taildrop inbox folded to its heading: what the line offers, and its state for a screen reader. -->
+    <string name="taildrop_fold_show">顯示</string>
+    <string name="taildrop_fold_hide">隱藏</string>
+    <string name="taildrop_fold_open">已顯示</string>
+    <string name="taildrop_fold_closed">已隱藏</string>
+</resources>

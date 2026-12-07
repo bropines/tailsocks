@@ -1,3 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="peer_copy_as">形式を指定してコピー…</string>
+    <string name="peer_copy_as_title">%1$s を次の形式でコピー</string>
+    <string name="peer_copy_short_name">MagicDNS 名</string>
+    <string name="peer_copy_full_name">完全な MagicDNS 名</string>
+    <string name="peer_copy_ipv4">IPv4 アドレス</string>
+    <string name="peer_copy_ipv6">IPv6 アドレス</string>
+    <string name="peer_copy_web">Web</string>
+    <string name="peer_copy_web_service">Web · %1$s</string>
+    <string name="peer_copy_ping">Ping</string>
+    <string name="peer_copy_tailscale_ping">Tailscale ping</string>
+</resources>

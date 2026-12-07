@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Remote management (beta): one device's TailSocks managed from another over the tailnet -->
+    <string name="remote_title">遠端管理</string>
+    <string name="remote_beta">測試版</string>
+    <string name="remote_role_owner">擁有者</string>
+    <string name="remote_role_guest">訪客</string>
+    <string name="remote_dur_days">%1$d 天</string>
+    <string name="remote_dur_hours">%1$d 小時</string>
+    <string name="remote_dur_minutes">%1$d 分鐘</string>
+    <plurals name="remote_hours">
+        <item quantity="other">%d 小時</item>
+    </plurals>
+
+    <!-- The managed device's own screen -->
+    <string name="remote_switch_title">允許遠端管理</string>
+    <string name="remote_switch_failed">無法在本裝置上儲存此開關。</string>
+    <string name="remote_reach_closing">正在關閉。在 TailSocks 關閉連線之前，已配對的裝置仍可能連入。</string>
+    <string name="remote_reach_title">其他裝置目前無法連線</string>
+    <string name="remote_reach_not_running">TailSocks 未連線。只有在連線期間，其他裝置才能與本裝置配對並管理它。</string>
+    <string name="remote_reach_not_forwarded">正在運行的守護程式未將連線轉交給遠端管理。請重新連線 TailSocks；在 Root 模式下，也要重新啟動守護程式。</string>
+    <string name="remote_reach_port">連接埠 %1$d 已被其他應用程式占用，因此無法連入。請關閉該應用程式，然後重新連線 TailSocks。</string>
+    <string name="remote_unsaved">最近的變更尚未儲存。TailSocks 會持續重試。</string>
+
+    <string name="remote_pair_title">配對裝置</string>
+    <string name="remote_pair_show">顯示配對碼</string>
+    <string name="remote_pair_new">新配對碼</string>
+    <string name="remote_pair_hide">隱藏配對碼</string>
+    <string name="remote_pair_hint">在另一台裝置上，於「裝置」中開啟本裝置並選擇「管理此裝置」，然後輸入或掃描配對碼。配對碼只能使用一次。</string>
+    <string name="remote_pair_left">有效期限 %1$s</string>
+    <plurals name="remote_pair_attempts">
+        <item quantity="other">還可輸錯 %d 次</item>
+    </plurals>
+    <string name="remote_pair_wrong">在 %2$s 收到來自 %1$s 的錯誤配對碼。</string>
+    <string name="remote_pair_wrong_login">在 %3$s 收到來自 %1$s（%2$s）的錯誤配對碼。</string>
+    <string name="remote_pair_failed">無法產生配對碼。請確認 TailSocks 已連線。</string>
+    <string name="remote_pair_qr">配對碼 QR 碼</string>
+    <string name="remote_outcome_owner">%1$s 已以擁有者身分配對。</string>
+    <string name="remote_outcome_guest">%1$s 已以訪客身分配對。</string>
+    <string name="remote_outcome_expired">上一個配對碼已過期。</string>
+    <string name="remote_outcome_locked">因錯誤嘗試次數過多，上一個配對碼已被撤回。最近一次來自 %1$s。</string>
+
+    <string name="remote_paired_title">已配對的裝置</string>
+    <string name="remote_paired_empty">沒有已配對的裝置。</string>
+    <string name="remote_paired_help">與本裝置登入同一帳號的裝置會以擁有者身分配對，並一直保留到被撤銷為止。\n• 其他任何裝置都是訪客：只能查看狀態與選擇出口節點，僅此而已。\n• 訪客的配對會在 %1$s 後自動結束。</string>
+    <string name="remote_paired_tagged">本裝置已加上標籤，因此沒有擁有者：所有裝置都以訪客身分配對。</string>
+    <string name="remote_paired_until_revoked">直到撤銷</string>
+    <string name="remote_paired_expires_in">剩餘 %1$s</string>
+    <string name="remote_paired_last_used">使用於 %1$s</string>
+    <string name="remote_paired_never_used">尚未使用</string>
+    <string name="remote_revoke">撤銷</string>
+    <string name="remote_revoke_named">撤銷 %1$s</string>
+    <string name="remote_revoke_all">全部撤銷</string>
+    <string name="remote_revoke_all_title">撤銷所有裝置？</string>
+    <string name="remote_revoke_all_text">所有已配對的裝置會立即失去存取權。每台裝置都需要新的配對碼才能重新配對。</string>
+    <string name="remote_revoke_not_saved">已撤銷，但尚未能儲存。在儲存之前，應用程式重新啟動後該裝置可能又會出現。</string>
+
+    <string name="remote_log_title">最近的遠端變更</string>
+    <string name="remote_log_empty">沒有任何遠端變更。</string>
+    <string name="remote_log_failed">未完成</string>
+    <string name="remote_op_paired">已配對</string>
+    <string name="remote_op_pair_failed">錯誤的配對碼</string>
+    <string name="remote_op_pair_locked">配對碼已撤回</string>
+    <string name="remote_op_unpaired">自行解除配對</string>
+    <string name="remote_op_revoked">已撤銷</string>
+    <string name="remote_op_revoked_all">已全部撤銷</string>
+    <string name="remote_op_expired">配對已過期</string>
+    <string name="remote_op_reset">已移除配對</string>
+    <string name="remote_op_exit_node">出口節點</string>
+    <string name="remote_op_setting">設定</string>
+    <string name="remote_op_action">動作</string>
+    <string name="remote_op_file_deleted">檔案已刪除</string>
+    <string name="remote_op_denied">已拒絕</string>
+
+    <!-- The managing device: the entry in a peer's details, pairing, the management sheet -->
+    <string name="remote_manage_button">管理此裝置</string>
+    <string name="remote_loading">正在詢問 %1$s…</string>
+    <string name="remote_pair_enter">輸入 %1$s 上顯示的六位數字。</string>
+    <string name="remote_pair_where">那邊還沒有配對碼？請在該裝置上開啟「設定 → 進階 → 遠端管理」並顯示配對碼。</string>
+    <string name="remote_pair_code_label">配對碼</string>
+    <string name="remote_pair_action">配對</string>
+    <string name="remote_pair_scan">掃描配對碼</string>
+    <plurals name="remote_pair_err_wrong">
+        <item quantity="other">配對碼不正確，還可輸錯 %d 次。</item>
+    </plurals>
+    <string name="remote_pair_err_wrong_plain">配對碼不正確。</string>
+    <string name="remote_pair_err_locked">錯誤的配對碼次數過多。請在裝置上顯示新的配對碼。</string>
+    <string name="remote_pair_err_closed">該裝置目前沒有顯示配對碼。請在其上顯示配對碼後再試一次。</string>
+    <string name="remote_pair_err_used">該配對碼已被使用。請在裝置上顯示新的配對碼。</string>
+    <string name="remote_pair_err_not_allowed">該裝置不允許本裝置配對。</string>
+    <string name="remote_pair_err_full">該裝置無法再保留另一組配對。請先在該裝置上撤銷一組。</string>
+    <string name="remote_pair_err_slow">嘗試次數過多。請稍候幾秒。</string>
+    <string name="remote_pair_err_not_stored">配對無法保存在本裝置上，因此已撤銷。</string>
+    <string name="remote_pair_err_other">配對失敗。</string>
+    <string name="remote_pair_err_other_device">該配對碼屬於另一台裝置：%1$s。</string>
+    <string name="remote_pair_err_not_code">這不是配對碼。</string>
+
+    <string name="remote_problem_not_connected">本裝置上的 TailSocks 未連線。</string>
+    <string name="remote_problem_no_peer">本裝置看不到 %1$s。</string>
+    <string name="remote_problem_offline">%1$s 離線。</string>
+    <string name="remote_problem_not_accepting">%1$s 在線上，但目前不接受管理：該裝置已關閉此功能，或其模式無法連線。</string>
+    <string name="remote_problem_revoked">%1$s 不再接受此配對：已在該裝置上撤銷。</string>
+    <string name="remote_problem_expired">你對 %1$s 的訪客存取權已結束。</string>
+    <string name="remote_problem_owner_only">只有擁有者可以執行此操作。</string>
+    <string name="remote_problem_gone">該項目已不存在。</string>
+    <string name="remote_problem_refused">%1$s 拒絕了此變更。</string>
+    <string name="remote_problem_refused_why">%1$s 拒絕了此變更：%2$s。</string>
+    <string name="remote_problem_slow">請求過於頻繁。請稍候幾秒。</string>
+    <string name="remote_problem_busy">%1$s 上的 TailSocks 忙碌中。未進行任何變更。</string>
+    <string name="remote_problem_failed">%1$s 回傳了錯誤。</string>
+    <string name="remote_action_pair_again">重新配對</string>
+    <string name="remote_action_ok">確定</string>
+
+    <string name="remote_status_running">已連線</string>
+    <string name="remote_status_not_running">未連線</string>
+    <string name="remote_state_needs_login">需要登入</string>
+    <string name="remote_state_needs_approval">等待核准</string>
+    <string name="remote_state_starting">啟動中</string>
+    <string name="remote_state_stopped">已停止</string>
+    <string name="remote_status_version">Tailscale %1$s</string>
+    <string name="remote_status_health_ok">未回報任何問題</string>
+    <string name="remote_exit_node">出口節點</string>
+    <string name="remote_exit_none">無</string>
+    <string name="remote_exit_offline">%1$s（離線）</string>
+    <string name="remote_exit_offline_tag">離線</string>
+    <string name="remote_exit_pick_title">%1$s 的出口節點</string>
+    <string name="remote_exit_empty">此裝置沒有可選的出口節點。</string>
+    <string name="remote_setting_accept_dns">MagicDNS</string>
+    <string name="remote_setting_accept_routes">接受子網路由</string>
+    <string name="remote_setting_lan">出口節點下的區域網路存取</string>
+    <string name="remote_setting_unknown">裝置未說明</string>
+    <string name="remote_guest_left">訪客 · 剩餘 %1$s</string>
+    <string name="remote_reconnect">重新連線</string>
+    <string name="remote_reconnecting">正在重新連線。%1$s 將有幾秒無法連上。</string>
+    <string name="remote_files_title">已接收的檔案</string>
+    <string name="remote_files_empty">沒有已接收的檔案。</string>
+    <plurals name="remote_files_more">
+        <item quantity="other">另有 %d 個檔案</item>
+    </plurals>
+    <string name="remote_file_delete">刪除 %1$s</string>
+    <string name="remote_file_confirm">要從裝置刪除 %1$s 嗎？</string>
+    <string name="remote_forget">忘記此裝置</string>
+    <string name="remote_forget_confirm">忘記 %1$s？若要再次管理，需要從其畫面取得新的配對碼。</string>
+    <string name="remote_forget_action">忘記</string>
+    <string name="remote_forget_local">已在本機忘記。無法通知 %1$s，在該裝置撤銷之前，它可能仍會列出本裝置。</string>
+</resources>

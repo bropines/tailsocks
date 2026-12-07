@@ -9,6 +9,9 @@
     <!-- The rows. -->
     <string name="tailnet_reach_socks5">来自 tailnet 的 SOCKS5</string>
     <string name="tailnet_reach_socks5_help">开放后，你的 tailnet 中其他设备可以以此设备的身份进入其本地网络并访问互联网。</string>
+    <string name="tailnet_reach_udp">防止 tailnet 滥用 SOCKS5 的 UDP</string>
+    <string name="tailnet_reach_udp_help">SOCKS5 代理只在应用连接时要求输入密码，之后的 UDP 不要求。开启后，它只接受来自应用所在设备的 UDP：本机，或使用该代理的 tailnet 设备。除非其他设备上的应用无法通过代理使用 UDP，否则请保持开启。</string>
+    <string name="tailnet_reach_udp_off">此保护已关闭。tailnet 中发现某应用 UDP 端口的设备，可能无需密码即可通过代理发送数据。若它先于该应用到达，就可能取代该应用。</string>
     <string name="tailnet_reach_http">来自 tailnet 的 HTTP 代理</string>
     <string name="tailnet_reach_http_help">开放后，你的 tailnet 中其他设备可以以此设备的身份进入其本地网络并访问互联网。它从不要求密码。</string>
     <string name="tailnet_reach_dns">来自 tailnet 的 DNS 代理</string>
@@ -44,6 +47,7 @@
 
     <!-- What the settings search finds these rows by. -->
     <string name="search_kw_tailnet_socks5">tailnet 的 socks5, 共享代理, 给其他设备的代理, tailnet 代理, 把手机当代理, 可达, 开放端口, 暴露</string>
+    <string name="search_kw_tailnet_udp_guard">udp, socks5 udp, udp associate, 保护 udp, quic, 无密码代理, 安全, 可访问, 暴露</string>
     <string name="search_kw_tailnet_http_proxy">tailnet 的 http 代理, 共享 http 代理, 给其他设备的代理, 可达, 开放端口, 暴露</string>
     <string name="search_kw_tailnet_dns_proxy">tailnet 的 dns, 共享 dns, 给其他设备的解析, 可达, 开放端口, 暴露</string>
     <string name="search_kw_tailnet_drive_proxy">tailnet 的 taildrive 代理, tailnet 的 webdav, 共享 taildrive, 可达, 开放端口, 暴露</string>

@@ -147,6 +147,7 @@
 
     <!-- 节点详情 -->
     <string name="peer_pinging">正在测量延迟…</string>
+    <string name="peer_ping_progress">正在测量延迟… %1$d/%2$d</string>
     <string name="peer_ping_result">延迟：%1$s</string>
     <string name="peer_ping_self">本机</string>
     <string name="peer_ping_self_caption">不测量到自身的往返</string>
@@ -222,6 +223,8 @@
     <!-- ======================== 设置 ======================== -->
 
     <string name="settings_logout_title">退出 Tailnet？</string>
+    <string name="settings_logout_delete_key">同时删除已保存的 auth key</string>
+    <string name="settings_logout_delete_key_desc">否则 TailSocks 会在下次启动时用它让此设备重新登录。</string>
     <string name="settings_logout_text">这会通过原生 LocalAPI 清除当前会话与节点状态，你需要重新登录。继续吗？</string>
     <string name="settings_amoled_black_desc">深色模式下使用纯黑背景</string>
     <string name="settings_backup_password_title">备份加密密码</string>
@@ -379,6 +382,7 @@
     <string name="peers_title">设备</string>
     <string name="peers_search_placeholder">按名称、IP 或系统搜索…</string>
     <string name="peers_network_error">网络错误</string>
+    <string name="peers_status_failed">守护进程未响应：%1$s</string>
     <string name="action_start_service">启动服务</string>
     <string name="action_retry">重试</string>
     <!-- ======================== Serve 与 Funnel ======================== -->
@@ -518,6 +522,8 @@
     <string name="settings_full_restore_failed">恢复失败：密码错误或文件损坏</string>
     <string name="settings_error_format">错误：%1$s</string>
     <string name="settings_logged_out">已成功退出登录</string>
+    <string name="settings_logged_out_unconfirmed">此设备已退出登录，但服务器未确认。若该设备仍在管理控制台中，请在那里将其移除。</string>
+    <string name="settings_logout_failed_format">无法退出登录：%1$s</string>
     <string name="settings_logout_confirm">退出登录</string>
     <string name="settings_sect_personalization">个性化</string>
     <string name="settings_theme_system">跟随系统</string>
@@ -587,6 +593,11 @@
     <string name="settings_sect_flags_logs">参数与日志</string>
     <string name="settings_accept_routes_desc">允许网络下发路由配置</string>
     <string name="settings_accept_dns_desc">允许网络下发 DNS 配置</string>
+    <string name="settings_sleep_off">关闭</string>
+    <string name="settings_sleep_off_desc">与官方 Tailscale 应用一致：连接随手机休眠，唤醒后立即恢复。最省电；休眠期间设备无法从 tailnet 访问。</string>
+    <string name="settings_sleep_periodic">短暂唤醒（测试版）</string>
+    <string name="settings_sleep_periodic_desc">每十分钟唤醒手机数秒，让连接能够应答。比始终保持唤醒更常可达，耗电只是其一小部分。</string>
+    <string name="settings_sleep_always">始终保持唤醒</string>
     <string name="settings_force_bg_desc">整个会话持有唤醒锁，让连接在深度休眠时仍保持。更耗电。</string>
     <string name="settings_detailed_logs_title">详细日志</string>
     <string name="settings_detailed_logs_desc">关闭日志过滤（非常吵！）</string>
@@ -674,6 +685,14 @@
     <string name="title_activity_tun_excluded_apps">排除的应用</string>
     <string name="tun_apps_filter_all">全部</string>
     <string name="tun_apps_filter_excluded">已绕过</string>
+    <string name="tun_apps_filter_included">经 VPN</string>
+    <string name="tun_apps_mode_exclude">排除所选</string>
+    <string name="tun_apps_mode_include">仅所选</string>
+    <string name="tun_included_apps_count">经隧道：%1$d</string>
+    <string name="settings_tun_included_apps_desc">仅 %1$d 个所选应用经过隧道（VPN）</string>
+    <string name="tun_apps_include_note">只有在此开启的应用会经过隧道；其他应用直接使用网络。</string>
+    <string name="tun_apps_include_empty_note">尚未选择任何应用：在选定之前，排除规则照常生效。</string>
+    <string name="tun_apps_include_root_note">Root 模式仅支持排除：此时生效的是「排除的应用」列表。本列表用于 VPN（TUN）模式。</string>
     <string name="settings_tun_address_title">TUN 地址</string>
     <string name="settings_tun_address_desc">带前缀长度的 IPv4 地址（例如 10.0.0.1/8）</string>
     <string name="settings_tun_ipv6_title">让全部 IPv6 走隧道</string>

@@ -1,3 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <!-- Remote management: full rights for a guest for a while (core/RemoteElevate.kt, ui/RemoteElevate*.kt). -->
+
+    <!-- The managed device's page: the switch, and a guest's row -->
+    <string name="remote_elevate_switch_title">ゲストに一定時間のフル権限を与えることを許可</string>
+    <string name="remote_elevate_switch_help">この設定をオンにすると、ゲストには、オーナーのデバイスができることをこのデバイスで一定時間 (15 分から 1 日まで) 与えられます。ただし、このデバイスで誰かが画面ロックで確認した場合に限ります。ゲストは依頼できますが、遠隔から権限が与えられることはありません。\n• この設定をオフにすると、与えられた権限は終了します。\n• TailSocks の停止、サインアウト、アカウント、パスワード、Root Mode、フルコントロールのオンは、いずれもこのデバイスで引き続き行う必要があります。</string>
+    <string name="remote_elevate_give">一定時間のフル権限を与える…</string>
+    <string name="remote_elevate_give_named">%1$s に一定時間のフル権限を与える</string>
+    <string name="remote_elevate_take_back">権限を取り消す</string>
+    <string name="remote_elevate_take_back_named">%1$s からフル権限を取り消す</string>
+    <string name="remote_elevate_row">フル権限 · %1$s まで</string>
+    <string name="remote_elevate_row_full">フル権限とフルコントロール · %1$s まで</string>
+    <string name="remote_access_guest_elevate">このデバイスで誰かが承認した場合に限り、オーナーの権限を一定時間</string>
+    <string name="remote_can_elevate_request">一定時間のフル権限を依頼する</string>
+
+    <!-- The question that gives them -->
+    <string name="remote_elevate_title_give">%1$s にフル権限を与えますか?</string>
+    <string name="remote_elevate_title_asked">%1$s がフル権限を依頼しています</string>
+    <string name="remote_elevate_help">今回に限り、オーナーのデバイスができることを、このデバイスで行えるようになります。ただし、TailSocks の停止、サインアウト、アカウントの変更、パスワードの閲覧はできません。権限はいつでも取り消せます。</string>
+    <string name="remote_elevate_for_how_long">期間</string>
+    <string name="remote_elevate_len_15m">15 分</string>
+    <string name="remote_elevate_len_1h">1 時間</string>
+    <string name="remote_elevate_len_8h">8 時間</string>
+    <string name="remote_elevate_len_pairing_left">ペアリングが終わるまで (%1$s)</string>
+    <string name="remote_elevate_len_pairing">ペアリングの残りの期間</string>
+    <string name="remote_elevate_asked_mark">%1$s · 依頼あり</string>
+    <string name="remote_elevate_full_title">フルコントロールも付与</string>
+    <string name="remote_elevate_full_help">このゲストと今回のみ、名前によるストレージ閲覧、ファイルの送信、共有、ルート、診断を許可します。</string>
+    <string name="remote_elevate_full_on">このデバイスではフルコントロールがオンになっているため、権限と一緒に付与されます。</string>
+    <string name="remote_elevate_lock">このデバイスの画面ロック (指紋、顔認証、PIN、またはパスワード) で確認します。</string>
+    <string name="remote_elevate_no_lock">このデバイスには画面ロックがないため、誰が確認したかを確かめられません。ご自身がこのデバイスの前にいる場合にのみフル権限を与えてください。</string>
+    <string name="remote_elevate_confirm">フル権限を与える</string>
+    <string name="remote_elevate_decline">拒否</string>
+    <string name="remote_elevate_prompt_title">%1$s へのフル権限</string>
+    <string name="remote_elevate_fail_lock">このデバイスの画面ロックを要求できないため、権限は与えられませんでした。</string>
+    <string name="remote_elevate_fail_lockout">試行回数が多すぎるため、ロックがしばらくブロックされています。権限は与えられませんでした。</string>
+    <string name="remote_elevate_fail_not_proven">ロックによって確認されませんでした。権限は与えられませんでした。</string>
+    <string name="remote_elevate_fail_not_saved">このデバイスに保存できなかったため、権限は与えられませんでした。</string>
+    <string name="remote_elevate_fail_off">このデバイスでは、ゲストへのフル権限はオフになっています。</string>
+    <string name="remote_elevate_fail">%1$s に権限は与えられませんでした。もう一度お試しください。</string>
+    <string name="remote_elevate_given">%1$s は %2$s までフル権限を持ちます</string>
+    <string name="remote_elevate_taken">%1$s は再びゲストになりました</string>
+    <string name="remote_elevate_gone">そのデバイスはここではもうゲストではないか、フル権限がオフになっています。</string>
+
+    <!-- A guest's request, as this device says it -->
+    <string name="remote_elevate_ask_text">%1$s の依頼です。回答するには開いてください。このデバイスの画面ロックが必要です。</string>
+    <string name="remote_notice_elevate_ask">%1$s がフル権限を依頼しています</string>
+    <string name="remote_elevate_ask_toast">%1$s が %2$s にフル権限を依頼しています。回答するには TailSocks を開いてください。</string>
+
+    <!-- While they last -->
+    <string name="remote_elevate_channel">フル権限を付与中</string>
+    <string name="remote_elevate_notif_one">%1$s はフル権限を持っています</string>
+    <plurals name="remote_elevate_notif_many">
+        <item quantity="other">%d 台のデバイスがフル権限を持っています</item>
+    </plurals>
+    <string name="remote_elevate_until">%1$s まで</string>
+    <string name="remote_elevate_until_full">%1$s まで、フルコントロールあり</string>
+
+    <!-- The log of recent remote changes -->
+    <string name="remote_log_elevated">%1$s にフル権限を付与</string>
+    <string name="remote_log_elevated_full">%1$s にフル権限とフルコントロールを付与</string>
+    <string name="remote_log_elevate_asked">%1$s がフル権限を依頼</string>
+    <string name="remote_log_elevation_ended">フル権限が終了しました</string>
+    <string name="remote_log_elevation_time">フル権限が終了しました: 期間が過ぎました</string>
+    <string name="remote_log_elevation_taken_back">フル権限を取り消しました</string>
+    <string name="remote_log_elevation_switch_off">フル権限が終了しました: このデバイスでオフになりました</string>
+    <string name="remote_log_elevation_guests_off">フル権限が終了しました: ゲストは入れません</string>
+
+    <!-- The managing device -->
+    <string name="rmanage_rights_ask">フル権限を依頼</string>
+    <string name="rmanage_rights_ask_help">%1$s は、このデバイスにオーナーの権限を一定時間与えるよう依頼できます。相手側で誰かが画面ロックで確認します。ここからは権限は与えられません。</string>
+    <string name="rmanage_rights_asked_shown">%1$s に依頼が表示されています。相手側で誰かが確認すると権限が与えられます。</string>
+    <string name="rmanage_rights_asked_notified">相手側では TailSocks が画面に表示されていないため、%1$s は通知を表示しました。誰かが確認すると権限が与えられます。</string>
+    <string name="rmanage_rights_asked_waiting">%1$s が依頼を受け取りました。相手側で TailSocks を開くと表示されます。</string>
+    <string name="rmanage_rights_left">フル権限 · 残り %1$s</string>
+    <string name="rmanage_fact_rights">フル権限</string>
+    <string name="rmanage_rights_until">%1$s まで · 残り %2$s</string>
+    <string name="rmanage_rights_until_full">%1$s まで · 残り %2$s · フルコントロールあり</string>
+    <string name="rmanage_rights_help">%1$s に一定時間与えられています。このデバイスは、そこでオーナーができることを行えます。期間が過ぎると自動的に終了するか、相手側で取り消されます。</string>
+    <string name="rmanage_rights_dialog_title">%1$s にフル権限を依頼</string>
+    <string name="rmanage_rights_dialog_text">%1$s で誰かが画面ロックで確認します。確認されるまで権限は与えられません。</string>
+    <string name="rmanage_rights_send">依頼</string>
+</resources>
