@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.DeviceHub
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.Modifier
@@ -29,6 +31,8 @@ import io.github.bropines.tailscaled.admin.PeerVersionSource
 import io.github.bropines.tailscaled.admin.api.ApiDerpMap
 import io.github.bropines.tailscaled.core.AppJson
 import io.github.bropines.tailscaled.models.PeerData
+import io.github.bropines.tailscaled.ui.theme.directPath
+import io.github.bropines.tailscaled.ui.theme.relayPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -62,6 +66,8 @@ sealed interface PeerPath {
     /** Through Tailscale's DERP relay in [region] ("fra"); [city] when the DERP map names it. */
     data class Derp(val region: String, val city: String?) : PeerPath
 
+    data object Idle : PeerPath
+
     /** Online, but nothing has been sent to it yet, so no path has been chosen. [home] is its
      *  home DERP region, which is all the daemon reports for it until then. */
     data class NotYet(val home: String?, val homeCity: String?) : PeerPath
@@ -71,6 +77,12 @@ sealed interface PeerPath {
 
     /** This device: no path to itself, only the DERP region it is reachable through. */
     data class Self(val home: String?, val homeCity: String?) : PeerPath
+}
+
+internal fun PeerPath.routeColor(colors: ColorScheme): Color? = when (this) {
+    is PeerPath.Direct -> colors.directPath
+    is PeerPath.Derp, is PeerPath.PeerRelay -> colors.relayPath
+    else -> null
 }
 
 /** "203.0.113.9:7777:vni:5" → "203.0.113.9:7777": the address the daemon's PeerRelay field
@@ -183,9 +195,10 @@ internal class PeerPathNames(peers: Collection<PeerData>, private val facts: Pee
             peer.online != true -> PeerPath.Offline(parseRfc3339Millis(peer.lastSeen))
             !peer.curAddr.isNullOrBlank() -> PeerPath.Direct(peer.curAddr)
             !peer.peerRelay.isNullOrBlank() -> named(PeerPath.PeerRelay(peerRelayAddress(peer.peerRelay), null))
-            relay == null -> PeerPath.NotYet(null, null)
             // Absent is not "never": a daemon that did not say gets the benefit of the doubt.
             peer.lastWrite?.startsWith("0001-01-01") == true -> PeerPath.NotYet(relay, city(relay))
+            peer.active == false && !peer.lastWrite.isNullOrBlank() -> PeerPath.Idle
+            relay == null -> PeerPath.NotYet(null, null)
             else -> PeerPath.Derp(relay, city(relay))
         }
         if (status is PeerPath.NotYet) (ping as? PeerPingState.Measured)?.via?.let { return named(it) }
@@ -284,6 +297,7 @@ data class PeerPathWords(
     val direct: String,
     val peerRelay: String,
     val relay: String,
+    val idle: String,
     /** "via": before a relay node's name where the row has no room for "peer relay" too. */
     val via: String,
     /** As a screen reader states a row: "via relay %1$s", "via peer relay (%1$s)". */
@@ -322,6 +336,7 @@ internal fun peerPathWords(): PeerPathWords = PeerPathWords(
     direct = stringResource(R.string.peer_path_direct),
     peerRelay = stringResource(R.string.peer_path_peer_relay),
     relay = stringResource(R.string.peer_path_relay),
+    idle = stringResource(R.string.peer_path_idle),
     via = stringResource(R.string.peer_path_via),
     viaRelayFormat = stringResource(R.string.peer_state_relay_format),
     viaPeerRelay = stringResource(R.string.peer_state_peer_relay),
@@ -390,6 +405,10 @@ internal fun PeerPathWords.lines(path: PeerPath, ago: String?): List<PathLine> =
         PathLine(Icons.Default.Router, "", path.region, false),
         PathLine(Icons.Default.Router, "", null, false),
     )
+    PeerPath.Idle -> listOf(
+        PathLine(Icons.Default.Schedule, idle, null, false),
+        PathLine(Icons.Default.Schedule, "", null, false),
+    )
     is PeerPath.Offline -> listOfNotNull(ago?.let { PathLine(Icons.Default.Schedule, it, null, false) })
     is PeerPath.NotYet, is PeerPath.Self -> emptyList()
 }
@@ -399,6 +418,7 @@ internal fun PeerPathWords.spoken(path: PeerPath, ago: String?): String? = when 
     is PeerPath.Direct -> direct
     is PeerPath.PeerRelay -> path.node?.let { viaPeerRelayFormat.format(it) } ?: viaPeerRelay
     is PeerPath.Derp -> viaRelayFormat.format(path.city ?: path.region)
+    PeerPath.Idle -> idle
     is PeerPath.Offline -> ago?.let { lastSeenFormat.format(it) }
     is PeerPath.NotYet, is PeerPath.Self -> null
 }
@@ -408,6 +428,7 @@ internal fun PeerPathWords.chip(path: PeerPath): Pair<String, ImageVector>? = wh
     is PeerPath.Direct -> chipDirect to Icons.Default.Lan
     is PeerPath.PeerRelay -> (path.node?.let { chipPeerRelayFormat.format(it) } ?: chipPeerRelay) to Icons.Default.DeviceHub
     is PeerPath.Derp -> chipRelayFormat.format(path.city ?: path.region) to Icons.Default.Router
+    PeerPath.Idle -> idle to Icons.Default.Schedule
     is PeerPath.Self -> path.home?.let { chipHomeFormat.format(path.homeCity ?: it) to Icons.Default.Router }
     is PeerPath.NotYet, is PeerPath.Offline -> null
 }

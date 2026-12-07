@@ -277,7 +277,7 @@ fun ConnectionSummaryRow(summary: ConnectionSummary, modifier: Modifier = Modifi
             SummaryPill(Icons.Default.Public, summary.exitNodeName)
         }
         if (summary.homeRelay != null) {
-            SummaryPill(Icons.Default.Router, stringResource(R.string.summary_relay, summary.homeRelay))
+            SummaryPill(Icons.Default.Router, stringResource(R.string.netcheck_home_derp, summary.homeRelay))
         }
     }
 }

@@ -488,7 +488,7 @@ private fun GlanceRow(
                 // The long line where the cell has the width, the short one where it has not.
                 FirstThatFits(Modifier.weight(1f, fill = false).clearAndSetSemantics { contentDescription = ip }) {
                     for (line in pathWords.lines(path, ago).ifEmpty { listOf(null) }) {
-                        val (text, inline) = peerPathText(ip, line, muted)
+                        val (text, inline) = peerPathText(ip, line, path.routeColor(MaterialTheme.colorScheme) ?: muted)
                         Text(
                             text,
                             inlineContent = inline,

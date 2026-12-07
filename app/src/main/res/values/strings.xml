@@ -192,6 +192,7 @@
 
     <!-- PeerDetailsModal -->
     <string name="peer_pinging">Pinging…</string>
+    <string name="peer_ping_progress">Pinging… %1$d/%2$d</string>
     <string name="peer_ping_result">Ping: %1$s</string>
     <string name="peer_ping_self">This device</string>
     <string name="peer_ping_self_caption">Round trip to itself isn\'t measured</string>

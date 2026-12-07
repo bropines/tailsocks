@@ -40,7 +40,7 @@ internal enum class MapLinkKind {
             is PeerPath.Direct -> DIRECT
             is PeerPath.Derp -> DERP
             is PeerPath.PeerRelay -> PEER_RELAY
-            is PeerPath.NotYet, is PeerPath.Self -> IDLE
+            PeerPath.Idle, is PeerPath.NotYet, is PeerPath.Self -> IDLE
             is PeerPath.Offline -> OFFLINE
         }
     }
@@ -129,7 +129,7 @@ internal fun isSubnetRouter(peer: PeerData): Boolean {
 internal fun isExitNode(peer: PeerData): Boolean = peer.exitNodeOption == true || peer.exitNode == true
 
 /** The paths the filter can ask for. An offline peer has none of them. */
-internal enum class MapPathFilter { DIRECT, DERP, PEER_RELAY, NOT_YET }
+internal enum class MapPathFilter { DIRECT, DERP, PEER_RELAY, IDLE, NOT_YET }
 
 /**
  * What the reader asked to see. Every part that is set narrows the map; inside a part the
@@ -162,6 +162,7 @@ internal data class MapFilter(
                 is PeerPath.Direct -> MapPathFilter.DIRECT
                 is PeerPath.Derp -> MapPathFilter.DERP
                 is PeerPath.PeerRelay -> MapPathFilter.PEER_RELAY
+                PeerPath.Idle -> MapPathFilter.IDLE
                 is PeerPath.NotYet -> MapPathFilter.NOT_YET
                 is PeerPath.Offline, is PeerPath.Self -> null
             }
@@ -225,7 +226,7 @@ internal fun groupPeers(
             is PeerPath.Direct -> Slot(MapGroupKind.DIRECT, "", null, null)
             is PeerPath.PeerRelay -> (path.node ?: endpointHost(path.address)).let { Slot(MapGroupKind.PEER_RELAY, it, it, null) }
             is PeerPath.Derp -> Slot(MapGroupKind.DERP, path.region, path.region, path.city)
-            is PeerPath.NotYet, is PeerPath.Self -> Slot(MapGroupKind.IDLE, "", null, null)
+            PeerPath.Idle, is PeerPath.NotYet, is PeerPath.Self -> Slot(MapGroupKind.IDLE, "", null, null)
             is PeerPath.Offline -> Slot(MapGroupKind.OFFLINE, "", null, null)
         }
         TreeGrouping.OWNER -> ownerKeys(p.peer).first().let { key ->

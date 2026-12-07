@@ -8,6 +8,7 @@
 <resources>
     <!-- Peer row, after the address: the kind of path, then the DERP region (fra) or its city. -->
     <string name="peer_path_relay">relay</string>
+    <string name="peer_path_idle">Idle</string>
     <!-- Before a peer relay node's name on a row too narrow for "peer relay" as well: "via homelab-nas". -->
     <string name="peer_path_via">via</string>
     <!-- The row as a screen reader states it; %1$s is the relay node's name. -->

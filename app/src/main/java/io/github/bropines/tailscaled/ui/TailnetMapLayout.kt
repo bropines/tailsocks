@@ -49,7 +49,7 @@ internal class MapPeer(
 ) {
     val tier: MapTier = when (path) {
         is PeerPath.Direct, is PeerPath.PeerRelay, is PeerPath.Derp -> MapTier.LINKED
-        is PeerPath.NotYet, is PeerPath.Self -> MapTier.IDLE
+        PeerPath.Idle, is PeerPath.NotYet, is PeerPath.Self -> MapTier.IDLE
         is PeerPath.Offline -> MapTier.OFFLINE
     }
     val name: String = peer.getDisplayName()

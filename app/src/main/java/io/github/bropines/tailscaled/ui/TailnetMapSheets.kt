@@ -81,6 +81,7 @@ private fun routeLine(path: PeerPath, w: PeerPathWords): RouteLine = when (path)
         path.address
     )
     is PeerPath.Derp -> RouteLine(Icons.Default.Router, w.routeDerpFormat.format(w.region(path.region, path.city)))
+    PeerPath.Idle -> RouteLine(Icons.Default.Schedule, w.idle)
     is PeerPath.NotYet -> RouteLine(
         Icons.Default.Schedule,
         path.home?.let { w.routeNotYetFormat.format(w.region(it, path.homeCity)) } ?: w.routeNotYet

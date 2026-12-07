@@ -83,7 +83,9 @@ internal fun PeerDetailsPage(
     onCopyDetail: (PeerDetail) -> Unit,
     modifier: Modifier = Modifier,
     /** How many columns the cards stand in under the header; one in a sheet. */
-    columns: Int = 1
+    columns: Int = 1,
+    pingSamples: List<PeerPingState> = emptyList(),
+    pingInFlight: Boolean = false
 ) {
     val peer = page.peer
     // A cache, not state: the cards only change when the page does (the peer, or the version
@@ -306,7 +308,9 @@ internal fun PeerDetailsPage(
             ping = ping,
             strings = strings,
             onPing = onPing,
-            modifier = place
+            modifier = place,
+            samples = pingSamples,
+            pingInFlight = pingInFlight
         )
     }
     val infoCard: @Composable (PeerCard, Modifier) -> Unit = { card, place ->
@@ -435,10 +439,12 @@ private fun PeerStatusStrip(
         }
         val route = strings.path.chip(path)
         if (route != null) {
+            val pathColor = path.routeColor(MaterialTheme.colorScheme)
             PeerStatusChip(
                 label = route.first,
                 icon = route.second,
-                iconTint = MaterialTheme.colorScheme.primary
+                iconTint = pathColor ?: MaterialTheme.colorScheme.primary,
+                labelColor = pathColor ?: Color.Unspecified
             )
         }
         if (ping is PeerPingState.Measured) {
@@ -466,7 +472,8 @@ private fun PeerStatusChip(
     label: String,
     icon: ImageVector,
     iconTint: Color,
-    iconSize: Dp = AssistChipDefaults.IconSize
+    iconSize: Dp = AssistChipDefaults.IconSize,
+    labelColor: Color = Color.Unspecified
 ) {
     Surface(
         shape = AssistChipDefaults.shape,
@@ -492,6 +499,7 @@ private fun PeerStatusChip(
             Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize), tint = iconTint)
             Text(
                 label,
+                color = labelColor,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

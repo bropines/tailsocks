@@ -53,6 +53,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import android.os.SystemClock
@@ -63,9 +65,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
@@ -154,10 +161,16 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
     // never asks the network itself. Empty until the answer lands, and stays empty when the
     // Admin Console has not been set up: then no peer gets a version row.
     var peerVersions by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
-    // The daemon's raw answer per address, for as long as this screen is open. Cleared on a
-    // reload: a figure measured before the list changed is not the figure now.
-    val peerPings = remember { mutableStateMapOf<String, String>().apply { demo?.pings?.let { putAll(it) } } }
+    val peerPings = remember {
+        mutableStateMapOf<String, PeerPingRun>().apply {
+            demo?.pings?.forEach { (ip, raw) -> put(ip, PeerPingRun(pingStateOf(raw))) }
+        }
+    }
+    val pingSlots = remember { Semaphore(4) }
     var pingingAll by remember { mutableStateOf(false) }
+    var activePingRuns by remember { mutableIntStateOf(0) }
+    var pingRefreshRequest by remember { mutableIntStateOf(0) }
+    var manualStatusRequest by remember { mutableIntStateOf(0) }
 
     // Every tab's rows, the search applied within each; the counts on the tabs are their
     // sizes. Worked out once per change of the list or the query, never per page.
@@ -212,8 +225,15 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
         peerForFileDrop = null
     }
 
+    fun applyPeerStatus(status: StatusResponse, listedPeers: List<PeerData>) {
+        selfPeer = status.self
+        peersList = listedPeers
+        magicDns = MagicDnsNames.of(status)
+    }
+
     fun loadPeers() {
         if (isRefreshing) return
+        manualStatusRequest++
         isRefreshing = true
         errorMsg = null
         
@@ -250,9 +270,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                 }
                 val loadedPeers = listablePeers(status)
                 withContext(Dispatchers.Main) {
-                    selfPeer = status.self
-                    peersList = loadedPeers
-                    magicDns = MagicDnsNames.of(status)
+                    applyPeerStatus(status, loadedPeers)
                     daemonStopped = false
                     loaded = true
                     isRefreshing = false
@@ -278,7 +296,56 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
         }
     }
 
+    fun onPingActivityChanged(active: Boolean) {
+        if (active) {
+            if (activePingRuns++ == 0) pingRefreshRequest++
+        } else {
+            activePingRuns--
+        }
+    }
+
+    suspend fun pingRows(addresses: List<String>) {
+        val queue = addresses.filter { it.isNotBlank() && peerPings[it]?.completed == null }.distinct()
+        if (queue.isEmpty()) return
+        queue.forEach { peerPings[it] = PeerPingRun(PeerPingState.InFlight, completed = 0) }
+        onPingActivityChanged(true)
+        try {
+            coroutineScope {
+                queue.map { address ->
+                    async {
+                        try {
+                            measurePeerPingSeries(intervalMillis = PEER_LIST_PING_INTERVAL_MS, measure = {
+                                pingSlots.withPermit { pingStateOf(pingPeer(address)) }
+                            }) { count, sample ->
+                                peerPings[address] = PeerPingRun(sample, completed = count)
+                            }
+                        } finally {
+                            val last = peerPings.getValue(address).latest
+                            peerPings[address] = PeerPingRun(if (last == PeerPingState.InFlight) PeerPingState.Idle else last)
+                        }
+                    }
+                }.awaitAll()
+            }
+        } finally {
+            onPingActivityChanged(false)
+        }
+    }
+
     LaunchedEffect(Unit) { if (demo == null && !inPreview) loadPeers() }
+    LaunchedEffect(pingRefreshRequest) {
+        if (pingRefreshRequest == 0 || demo != null || inPreview) return@LaunchedEffect
+        refreshPeerPathsDuringPing(isPinging = { activePingRuns > 0 }) {
+            if (isRefreshing || daemonStopped) return@refreshPeerPathsDuringPing
+            val request = manualStatusRequest
+            val snapshot = withContext(Dispatchers.IO) {
+                DaemonStatus.readOrNull()?.let { it to listablePeers(it) }
+            }
+            // A manual refresh takes precedence over a status read that was already in flight.
+            if (snapshot != null && request == manualStatusRequest) {
+                applyPeerStatus(snapshot.first, snapshot.second)
+            }
+        }
+    }
 
     // What a swipe on a peer's row does (Settings → Gestures), read once per visit to the list.
     val peerSwipes = remember(context) { Gestures.peerToEnd(context) to Gestures.peerToStart(context) }
@@ -307,7 +374,9 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
         // As "Ping all" does it: offline peers are skipped, the figure lands in the row.
         PeerSwipe.PING -> if (p.online != true) null
             else SwipeAction(swipePing, Icons.Default.NetworkPing) {
-                coroutineScope.launch { pingAll(listOf(p.getPrimaryIp()), peerPings) }
+                coroutineScope.launch {
+                    pingRows(listOf(p.getPrimaryIp()))
+                }
             }
         PeerSwipe.COPY_IP -> p.tailscaleIPs?.firstOrNull()?.takeIf { clipboardOffered }?.let { ip ->
             SwipeAction(swipeCopyIp, Icons.Default.ContentCopy) {
@@ -500,7 +569,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                         PeerItem(
                             self,
                             true,
-                            pingStateOf(peerPings[self.getPrimaryIp()]),
+                            peerPings[self.getPrimaryIp()]?.latest ?: PeerPingState.Idle,
                             nowMillis,
                             onLongClick = rowCopyAs?.let { copyAs -> { copyAs(self) } },
                             onLongClickLabel = copyAsLabel.takeIf { rowCopyAs != null },
@@ -511,11 +580,13 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                     }
                 }
                 itemsIndexed(rows.peers, key = { index, _ -> peerKeys[index] }) { index, p ->
+                    val ping = peerPings[p.getPrimaryIp()]
                     PeerItem(
                         p,
                         false,
-                        pingStateOf(peerPings[p.getPrimaryIp()]),
+                        ping?.latest ?: PeerPingState.Idle,
                         nowMillis,
+                        pingProgress = ping?.completed,
                         onLongClick = rowCopyAs?.let { copyAs -> { copyAs(p) } },
                         onLongClickLabel = copyAsLabel.takeIf { rowCopyAs != null },
                         selected = isShown(p),
@@ -612,8 +683,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                                 else Icon(Icons.Default.Search, stringResource(R.string.peers_search_open))
                             }
                         }
-                        // One round trip per node, a few at a time; the figures land in the
-                        // rows as they arrive rather than all at the end.
+                        val pingingLabel = stringResource(R.string.peer_pinging)
                         IconButton(
                             onClick = {
                                 if (pingingAll || isRefreshing) return@IconButton
@@ -623,22 +693,23 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                                     // The rows on screen, this tab's under this search. This
                                     // device is not pinged: a node cannot measure a round trip
                                     // to itself, and the row would only ever show a failure.
-                                    pingAll(
-                                        shownRows.peers.filter { it.online == true }.map { it.getPrimaryIp() },
-                                        peerPings
-                                    )
-                                    pingingAll = false
+                                    try {
+                                        pingRows(shownRows.peers.filter { it.online == true }.map { it.getPrimaryIp() })
+                                    } finally {
+                                        pingingAll = false
+                                    }
                                 }
                             },
                             // On a television the buttons stay targets while a run is under way (the
                             // click is ignored): one that goes dead takes the remote's focus with it.
+                            modifier = Modifier.semantics { if (pingingAll) stateDescription = pingingLabel },
                             enabled = (tv || (!pingingAll && !isRefreshing)) && !daemonStopped &&
                                 shownRows.peers.any { it.online == true }
                         ) {
-                            Icon(Icons.Default.NetworkPing, stringResource(R.string.action_ping_all))
+                            if (pingingAll) ButtonBusyIndicator(24.dp)
+                            else Icon(Icons.Default.NetworkPing, stringResource(R.string.action_ping_all))
                         }
-                        // The one way to reload: a pull at the top of the list brings out the
-                        // search instead, so this button also shows that a load is running.
+                        // A pull at the top brings out the search; this button refreshes the list.
                         IconButton(onClick = { loadPeers() }, enabled = !isRefreshing || tv) {
                             if (isRefreshing) ButtonBusyIndicator(24.dp)
                             else Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh))
@@ -675,7 +746,8 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                             onDismiss = { selectedPeer = null },
                             onSendFileClick = { peer -> peerForFileDrop = peer; filePicker.pick(to = peer.getDisplayName()) },
                             onCopyAsClick = { peer -> copyAsPeer = peer },
-                            onSelectPeer = { peer -> selectedPeer = peer }
+                            onSelectPeer = { peer -> selectedPeer = peer },
+                            onPingActivityChanged = ::onPingActivityChanged
                         )
                     } else {
                         PaneEmptyState(Icons.Default.Devices, stringResource(R.string.tablet_peers_pane_empty))
@@ -716,7 +788,8 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                 onDismiss = { selectedPeer = null },
                 onSendFileClick = { peer -> peerForFileDrop = peer; filePicker.pick(to = peer.getDisplayName()) },
                 onCopyAsClick = { peer -> copyAsPeer = peer },
-                onSelectPeer = { peer -> selectedPeer = peer }
+                onSelectPeer = { peer -> selectedPeer = peer },
+                onPingActivityChanged = ::onPingActivityChanged
             )
         }
 
@@ -857,6 +930,10 @@ private fun PeerData.matchesQuery(query: String): Boolean =
 
 /** The last tab picked by hand, for the next visit. A per-device preference, like the theme. */
 private const val PEERS_TAB_PREF = "peers_tab"
+private const val PEER_LIST_PING_INTERVAL_MS = 2_000L
+
+/** [completed] is present while this peer still has samples to publish. */
+private data class PeerPingRun(val latest: PeerPingState, val completed: Int? = null)
 
 /** How long a load waits out a daemon that is still coming up before it prints the failure,
  *  and how often it asks again meanwhile. The start screen's own wait is 15 s

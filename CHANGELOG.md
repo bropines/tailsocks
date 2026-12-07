@@ -20,6 +20,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 - VPN mode: one-word names such as `nas` resolve again. Tailscale 1.106 no longer answers them at 100.100.100.100 and expects the system to add the tailnet's domain first, so the VPN now hands Android the MagicDNS suffix and the tailnet's search domains.
 - "What's new" shows a link as its text and opens it on a tap, instead of showing `[text](address)`.
+- Show idle peers as Idle and label the home screen’s DERP region as Home DERP.
+- Refresh each peer’s route during and shortly after pinging.
+- Show per-peer progress and the latest latency while Ping all measures each peer.
+- Show five ping latencies in peer details, with direct paths in green and relays in orange.
 
 ## [6.7.1] - 2026-12-07
 
