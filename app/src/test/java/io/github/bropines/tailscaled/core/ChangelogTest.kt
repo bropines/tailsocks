@@ -2,6 +2,7 @@ package io.github.bropines.tailscaled.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 import java.io.File
@@ -190,4 +191,31 @@ class ChangelogTest {
 - Новое.
 """
     }
+
+    /** A link in "What's new" shows its text, not `[text](url)` (it showed raw in 6.8.0-beta.1). */
+    @Test
+    fun `a markdown link shows its text and opens its address`() {
+        val text = "Now its own fork, [tailsocks-core](https://github.com/bropines/tailsocks-core), with **commits**."
+        var opened = ""
+        val rendered = Changelog.inlineMarkdown(text, onLink = { opened = it })
+        assertEquals("Now its own fork, tailsocks-core, with commits.", rendered.text)
+        val links = rendered.getLinkAnnotations(0, rendered.length)
+        assertEquals(1, links.size)
+        assertEquals("tailsocks-core", rendered.text.substring(links[0].start, links[0].end))
+        (links[0].item as androidx.compose.ui.text.LinkAnnotation.Clickable).linkInteractionListener!!.onClick(links[0].item)
+        assertEquals("https://github.com/bropines/tailsocks-core", opened)
+    }
+
+    @Test
+    fun `only a real http link is taken for one`() {
+        assertEquals(Triple("a", "https://x.y/z", 18), Changelog.markdownLink("[a](https://x.y/z)", 0))
+        assertNull(Changelog.markdownLink("[](https://x.y)", 0))
+        assertNull(Changelog.markdownLink("[a](file:///etc)", 0))
+        assertNull(Changelog.markdownLink("[a](https://x y)", 0))
+        assertNull(Changelog.markdownLink("[a] (https://x.y)", 0))
+        assertNull(Changelog.markdownLink("[a](https://x.y", 0))
+        // Brackets that are not a link stay as they are.
+        assertEquals("see [Unreleased] above", Changelog.inlineMarkdown("see [Unreleased] above").text)
+    }
+
 }

@@ -3,10 +3,14 @@ package io.github.bropines.tailscaled.core
 import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 
 /**
@@ -154,13 +158,18 @@ object Changelog {
     }
 
     /**
-     * Renders the inline markdown subset used in the changelog: `**bold**` and
-     * `` `code` ``. Anything else is passed through verbatim.
+     * Renders the inline markdown subset used in the changelog: `**bold**`,
+     * `` `code` `` and `[text](https://…)`. A link shows its text, underlined, and
+     * calls [onLink] with the address when tapped (without [onLink] it is only
+     * underlined); the address itself is never shown. Anything else is passed
+     * through verbatim.
      */
     fun inlineMarkdown(
         text: String,
         codeBackground: Color = Color.Unspecified,
-        codeColor: Color = Color.Unspecified
+        codeColor: Color = Color.Unspecified,
+        linkColor: Color = Color.Unspecified,
+        onLink: ((String) -> Unit)? = null,
     ): AnnotatedString = buildAnnotatedString {
         var i = 0
         var bold = false
@@ -186,9 +195,41 @@ object Changelog {
                 code -> { plain.append(c); i++ }
                 c == '`' -> { flush(); code = true; i++ }
                 c == '*' && i + 1 < text.length && text[i + 1] == '*' -> { flush(); bold = !bold; i += 2 }
+                c == '[' && markdownLink(text, i) != null -> {
+                    val (label, url, end) = markdownLink(text, i)!!
+                    flush()
+                    val style = SpanStyle(
+                        color = linkColor,
+                        textDecoration = TextDecoration.Underline,
+                        fontWeight = if (bold) FontWeight.Bold else null,
+                    )
+                    if (onLink != null) {
+                        withLink(LinkAnnotation.Clickable(url, TextLinkStyles(style)) { onLink(url) }) { append(label) }
+                    } else {
+                        withStyle(style) { append(label) }
+                    }
+                    i = end
+                }
                 else -> { plain.append(c); i++ }
             }
         }
         flush()
+    }
+
+    /**
+     * The `[label](url)` starting at [start] — label, address and the index past
+     * the closing parenthesis — or null when it is not one: an empty label, a
+     * label across a line, or an address that is not http(s).
+     */
+    internal fun markdownLink(text: String, start: Int): Triple<String, String, Int>? {
+        val close = text.indexOf("](", start)
+        if (close <= start + 1) return null
+        val label = text.substring(start + 1, close)
+        if ('\n' in label || '[' in label) return null
+        val end = text.indexOf(')', close + 2)
+        if (end < 0) return null
+        val url = text.substring(close + 2, end)
+        if (!(url.startsWith("https://") || url.startsWith("http://")) || url.any { it.isWhitespace() }) return null
+        return Triple(label, url, end + 1)
     }
 }

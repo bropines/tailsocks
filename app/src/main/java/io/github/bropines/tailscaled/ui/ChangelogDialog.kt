@@ -107,6 +107,10 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
 private fun ChangelogSectionBody(section: Changelog.Section) {
     val codeBg = MaterialTheme.colorScheme.surfaceVariant
     val codeFg = MaterialTheme.colorScheme.onSurfaceVariant
+    val linkFg = MaterialTheme.colorScheme.primary
+    // A changelog link opens like every other link in the app: the address and
+    // its QR code where nothing can open it (a TV without a browser).
+    val links = rememberLinkOpener()
     section.groups.forEachIndexed { index, group ->
         if (index > 0) Spacer(Modifier.height(12.dp))
         if (group.title.isNotEmpty()) {
@@ -130,8 +134,11 @@ private fun ChangelogSectionBody(section: Changelog.Section) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.width(8.dp))
-                val rendered = remember(item.text, codeBg, codeFg) {
-                    Changelog.inlineMarkdown(item.text, codeBackground = codeBg, codeColor = codeFg)
+                val rendered = remember(item.text, codeBg, codeFg, linkFg, links) {
+                    Changelog.inlineMarkdown(
+                        item.text, codeBackground = codeBg, codeColor = codeFg,
+                        linkColor = linkFg, onLink = { url -> links.open(url, url) },
+                    )
                 }
                 Text(rendered, style = MaterialTheme.typography.bodyMedium)
             }
