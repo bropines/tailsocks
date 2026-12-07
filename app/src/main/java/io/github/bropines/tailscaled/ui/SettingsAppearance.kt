@@ -243,6 +243,35 @@ internal fun SettingsAppearancePage(env: SettingsPageEnv, theme: SettingsThemeCh
                 AmoledRow(theme)
             }
 
+            // Where links open (ui/OpenLink.kt); only where there is a browser to open them in.
+            if (Feature.BROWSER.offered()) {
+                var linkOpening by remember { mutableStateOf(GlobalSettings.getLinkOpening(context)) }
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.padding(bottom = 8.dp).settingAnchor(stringResource(R.string.settings_links_title), outset = 6.dp)) {
+                    Text(stringResource(R.string.settings_links_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    SlidingSegmentedChips(
+                        options = listOf(
+                            stringResource(R.string.settings_links_sheet),
+                            stringResource(R.string.settings_links_tab),
+                            stringResource(R.string.settings_links_browser),
+                        ),
+                        selectedIndex = GlobalSettings.LINK_OPENINGS.indexOf(linkOpening).coerceAtLeast(0),
+                        onOptionSelected = { idx ->
+                            linkOpening = GlobalSettings.LINK_OPENINGS[idx]
+                            GlobalSettings.setLinkOpening(context, linkOpening)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 38.dp,
+                    )
+                    HelpText(stringResource(when (linkOpening) {
+                        "tab" -> R.string.settings_links_tab_desc
+                        "browser" -> R.string.settings_links_browser_desc
+                        else -> R.string.settings_links_sheet_desc
+                    }))
+                }
+            }
+
             Spacer(Modifier.height(12.dp))
             var showChangelogAfterUpdate by remember { mutableStateOf(GlobalSettings.isShowChangelogAfterUpdate(context)) }
             SettingsSwitchItem(

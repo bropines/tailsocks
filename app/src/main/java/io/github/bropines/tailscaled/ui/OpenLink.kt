@@ -1,8 +1,10 @@
 package io.github.bropines.tailscaled.ui
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,7 +14,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.Feature
+import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.core.tryStartActivity
+import io.github.bropines.tailscaled.ui.theme.findActivity
 
 /*
  * A link on a device with nowhere to open it. A row of the credits, the licences or the issue
@@ -24,6 +28,15 @@ import io.github.bropines.tailscaled.core.tryStartActivity
 /** An address to read instead of open: [title] says whose it is. */
 internal class ShownLink(val title: String, val url: String)
 
+/*
+ * Where a page opens is a setting (Appearance → Open links): a sheet over the app — the
+ * browser's own partial Custom Tab, half the screen, pulled up to full or swiped away to come
+ * back (the way Seenly opens results) — a full Custom Tab, or the browser app. Either tab is
+ * the person's own browser with its sign-ins, which the app never sees. Each falls back to the
+ * next: a browser without partial tabs (they need Chrome 107 or one like it) opens the full tab,
+ * one without Custom Tabs the plain way, and a device with no browser shows the address.
+ */
+
 /** What a row that links to a web page does: [open] it, or [show] where it is. */
 internal class LinkOpener(
     private val context: Context,
@@ -31,13 +44,54 @@ internal class LinkOpener(
     private val onShow: (ShownLink) -> Unit,
 ) {
     /**
-     * Opens [url] in a browser where one answers, and shows it, named [title], where none does.
+     * Opens [url] where the setting says, and shows it, named [title], where nothing can.
      * True when it was opened, which is when the screen it was opened from may be left.
      */
     fun open(url: String, title: String): Boolean {
-        if (browser && context.tryStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))) return true
+        if (browser) {
+            val uri = Uri.parse(url)
+            val mode = GlobalSettings.getLinkOpening(context)
+            val tabBrowser = if (mode == "browser") null else LoginBrowser.on(context)
+            if (tabBrowser != null) {
+                val activity = context.findActivity()
+                if (mode == "sheet" && activity != null && openSheet(activity, uri, tabBrowser)) return true
+                if (openTab(activity, uri, tabBrowser)) return true
+            }
+            if (context.tryStartActivity(Intent(Intent.ACTION_VIEW, uri))) return true
+        }
         show(url, title)
         return false
+    }
+
+    /**
+     * The partial tab. Started for a result, which is what lets a browser show a tab of less
+     * than the whole screen without a session bound first; a browser that does not do partial
+     * tabs opens it full, which is still the right page.
+     */
+    private fun openSheet(activity: Activity, uri: Uri, pkg: String): Boolean = runCatching {
+        val height = (activity.resources.displayMetrics.heightPixels * SHEET_FRACTION).toInt()
+        val tab = CustomTabsIntent.Builder()
+            .setInitialActivityHeightPx(height, CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE)
+            .setToolbarCornerRadiusDp(16) // the most Custom Tabs accepts
+            .setShowTitle(true)
+            .build()
+        tab.intent.setPackage(pkg)
+        tab.intent.data = uri
+        @Suppress("DEPRECATION") // a partial tab has to be started for a result
+        activity.startActivityForResult(tab.intent, PARTIAL_TAB_REQUEST)
+    }.isSuccess
+
+    private fun openTab(activity: Activity?, uri: Uri, pkg: String): Boolean = runCatching {
+        val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
+        tab.intent.setPackage(pkg)
+        if (activity == null) tab.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        tab.launchUrl(activity ?: context, uri)
+    }.isSuccess
+
+    private companion object {
+        /** Of the screen's height, as in Seenly: the page, with the app still in sight above it. */
+        const val SHEET_FRACTION = 0.68
+        const val PARTIAL_TAB_REQUEST = 7101
     }
 
     /** The address, whether or not a browser could open it. */

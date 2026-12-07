@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_links_title">Открывать ссылки</string>
+    <string name="settings_links_sheet">Шторкой</string>
+    <string name="settings_links_tab">Вкладкой</string>
+    <string name="settings_links_browser">В браузере</string>
+    <string name="settings_links_sheet_desc">Ваш браузер шторкой поверх TailSocks: потяните вверх, чтобы видеть больше, смахните вниз, чтобы вернуться. Если браузер не умеет шторку, откроется вкладка.</string>
+    <string name="settings_links_tab_desc">Ваш браузер вкладкой поверх TailSocks; «Назад» возвращает сюда.</string>
+    <string name="settings_links_browser_desc">Страница открывается в приложении браузера.</string>
+    <string name="search_kw_links">ссылка, ссылки, браузер, шторка, вкладка, открывать в, веб-страница</string>
+</resources>

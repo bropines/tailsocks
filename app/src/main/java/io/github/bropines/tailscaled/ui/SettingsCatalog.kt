@@ -185,6 +185,7 @@ object SettingsCatalog {
         row("qr_style", SettingsPage.APPEARANCE, R.string.qr_style_title, R.string.qr_style_note, R.string.search_kw_qr_style, look)
         row("dynamic_color", SettingsPage.APPEARANCE, R.string.settings_dynamic_color_title, R.string.settings_dynamic_color_desc, R.string.search_kw_dynamic_color, look, feature = theme, aside = SettingsPage.THEME, needs = Need.ANDROID_12)
         row("amoled", SettingsPage.APPEARANCE, R.string.settings_amoled_black_title, R.string.settings_amoled_black_desc, R.string.search_kw_amoled, look, feature = theme, aside = SettingsPage.THEME)
+        row("link_opening", SettingsPage.APPEARANCE, R.string.settings_links_title, R.string.settings_links_sheet_desc, R.string.search_kw_links, look, feature = Feature.BROWSER)
         row("show_changelog", SettingsPage.APPEARANCE, R.string.settings_show_changelog_title, R.string.settings_show_changelog_desc, R.string.search_kw_show_changelog, look)
         row("connection_summary", SettingsPage.APPEARANCE, R.string.settings_connection_summary_title, R.string.settings_connection_summary_desc, R.string.search_kw_connection_summary, look)
         row("main_blocks", SettingsPage.APPEARANCE, R.string.settings_main_blocks_title, R.string.settings_main_blocks_desc, R.string.search_kw_main_blocks, look)

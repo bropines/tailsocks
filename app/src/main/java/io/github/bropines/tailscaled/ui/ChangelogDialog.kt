@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * "What's new" dialog showing the newest section of the bundled CHANGELOG.md, in Russian from
+ * "What's new" — a bottom sheet since 6.8 (a dialog before) — showing the newest section of the bundled CHANGELOG.md, in Russian from
  * CHANGELOG_RU.md when the app is (and the file has that version).
  *
  * Shown automatically once per app version from MainActivity, and on demand
@@ -29,10 +30,13 @@ import kotlinx.coroutines.withContext
  * the "Full changelog" button, where that opens a browser (where none does the button shows
  * the address and the dialog stays); the caller records the version as seen there.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
+    // The sheet is a window of its own and would read strings in the system language: the
+    // screen's context, configuration and resources go in with it (see wrapContextWithLocale).
+    val resources = LocalResources.current
     var section by remember { mutableStateOf<Changelog.Section?>(null) }
     var loaded by remember { mutableStateOf(false) }
 
@@ -44,7 +48,6 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
         loaded = true
     }
 
-    val maxHeight = (configuration.screenHeightDp * 0.6f).dp
     // A television has no browser as often as not: then the full list is an address and a QR code.
     val links = rememberLinkOpener()
     val fullChangelog = context.getString(R.string.whats_new_full_changelog)
@@ -52,65 +55,68 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
     val focusSpent = remember { mutableStateOf(false) }
 
     // Strings come from the parent context, not stringResource() — see wrapContextWithLocale().
-    AppAlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.NewReleases, null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    val s = section
-                    Text(
-                        if (s != null) context.getString(R.string.whats_new_title, s.version)
-                        else context.getString(R.string.main_about_whats_new)
-                    )
-                    val date = section?.date.orEmpty()
-                    if (date.isNotEmpty()) {
-                        Text(date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-                    }
-                }
-            }
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = maxHeight)
-                    // The text is the one stop a remote has in it, so its arrows read the list.
-                    .tvReadingPane(scroll, focusOnce = focusSpent)
-                    .verticalScroll(scroll)
-            ) {
-                val s = section
-                when {
-                    !loaded -> {
-                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            LoadingIndicator(modifier = Modifier.size(24.dp))
+    AppModalSheet(onDismissRequest = onDismiss) {
+        CompositionLocalProvider(LocalContext provides context, LocalConfiguration provides configuration, LocalResources provides resources) {
+            Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.NewReleases, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        val s = section
+                        Text(
+                            if (s != null) context.getString(R.string.whats_new_title, s.version)
+                            else context.getString(R.string.main_about_whats_new),
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        val date = section?.date.orEmpty()
+                        if (date.isNotEmpty()) {
+                            Text(date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                         }
                     }
-                    s == null -> {
-                        Text(context.getString(R.string.whats_new_unavailable), color = MaterialTheme.colorScheme.outline)
+                }
+                Spacer(Modifier.height(16.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // What is left of the sheet's height: the buttons below stay in sight.
+                        .weight(1f, fill = false)
+                        // The text is the one stop a remote has in it, so its arrows read the list.
+                        .tvReadingPane(scroll, focusOnce = focusSpent)
+                        .verticalScroll(scroll)
+                ) {
+                    val s = section
+                    when {
+                        !loaded -> {
+                            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                                LoadingIndicator(modifier = Modifier.size(24.dp))
+                            }
+                        }
+                        s == null -> {
+                            Text(context.getString(R.string.whats_new_unavailable), color = MaterialTheme.colorScheme.outline)
+                        }
+                        else -> ChangelogSectionBody(s, links)
                     }
-                    else -> ChangelogSectionBody(s)
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text(context.getString(R.string.action_close)) }
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalButton(onClick = {
+                        if (links.open(Changelog.FULL_CHANGELOG_URL, fullChangelog)) onDismiss()
+                    }) { Text(fullChangelog) }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                if (links.open(Changelog.FULL_CHANGELOG_URL, fullChangelog)) onDismiss()
-            }) { Text(fullChangelog) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(context.getString(R.string.action_close)) } }
-    )
+        }
+    }
 }
 
 @Composable
-private fun ChangelogSectionBody(section: Changelog.Section) {
+private fun ChangelogSectionBody(section: Changelog.Section, links: LinkOpener) {
     val codeBg = MaterialTheme.colorScheme.surfaceVariant
     val codeFg = MaterialTheme.colorScheme.onSurfaceVariant
     val linkFg = MaterialTheme.colorScheme.primary
-    // A changelog link opens like every other link in the app: the address and
-    // its QR code where nothing can open it (a TV without a browser).
-    val links = rememberLinkOpener()
+    // A changelog link opens like every other link in the app ([links], made in the parent
+    // composition): the address and its QR code where nothing can open it (a TV without a browser).
     section.groups.forEachIndexed { index, group ->
         if (index > 0) Spacer(Modifier.height(12.dp))
         if (group.title.isNotEmpty()) {

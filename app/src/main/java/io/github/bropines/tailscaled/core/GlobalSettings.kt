@@ -603,6 +603,17 @@ object GlobalSettings {
     fun setLastSeenChangelogVersion(context: Context, version: String) = setString(context, "last_seen_changelog_version", version)
 
     /** Show the changelog dialog once after the app has been updated. */
+    /**
+     * Where a link to a web page opens: "sheet" (the browser's partial tab over the app, the
+     * default), "tab" (a full Custom Tab) or "browser" (the browser app). See ui/OpenLink.kt.
+     */
+    fun getLinkOpening(context: Context): String =
+        getPrefs(context).getString("link_opening", null)?.takeIf { it in LINK_OPENINGS } ?: LINK_OPENINGS[0]
+    fun setLinkOpening(context: Context, mode: String) {
+        if (mode in LINK_OPENINGS) getPrefs(context).edit().putString("link_opening", mode).apply()
+    }
+    val LINK_OPENINGS = listOf("sheet", "tab", "browser")
+
     fun isShowChangelogAfterUpdate(context: Context): Boolean = getBoolean(context, "show_changelog_after_update", true)
     fun setShowChangelogAfterUpdate(context: Context, enabled: Boolean) = setBoolean(context, "show_changelog_after_update", enabled)
     /** The row under a connected status card: device, peers online, exit node, relay. */
@@ -705,7 +716,7 @@ object GlobalSettings {
         "exit_node_auto_direct", ExitKillSwitch.KEY, ExitKillSwitch.KEY_ROOT, ExitKillSwitch.KEY_CGNAT, ExitKillSwitch.KEY_DNS,
         ExitKillSwitch.KEY_ALLOW,
         // Appearance
-        "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
+        "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "link_opening", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
         "ui_scale", AppIcons.PREF, KEY_QR_SHAPE, KEY_QR_PALETTE
     ) + MainBlock.prefKeys + MainLayoutStore.KEY + Gestures.KEYS
 

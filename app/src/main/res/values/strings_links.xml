@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Appearance → where links to web pages open (ui/OpenLink.kt). -->
+    <string name="settings_links_title">Open links</string>
+    <string name="settings_links_sheet">Sheet</string>
+    <string name="settings_links_tab">Tab</string>
+    <string name="settings_links_browser">Browser</string>
+    <string name="settings_links_sheet_desc">Your browser in a sheet over TailSocks: pull it up to see more, swipe it away to come back. A browser that cannot show a sheet opens a tab.</string>
+    <string name="settings_links_tab_desc">Your browser in a full tab over TailSocks; Back returns here.</string>
+    <string name="settings_links_browser_desc">The page opens in the browser app.</string>
+    <string name="search_kw_links">link, links, browser, sheet, tab, custom tab, web page, open in</string>
+</resources>
