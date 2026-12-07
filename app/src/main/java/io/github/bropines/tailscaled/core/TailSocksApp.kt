@@ -34,6 +34,7 @@ class TailSocksApp : Application() {
         DaemonEvents.register()
         TaskRecents.watch(this)
         BackUnderlay.watch(this)
+        LocaleRelaunch.watch(this)
         ProfileHostinfo.migrateGlobalKey(this)
         // A key sent from a phone that the last process did not live to clear (KeyHandover).
         KeyHandover.sweep(this)

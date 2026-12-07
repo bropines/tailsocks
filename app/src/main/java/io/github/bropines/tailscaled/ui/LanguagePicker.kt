@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.AppLanguages
 import io.github.bropines.tailscaled.core.AppLocale
+import io.github.bropines.tailscaled.core.LocaleRelaunch
 import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.ui.theme.findActivity
 
@@ -118,10 +119,13 @@ internal fun languageOptions(): List<PickerOption<String>> {
     }
 }
 
-/** Stores [tag] as `app_locale`, hands it to Android 13+'s per-app language (AppLocale) and recreates the screen. */
+/**
+ * Stores [tag] as `app_locale`, hands it to Android 13+'s per-app language (AppLocale) and
+ * recreates the screen; the screens beneath follow through LocaleRelaunch.
+ */
 internal fun applyAppLanguage(context: android.content.Context, tag: String) {
     AppLocale.set(context, tag)
     // The widgets' words are resolved in this process: they repaint in the new language.
     WidgetUpdates.request(context)
-    context.findActivity()?.recreate()
+    context.findActivity()?.let { LocaleRelaunch.recreate(it) }
 }
