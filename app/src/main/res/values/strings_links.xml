@@ -15,4 +15,9 @@
     <string name="settings_ping_interval">Between round trips</string>
     <string name="settings_ping_seconds">%1$s s</string>
     <string name="search_kw_ping">ping, latency, round trip, interval, count, peers</string>
+    <string name="settings_ping_style">Look</string>
+    <string name="settings_ping_style_bars">Bars</string>
+    <string name="settings_ping_style_lines">Lines</string>
+    <string name="settings_ping_style_dashed">Dashes</string>
+    <string name="settings_ping_style_graph">Graph</string>
 </resources>

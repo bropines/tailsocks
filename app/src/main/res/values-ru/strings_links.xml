@@ -14,4 +14,9 @@
     <string name="settings_ping_interval">Между замерами</string>
     <string name="settings_ping_seconds">%1$s с</string>
     <string name="search_kw_ping">пинг, задержка, замер, интервал, количество, узлы</string>
+    <string name="settings_ping_style">Вид</string>
+    <string name="settings_ping_style_bars">Столбики</string>
+    <string name="settings_ping_style_lines">Отрезки</string>
+    <string name="settings_ping_style_dashed">Пунктир</string>
+    <string name="settings_ping_style_graph">График</string>
 </resources>

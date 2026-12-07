@@ -630,6 +630,14 @@ object GlobalSettings {
     }
     val PING_INTERVALS_MS = listOf(250, 500, 1000, 2000)
 
+    /** How the connection card draws its round trips: "bars", "lines", "dashed" or "graph". */
+    fun getPingStyle(context: Context): String =
+        getPrefs(context).getString("ping_style", null)?.takeIf { it in PING_STYLES } ?: PING_STYLES[0]
+    fun setPingStyle(context: Context, style: String) {
+        if (style in PING_STYLES) getPrefs(context).edit().putString("ping_style", style).apply()
+    }
+    val PING_STYLES = listOf("bars", "lines", "dashed", "graph")
+
     fun isShowChangelogAfterUpdate(context: Context): Boolean = getBoolean(context, "show_changelog_after_update", true)
     fun setShowChangelogAfterUpdate(context: Context, enabled: Boolean) = setBoolean(context, "show_changelog_after_update", enabled)
     /** The row under a connected status card: device, peers online, exit node, relay. */
@@ -732,7 +740,7 @@ object GlobalSettings {
         "exit_node_auto_direct", ExitKillSwitch.KEY, ExitKillSwitch.KEY_ROOT, ExitKillSwitch.KEY_CGNAT, ExitKillSwitch.KEY_DNS,
         ExitKillSwitch.KEY_ALLOW,
         // Appearance
-        "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "link_opening", "ping_count", "ping_interval_ms", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
+        "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "link_opening", "ping_count", "ping_interval_ms", "ping_style", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
         "ui_scale", AppIcons.PREF, KEY_QR_SHAPE, KEY_QR_PALETTE
     ) + MainBlock.prefKeys + MainLayoutStore.KEY + Gestures.KEYS
 

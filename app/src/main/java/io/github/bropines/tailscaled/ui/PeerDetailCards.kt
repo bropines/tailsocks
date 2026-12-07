@@ -10,6 +10,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.res.stringResource
 import io.github.bropines.tailscaled.R
 import androidx.compose.ui.graphics.toArgb
@@ -563,11 +564,23 @@ internal fun PeerConnectionCard(
  * and the slowest.
  */
 @Composable
-internal fun PeerPingChart(samples: List<PeerPingState>, words: PeerPathWords, failure: String, slots: Int = samples.size) {
+internal fun PeerPingChart(
+    samples: List<PeerPingState>,
+    words: PeerPathWords,
+    failure: String,
+    slots: Int = samples.size,
+    /** "bars", "lines", "dashed" or "graph"; null reads Settings → Appearance → Ping. */
+    style: String? = null,
+) {
+    val settingsContext = LocalContext.current
+    val drawStyle = style ?: remember(samples.isEmpty()) { GlobalSettings.getPingStyle(settingsContext) }
     val shown = samples.takeLast(PEER_PING_SHOWN)
     val places = slots.coerceIn(shown.size.coerceAtLeast(1), PEER_PING_SHOWN)
     val latencies = shown.map { sample ->
         (sample as? PeerPingState.Measured)?.latency?.substringBefore("ms")?.trim()?.toFloatOrNull()
+    }
+    val relayedAt = shown.map { sample ->
+        (sample as? PeerPingState.Measured)?.via.let { it is PeerPath.Derp || it is PeerPath.PeerRelay }
     }
     val scale = latencies.filterNotNull().maxOrNull()?.coerceAtLeast(1f) ?: 1f
     val description = shown.joinToString(". ") { sample ->
@@ -577,45 +590,43 @@ internal fun PeerPingChart(samples: List<PeerPingState>, words: PeerPathWords, f
     }
     val colors = MaterialTheme.colorScheme
     val grades = rememberLatencyGrades(colors)
-    val shape = MaterialTheme.shapes.extraSmall
     val labelEach = places <= 6
+    val gap = if (places > 10) 3.dp else 6.dp
     Column(Modifier.fillMaxWidth().clearAndSetSemantics {
         if (description.isNotEmpty()) contentDescription = description
     }) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(if (places > 10) 3.dp else 6.dp)
-        ) {
-            repeat(places) { index ->
-                val sample = shown.getOrNull(index)
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val measured = sample as? PeerPingState.Measured
+        if (drawStyle == "graph") {
+            PingGraph(latencies, relayedAt, shown.size, places, scale, grades, colors.outline, LocalContentColor.current.copy(alpha = 0.35f))
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                repeat(places) { index ->
+                    val sample = shown.getOrNull(index)
                     val ms = latencies.getOrNull(index)
-                    val barColor = if (ms == null) colors.outline else grades.of(ms)
-                    val relayed = measured?.via.let { it is PeerPath.Derp || it is PeerPath.PeerRelay }
-                    Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.BottomCenter) {
+                    val color = if (ms == null) colors.outline else grades.of(ms)
+                    val relayed = relayedAt.getOrNull(index) == true
+                    Box(Modifier.weight(1f).height(32.dp), contentAlignment = Alignment.BottomCenter) {
                         if (sample != null) {
                             val height = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(height)
-                                    .clip(shape)
-                                    .background(if (relayed) barColor.copy(alpha = 0.35f) else barColor)
-                                    .then(if (relayed) Modifier.hatched(barColor) else Modifier)
-                            )
+                            PingMark(drawStyle, color, relayed, height)
                         }
                     }
-                    if (labelEach) {
-                        Text(
-                            text = measured?.latency ?: if (sample == null) "" else "—",
-                            modifier = Modifier.padding(top = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (ms == null) LocalContentColor.current else grades.of(ms),
-                            textAlign = TextAlign.Center,
-                            maxLines = 1
-                        )
-                    }
+                }
+            }
+        }
+        if (labelEach) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                repeat(places) { index ->
+                    val sample = shown.getOrNull(index)
+                    val measured = sample as? PeerPingState.Measured
+                    val ms = latencies.getOrNull(index)
+                    Text(
+                        text = measured?.latency ?: if (sample == null) "" else "—",
+                        modifier = Modifier.weight(1f).padding(top = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (ms == null) LocalContentColor.current else grades.of(ms),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1
+                    )
                 }
             }
         }
@@ -630,6 +641,87 @@ internal fun PeerPingChart(samples: List<PeerPingState>, words: PeerPathWords, f
                 style = MaterialTheme.typography.labelMedium,
                 color = LocalContentColor.current.copy(alpha = 0.85f)
             )
+        }
+    }
+}
+
+/**
+ * One round trip in its place, [height] tall at most, in [style]: a bar (hatched when the
+ * answer was relayed), a thin segment with a dot on top (hollow when relayed), or a column of
+ * short dashes (fainter when relayed).
+ */
+@Composable
+private fun PingMark(style: String, color: Color, relayed: Boolean, height: androidx.compose.ui.unit.Dp) {
+    val shape = MaterialTheme.shapes.extraSmall
+    when (style) {
+        "lines" -> Canvas(Modifier.fillMaxWidth().height(height.coerceAtLeast(6.dp))) {
+            val x = size.width / 2
+            val dot = 3.dp.toPx()
+            val stroke = 3.dp.toPx()
+            drawLine(color.copy(alpha = if (relayed) 0.55f else 1f), androidx.compose.ui.geometry.Offset(x, size.height), androidx.compose.ui.geometry.Offset(x, dot), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            if (relayed) drawCircle(color, dot, androidx.compose.ui.geometry.Offset(x, dot), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+            else drawCircle(color, dot, androidx.compose.ui.geometry.Offset(x, dot))
+        }
+        "dashed" -> Canvas(Modifier.fillMaxWidth().height(height)) {
+            val dash = 2.dp.toPx()
+            val step = 4.dp.toPx()
+            val tint = color.copy(alpha = if (relayed) 0.5f else 1f)
+            var y = size.height - dash
+            while (y >= -0.5f) {
+                drawRoundRect(tint, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Size(size.width, dash), androidx.compose.ui.geometry.CornerRadius(dash / 2))
+                y -= step
+            }
+        }
+        else -> Box(
+            Modifier
+                .fillMaxWidth()
+                .height(height)
+                .clip(shape)
+                .background(if (relayed) color.copy(alpha = 0.35f) else color)
+                .then(if (relayed) Modifier.hatched(color) else Modifier)
+        )
+    }
+}
+
+/**
+ * The "graph" style: the round trips as a line through [places] evenly spaced points — each a
+ * dot in its latency's colour, hollow when relayed — with the places still to come empty.
+ */
+@Composable
+private fun PingGraph(
+    latencies: List<Float?>,
+    relayedAt: List<Boolean>,
+    count: Int,
+    places: Int,
+    scale: Float,
+    grades: LatencyGrades,
+    failed: Color,
+    line: Color,
+) {
+    Canvas(Modifier.fillMaxWidth().height(32.dp)) {
+        val r = 3.dp.toPx()
+        val top = r + 1f
+        val usable = size.height - top - r
+        fun xAt(i: Int) = if (places <= 1) size.width / 2 else r + (size.width - 2 * r) * i / (places - 1)
+        fun yAt(ms: Float) = top + usable * (1f - ms / scale)
+        var previous: androidx.compose.ui.geometry.Offset? = null
+        for (i in 0 until count) {
+            val ms = latencies.getOrNull(i)
+            if (ms == null) { previous = null; continue }
+            val point = androidx.compose.ui.geometry.Offset(xAt(i), yAt(ms))
+            previous?.let { drawLine(line, it, point, 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round) }
+            previous = point
+        }
+        for (i in 0 until count) {
+            val ms = latencies.getOrNull(i)
+            if (ms == null) {
+                drawCircle(failed, r * 0.7f, androidx.compose.ui.geometry.Offset(xAt(i), size.height - r))
+                continue
+            }
+            val point = androidx.compose.ui.geometry.Offset(xAt(i), yAt(ms))
+            val color = grades.of(ms)
+            if (relayedAt.getOrNull(i) == true) drawCircle(color, r, point, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+            else drawCircle(color, r, point)
         }
     }
 }

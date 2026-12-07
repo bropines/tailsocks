@@ -297,6 +297,39 @@ internal fun SettingsAppearancePage(env: SettingsPageEnv, theme: SettingsThemeCh
                         height = 38.dp,
                     )
                     Spacer(Modifier.height(10.dp))
+                    var pingStyle by remember { mutableStateOf(GlobalSettings.getPingStyle(context)) }
+                    Text(stringResource(R.string.settings_ping_style), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    SlidingSegmentedChips(
+                        options = listOf(
+                            stringResource(R.string.settings_ping_style_bars),
+                            stringResource(R.string.settings_ping_style_lines),
+                            stringResource(R.string.settings_ping_style_dashed),
+                            stringResource(R.string.settings_ping_style_graph),
+                        ),
+                        selectedIndex = GlobalSettings.PING_STYLES.indexOf(pingStyle).coerceAtLeast(0),
+                        onOptionSelected = { idx ->
+                            pingStyle = GlobalSettings.PING_STYLES[idx]
+                            GlobalSettings.setPingStyle(context, pingStyle)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 38.dp,
+                    )
+                    // The chosen style on a made-up series: fast, fair, slow, a relayed answer
+                    // and a lost one, so every colour and mark shows.
+                    Spacer(Modifier.height(8.dp))
+                    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                        Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            PeerPingChart(
+                                samples = PING_STYLE_PREVIEW,
+                                words = peerPathWords(),
+                                failure = "—",
+                                slots = PING_STYLE_PREVIEW.size,
+                                style = pingStyle,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Text(stringResource(R.string.settings_ping_interval), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
                     SlidingSegmentedChips(
@@ -626,3 +659,14 @@ internal fun SettingsThemePage(theme: SettingsThemeChoice) {
 private fun SwipeAreaRow(title: Int, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
     SettingsClickableItem(stringResource(title), subtitle, icon, onClick = onClick)
 }
+
+/** The made-up series the ping style preview draws (Settings → Appearance → Ping of a device). */
+private val PING_STYLE_PREVIEW = listOf(
+    PeerPingState.Measured("24 ms", PeerPath.Direct("192.0.2.1:41641")),
+    PeerPingState.Measured("38 ms", PeerPath.Direct("192.0.2.1:41641")),
+    PeerPingState.Measured("96 ms", PeerPath.Direct("192.0.2.1:41641")),
+    PeerPingState.Measured("142 ms", PeerPath.Derp("fra", "Frankfurt")),
+    PeerPingState.Failed,
+    PeerPingState.Measured("210 ms", PeerPath.Derp("fra", "Frankfurt")),
+    PeerPingState.Measured("31 ms", PeerPath.Direct("192.0.2.1:41641")),
+)
