@@ -24,6 +24,15 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -356,7 +365,8 @@ private val LogFilterChipsMaxWidth = 560.dp
 
 /** One row of the list: an entry, or the divider that opens a new day. */
 internal sealed interface LogRow {
-    data class Entry(val log: LogEntry) : LogRow
+    /** [repeats]: how many lines in a row said the same thing; this one is the last of them. */
+    data class Entry(val log: LogEntry, val repeats: Int = 1) : LogRow
     data class Day(val label: String) : LogRow
 }
 
@@ -398,6 +408,25 @@ internal fun withDayDividers(logs: List<LogEntry>, today: String, yesterday: Str
         rows.add(LogRow.Entry(log))
     }
     return rows
+}
+
+/**
+ * Lines in a row that say the same thing — the same source, level and words, at other times —
+ * as one row carrying how many there were and the latest time: a keepalive every few seconds
+ * was a screen of one sentence.
+ */
+internal fun foldRepeatedRows(rows: List<LogRow>): List<LogRow> {
+    if (rows.size < 2) return rows
+    val out = ArrayList<LogRow>(rows.size)
+    for (row in rows) {
+        val last = out.lastOrNull()
+        if (row is LogRow.Entry && last is LogRow.Entry &&
+            last.log.message == row.log.message && last.log.category == row.log.category && last.log.level == row.log.level
+        ) {
+            out[out.size - 1] = LogRow.Entry(row.log, last.repeats + row.repeats)
+        } else out.add(row)
+    }
+    return out
 }
 
 /**
@@ -519,6 +548,10 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
     var searchQuery by remember { mutableStateOf("") }
     var unfolded by remember { mutableStateOf(emptySet<Long>()) }
     var clearMenuOpen by remember { mutableStateOf(false) }
+    var overflowOpen by remember { mutableStateOf(false) }
+    var copiedAck by remember { mutableStateOf(false) }
+    /** The number of rows when the reader left the tail: what came since is "new". */
+    var rowsWhenLeft by remember { mutableIntStateOf(0) }
     var includeLogcat by remember { mutableStateOf(GlobalSettings.getBoolean(context, LOGCAT_PREF, false)) }
     // Clearing cannot empty logcat itself (that is the system's buffer); it hides what came before.
     var logcatSince by remember { mutableStateOf(0L) }
@@ -568,6 +601,19 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
         list.toList()
     }
     val categories = remember(categoryItems) { categoryItems.map { it.title } }
+    // How many lines each chip holds, on the chip: where the errors are is seen before a tap.
+    val countedItems = remember(categoryItems, allLogs) {
+        val byCategory = allLogs.groupingBy { it.category }.eachCount()
+        val errors = allLogs.count { it.category == "ERROR" || it.level == "ERROR" }
+        categoryItems.map { item ->
+            val n = when (item.title) {
+                "ALL" -> allLogs.size
+                "ERROR" -> errors
+                else -> byCategory[item.title] ?: 0
+            }
+            item.copy(count = n)
+        }
+    }
 
     val displayedLogs = remember(allLogs, selectedCategory, searchQuery) {
         allLogs.filter { log ->
@@ -586,7 +632,7 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
     val todayLabel = stringResource(R.string.logs_day_today)
     val yesterdayLabel = stringResource(R.string.logs_day_yesterday)
     val rows = remember(displayedLogs, todayLabel, yesterdayLabel) {
-        withDayDividers(displayedLogs, todayLabel, yesterdayLabel)
+        foldRepeatedRows(withDayDividers(displayedLogs, todayLabel, yesterdayLabel))
     }
 
     val saveFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -729,11 +775,23 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
         }
     }
     LaunchedEffect(listState.isScrollInProgress) {
-        if (!listState.isScrollInProgress) isAutoScroll = isAtBottom
+        if (!listState.isScrollInProgress) {
+            if (isAutoScroll && !isAtBottom) rowsWhenLeft = rows.size
+            isAutoScroll = isAtBottom
+        }
     }
 
-    LaunchedEffect(rows.size) {
-        if (isAutoScroll && rows.isNotEmpty()) {
+    // Opening the screen, or another chip or search, lands on the tail at once: rolling down
+    // through the whole log to get there read as the screen scrolling by itself. Only lines
+    // arriving while the reader is at the tail scroll in.
+    var landedFor by remember { mutableStateOf<Any?>(null) }
+    LaunchedEffect(rows.size, selectedCategory, searchQuery) {
+        if (!isAutoScroll || rows.isEmpty()) return@LaunchedEffect
+        val view = selectedCategory to searchQuery
+        if (landedFor != view) {
+            landedFor = view
+            listState.scrollToItem(rows.size - 1)
+        } else {
             listState.animateScrollToItem(rows.size - 1)
         }
     }
@@ -837,15 +895,53 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
                                     active = unfoldLong, onClick = { unfoldLong = !unfoldLong }
                                 )
                             } else {
-                                IconButton(onClick = flushDns) { Icon(Icons.Default.CleaningServices, contentDescription = stringResource(R.string.logs_cd_flush_dns)) }
-                                IconButton(onClick = copyLog) { Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.action_copy)) }
+                                // Copy and Save stay in sight — they are what a log is opened for; the
+                                // rest is in the menu, Clear with its scopes among it, out of the
+                                // thumb's way (it was a button over the log's last lines).
+                                IconButton(onClick = {
+                                    copyLog()
+                                    copiedAck = true
+                                    coroutineScope.launch { delay(1500); copiedAck = false }
+                                }) {
+                                    PopSwap(copiedAck, label = "logsCopyAck") { done ->
+                                        if (done) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.action_copy), tint = MaterialTheme.colorScheme.primary)
+                                        else Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.action_copy))
+                                    }
+                                }
                                 IconButton(onClick = ::saveLog) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.action_save)) }
-                                IconButton(onClick = toggleLogcat) {
-                                    Icon(
-                                        Icons.Default.BugReport,
-                                        contentDescription = stringResource(R.string.logs_cd_logcat),
-                                        tint = if (includeLogcat) MaterialTheme.colorScheme.primary else LocalContentColor.current
-                                    )
+                                Box {
+                                    IconButton(onClick = { overflowOpen = true }) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_more)) }
+                                    DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.logs_cd_flush_dns)) },
+                                            leadingIcon = { Icon(Icons.Default.CleaningServices, null) },
+                                            onClick = { overflowOpen = false; flushDns() }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.logs_cd_logcat)) },
+                                            leadingIcon = { Icon(Icons.Default.BugReport, null) },
+                                            trailingIcon = { Checkbox(checked = includeLogcat, onCheckedChange = null) },
+                                            onClick = { overflowOpen = false; toggleLogcat() }
+                                        )
+                                        HorizontalDivider()
+                                        Text(
+                                            stringResource(R.string.action_clear),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                        )
+                                        for ((scope, label) in listOf(
+                                            ClearScope.ALL to R.string.logs_clear_all,
+                                            ClearScope.APP to R.string.logs_clear_app,
+                                            ClearScope.DAEMON to R.string.logs_clear_daemon
+                                        )) {
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(label)) },
+                                                leadingIcon = { Icon(Icons.Default.Delete, null) },
+                                                onClick = { overflowOpen = false; clearLogs(scope) }
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -854,7 +950,7 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
                     val selectedCategoryIndex = categories.indexOf(selectedCategory).coerceAtLeast(0)
                     val chips: @Composable (Modifier) -> Unit = { modifier ->
                         ScrollableSlidingSegmentedChips(
-                            items = categoryItems,
+                            items = if (tv) categoryItems else countedItems,
                             selectedIndex = selectedCategoryIndex,
                             onOptionSelected = { idx ->
                                 selectedCategory = categories[idx]
@@ -915,16 +1011,35 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
                         Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.tv_logs_to_start))
                     }
                 }
-                // Back to the live tail after reading further up; following resumes.
-                AnimatedVisibility(visible = !isAutoScroll && rows.isNotEmpty()) {
-                    SmallFloatingActionButton(onClick = {
-                        isAutoScroll = true
-                        coroutineScope.launch { listState.scrollToItem(rows.size - 1) }
-                    }) { Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.logs_cd_jump_to_end)) }
+                // Back to the live tail after reading further up; following resumes. On a phone
+                // it says how much came in meanwhile.
+                AnimatedVisibility(
+                    visible = !isAutoScroll && rows.isNotEmpty(),
+                    enter = scaleIn(popSpring()) + fadeIn(),
+                    exit = scaleOut(softSpring()) + fadeOut()
+                ) {
+                    val fresh = (rows.size - rowsWhenLeft).coerceAtLeast(0)
+                    if (tv || fresh == 0) {
+                        SmallFloatingActionButton(onClick = {
+                            isAutoScroll = true
+                            coroutineScope.launch { listState.scrollToItem(rows.size - 1) }
+                        }) { Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.logs_cd_jump_to_end)) }
+                    } else {
+                        ExtendedFloatingActionButton(
+                            onClick = {
+                                isAutoScroll = true
+                                coroutineScope.launch { listState.animateScrollToItem(rows.size - 1) }
+                            },
+                            icon = { Icon(Icons.Default.ArrowDownward, contentDescription = null) },
+                            text = { RollingText(stringResource(R.string.logs_jump_new, fresh)) },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.heightIn(max = 44.dp)
+                        )
+                    }
                 }
-                // The scopes slide out beside the button instead of a menu: one
-                // tap opens, the next clears and folds them back.
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The scopes slide out beside the button instead of a menu: one tap opens, the
+                // next clears and folds them back. A television's; a phone clears from the menu.
+                if (tv) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AnimatedVisibility(
                         visible = clearMenuOpen,
                         enter = slideInHorizontally(initialOffsetX = { it / 2 }) + fadeIn(),
@@ -997,14 +1112,41 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
                         // Room under the last line for the buttons, which otherwise cover the tail.
                         // A television keeps them beside the log instead, out of the way of the
                         // arrows: the log is a stop of its own and the buttons are the next.
-                        contentPadding = PaddingValues(bottom = if (tv) 16.dp else 96.dp),
+                        contentPadding = PaddingValues(bottom = if (tv) 16.dp else 72.dp),
                         modifier = Modifier
                             .fillMaxSize()
                             .then(if (tv) Modifier.padding(end = LogButtonsStrip) else Modifier)
                             .tvReadingPane(listState, focusOnce = initialFocusSpent)
                             .padding(horizontal = 8.dp)
-                            .pointerInput(Unit) {
-                                detectTransformGestures { _, _, zoom, _ -> scale = (scale * zoom).coerceIn(0.5f, 4f) }
+                            .pointerInput(categories) {
+                                // A pinch sizes the text; a sideways swipe moves to the next or the
+                                // previous chip. The vertical part is left to the list's own scroll.
+                                val swipe = 72.dp.toPx()
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false)
+                                    var dx = 0f
+                                    var dy = 0f
+                                    var zoomed = false
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        val zoom = event.calculateZoom()
+                                        if (event.changes.size > 1 && kotlin.math.abs(zoom - 1f) > 0.002f) {
+                                            zoomed = true
+                                            scale = (scale * zoom).coerceIn(0.5f, 4f)
+                                        }
+                                        val pan = event.calculatePan()
+                                        dx += pan.x
+                                        dy += pan.y
+                                    } while (event.changes.any { it.pressed })
+                                    if (!zoomed && kotlin.math.abs(dx) > swipe && kotlin.math.abs(dx) > 2 * kotlin.math.abs(dy)) {
+                                        val at = categories.indexOf(selectedCategory).coerceAtLeast(0)
+                                        val next = (at + if (dx < 0) 1 else -1).coerceIn(0, categories.lastIndex)
+                                        if (next != at) {
+                                            selectedCategory = categories[next]
+                                            isAutoScroll = true
+                                        }
+                                    }
+                                }
                             }
                     ) {
                         items(rows, contentType = { it::class }) { row ->
@@ -1014,6 +1156,7 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
                                     val key = foldKey(row.log)
                                     LogEntryRow(
                                         log = row.log,
+                                        repeats = row.repeats,
                                         scale = scale,
                                         expanded = unfoldLong || key in unfolded,
                                         // A line that is a stop of its own would take the arrows from
@@ -1054,11 +1197,14 @@ private fun DayDivider(label: String) {
 }
 
 /**
- * One entry. [onToggle] folds and unfolds a long one; null where the line is not a target (a
- * television), and then a folded entry says how much is hidden instead of how to open it.
+ * One entry, in columns: a stripe in its source's colour down the left, the time with the
+ * source's short name under it, then the words, coloured (highlightLogMessage). An error sits
+ * on a red wash and a warning on a warm one, so they are found while scrolling; lines that
+ * repeated carry ×N. [onToggle] folds and unfolds a long one; null where the line is not a
+ * target (a television), and then a folded entry says how much is hidden instead.
  */
 @Composable
-private fun LogEntryRow(log: LogEntry, scale: Float, expanded: Boolean, onToggle: (() -> Unit)?) {
+private fun LogEntryRow(log: LogEntry, scale: Float, expanded: Boolean, onToggle: (() -> Unit)?, repeats: Int = 1) {
     val context = LocalContext.current
     val defaultColor = MaterialTheme.colorScheme.onSurface
     val hintColor = MaterialTheme.colorScheme.primary
@@ -1066,7 +1212,7 @@ private fun LogEntryRow(log: LogEntry, scale: Float, expanded: Boolean, onToggle
     val foldable = lineCount > FOLD_OVER_LINES
     val text = remember(log, defaultColor, expanded, onToggle == null) {
         val shown = if (foldable && !expanded) log.message.lineSequence().take(FOLDED_LINES).joinToString("\n") else log.message
-        val body = highlightLogMessage(log.timestamp, log.category, shown, defaultColor)
+        val body = highlightLogMessage(log.timestamp, log.category, shown, defaultColor, withPrefix = false)
         val hint = when {
             !foldable -> null
             onToggle != null ->
@@ -1083,14 +1229,81 @@ private fun LogEntryRow(log: LogEntry, scale: Float, expanded: Boolean, onToggle
             }
         }
     }
-    Text(
-        text = text,
-        fontFamily = FontFamily.Monospace,
-        fontSize = (12 * scale).sp,
+    val scheme = MaterialTheme.colorScheme
+    val isError = log.level == "ERROR" || log.category == "ERROR"
+    val isWarn = !isError && (log.level == "WARN" || log.level == "WARNING")
+    val accent = if (isError) logCategoryColor("ERROR", defaultColor) else logCategoryColor(log.category, defaultColor)
+    val wash = when {
+        isError -> scheme.errorContainer.copy(alpha = 0.35f)
+        isWarn -> scheme.tertiaryContainer.copy(alpha = 0.35f)
+        else -> Color.Transparent
+    }
+    val size = (12 * scale).sp
+    Row(
         modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 1.dp)
+            .height(IntrinsicSize.Min)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(wash)
             .then(if (foldable && onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier)
-            .padding(vertical = 2.dp)
-    )
+    ) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(accent.copy(alpha = 0.8f)))
+        // The time and the source on one line, in front of the words, as a console prints
+        // them: under each other they made every one-line entry two lines tall.
+        Row(Modifier.padding(start = 6.dp, top = 3.dp)) {
+            Text(
+                log.timestamp.takeLast(8),
+                fontFamily = FontFamily.Monospace,
+                fontSize = (11 * scale).sp,
+                lineHeight = size * 1.35f,
+                color = logTimeColor(defaultColor),
+                maxLines = 1,
+                softWrap = false
+            )
+            Text(
+                logSourceTag(log.category),
+                fontFamily = FontFamily.Monospace,
+                fontSize = (10 * scale).sp,
+                lineHeight = size * 1.35f,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(start = 5.dp).width((30 * scale).dp)
+            )
+        }
+        Text(
+            text = text,
+            fontFamily = FontFamily.Monospace,
+            fontSize = size,
+            lineHeight = size * 1.35f,
+            modifier = Modifier.weight(1f).padding(start = 2.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
+        )
+        if (repeats > 1) {
+            Text(
+                "×$repeats",
+                fontFamily = FontFamily.Monospace,
+                fontSize = (10 * scale).sp,
+                fontWeight = FontWeight.Bold,
+                color = scheme.onSecondaryContainer,
+                modifier = Modifier
+                    .padding(top = 3.dp, end = 4.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(scheme.secondaryContainer)
+                    .padding(horizontal = 5.dp, vertical = 1.dp)
+            )
+        }
+    }
+}
+
+/** A source's short name under a line's time: the chip's word, cut to what the column holds. */
+private fun logSourceTag(category: String): String = when (category) {
+    "TAILSCALE" -> "TS"
+    "LOGCAT" -> "LCAT"
+    "TAILCAT" -> "CAT"
+    "" -> "—"
+    else -> category.take(4)
 }
 
 /** What the television's log leaves free beside it for the floating buttons. */

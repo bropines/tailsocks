@@ -124,6 +124,8 @@ object TransferNotifications {
             .setShowWhen(false)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            // The brand's purple on the bar and the icon, as on the service's own card.
+            .setColor(0xFF7E57C2.toInt())
             .setStyle(NotificationCompat.ProgressStyle().setProgress(percent ?: 0).setProgressIndeterminate(percent == null))
             .setRequestPromotedOngoing(true)
         action?.let { (label, intent) -> b.addAction(0, label, intent) }

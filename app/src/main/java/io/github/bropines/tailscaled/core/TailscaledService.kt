@@ -135,9 +135,39 @@ class TailscaledService : Service() {
             val pendingIntent = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val stopIntent = Intent(context, TailscaledService::class.java).apply { action = "STOP_ACTION" }
             val stopPendingIntent = PendingIntent.getService(context, 0, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            return NotificationCompat.Builder(context, MAIN_CHANNEL_ID)
-                .setContentTitle(card.title).setContentText(card.text).setSmallIcon(android.R.drawable.ic_secure).setOngoing(true).setContentIntent(pendingIntent)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, res.getString(R.string.notif_action_stop), stopPendingIntent).build()
+            // The app's own mark, in a colour that says how things stand: green connected, amber
+            // when something wants attention, the brand's purple while it starts or stops. The
+            // words wrap whole (an exit node's name with the mode was cut off), the device's
+            // tailnet address is the small line, and a connected card counts how long it has been.
+            val state = card.state
+            val color = when (state) {
+                CardState.CONNECTED -> 0xFF2E9E5B.toInt()
+                CardState.DEGRADED, CardState.NEEDS_LOGIN, CardState.AWAITING_APPROVAL, CardState.OS_REFUSED,
+                CardState.CONNECTION_LOST, CardState.ROOT_FAILED, CardState.WAITING_FOR_NETWORK -> 0xFFE0A000.toInt()
+                else -> 0xFF7E57C2.toInt()
+            }
+            val builder = NotificationCompat.Builder(context, MAIN_CHANNEL_ID)
+                .setContentTitle(card.title)
+                .setContentText(card.text)
+                .setStyle(card.text?.let { NotificationCompat.BigTextStyle().bigText(it) })
+                .setSubText(card.sub)
+                .setSmallIcon(R.drawable.ic_qs_tile)
+                .setColor(color)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setContentIntent(pendingIntent)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, res.getString(R.string.notif_action_stop), stopPendingIntent)
+            if (card.since > 0L) builder.setWhen(card.since).setShowWhen(true).setUsesChronometer(true)
+            else builder.setShowWhen(false)
+            // A chip in the status bar while it is on its way (Android 16's Live Updates; a
+            // no-op before), gone once connected: the card is not a live activity the rest of
+            // the time, and a lasting one is what the system rightly refuses to promote.
+            if (state in CHIP_STATES) {
+                builder.setRequestPromotedOngoing(true).setShortCriticalText(res.getString(R.string.notif_chip_connecting))
+            }
+            return builder.build()
         }
 
         /**
@@ -161,6 +191,9 @@ class TailscaledService : Service() {
             config.setLocale(java.util.Locale.forLanguageTag(lang))
             return base.createConfigurationContext(config).also { localizedCache = lang to it }
         }
+        /** The card's states that carry a status-bar chip: the service on its way to connected. */
+        private val CHIP_STATES = setOf(CardState.STARTING, CardState.CONNECTING, CardState.RESTARTING, CardState.RECONNECTING)
+
         const val ACTION_STATUS_CHANGED = "io.github.bropines.tailscaled.STATUS_CHANGED"
         const val ALIAS_STATUS_CHANGED = "io.github.bropines.tailscaled.STATUS"
 
@@ -1224,7 +1257,7 @@ class TailscaledService : Service() {
      */
     private fun postLiveCard(card: NotificationCard) {
         // The common tick reads what is already shown; it need not wake the main thread.
-        if (card == shownCard) return
+        if (withSince(card) == shownCard) return
         refreshHandler.post {
             if (!teardownStarted && !autoRestartInFlight) showCard(card)
         }
@@ -1256,8 +1289,20 @@ class TailscaledService : Service() {
     }
 
     /** Posts [card] unless the card already says exactly that. */
-    private fun showCard(card: NotificationCard) {
+    /**
+     * [card] with the time its connected stretch began: kept from the card shown while it stays
+     * connected, now when it has just become so. Without it every read would be a new card.
+     */
+    private fun withSince(card: NotificationCard): NotificationCard {
+        if (card.state != CardState.CONNECTED) return card
+        val shown = shownCard
+        val since = if (shown?.state == CardState.CONNECTED && shown.since > 0L) shown.since else System.currentTimeMillis()
+        return card.copy(since = since)
+    }
+
+    private fun showCard(newCard: NotificationCard) {
         synchronized(cardLock) {
+            val card = withSince(newCard)
             if (card == shownCard) return
             val stateChanged = card.state != shownCard?.state
             shownCard = card
@@ -1286,7 +1331,10 @@ class TailscaledService : Service() {
         fun card(title: Int, text: Int? = null) =
             NotificationCard(res.getString(title), text?.let { res.getString(it) }, status.state)
         return when (status.state) {
-            CardState.CONNECTED -> NotificationCard(res.getString(R.string.notif_connected), connectedLine(res), status.state)
+            CardState.CONNECTED -> NotificationCard(
+                res.getString(R.string.notif_connected), connectedLine(res), status.state,
+                sub = runCatching { Appctr.getSelfIPs() }.getOrDefault("").split(',').firstOrNull { '.' in it }?.trim()?.ifEmpty { null }
+            )
             CardState.CONNECTING -> card(R.string.notif_connecting, R.string.main_status_connecting_desc)
             CardState.DEGRADED -> NotificationCard(
                 res.getString(R.string.main_status_degraded),
@@ -2104,8 +2152,9 @@ class TailscaledService : Service() {
      * branching or teardown — several branches used to reach stopMe(), whose
      * root teardown can take seconds, without ever calling it.
      */
-    private fun enterForeground(card: NotificationCard) {
+    private fun enterForeground(newCard: NotificationCard) {
         synchronized(cardLock) {
+            val card = withSince(newCard)
             val notification = renderCard(this, card)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
@@ -3331,7 +3380,15 @@ class TailscaledService : Service() {
 }
 
 /** One ongoing card: a headline, and the line under it (none for a bare transition). */
-internal data class NotificationCard(val title: String, val text: String?, val state: CardState? = null)
+internal data class NotificationCard(
+    val title: String,
+    val text: String?,
+    val state: CardState? = null,
+    /** The small line: the device's tailnet address, while connected. */
+    val sub: String? = null,
+    /** When the card first said connected, for its timer; 0 for no timer. */
+    val since: Long = 0L,
+)
 
 /**
  * What the card can say. The first six are read from the daemon and follow the

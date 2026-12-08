@@ -34,7 +34,22 @@ private class LogPalette(light: Boolean, val text: Color) {
     val value = if (light) text else Color(0xFFEEEEEE)
     val wordGood = if (light) Color(0xFF2E7D32) else Color(0xFF81C784)
     val wordBad = if (light) Color(0xFFC62828) else Color(0xFFE57373)
+
+    fun categoryColor(category: String): Color = when (category) {
+        "ERROR" -> error
+        "CORE" -> core
+        "TAILSCALE" -> tailscale
+        "ROOT" -> root
+        "LOGCAT" -> logcat
+        else -> other
+    }
 }
+
+/** The colour a log [category] is marked with on a page whose text is [text]. */
+internal fun logCategoryColor(category: String, text: Color): Color = logPaletteFor(text).categoryColor(category)
+
+/** The colour of a log line's time on a page whose text is [text]. */
+internal fun logTimeColor(text: Color): Color = logPaletteFor(text).timestamp
 
 /*
  * What the highlighter looks for. It runs once per log row entering the composition — all
@@ -65,27 +80,22 @@ fun highlightLogMessage(
     timestamp: String,
     category: String,
     message: String,
-    defaultColor: Color
+    defaultColor: Color,
+    /** False for the Logs screen's rows, which show the time and the source in columns of their own. */
+    withPrefix: Boolean = true
 ): AnnotatedString {
     val palette = logPaletteFor(defaultColor)
     return buildAnnotatedString {
-        withStyle(style = SpanStyle(color = palette.timestamp)) {
-            append(timestamp)
-            append(" ")
-        }
-
-        val catColor = when (category) {
-            "ERROR" -> palette.error
-            "CORE" -> palette.core
-            "TAILSCALE" -> palette.tailscale
-            "ROOT" -> palette.root
-            "LOGCAT" -> palette.logcat
-            else -> palette.other
-        }
-        withStyle(style = SpanStyle(color = catColor, fontWeight = FontWeight.Bold)) {
-            append("[")
-            append(category)
-            append("] ")
+        if (withPrefix) {
+            withStyle(style = SpanStyle(color = palette.timestamp)) {
+                append(timestamp)
+                append(" ")
+            }
+            withStyle(style = SpanStyle(color = palette.categoryColor(category), fontWeight = FontWeight.Bold)) {
+                append("[")
+                append(category)
+                append("] ")
+            }
         }
 
         val ipRegex = LOG_IPV4
