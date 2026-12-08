@@ -289,3 +289,16 @@ fun SpeedGraphPhone() = Map { Graphs() }
 fun SpeedGraphLight() = TailSocksTheme(appTheme = "light", themePreset = "emerald", dynamicColorEnabled = false, amoledModeEnabled = false) {
     Graphs()
 }
+
+// Square: the rings' order on squares, links at right angles.
+@PreviewTest
+@Preview(name = "1-phone", device = "spec:width=411dp,height=891dp,dpi=420")
+@Preview(name = "1-phone-ru", device = "spec:width=411dp,height=891dp,dpi=420", locale = "ru")
+@Preview(name = "5-tablet", device = "spec:width=1280dp,height=800dp,dpi=240")
+@Composable
+fun TailnetMapSquare() = Map { TailnetMapScreen(MapScreenStart(MapScheme.SQUARE), onBack = {}) }
+
+@PreviewTest
+@Preview(name = "1-phone", device = "spec:width=411dp,height=891dp,dpi=420")
+@Composable
+fun TailnetMapSquareLarge() = Map(largeData) { TailnetMapScreen(MapScreenStart(MapScheme.SQUARE), onBack = {}) }

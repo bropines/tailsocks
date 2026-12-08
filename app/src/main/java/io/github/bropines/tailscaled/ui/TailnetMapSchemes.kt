@@ -15,6 +15,8 @@ import kotlin.math.max
  *  - Routes puts what carries the traffic between this device and a peer on the picture: a
  *    hub for every DERP region and every peer relay in use on the inner ring, the peers
  *    reached through it on the arc behind it, the direct ones on an arc of their own.
+ *  - Square is the rings as rectangular frames: the nodes evenly along the sides, the links
+ *    at right angles, like tracks on a board.
  *  - Tree is the whole tailnet as an outline that grows down the window: this device, under
  *    it a row per group, the group's devices along the row. It is the one scheme that may be
  *    larger than the window, which is what the screen's pan and zoom are for.
@@ -26,7 +28,7 @@ internal const val MAP_SELF_KEY = "\u0000self"
 /** What a hub's key starts with, so a selection can tell a hub from a peer. */
 internal const val MAP_HUB_PREFIX = "\u0000hub:"
 
-internal enum class MapScheme { RINGS, ROUTES, TREE }
+internal enum class MapScheme { RINGS, ROUTES, TREE, SQUARE }
 
 /** What the tree's second level is. */
 internal enum class TreeGrouping { ROUTE, OWNER, OS, STATE }
@@ -276,8 +278,10 @@ internal class SceneLink(
     val linked: Boolean,
     val drop: Float = Float.NaN,
     val inset: Float = 0f,
+    /** For a link that starts sideways instead (the square scheme's side nodes): across by this, then down, then across in. */
+    val across: Float = Float.NaN,
 ) {
-    val square: Boolean get() = !drop.isNaN()
+    val square: Boolean get() = !drop.isNaN() || !across.isNaN()
 }
 
 /**
@@ -312,6 +316,71 @@ internal fun planMapScene(
     MapScheme.RINGS -> ringsScene(peers, width, height, m, moreRoom)
     MapScheme.ROUTES -> routesScene(peers, width, height, m, moreRoom)
     MapScheme.TREE -> treeScene(groupPeers(peers, grouping, users, selfUser), width, height, byRoute = grouping == TreeGrouping.ROUTE)
+    MapScheme.SQUARE -> squareScene(peers, width, height, m, moreRoom)
+}
+
+/**
+ * The rings as frames: every ring of the plan becomes a rectangle in the window's own
+ * proportions — the ring's two radii as its half sides — and its nodes stand along the frame
+ * one even step apart, in the ring's order, from the middle of the top side round to the
+ * right, every other frame half a step on. Nothing sits on a circle: the sides are straight
+ * and the corners are corners.
+ *
+ * A link runs at right angles, out of this device towards the node's side: up or down for a
+ * node on the top or the bottom, turning across halfway and in to the node the same way;
+ * sideways for one on the left or the right.
+ */
+internal fun squareScene(peers: List<MapPeer>, width: Float, height: Float, m: MapMetrics = MapMetrics(), moreRoom: Float = 0f): MapScene {
+    val plan = planTailnetMap(peers, width, height, m, moreRoom)
+    // The rings the plan used, measured the way it measured them.
+    val fits = peers.size <= mapRings(width, height, m).sumOf { it.capacity }
+    val metrics = if (fits || moreRoom <= 0f) m else m.copy(marginBottom = m.marginBottom + moreRoom)
+    val rings = mapRings(width, height, metrics)
+    val cx = plan.centerX
+    val cy = plan.centerY
+    val placed = ArrayList<ScenePeer>(plan.nodes.size)
+    val links = ArrayList<SceneLink>(plan.nodes.size)
+    plan.nodes.groupBy { it.spot.ring }.toSortedMap().entries.forEachIndexed { frameIndex, (ringIndex, nodes) ->
+        val ring = rings.getOrNull(ringIndex) ?: return@forEachIndexed
+        val hx = ring.rx * SQUARE_INSET_X
+        val hy = ring.ry
+        val perimeter = 4 * (hx + hy)
+        val step = perimeter / nodes.size
+        val phase = if (frameIndex % 2 == 0) 0f else 0.5f
+        nodes.forEachIndexed { i, node ->
+            val (dx, dy, sideways) = framePoint((i + phase) * step, hx, hy)
+            val x = cx + dx
+            val y = cy + dy
+            val p = node.peer
+            placed += ScenePeer(p, x, y, MAP_SELF_KEY)
+            links += SceneLink(
+                MAP_SELF_KEY, p.key, MapLinkKind.of(p.path), p.rate, linked = p.tier == MapTier.LINKED,
+                drop = if (sideways) Float.NaN else dy / 2f,
+                across = if (sideways) dx / 2f else Float.NaN,
+            )
+        }
+    }
+    return MapScene(MapScheme.SQUARE, width, height, cx, cy, hubs = emptyList(), peers = placed, links = links, hidden = plan.hidden)
+}
+
+/** The frames stay a touch inside the rings across: a node on a side has its name, wider than itself, under it. */
+private const val SQUARE_INSET_X = 0.9f
+
+/**
+ * The point [s] along a frame of half sides [hx] × [hy], walked clockwise from the middle of
+ * its top side, relative to its centre; and whether it is on a left or right side.
+ */
+private fun framePoint(s: Float, hx: Float, hy: Float): Triple<Float, Float, Boolean> {
+    var d = s % (4 * (hx + hy))
+    if (d < hx) return Triple(d, -hy, false)                       // top, right half
+    d -= hx
+    if (d < 2 * hy) return Triple(hx, -hy + d, true)               // right side
+    d -= 2 * hy
+    if (d < 2 * hx) return Triple(hx - d, hy, false)               // bottom
+    d -= 2 * hx
+    if (d < 2 * hy) return Triple(-hx, hy - d, true)               // left side
+    d -= 2 * hy
+    return Triple(-hx + d, -hy, false)                             // top, left half
 }
 
 private fun selfLink(p: MapPeer) =
@@ -582,6 +651,10 @@ internal fun treeScene(groups: List<MapGroup>, width: Float, height: Float, t: T
 /** The corners of [link] between ([fx], [fy]) and ([tx], [ty]), ends included: two points for a straight one. */
 internal fun linkPoints(link: SceneLink, fx: Float, fy: Float, tx: Float, ty: Float): FloatArray {
     if (!link.square) return floatArrayOf(fx, fy, tx, ty)
+    if (!link.across.isNaN()) {
+        val turn = fx + link.across
+        return floatArrayOf(fx, fy, turn, fy, turn, ty, tx, ty)
+    }
     val bus = fy + link.drop
     val stem = tx - link.inset
     return floatArrayOf(fx, fy, fx, bus, stem, bus, stem, ty, tx, ty)

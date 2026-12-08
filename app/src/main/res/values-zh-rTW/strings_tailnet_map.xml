@@ -73,4 +73,5 @@
     <string name="speed_graph_stopped">連線後顯示</string>
     <!-- What a screen reader says for the whole card. -->
     <string name="speed_graph_spoken_format">Tailnet 流量：接收 %1$s，傳送 %2$s</string>
+    <string name="tailnet_map_scheme_square">方格</string>
 </resources>

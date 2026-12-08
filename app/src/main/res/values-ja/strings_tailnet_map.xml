@@ -60,4 +60,5 @@
     <string name="speed_graph_idle">今はトラフィックがありません</string>
     <string name="speed_graph_stopped">接続中に表示されます</string>
     <string name="speed_graph_spoken_format">テイルネットのトラフィック：受信 %1$s、送信 %2$s</string>
+    <string name="tailnet_map_scheme_square">スクエア</string>
 </resources>

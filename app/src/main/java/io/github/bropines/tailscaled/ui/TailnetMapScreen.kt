@@ -1,5 +1,8 @@
 package io.github.bropines.tailscaled.ui
 
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material.icons.filled.NetworkPing
+import androidx.compose.runtime.mutableStateMapOf
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
@@ -45,6 +48,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Adjust
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -527,6 +531,7 @@ private fun MapControls(
             SegmentedChipItem(stringResource(R.string.tailnet_map_scheme_rings), Icons.Default.Adjust),
             SegmentedChipItem(stringResource(R.string.tailnet_map_scheme_routes), Icons.Default.Hub),
             SegmentedChipItem(stringResource(R.string.tailnet_map_scheme_tree), Icons.Default.AccountTree),
+            SegmentedChipItem(stringResource(R.string.tailnet_map_scheme_square), Icons.Default.GridView),
         ),
         selectedIndex = scheme.ordinal,
         onOptionSelected = { onScheme(MapScheme.entries[it]) },
@@ -802,6 +807,7 @@ private class MapViewport {
  * taller than the window is dragged and pinched like any map; a scene that is the window —
  * the rings, the routes — only zooms in.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TailnetMap(
     self: PeerData?,
@@ -829,6 +835,19 @@ private fun TailnetMap(
             planMapScene(scheme, grouping, peers, width, height, users, self?.userID, moreRoom = MORE_ROOM_DP)
         }
         val motion = rememberMapMotion(scene, animate)
+
+        // Ping all, from the map: each online node's answer by its address, as Ping all fills
+        // the exit node list. While it runs, waves leave this device like a sonar's and a packet
+        // runs out and back along every link still waiting; an answer lands on the node as its
+        // latency, in the latency's colour, which its ring takes too.
+        val pings = remember { mutableStateMapOf<String, String>() }
+        var pinging by remember { mutableStateOf(false) }
+        val grades = rememberLatencyGrades(colors)
+        val sonar: State<Float>? = if (pinging && animate) {
+            rememberInfiniteTransition(label = "mapPing")
+                .animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "sonar")
+        } else null
+        fun pingOf(peer: MapPeer): PeerPingState = pingStateOf(pings[peer.peer.getPrimaryIp()])
 
         // A new scheme is a new picture: it opens in its own view, not in the last one's zoom.
         // Not a new window size: the box changes by a line whenever the header's text wraps,
@@ -865,7 +884,7 @@ private fun TailnetMap(
         // One clock for every bead, and only while something moves: an idle tailnet draws
         // its frame and stops. The value is read in the draw phase alone, so a tick redraws
         // the canvas and recomposes nothing.
-        val moving = animate && scene.links.any { it.linked && it.rate.totalBps > 0 }
+        val moving = animate && (scene.links.any { it.linked && it.rate.totalBps > 0 } || pinging)
         val pulse: State<Float>? = if (moving) {
             rememberInfiniteTransition(label = "links")
                 .animateFloat(0f, 1f, infiniteRepeatable(tween(PULSE_MS, easing = LinearEasing)), label = "pulse")
@@ -942,6 +961,35 @@ private fun TailnetMap(
                         val bead = stroke / 2 + 2.5.dp.toPx()
                         if (link.rate.txBps > 0) drawCircle(color, bead, pointAlong(pts, t))
                         if (link.rate.rxBps > 0) drawCircle(color, bead, pointAlong(pts, 1f - t))
+                    }
+                    val wave = sonar?.value
+                    if (wave != null) {
+                        val c = motion.at(MAP_SELF_KEY)
+                        if (c.isSpecified) {
+                            val centre = Offset(c.x * unit, c.y * unit)
+                            val reach = kotlin.math.hypot(size.width, size.height) / 2f
+                            // Two waves half a beat apart, each fading as it spreads.
+                            for (k in 0..1) {
+                                val t = (wave + k * 0.5f) % 1f
+                                drawCircle(
+                                    colors.primary.copy(alpha = 0.45f * (1f - t)), reach * t, centre,
+                                    style = Stroke(2.dp.toPx() * (1f - t) + unit)
+                                )
+                            }
+                        }
+                        // A packet out and back along each link to a node still waiting.
+                        val there = if (wave < 0.5f) wave * 2f else 2f - wave * 2f
+                        for (link in drawOrder) {
+                            if (link.from != MAP_SELF_KEY) continue
+                            val node = scene.peers.firstOrNull { it.peer.key == link.to } ?: continue
+                            if (pingOf(node.peer) != PeerPingState.InFlight) continue
+                            val a = motion.at(link.from)
+                            val b = motion.at(link.to)
+                            if (!a.isSpecified || !b.isSpecified) continue
+                            val pts = linkPoints(link, a.x, a.y, b.x, b.y)
+                            for (i in pts.indices) pts[i] *= unit
+                            drawCircle(colors.primary, 4.dp.toPx(), pointAlong(pts, there))
+                        }
                     }
                 }
 
@@ -1027,19 +1075,24 @@ private fun TailnetMap(
                             // Under a hub the path is the hub; what is left to say is how much. The
                             // rings keep the path under every node, as they always had it.
                             val underHub = owner != null && (scheme == MapScheme.ROUTES || grouping == TreeGrouping.ROUTE)
+                            val ping = pingOf(peer)
+                            val pingMs = (ping as? PeerPingState.Measured)?.latency?.substringBefore("ms")?.trim()?.toFloatOrNull()
                             val label = when {
-                                scheme != MapScheme.RINGS && busy -> formatRate(peer.rate.totalBps)
+                                ping is PeerPingState.Measured -> ping.latency
+                                ping == PeerPingState.Failed -> "—"
+                                scheme != MapScheme.RINGS && scheme != MapScheme.SQUARE && busy -> formatRate(peer.rate.totalBps)
                                 underHub -> null
                                 else -> pathLabel(peer.path, words.path)
                             }
+                            val pingColor = pingMs?.let { grades.of(it) }
                             MapNodeView(
                                 name = peer.name,
                                 label = label,
-                                labelColor = linkColors.getValue(kind),
+                                labelColor = pingColor ?: linkColors.getValue(kind),
                                 icon = getOsVisuals(peer.peer.iconOs()).first,
                                 fill = if (offline) colors.surfaceContainerHigh else colors.secondaryContainer,
                                 onFill = if (offline) colors.onSurfaceVariant.copy(alpha = 0.6f) else colors.onSecondaryContainer,
-                                ring = linkColors.getValue(kind).takeIf { peer.tier == MapTier.LINKED },
+                                ring = pingColor ?: linkColors.getValue(kind).takeIf { peer.tier == MapTier.LINKED },
                                 nameColor = if (offline) colors.onSurfaceVariant.copy(alpha = 0.7f) else colors.onSurface,
                                 size = NODE_SIZE,
                                 shape = CircleShape,
@@ -1077,6 +1130,29 @@ private fun TailnetMap(
             }
         }
         MapViewButton(scene, width, height, viewNow, moveTo, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 8.dp))
+        val online = remember(scene) { scene.peers.filter { it.peer.tier != MapTier.OFFLINE }.map { it.peer.peer.getPrimaryIp() } }
+        if (online.isNotEmpty()) {
+            val context = LocalContext.current
+            FilledTonalButton(
+                onClick = {
+                    if (pinging) return@FilledTonalButton
+                    pinging = true
+                    io.github.bropines.tailscaled.core.StatusAsides.bump(context, io.github.bropines.tailscaled.core.StatusAsides.PINGS)
+                    scope.launch {
+                        try { pingAll(online, pings) } finally { pinging = false }
+                    }
+                },
+                enabled = !pinging,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp)
+            ) {
+                PopSwap(pinging, label = "mapPingIcon") { busy ->
+                    if (busy) LoadingIndicator(Modifier.size(20.dp))
+                    else Icon(Icons.Default.NetworkPing, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.action_ping_all))
+            }
+        }
     }
 }
 

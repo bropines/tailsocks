@@ -64,4 +64,5 @@
     <string name="speed_graph_stopped">Виден, пока есть подключение</string>
     <string name="speed_graph_spoken_format">Трафик tailnet: приём %1$s, отдача %2$s</string>
 
+    <string name="tailnet_map_scheme_square">Квадрат</string>
 </resources>

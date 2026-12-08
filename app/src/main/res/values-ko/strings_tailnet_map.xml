@@ -57,4 +57,5 @@
     <string name="speed_graph_idle">지금 트래픽 없음</string>
     <string name="speed_graph_stopped">연결된 동안 표시됩니다</string>
     <string name="speed_graph_spoken_format">테일넷 트래픽: 수신 %1$s, 송신 %2$s</string>
+    <string name="tailnet_map_scheme_square">사각형</string>
 </resources>
