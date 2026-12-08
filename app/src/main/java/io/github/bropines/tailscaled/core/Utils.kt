@@ -934,11 +934,10 @@ fun ScrollableSlidingSegmentedChips(
         animationSpec = if (positionOffset != null) androidx.compose.animation.core.snap() else io.github.bropines.tailscaled.ui.softSpring(),
         label = "scrollPillAt"
     )
-    val pillColor by androidx.compose.animation.animateColorAsState(
-        targetValue = items.getOrNull(selectedIndex)?.containerColor ?: MaterialTheme.colorScheme.primaryContainer,
-        animationSpec = tween(durationMillis = 180),
-        label = "scrollPillColor"
-    )
+    // Colours follow where the pill is, not which chip is picked: between two chips it is
+    // a mix of both, so nothing changes colour all at once when a dragged page settles.
+    val defaultPill = MaterialTheme.colorScheme.primaryContainer
+    val pillColors = items.map { it.containerColor ?: defaultPill }
     val pillShape = MaterialTheme.shapes.medium
     androidx.compose.foundation.lazy.LazyRow(
         state = listState,
@@ -957,7 +956,9 @@ fun ScrollableSlidingSegmentedChips(
                 val x = a.offset + (b.offset - a.offset) * t
                 val w = a.size + (b.size - a.size) * t
                 val outline = pillShape.createOutline(androidx.compose.ui.geometry.Size(w, size.height), layoutDirection, this)
-                translate(left = x) { drawOutline(outline, pillColor) }
+                val ca = pillColors.getOrNull(a.index) ?: defaultPill
+                val cb = pillColors.getOrNull(b.index) ?: defaultPill
+                translate(left = x) { drawOutline(outline, androidx.compose.ui.graphics.lerp(ca, cb, t)) }
             },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -970,11 +971,9 @@ fun ScrollableSlidingSegmentedChips(
             val itemContainer = item.containerColor ?: defaultContainer
             val itemContent = item.contentColor ?: defaultContent
 
-            val contentColor by androidx.compose.animation.animateColorAsState(
-                targetValue = if (isSelected) itemContent else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(durationMillis = 180),
-                label = "chipContentColor"
-            )
+            // As near as the pill is: full at the chip, none a chip away.
+            val near = (1f - kotlin.math.abs(pillAt - index)).coerceIn(0f, 1f)
+            val contentColor = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.onSurfaceVariant, itemContent, near)
 
             val source = remember { MutableInteractionSource() }
             Box(
@@ -993,7 +992,7 @@ fun ScrollableSlidingSegmentedChips(
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
-                SegmentedChipLabel(item, isSelected, contentColor)
+                SegmentedChipLabel(item, near > 0.5f, contentColor)
             }
         }
     }
