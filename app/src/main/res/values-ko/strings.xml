@@ -1022,4 +1022,13 @@
     <string name="logs_jump_new">새 항목 %1$d개</string>
     <string name="notif_chip_connecting">연결 중</string>
     <string name="tun_apps_show_system">시스템 앱 (%1$d)</string>
+    <string name="tunnel_mode_settings_title">모드별 설정</string>
+    <string name="tunnel_mode_inactive_note">현재 사용 중인 모드가 아닙니다. 설정은 저장되며 이 모드로 전환하면 적용됩니다.</string>
+    <string name="tunnel_mode_switch_action">전환</string>
+    <string name="tunnel_mode_switch_title">%1$s(으)로 전환할까요?</string>
+    <string name="tunnel_mode_switch_confirm">전환</string>
+    <string name="tunnel_mode_active">사용 중</string>
+    <string name="tunnel_proxy_listeners_title">로컬 프록시</string>
+    <string name="tunnel_proxy_listeners_desc">%1$s의 SOCKS5, HTTP 프록시, 접근할 수 있는 대상</string>
+    <string name="tunnel_proxy_note">프록시 모드에는 자체 설정이 없습니다. 앱은 로컬 프록시를 통해 tailnet에 접속하며, 프록시는 해당 페이지에서 설정합니다.</string>
 </resources>

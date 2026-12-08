@@ -1119,4 +1119,13 @@
     <string name="logs_jump_new">Новых: %1$d</string>
     <string name="notif_chip_connecting">Подкл.</string>
     <string name="tun_apps_show_system">Системные приложения (%1$d)</string>
+    <string name="tunnel_mode_settings_title">Настройки режимов</string>
+    <string name="tunnel_mode_inactive_note">Этот режим сейчас не включён: настройки сохранятся и заработают, когда вы на него переключитесь.</string>
+    <string name="tunnel_mode_switch_action">Включить</string>
+    <string name="tunnel_mode_switch_title">Переключиться на «%1$s»?</string>
+    <string name="tunnel_mode_switch_confirm">Переключить</string>
+    <string name="tunnel_mode_active">Активен</string>
+    <string name="tunnel_proxy_listeners_title">Локальные прокси</string>
+    <string name="tunnel_proxy_listeners_desc">SOCKS5 на %1$s, HTTP-прокси и кому они доступны</string>
+    <string name="tunnel_proxy_note">У режима прокси нет своих настроек: приложения выходят в tailnet через локальные прокси, они настраиваются на своей странице.</string>
 </resources>

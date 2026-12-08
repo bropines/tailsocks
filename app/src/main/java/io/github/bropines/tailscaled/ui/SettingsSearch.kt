@@ -109,8 +109,9 @@ internal class StoredSettingsFacts(private val context: Context) : SettingsFacts
         fun profile() = context.getSharedPreferences("appctr_${AccountManager.getActiveAccount(context).id}", Context.MODE_PRIVATE)
         return when (need) {
             Need.TUN_MODE -> tun
-            Need.TUN_HEV -> tun && GlobalSettings.getTunEngine(context) == TunEngines.HEV
-            Need.TUN_NATIVE -> tun && GlobalSettings.getTunEngine(context) == TunEngines.NATIVE
+            // The engine alone: VPN's settings are set up in any mode now, on their tab.
+            Need.TUN_HEV -> GlobalSettings.getTunEngine(context) == TunEngines.HEV
+            Need.TUN_NATIVE -> GlobalSettings.getTunEngine(context) == TunEngines.NATIVE
             Need.TUN_OR_ROOT -> tun || root
             Need.TUN_OR_ROOT_TUN -> tun || (root && GlobalSettings.isRootTunEnabled(context))
             Need.ROOT_MODE -> root

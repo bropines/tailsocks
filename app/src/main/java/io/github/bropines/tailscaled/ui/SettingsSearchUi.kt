@@ -247,6 +247,10 @@ private fun marked(text: String, marks: List<IntRange>, style: SpanStyle): Annot
 /** The row the page under it is to bring into view and mark; null when there is none. */
 private val LocalSettingTarget = compositionLocalOf<SettingTarget?> { null }
 
+/** The title a search is looking for on this page, if one is; a page with tabs opens on the one that holds it. */
+@Composable
+internal fun rememberSettingTargetTitle(): String? = LocalSettingTarget.current?.title
+
 /** How long a row that could be marked is waited for before the one that brings it is marked instead. */
 private const val ROW_WAIT_MS = 600L
 

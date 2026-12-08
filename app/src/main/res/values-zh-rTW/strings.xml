@@ -1023,4 +1023,13 @@
     <string name="logs_jump_new">%1$d 則新紀錄</string>
     <string name="notif_chip_connecting">連線中</string>
     <string name="tun_apps_show_system">系統應用程式 (%1$d)</string>
+    <string name="tunnel_mode_settings_title">各模式設定</string>
+    <string name="tunnel_mode_inactive_note">此模式目前未啟用：設定會保存，切換到該模式後生效。</string>
+    <string name="tunnel_mode_switch_action">啟用</string>
+    <string name="tunnel_mode_switch_title">切換到「%1$s」？</string>
+    <string name="tunnel_mode_switch_confirm">切換</string>
+    <string name="tunnel_mode_active">使用中</string>
+    <string name="tunnel_proxy_listeners_title">本機代理</string>
+    <string name="tunnel_proxy_listeners_desc">SOCKS5 位於 %1$s、HTTP 代理及可存取它們的裝置</string>
+    <string name="tunnel_proxy_note">代理模式沒有單獨的設定：應用程式透過本機代理存取 tailnet，代理在其頁面中設定。</string>
 </resources>

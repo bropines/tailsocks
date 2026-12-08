@@ -7,6 +7,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -21,6 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -131,6 +140,9 @@ internal fun SettingsTunnelPage(
             }.getOrDefault(false)
         }
         var isRootBusy by remember { mutableStateOf(false) }
+        // Whether the Root tab is shown: its rows read the boot script and the CLI over su
+        // then, in any mode — they are set up before Root Mode is switched on now.
+        val settingsTabProbe = remember { mutableStateOf(false) }
 
         DisposableEffect(Unit) {
             val prefs = context.getSharedPreferences("tailsocks_global", Context.MODE_PRIVATE)
@@ -154,8 +166,8 @@ internal fun SettingsTunnelPage(
 
         // Probing these spawns a root shell, which must never run on the
         // composition thread — it blocks the UI until su answers.
-        LaunchedEffect(rootModeEnabled) {
-            if (!rootModeEnabled) return@LaunchedEffect
+        LaunchedEffect(rootModeEnabled, settingsTabProbe.value) {
+            if (!rootModeEnabled && !settingsTabProbe.value) return@LaunchedEffect
             withContext(Dispatchers.IO) {
                 val script = RootUtils.serviceScriptState(context)
                 val cli = RootUtils.isTailscaleCliInstalled()
@@ -212,124 +224,6 @@ internal fun SettingsTunnelPage(
             }
         }
 
-        if (showTunWarningDialog) {
-            // Strings resolved in the parent composition — see wrapContextWithLocale().
-            val strSettingsTunWarningTitle = stringResource(R.string.settings_tun_warning_title)
-            val strSettingsTunWarningBodyBusy = stringResource(R.string.settings_tun_warning_body_busy)
-            val strSettingsTunWarningBody = stringResource(R.string.settings_tun_warning_body)
-            val strSettingsTunWarningConfirm = stringResource(R.string.settings_tun_warning_confirm)
-            val strSettingsRootWarningDialogCancel = stringResource(R.string.settings_root_warning_dialog_cancel)
-            AppAlertDialog(
-                onDismissRequest = { showTunWarningDialog = false },
-                icon = { Icon(Icons.Default.VpnLock, contentDescription = null) },
-                title = { Text(strSettingsTunWarningTitle) },
-                text = {
-                    Text(
-                        text = if (foreignVpnActive) strSettingsTunWarningBodyBusy
-                               else strSettingsTunWarningBody,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                confirmButton = {
-                    Button(onClick = {
-                        showTunWarningDialog = false
-                        // Root down first, then the TUN key, so the two are never
-                        // set together. One command carries the switch: from Root
-                        // the restart disableRootMode sends, otherwise the apply.
-                        when (modeSwitchCommand(selectedMode, 1)) {
-                            ModeSwitchCommand.RESTART -> disableRootMode(thenTun = true)
-                            ModeSwitchCommand.APPLY_SETTINGS -> if (!tunModeEnabled) {
-                                tunModeEnabled = true
-                                saveGlobalPref("tun_mode_enabled", true)
-                            }
-                            ModeSwitchCommand.NONE -> {}
-                        }
-                    }) {
-                        Text(strSettingsTunWarningConfirm)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showTunWarningDialog = false }) {
-                        Text(strSettingsRootWarningDialogCancel)
-                    }
-                }
-            )
-        }
-
-        if (showRootWarningDialog) {
-            // Strings resolved in the parent composition — see wrapContextWithLocale().
-            val strSettingsRootWarningDialogTitle = stringResource(R.string.settings_root_warning_dialog_title)
-            val strSettingsRootWarningDialogBody = stringResource(R.string.settings_root_warning_dialog_body)
-            val strSettingsRootWarningDialogConfirm = stringResource(R.string.settings_root_warning_dialog_confirm)
-            val strSettingsRootWarningDialogCancel = stringResource(R.string.settings_root_warning_dialog_cancel)
-            AppAlertDialog(
-                onDismissRequest = { showRootWarningDialog = false },
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = strSettingsRootWarningDialogTitle,
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-                },
-                text = {
-                    Text(
-                        text = strSettingsRootWarningDialogBody,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            showRootWarningDialog = false
-                            isRootBusy = true
-                            scope.launch {
-                                val granted = withContext(Dispatchers.IO) { RootUtils.isRootAvailable() }
-                                isRootBusy = false
-                                if (granted) {
-                                    rootModeEnabled = true
-                                    GlobalSettings.setRootModeEnabled(context, true)
-                                    if (GlobalSettings.isTunModeEnabled(context)) {
-                                        GlobalSettings.setRootTunEnabled(context, true)
-                                        rootTunEnabled = true
-                                        // Root takes the tunnel over, so the
-                                        // Android VpnService flag goes off with
-                                        // it — the two mode keys are never both
-                                        // true. The RESTART_ACTION below stops
-                                        // the running VpnService.
-                                        GlobalSettings.setTunModeEnabled(context, false)
-                                        tunModeEnabled = false
-                                    }
-                                    Toast.makeText(context, context.getString(R.string.settings_root_mode_enabled_toast), Toast.LENGTH_SHORT).show()
-                                    if (ProxyState.isUserLetRunning(context)) {
-                                        val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
-                                        context.startService(intent)
-                                    }
-                                } else {
-                                    Toast.makeText(context, context.getString(R.string.settings_root_access_unavailable), Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                    ) {
-                        Text(strSettingsRootWarningDialogConfirm)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showRootWarningDialog = false }) {
-                        Text(strSettingsRootWarningDialogCancel)
-                    }
-                }
-            )
-        }
-
         if (showTakeDeviceDialog) {
             // Strings resolved in the parent composition — see wrapContextWithLocale().
             val strTakeDeviceTitle = stringResource(R.string.settings_root_take_device_dialog_title)
@@ -368,7 +262,7 @@ internal fun SettingsTunnelPage(
                             // The decision is read when routing is applied, and
                             // that only happens on a fresh run — APPLY_SETTINGS
                             // never reinstalls the rules.
-                            if (ProxyState.isUserLetRunning(context)) {
+                            if (rootModeEnabled && ProxyState.isUserLetRunning(context)) {
                                 val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
                                 context.startService(intent)
                             }
@@ -386,412 +280,653 @@ internal fun SettingsTunnelPage(
             )
         }
 
-        // A mode is a commitment — it decides how every packet leaves the phone —
-        // so it is picked from a list that states what each one does, not from a
-        // tab strip that looks like a view switcher. The chosen one expands with
-        // its own settings underneath.
-        fun selectMode(index: Int) {
-            if (index == selectedMode) return
-            if (index == 2) {
-                // Root is never enabled straight from a tap: the warning dialog
-                // owns the su probe and the writes that follow it.
-                showRootWarningDialog = true
-                return
-            }
-            if (index == 1) {
-                // Nor is TUN: taking the VPN slot kicks out whatever holds it,
-                // and the user finds out when their ad blocker goes dark.
-                showTunWarningDialog = true
-                return
-            }
-            // Root goes down first, the TUN key is written second — the same
-            // order the two old switches produced, so no APPLY_SETTINGS ever
-            // lands with Root Mode still on and a TUN start pending.
+        // The three switches between modes, as the warning dialogs ran them; the sheet
+        // (ModeSwitchSheet) asks first, these do it.
+        fun switchToProxy() {
+            // Root goes down first, the TUN key is written second — so no APPLY_SETTINGS
+            // ever lands with Root Mode still on and a TUN start pending.
             if (rootModeEnabled) disableRootMode()
-            val wantTun = index == 1
-            if (tunModeEnabled != wantTun) {
-                tunModeEnabled = wantTun
-                saveGlobalPref("tun_mode_enabled", wantTun)
+            if (tunModeEnabled) {
+                tunModeEnabled = false
+                saveGlobalPref("tun_mode_enabled", false)
             }
         }
-
-        @Composable
-        fun ModeOption(index: Int, icon: ImageVector, title: String, desc: String, danger: Boolean = false) {
-            val selected = index == selectedMode
-            val accent = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-            val help = remember(desc) { mutableStateOf(false) }
-            ExplainedRow(
-                onClick = { selectMode(index) },
-                help = help,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-                    .settingAnchor(title, shape = MaterialTheme.shapes.large),
-                shape = MaterialTheme.shapes.large,
-                color = if (selected) accent.copy(alpha = 0.10f)
-                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
-                border = if (selected) BorderStroke(1.dp, accent.copy(alpha = 0.45f)) else null,
-                clipped = false,
-                onLongClick = { help.value = !help.value }
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                        )
-                        HelpText(desc, expanded = help, inClickableRow = true)
-                    }
-                    RadioButton(
-                        selected = selected,
-                        onClick = { selectMode(index) },
-                        // The card picks the mode: for a remote the button is no stop of its own.
-                        modifier = Modifier.tvNoFocus(),
-                        colors = RadioButtonDefaults.colors(selectedColor = accent)
-                    )
+        fun switchToTun() {
+            // One command carries the switch: from Root the restart disableRootMode sends,
+            // otherwise the apply.
+            when (modeSwitchCommand(selectedMode, 1)) {
+                ModeSwitchCommand.RESTART -> disableRootMode(thenTun = true)
+                ModeSwitchCommand.APPLY_SETTINGS -> if (!tunModeEnabled) {
+                    tunModeEnabled = true
+                    saveGlobalPref("tun_mode_enabled", true)
+                }
+                ModeSwitchCommand.NONE -> {}
+            }
+        }
+        fun switchToRoot() {
+            isRootBusy = true
+            scope.launch {
+                val granted = withContext(Dispatchers.IO) { RootUtils.isRootAvailable() }
+                isRootBusy = false
+                if (!granted) {
+                    Toast.makeText(context, context.getString(R.string.settings_root_access_unavailable), Toast.LENGTH_LONG).show()
+                    return@launch
+                }
+                rootModeEnabled = true
+                GlobalSettings.setRootModeEnabled(context, true)
+                if (GlobalSettings.isTunModeEnabled(context)) {
+                    // Root takes the tunnel over: the VpnService flag goes off with it,
+                    // the two mode keys are never both true. The restart stops the VPN.
+                    GlobalSettings.setRootTunEnabled(context, true)
+                    rootTunEnabled = true
+                    GlobalSettings.setTunModeEnabled(context, false)
+                    tunModeEnabled = false
+                }
+                Toast.makeText(context, context.getString(R.string.settings_root_mode_enabled_toast), Toast.LENGTH_SHORT).show()
+                if (ProxyState.isUserLetRunning(context)) {
+                    context.startService(Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
                 }
             }
         }
 
-        ModeOption(
-            index = 0,
-            icon = Icons.Default.SwapHoriz,
-            title = stringResource(R.string.settings_tunnel_mode_proxy),
-            desc = stringResource(R.string.settings_tunnel_mode_proxy_desc)
-        )
-        ModeOption(
-            index = 1,
-            icon = Icons.Default.VpnLock,
-            title = stringResource(R.string.settings_tunnel_mode_vpn),
-            desc = stringResource(R.string.settings_tunnel_mode_vpn_desc)
-        )
-
-        AnimatedVisibility(visible = selectedMode == 1) {
-            TunSettingsCard(
-                engine = tunEngine,
-                onEngineChange = {
-                    tunEngine = it
-                    saveGlobalPref("tun_engine", it)
-                },
-                socks5 = socks5,
-                onOpenProxies = { open("proxies") },
-                ipv6 = tunIpv6Enabled,
-                onIpv6Change = {
-                    tunIpv6Enabled = it
-                    saveGlobalPref("tun_ipv6_enabled", it)
-                },
-                tunAddress = tunAddress,
-                onTunAddressChange = {
-                    tunAddress = it
-                    saveGlobalPref("tun_address", it)
-                },
-                excludedCidrs = tunExcludedCIDRs,
-                onExcludedCidrsChange = {
-                    tunExcludedCIDRs = it
-                    saveGlobalPref("tun_excluded_cidrs", it)
-                },
-                excludedAppsCount = tunExcludedApps.size,
-                includedAppsCount = if (tunAppsInclude && tunIncludedApps.isNotEmpty()) tunIncludedApps.size else null,
-                onOpenExcludedApps = {
-                    excludedAppsLauncher.launch(Intent(context, TunExcludedAppsActivity::class.java))
-                },
-                swapInPlace = tunSwapInPlace,
-                onSwapInPlaceChange = {
-                    tunSwapInPlace = it
-                    saveGlobalPref("tun_swap_in_place", it)
-                },
-                transparent = tunTransparent,
-                onTransparentChange = {
-                    tunTransparent = it
-                    saveGlobalPref("tun_transparent", it)
+        val rootOffered = withRoot || rootModeEnabled
+        // The mode whose settings are shown: the one in use, or the one a search landed on.
+        // Picked apart from the mode in use — every mode is set up without switching to it.
+        val target = rememberSettingTargetTitle()
+        val tunTitles = tunSettingTitles()
+        val rootTitles = rootSettingTitles()
+        var settingsTab by remember {
+            mutableIntStateOf(
+                when {
+                    target != null && target in tunTitles -> 1
+                    target != null && target in rootTitles && rootOffered -> 2
+                    else -> selectedMode
                 }
             )
         }
+        var asking by remember { mutableStateOf<Int?>(null) }
+        LaunchedEffect(settingsTab) { settingsTabProbe.value = settingsTab == 2 }
 
-        if (withRoot || rootModeEnabled) {
-            ModeOption(
-                index = 2,
-                icon = Icons.Default.Security,
-                title = stringResource(R.string.settings_tunnel_mode_root),
-                desc = stringResource(R.string.settings_tunnel_mode_root_desc),
-                danger = true
-            )
+        val modeTitles = listOf(
+            stringResource(R.string.settings_tunnel_mode_proxy),
+            stringResource(R.string.settings_tunnel_mode_vpn),
+            stringResource(R.string.settings_tunnel_mode_root),
+        )
+        val modeDescs = listOf(
+            stringResource(R.string.settings_tunnel_mode_proxy_desc),
+            stringResource(R.string.settings_tunnel_mode_vpn_desc),
+            stringResource(R.string.settings_tunnel_mode_root_desc),
+        )
+        val modeIcons = listOf(Icons.Default.SwapHoriz, Icons.Default.VpnLock, Icons.Default.Security)
+
+        // The modes, side by side: the one in use filled and marked, a tap on another asks
+        // in a sheet. Not radio rows any more — a mode is switched on purpose, and its
+        // settings no longer hide behind the switch.
+        val count = if (rootOffered) 3 else 2
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            for (i in 0 until count) {
+                ModeTile(
+                    title = modeTitles[i],
+                    icon = modeIcons[i],
+                    active = i == selectedMode,
+                    danger = i == 2,
+                    busy = i == 2 && isRootBusy,
+                    modifier = Modifier.weight(1f).settingAnchor(modeTitles[i], shape = MaterialTheme.shapes.large),
+                    onClick = { if (i != selectedMode) asking = i else settingsTab = i }
+                )
+            }
         }
+        HelpText(modeDescs[selectedMode], modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp))
 
-        if (selectedMode == 2) {
+        Text(
+            stringResource(R.string.tunnel_mode_settings_title),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+        )
+        SlidingSegmentedChips(
+            items = (0 until count).map { i ->
+                SegmentedChipItem(
+                    modeTitles[i], modeIcons[i],
+                    containerColor = if (i == 2) MaterialTheme.colorScheme.errorContainer else null,
+                    contentColor = if (i == 2) MaterialTheme.colorScheme.onErrorContainer else null
+                )
+            },
+            selectedIndex = settingsTab.coerceAtMost(count - 1),
+            onOptionSelected = { settingsTab = it },
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            height = 40.dp
+        )
 
+        // A mode not in use: its settings are kept and take effect when it is switched on.
+        AnimatedVisibility(visible = settingsTab != selectedMode) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
-                        shape = MaterialTheme.shapes.medium
-                    )
-                    .padding(12.dp),
+                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f), MaterialTheme.shapes.medium)
+                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(24.dp)
-                )
+                Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
-                HelpText(
-                    stringResource(R.string.settings_root_banner_warning),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    fontWeight = FontWeight.Bold
+                Text(
+                    stringResource(R.string.tunnel_mode_inactive_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f).padding(vertical = 6.dp)
+                )
+                TextButton(onClick = { asking = settingsTab }) { Text(stringResource(R.string.tunnel_mode_switch_action)) }
+            }
+        }
+
+        asking?.let { to ->
+            ModeSwitchSheet(
+                title = stringResource(R.string.tunnel_mode_switch_title, modeTitles[to]),
+                icon = modeIcons[to],
+                body = when (to) {
+                    1 -> stringResource(if (foreignVpnActive) R.string.settings_tun_warning_body_busy else R.string.settings_tun_warning_body)
+                    2 -> stringResource(R.string.settings_root_warning_dialog_body)
+                    else -> modeDescs[0]
+                },
+                danger = to == 2,
+                onConfirm = {
+                    when (to) {
+                        0 -> switchToProxy()
+                        1 -> switchToTun()
+                        2 -> switchToRoot()
+                    }
+                    settingsTab = to
+                },
+                onDismiss = { asking = null }
+            )
+        }
+
+        // The settings slide in from the side of the tab picked, as pages do.
+        androidx.compose.animation.AnimatedContent(
+            targetState = settingsTab,
+            transitionSpec = {
+                val dir = if (targetState > initialState) 1 else -1
+                (androidx.compose.animation.slideInHorizontally(softSpring()) { it / 4 * dir } + androidx.compose.animation.fadeIn(softSpring())) togetherWith
+                    (androidx.compose.animation.slideOutHorizontally(softSpring()) { -it / 4 * dir } + androidx.compose.animation.fadeOut(softSpring()))
+            },
+            label = "tunnelTab"
+        ) { tab ->
+        Column {
+            if (tab == 0) {
+                SettingsCard(title = stringResource(R.string.settings_tunnel_mode_proxy)) {
+                    SettingsClickableItem(
+                        title = stringResource(R.string.tunnel_proxy_listeners_title),
+                        subtitle = stringResource(R.string.tunnel_proxy_listeners_desc, socks5.ifBlank { "127.0.0.1:48115" }),
+                        icon = Icons.Default.SwapHoriz,
+                        onClick = { open("proxies") }
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                    HelpText(stringResource(R.string.tunnel_proxy_note), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                }
+            }
+
+            if (tab == 1) {
+                TunSettingsCard(
+                    engine = tunEngine,
+                    onEngineChange = {
+                        tunEngine = it
+                        saveGlobalPref("tun_engine", it)
+                    },
+                    socks5 = socks5,
+                    onOpenProxies = { open("proxies") },
+                    ipv6 = tunIpv6Enabled,
+                    onIpv6Change = {
+                        tunIpv6Enabled = it
+                        saveGlobalPref("tun_ipv6_enabled", it)
+                    },
+                    tunAddress = tunAddress,
+                    onTunAddressChange = {
+                        tunAddress = it
+                        saveGlobalPref("tun_address", it)
+                    },
+                    excludedCidrs = tunExcludedCIDRs,
+                    onExcludedCidrsChange = {
+                        tunExcludedCIDRs = it
+                        saveGlobalPref("tun_excluded_cidrs", it)
+                    },
+                    excludedAppsCount = tunExcludedApps.size,
+                    includedAppsCount = if (tunAppsInclude && tunIncludedApps.isNotEmpty()) tunIncludedApps.size else null,
+                    onOpenExcludedApps = {
+                        excludedAppsLauncher.launch(Intent(context, TunExcludedAppsActivity::class.java))
+                    },
+                    swapInPlace = tunSwapInPlace,
+                    onSwapInPlaceChange = {
+                        tunSwapInPlace = it
+                        saveGlobalPref("tun_swap_in_place", it)
+                    },
+                    transparent = tunTransparent,
+                    onTransparentChange = {
+                        tunTransparent = it
+                        saveGlobalPref("tun_transparent", it)
+                    }
                 )
             }
 
-            SettingsCard(title = stringResource(R.string.settings_root_sect_title)) {
-                SettingsSwitchItem(
-                    title = stringResource(R.string.settings_root_tun_title),
-                    subtitle = if (rootTunEnabled)
-                        stringResource(R.string.settings_root_tun_desc_native)
-                        else stringResource(R.string.settings_root_tun_desc_proxy),
-                    icon = Icons.Default.VpnLock,
-                    checked = rootTunEnabled
-                ) { enabled ->
-                    rootTunEnabled = enabled
-                    val hadRouting = GlobalSettings.isRootRoutingInstalled(context)
-                    GlobalSettings.setRootTunEnabled(context, enabled)
-                    // Finishes even if Settings is left meanwhile (settingsWork).
-                    val app = context.applicationContext
-                    settingsWork.launch {
-                        // Leaving native TUN drops tailscale0, so its policy
-                        // routing has to go with it — the refresh loop no longer
-                        // looks at Root Mode routing once this is off.
-                        if (!enabled && hadRouting) {
-                            RootUtils.cleanupTailscale0Routing()
-                            GlobalSettings.setRootRoutingInstalled(app, false)
-                            GlobalSettings.setRootRoutingYielded(app, false)
-                            GlobalSettings.setRootRoutingShared(app, false)
-                        }
-                        if (ProxyState.isUserLetRunning(app)) {
-                            app.startService(Intent(app, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
-                        }
-                    }
-                }
+            if (tab == 2 && rootOffered) {
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-
-                // The same list TUN mode uses: in Root Mode it takes the app's
-                // uid out of the device-wide DNS redirect and off the exit node.
-                SettingsClickableItem(
-                    title = stringResource(R.string.settings_tun_excluded_apps_title),
-                    subtitle = stringResource(R.string.settings_tun_excluded_apps_desc, tunExcludedApps.size),
-                    icon = Icons.Default.Apps
-                ) {
-                    excludedAppsLauncher.launch(Intent(context, TunExcludedAppsActivity::class.java))
-                }
-
-                // Two ways the LAN stays on the real network while an exit node is
-                // on. The switch: the prefixes this device sits on become rules
-                // that hand them back to the platform (RootUtils.localReturnRulesInstall).
-                // The list, the same one TUN mode uses: throw routes in the daemon's
-                // table (RootUtils.localBypassRoutes), where a more specific accepted
-                // route still wins. The service watches both keys and re-applies.
-                AnimatedVisibility(visible = rootTunEnabled) {
-                    Column {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                        SettingsSwitchItem(
-                            title = stringResource(R.string.settings_root_yield_lan_title),
-                            subtitle = stringResource(R.string.settings_root_yield_lan_desc),
-                            icon = Icons.Default.Router,
-                            checked = rootYieldLan
-                        ) { enabled ->
-                            rootYieldLan = enabled
-                            saveGlobalPref("root_yield_lan", enabled)
-                        }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                        SettingsEditItem(
-                            title = stringResource(R.string.settings_tun_excluded_cidrs_title),
-                            value = tunExcludedCIDRs,
-                            icon = Icons.Default.Block,
-                            placeholder = "192.168.0.0/16, 10.0.0.0/8",
-                            description = stringResource(R.string.settings_root_excluded_cidrs_desc),
-                            onSave = {
-                                tunExcludedCIDRs = it
-                                saveGlobalPref("tun_excluded_cidrs", it)
-                            }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
+                            shape = MaterialTheme.shapes.medium
                         )
-                    }
-                }
-
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-
-                SettingsSwitchItem(
-                    title = stringResource(R.string.settings_root_service_title),
-                    subtitle = stringResource(R.string.settings_root_service_desc),
-                    icon = Icons.Default.Build,
-                    checked = serviceScriptInstalled,
-                    enabled = !isRootBusy
-                ) { install ->
-                    isRootBusy = true
-                    scope.launch {
-                        // Read back rather than assumed: the state shown is the file's.
-                        val (success, state) = withContext(Dispatchers.IO) {
-                            val ok = RootUtils.setServiceScriptInstalled(context, install)
-                            ok to RootUtils.serviceScriptState(context)
-                        }
-                        isRootBusy = false
-                        serviceScript = state
-                        if (success) {
-                            serviceScriptInstalled = install
-                            Toast.makeText(context, context.getString(if (install) R.string.settings_root_service_script_installed else R.string.settings_root_service_script_removed), Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(context, context.getString(R.string.settings_root_service_script_failed), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-
-                if (serviceScriptInstalled) {
-                    val coroutineScope = rememberCoroutineScope()
-                    val msgOk = stringResource(R.string.settings_root_script_reinstalled)
-                    val msgFail = stringResource(R.string.error_generic, "reinstall failed")
-                    var reinstallStatus by remember { mutableStateOf<String?>(null) }
-                    var isReinstallOk by remember { mutableStateOf(true) }
-
-                    BootScriptReinstallRow(
-                        script = serviceScript,
-                        reinstallStatus = reinstallStatus,
-                        reinstallOk = isReinstallOk,
-                        onReinstall = {
-                            coroutineScope.launch(Dispatchers.IO) {
-                                val success = RootUtils.setServiceScriptInstalled(context, true)
-                                val state = RootUtils.serviceScriptState(context)
-                                withContext(Dispatchers.Main) {
-                                    serviceScript = state
-                                    isReinstallOk = success
-                                    reinstallStatus = if (success) msgOk else msgFail
-                                    Toast.makeText(context, if (success) msgOk else msgFail, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        }
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    HelpText(
+                        stringResource(R.string.settings_root_banner_warning),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-
-                SettingsSwitchItem(
-                    title = stringResource(R.string.settings_root_cli_title),
-                    subtitle = stringResource(R.string.settings_root_cli_desc),
-                    icon = Icons.Default.Terminal,
-                    checked = cliInstalled,
-                    enabled = !isRootBusy
-                ) { install ->
-                    isRootBusy = true
-                    scope.launch {
-                        val success = withContext(Dispatchers.IO) {
-                            RootUtils.setTailscaleCliInstalled(context, install)
-                        }
-                        isRootBusy = false
-                        if (success) {
-                            cliInstalled = install
-                            val message = if (install) {
-                                context.getString(R.string.settings_root_cli_installed, RootPaths.current.systemCli)
-                            } else {
-                                context.getString(R.string.settings_root_cli_removed)
+                SettingsCard(title = stringResource(R.string.settings_root_sect_title)) {
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.settings_root_tun_title),
+                        subtitle = if (rootTunEnabled)
+                            stringResource(R.string.settings_root_tun_desc_native)
+                            else stringResource(R.string.settings_root_tun_desc_proxy),
+                        icon = Icons.Default.VpnLock,
+                        checked = rootTunEnabled
+                    ) { enabled ->
+                        rootTunEnabled = enabled
+                        val hadRouting = GlobalSettings.isRootRoutingInstalled(context)
+                        GlobalSettings.setRootTunEnabled(context, enabled)
+                        // Finishes even if Settings is left meanwhile (settingsWork).
+                        val app = context.applicationContext
+                        settingsWork.launch {
+                            // Leaving native TUN drops tailscale0, so its policy
+                            // routing has to go with it — the refresh loop no longer
+                            // looks at Root Mode routing once this is off.
+                            if (!enabled && hadRouting) {
+                                RootUtils.cleanupTailscale0Routing()
+                                GlobalSettings.setRootRoutingInstalled(app, false)
+                                GlobalSettings.setRootRoutingYielded(app, false)
+                                GlobalSettings.setRootRoutingShared(app, false)
                             }
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(context, context.getString(R.string.settings_root_cli_failed), Toast.LENGTH_SHORT).show()
+                            if (rootModeEnabled && ProxyState.isUserLetRunning(app)) {
+                                app.startService(Intent(app, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
+                            }
                         }
                     }
-                }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                SettingsSwitchItem(
-                    title = stringResource(R.string.settings_root_vpn_bypass_title),
-                    subtitle = stringResource(R.string.settings_root_vpn_bypass_desc),
-                    icon = Icons.Default.Shield,
-                    checked = rootVpnBypass
-                ) { enabled ->
-                    rootVpnBypass = enabled
-                    GlobalSettings.setRootVpnBypassEnabled(context, enabled)
-                    if (ProxyState.isUserLetRunning(context)) {
-                        val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
-                        context.startService(intent)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+
+                    // The same list TUN mode uses: in Root Mode it takes the app's
+                    // uid out of the device-wide DNS redirect and off the exit node.
+                    SettingsClickableItem(
+                        title = stringResource(R.string.settings_tun_excluded_apps_title),
+                        subtitle = stringResource(R.string.settings_tun_excluded_apps_desc, tunExcludedApps.size),
+                        icon = Icons.Default.Apps
+                    ) {
+                        excludedAppsLauncher.launch(Intent(context, TunExcludedAppsActivity::class.java))
                     }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
 
-                // Taking the device breaks another app's tunnel, so switching it
-                // on asks first; giving the device back needs no confirmation.
-                SettingsSwitchItem(
-                    title = stringResource(R.string.settings_root_take_device_title),
-                    subtitle = stringResource(R.string.settings_root_take_device_desc),
-                    icon = Icons.Default.PriorityHigh,
-                    checked = rootTakeDevice
-                ) { enabled ->
-                    if (enabled) {
-                        showTakeDeviceDialog = true
-                    } else {
-                        rootTakeDevice = false
-                        GlobalSettings.setRootTakeDeviceAnyway(context, false)
-                        if (ProxyState.isUserLetRunning(context)) {
+                    // Two ways the LAN stays on the real network while an exit node is
+                    // on. The switch: the prefixes this device sits on become rules
+                    // that hand them back to the platform (RootUtils.localReturnRulesInstall).
+                    // The list, the same one TUN mode uses: throw routes in the daemon's
+                    // table (RootUtils.localBypassRoutes), where a more specific accepted
+                    // route still wins. The service watches both keys and re-applies.
+                    AnimatedVisibility(visible = rootTunEnabled) {
+                        Column {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                            SettingsSwitchItem(
+                                title = stringResource(R.string.settings_root_yield_lan_title),
+                                subtitle = stringResource(R.string.settings_root_yield_lan_desc),
+                                icon = Icons.Default.Router,
+                                checked = rootYieldLan
+                            ) { enabled ->
+                                rootYieldLan = enabled
+                                saveGlobalPref("root_yield_lan", enabled)
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                            SettingsEditItem(
+                                title = stringResource(R.string.settings_tun_excluded_cidrs_title),
+                                value = tunExcludedCIDRs,
+                                icon = Icons.Default.Block,
+                                placeholder = "192.168.0.0/16, 10.0.0.0/8",
+                                description = stringResource(R.string.settings_root_excluded_cidrs_desc),
+                                onSave = {
+                                    tunExcludedCIDRs = it
+                                    saveGlobalPref("tun_excluded_cidrs", it)
+                                }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.settings_root_service_title),
+                        subtitle = stringResource(R.string.settings_root_service_desc),
+                        icon = Icons.Default.Build,
+                        checked = serviceScriptInstalled,
+                        enabled = !isRootBusy
+                    ) { install ->
+                        isRootBusy = true
+                        scope.launch {
+                            // Read back rather than assumed: the state shown is the file's.
+                            val (success, state) = withContext(Dispatchers.IO) {
+                                val ok = RootUtils.setServiceScriptInstalled(context, install)
+                                ok to RootUtils.serviceScriptState(context)
+                            }
+                            isRootBusy = false
+                            serviceScript = state
+                            if (success) {
+                                serviceScriptInstalled = install
+                                Toast.makeText(context, context.getString(if (install) R.string.settings_root_service_script_installed else R.string.settings_root_service_script_removed), Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context, context.getString(R.string.settings_root_service_script_failed), Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+
+                    if (serviceScriptInstalled) {
+                        val coroutineScope = rememberCoroutineScope()
+                        val msgOk = stringResource(R.string.settings_root_script_reinstalled)
+                        val msgFail = stringResource(R.string.error_generic, "reinstall failed")
+                        var reinstallStatus by remember { mutableStateOf<String?>(null) }
+                        var isReinstallOk by remember { mutableStateOf(true) }
+
+                        BootScriptReinstallRow(
+                            script = serviceScript,
+                            reinstallStatus = reinstallStatus,
+                            reinstallOk = isReinstallOk,
+                            onReinstall = {
+                                coroutineScope.launch(Dispatchers.IO) {
+                                    val success = RootUtils.setServiceScriptInstalled(context, true)
+                                    val state = RootUtils.serviceScriptState(context)
+                                    withContext(Dispatchers.Main) {
+                                        serviceScript = state
+                                        isReinstallOk = success
+                                        reinstallStatus = if (success) msgOk else msgFail
+                                        Toast.makeText(context, if (success) msgOk else msgFail, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        )
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.settings_root_cli_title),
+                        subtitle = stringResource(R.string.settings_root_cli_desc),
+                        icon = Icons.Default.Terminal,
+                        checked = cliInstalled,
+                        enabled = !isRootBusy
+                    ) { install ->
+                        isRootBusy = true
+                        scope.launch {
+                            val success = withContext(Dispatchers.IO) {
+                                RootUtils.setTailscaleCliInstalled(context, install)
+                            }
+                            isRootBusy = false
+                            if (success) {
+                                cliInstalled = install
+                                val message = if (install) {
+                                    context.getString(R.string.settings_root_cli_installed, RootPaths.current.systemCli)
+                                } else {
+                                    context.getString(R.string.settings_root_cli_removed)
+                                }
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context, context.getString(R.string.settings_root_cli_failed), Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.settings_root_vpn_bypass_title),
+                        subtitle = stringResource(R.string.settings_root_vpn_bypass_desc),
+                        icon = Icons.Default.Shield,
+                        checked = rootVpnBypass
+                    ) { enabled ->
+                        rootVpnBypass = enabled
+                        GlobalSettings.setRootVpnBypassEnabled(context, enabled)
+                        if (rootModeEnabled && ProxyState.isUserLetRunning(context)) {
                             val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
                             context.startService(intent)
                         }
                     }
-                }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
 
-                // Three outcomes, and the override only silences the two that
-                // say we stepped aside. Shared answers first: it is the one the
-                // yield flag also claims, and it claims less than the truth.
-                if ((rootRoutingYielded || rootRoutingShared) && !rootTakeDevice) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        HelpText(
-                            if (rootRoutingShared) stringResource(R.string.settings_root_shared_banner)
-                            else stringResource(R.string.settings_root_yielded_banner)
-                        )
+                    // Taking the device breaks another app's tunnel, so switching it
+                    // on asks first; giving the device back needs no confirmation.
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.settings_root_take_device_title),
+                        subtitle = stringResource(R.string.settings_root_take_device_desc),
+                        icon = Icons.Default.PriorityHigh,
+                        checked = rootTakeDevice
+                    ) { enabled ->
+                        if (enabled) {
+                            showTakeDeviceDialog = true
+                        } else {
+                            rootTakeDevice = false
+                            GlobalSettings.setRootTakeDeviceAnyway(context, false)
+                            if (rootModeEnabled && ProxyState.isUserLetRunning(context)) {
+                                val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
+                                context.startService(intent)
+                            }
+                        }
                     }
-                }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                    // Three outcomes, and the override only silences the two that
+                    // say we stepped aside. Shared answers first: it is the one the
+                    // yield flag also claims, and it claims less than the truth.
+                    if ((rootRoutingYielded || rootRoutingShared) && !rootTakeDevice) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 16.dp, top = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            HelpText(
+                                if (rootRoutingShared) stringResource(R.string.settings_root_shared_banner)
+                                else stringResource(R.string.settings_root_yielded_banner)
+                            )
+                        }
+                    }
 
-                RootKillSwitchRow()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                    RootKillSwitchRow()
 
-                SettingsSwitchItem(
-                    title = stringResource(R.string.settings_root_kill_daemon_title),
-                    subtitle = stringResource(R.string.settings_root_kill_daemon_desc),
-                    icon = Icons.Default.Dangerous,
-                    checked = killDaemonOnStop
-                ) {
-                    killDaemonOnStop = it
-                    GlobalSettings.setKillRootDaemonOnStop(context, it)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.settings_root_kill_daemon_title),
+                        subtitle = stringResource(R.string.settings_root_kill_daemon_desc),
+                        icon = Icons.Default.Dangerous,
+                        checked = killDaemonOnStop
+                    ) {
+                        killDaemonOnStop = it
+                        GlobalSettings.setKillRootDaemonOnStop(context, it)
+                    }
                 }
             }
         }
+        }
     }
+    }
+}
+
+/** The titles of the VPN (TUN) settings, which a search on this page opens the VPN tab for. */
+@Composable
+private fun tunSettingTitles(): Set<String> = setOf(
+    stringResource(R.string.tun_engine_title),
+    stringResource(R.string.settings_tun_swap_title),
+    stringResource(R.string.settings_tun_uses_socks_title),
+    stringResource(R.string.settings_tun_ipv6_title),
+    stringResource(R.string.settings_tun_transparent_title),
+    stringResource(R.string.settings_tun_address_title),
+    stringResource(R.string.settings_tun_excluded_cidrs_title),
+    stringResource(R.string.settings_tun_excluded_apps_title),
+)
+
+/** The titles of Root Mode's settings, for the Root tab. */
+@Composable
+private fun rootSettingTitles(): Set<String> = setOf(
+    stringResource(R.string.settings_root_tun_title),
+    stringResource(R.string.settings_root_yield_lan_title),
+    stringResource(R.string.settings_root_service_title),
+    stringResource(R.string.settings_root_cli_title),
+    stringResource(R.string.settings_root_vpn_bypass_title),
+    stringResource(R.string.settings_root_take_device_title),
+    stringResource(R.string.settings_root_kill_daemon_title),
+)
+
+/**
+ * One mode as a tile: its icon in a circle, its name, and — on the one in use — a filled
+ * ground and an "Active" mark. Root's is in the error tones, as its warning is.
+ */
+@Composable
+private fun ModeTile(
+    title: String,
+    icon: ImageVector,
+    active: Boolean,
+    danger: Boolean,
+    busy: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val container by androidx.compose.animation.animateColorAsState(
+        when {
+            active && danger -> scheme.errorContainer
+            active -> scheme.primaryContainer
+            else -> scheme.surfaceContainerHigh
+        }, label = "modeTile"
+    )
+    val content = when {
+        active && danger -> scheme.onErrorContainer
+        active -> scheme.onPrimaryContainer
+        else -> scheme.onSurfaceVariant
+    }
+    val accent = if (danger) scheme.error else scheme.primary
+    val pressed = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isPressed by pressed.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (isPressed) 0.95f else 1f, softSpring(), label = "modeTilePress")
+    Surface(
+        onClick = onClick,
+        interactionSource = pressed,
+        shape = MaterialTheme.shapes.large,
+        color = container,
+        border = if (active) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
+        modifier = modifier
+            .heightIn(min = 108.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .semantics { selected = active; role = androidx.compose.ui.semantics.Role.RadioButton }
+    ) {
+        Column(
+            Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                Modifier.size(40.dp).background(if (active) accent else accent.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = if (active) scheme.onPrimary else accent)
+                else Icon(icon, null, tint = if (active) (if (danger) scheme.onError else scheme.onPrimary) else accent, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                color = content,
+                maxLines = 1,
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp),
+                softWrap = false
+            )
+            AnimatedVisibility(active) {
+                Text(
+                    stringResource(R.string.tunnel_mode_active),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = content.copy(alpha = 0.8f),
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Switching to a mode, asked in a sheet: what it does, what it takes from the phone (the VPN
+ * slot, root), and one button that switches. A bottom sheet rather than a dialog: it sits
+ * under the thumb that tapped the tile, and is swiped away to change one's mind.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModeSwitchSheet(
+    title: String,
+    icon: ImageVector,
+    body: String,
+    danger: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val accent = if (danger) scheme.error else scheme.primary
+    val confirmText = stringResource(R.string.tunnel_mode_switch_confirm)
+    val cancelText = stringResource(R.string.settings_root_warning_dialog_cancel)
+    AppModalSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                Modifier.size(56.dp).background(accent.copy(alpha = 0.15f), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = accent, modifier = Modifier.size(28.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())
+            )
+            Spacer(Modifier.height(20.dp))
+            Button(
+                onClick = { onConfirm(); onDismiss() },
+                colors = if (danger) ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError) else ButtonDefaults.buttonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            ) { Text(confirmText, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(cancelText) }
+        }
     }
 }

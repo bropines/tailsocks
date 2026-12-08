@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Changed
+
+- **Tunnel mode**, redrawn: the modes are tiles, the one in use filled and marked, and switching to another is asked in a sheet that says what it does and what it takes (the VPN slot, root) — no more radio rows. Under them every mode's settings are on a tab of its own, set up without switching to it: the VPN's engine, ranges and **Apps in the tunnel** while you run as a proxy, say; a note says they take effect once the mode is on, with a button to switch. A search opens the tab that holds the row.
+
 ## [6.8.2] - 2026-12-08
 
 ### Fixed

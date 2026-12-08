@@ -113,7 +113,7 @@ class SettingsCatalogTest {
     @Test
     fun aRowTakenOutOfTheCatalogueFailsTheGuard() {
         val shown = shownTitles()
-        for (id in listOf("autostart", "tun_ipv6", "theme_mode", "netmap_cache_clear", "backup_full", "mode_vpn", "relay")) {
+        for (id in listOf("autostart", "tun_ipv6", "theme_mode", "netmap_cache_clear", "backup_full", "tunnel_proxy_listeners", "relay")) {
             val without = SettingsCatalog.entries.filter { it.id != id }
             val title = stringName(SettingsCatalog.byId(id)!!.anchor)
             val found = disagreements(shown, without)
@@ -318,26 +318,28 @@ class SettingsCatalogTest {
         assertEquals(R.string.settings_tun_excluded_cidrs_title, vpnOrRootTun.anchor)
         // Both cards carry it, so the result names the page and no card.
         assertEquals(listOf("settings_cat_tunnel"), trail(vpnOrRootTun))
+        // In proxy mode too: every mode's settings are on the page, each on its tab.
         val proxy = place("tun_excluded_cidrs", facts = freshInstall)!!
-        assertEquals(R.string.search_need_tun_or_root_tun, proxy.reason)
-        assertEquals(R.string.settings_tunnel_mode_vpn, proxy.anchor)
+        assertEquals(0, proxy.reason)
+        assertEquals(R.string.settings_tun_excluded_cidrs_title, proxy.anchor)
     }
 
     @Test
     fun aRowThatIsNotOnItsPageOpensTheRowThatBringsIt() {
-        // A fresh install runs as a proxy: the TUN card is not on the page.
+        // A fresh install runs as a proxy, and the VPN's rows are on the page all the same,
+        // on the VPN tab: the result is the row itself.
         val ipv6 = place("tun_ipv6", facts = freshInstall)!!
         assertEquals("tunnel", ipv6.section)
-        assertEquals(R.string.settings_tunnel_mode_vpn, ipv6.anchor)
-        assertEquals(R.string.search_need_tun, ipv6.reason)
-        // Two steps away — the hev engine's own rows — still lands on the first step that is there.
+        assertEquals(R.string.settings_tun_ipv6_title, ipv6.anchor)
+        assertEquals(0, ipv6.reason)
+        // The hev engine's own rows need the engine picked: the result is the engine row.
         val address = place("tun_address", facts = freshInstall)!!
-        assertEquals(R.string.settings_tunnel_mode_vpn, address.anchor)
+        assertEquals(R.string.tun_engine_title, address.anchor)
         assertEquals(R.string.search_need_tun_hev, address.reason)
         // On another page than the row that brings it: the result goes there.
         val dns = place("root_dns_redirect", facts = freshInstall)!!
         assertEquals("tunnel", dns.section)
-        assertEquals(R.string.settings_tunnel_mode_root, dns.anchor)
+        assertEquals(R.string.settings_root_tun_title, dns.anchor)
         // With the switch on, the row is its own, and the switch stands by should the page disagree.
         val attempts = place("auto_reconnect_attempts")!!
         assertEquals(0, attempts.reason)

@@ -1176,4 +1176,13 @@
     <string name="logs_jump_new">%1$d new</string>
     <string name="notif_chip_connecting">Joining</string>
     <string name="tun_apps_show_system">System apps (%1$d)</string>
+    <string name="tunnel_mode_settings_title">Settings of each mode</string>
+    <string name="tunnel_mode_inactive_note">Not the mode in use: these settings are kept and work once you switch to it.</string>
+    <string name="tunnel_mode_switch_action">Switch on</string>
+    <string name="tunnel_mode_switch_title">Switch to %1$s?</string>
+    <string name="tunnel_mode_switch_confirm">Switch</string>
+    <string name="tunnel_mode_active">Active</string>
+    <string name="tunnel_proxy_listeners_title">Local proxies</string>
+    <string name="tunnel_proxy_listeners_desc">SOCKS5 on %1$s, the HTTP proxy, who can reach them</string>
+    <string name="tunnel_proxy_note">Proxy mode has no settings of its own: apps reach the tailnet through the local proxies, set up on their page.</string>
 </resources>
