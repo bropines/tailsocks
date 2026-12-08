@@ -1302,6 +1302,8 @@ private fun logSourceTag(category: String): String = when (category) {
     "TAILSCALE" -> "TS"
     "LOGCAT" -> "LCAT"
     "TAILCAT" -> "CAT"
+    "OTHER" -> "OTH"
+    "ERROR" -> "ERR"
     "" -> "—"
     else -> category.take(4)
 }

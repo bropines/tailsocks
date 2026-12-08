@@ -651,7 +651,9 @@ internal fun PeerPingChart(
                             // new heights as the slowest one shown changes, and to the colour of
                             // the round trip now in their place when a held ping moves them left.
                             val target = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
-                            val grown = remember { androidx.compose.animation.core.Animatable(0f) }
+                            // A preview has no frames to grow in: there the bar stands at its height.
+                            val still = androidx.compose.ui.platform.LocalInspectionMode.current
+                            val grown = remember { androidx.compose.animation.core.Animatable(if (still) target.value else 0f) }
                             LaunchedEffect(target) { grown.animateTo(target.value, popSpring()) }
                             val tint by androidx.compose.animation.animateColorAsState(color, softSpring(), label = "pingBarColor")
                             PingMark(drawStyle, tint, relayed, grown.value.coerceAtLeast(0f).dp)
