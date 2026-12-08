@@ -748,7 +748,8 @@ private fun SegmentedChipLabel(item: SegmentedChipItem, isSelected: Boolean, con
             color = contentColor
         )
         if (item.count != null) {
-            Text(
+            // Rolls as the list fills in or a filter changes it.
+            io.github.bropines.tailscaled.ui.RollingText(
                 text = item.count.toString(),
                 fontSize = 12.sp,
                 color = contentColor.copy(alpha = 0.7f)
@@ -804,9 +805,11 @@ fun SlidingSegmentedChips(
     // across the recreation, and the chip that was picked takes the remote back once.
     var pickedWithRemote by rememberSaveable { mutableStateOf(false) }
     val tv = isTv
+    // The pill moves on a spring, settling with a touch of overshoot; under a dragging finger
+    // (positionOffset) it follows at once.
     val animPosition by animateFloatAsState(
         targetValue = positionOffset ?: selectedIndex.toFloat(),
-        animationSpec = tween(durationMillis = 60),
+        animationSpec = if (positionOffset != null) androidx.compose.animation.core.snap() else io.github.bropines.tailscaled.ui.softSpring(),
         label = "slidingPosition"
     )
 
@@ -818,7 +821,7 @@ fun SlidingSegmentedChips(
 
     val activeBgColor by androidx.compose.animation.animateColorAsState(
         targetValue = targetContainer,
-        animationSpec = tween(durationMillis = 60),
+        animationSpec = tween(durationMillis = 180),
         label = "activePillBg"
     )
 
@@ -851,7 +854,7 @@ fun SlidingSegmentedChips(
                 val targetContent = if (isSelected) (item.contentColor ?: defaultContent) else MaterialTheme.colorScheme.onSurfaceVariant
                 val contentColor by androidx.compose.animation.animateColorAsState(
                     targetValue = targetContent,
-                    animationSpec = tween(durationMillis = 60),
+                    animationSpec = tween(durationMillis = 180),
                     label = "chipContentColor"
                 )
 
@@ -938,12 +941,12 @@ fun ScrollableSlidingSegmentedChips(
 
             val bgColor by androidx.compose.animation.animateColorAsState(
                 targetValue = if (isSelected) itemContainer else androidx.compose.ui.graphics.Color.Transparent,
-                animationSpec = tween(durationMillis = 60),
+                animationSpec = tween(durationMillis = 180),
                 label = "chipBgColor"
             )
             val contentColor by androidx.compose.animation.animateColorAsState(
                 targetValue = if (isSelected) itemContent else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(durationMillis = 60),
+                animationSpec = tween(durationMillis = 180),
                 label = "chipContentColor"
             )
 

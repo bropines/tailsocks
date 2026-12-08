@@ -25,6 +25,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -357,10 +363,11 @@ private fun PeerCardIcon(
     shape: Shape,
     containerColor: Color,
     tint: Color,
+    modifier: Modifier = Modifier,
     content: (@Composable () -> Unit)? = null
 ) {
     Box(
-        modifier = Modifier.size(PEER_CARD_ICON_BOX).clip(shape).background(containerColor),
+        modifier = modifier.size(PEER_CARD_ICON_BOX).clip(shape).background(containerColor),
         contentAlignment = Alignment.Center
     ) {
         if (content != null) content()
@@ -456,6 +463,15 @@ internal fun PeerConnectionCard(
         } ?: caption
         "${strings.pingCardFormat.format(peer.getDisplayName())}. $standing"
     }
+    // A finger resting on the card: the icon's ring fills over the long-press time, and the
+    // held ping starts as it closes (pingHold) — the way a hold-to-confirm button reads.
+    var pressing by remember { mutableStateOf(false) }
+    val holdMillis = LocalViewConfiguration.current.longPressTimeoutMillis.toInt()
+    val ring by animateFloatAsState(
+        targetValue = if (pressing) 1f else 0f,
+        animationSpec = if (pressing) tween(holdMillis, easing = LinearEasing) else softSpring(),
+        label = "pingHoldRing"
+    )
     PeerSheetCard(
         // A ping already in flight cannot be started again: the second tap would replace the
         // state the first one is about to write.
@@ -466,7 +482,7 @@ internal fun PeerConnectionCard(
         // cards under it rather than the same surface again.
         containerColor = cardColor,
         modifier = modifier
-            .then(if (onPingHold != null && !page.isSelf && !isTv) Modifier.pingHold(onPingHold) else Modifier)
+            .then(if (onPingHold != null && !page.isSelf && !isTv) Modifier.pingHold(onPress = { pressing = it }, onHold = onPingHold) else Modifier)
             .semantics(mergeDescendants = true) {
                 if (!page.isSelf) role = Role.Button
                 contentDescription = description
@@ -484,13 +500,22 @@ internal fun PeerConnectionCard(
                     // One line for a figure; two for the words on this device's own page,
                     // which at a large font scale or on a narrow phone do not fit one, and a
                     // word cut in half where a number is expected reads as a bug.
-                    Text(
-                        figure,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = if (page.isSelf) 2 else 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (page.isSelf) {
+                        Text(
+                            figure,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    } else {
+                        // The figure rolls to each new round trip, digit by digit.
+                        RollingText(
+                            figure,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Text(
                         caption,
                         style = MaterialTheme.typography.labelMedium,
@@ -498,7 +523,23 @@ internal fun PeerConnectionCard(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
+                val ringColor = MaterialTheme.colorScheme.primary
                 PeerCardIcon(
+                    modifier = Modifier.drawBehind {
+                        if (ring > 0f) {
+                            val stroke = 3.dp.toPx()
+                            val inset = -stroke * 1.6f
+                            drawArc(
+                                color = ringColor,
+                                startAngle = -90f,
+                                sweepAngle = 360f * ring,
+                                useCenter = false,
+                                topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                                size = androidx.compose.ui.geometry.Size(size.width - 2 * inset, size.height - 2 * inset),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            )
+                        }
+                    },
                     icon = Icons.Default.NetworkPing,
                     shape = MaterialShapes.Cookie9Sided.toShape(),
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -606,8 +647,14 @@ internal fun PeerPingChart(
                     val relayed = relayedAt.getOrNull(index) == true
                     Box(Modifier.weight(1f).height(32.dp), contentAlignment = Alignment.BottomCenter) {
                         if (sample != null) {
-                            val height = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
-                            PingMark(drawStyle, color, relayed, height)
+                            // A new bar grows from the floor on a spring; the others ease to their
+                            // new heights as the slowest one shown changes, and to the colour of
+                            // the round trip now in their place when a held ping moves them left.
+                            val target = if (ms == null) 2.dp else (32f * ms / scale).coerceAtLeast(3f).dp
+                            val grown = remember { androidx.compose.animation.core.Animatable(0f) }
+                            LaunchedEffect(target) { grown.animateTo(target.value, popSpring()) }
+                            val tint by androidx.compose.animation.animateColorAsState(color, softSpring(), label = "pingBarColor")
+                            PingMark(drawStyle, tint, relayed, grown.value.coerceAtLeast(0f).dp)
                         }
                     }
                 }
@@ -632,7 +679,7 @@ internal fun PeerPingChart(
         }
         val measuredMs = latencies.filterNotNull()
         if (!labelEach && measuredMs.isNotEmpty()) {
-            Text(
+            RollingText(
                 stringResource(
                     R.string.peer_ping_summary,
                     measuredMs.min().toInt(), measuredMs.average().toInt(), measuredMs.max().toInt()
@@ -698,7 +745,15 @@ private fun PingGraph(
     failed: Color,
     line: Color,
 ) {
+    // Each new round trip draws its stretch of the line out from the last point, and its dot
+    // pops in at the end.
+    val reveal = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(count) {
+        reveal.snapTo(0f)
+        reveal.animateTo(1f, softSpring())
+    }
     Canvas(Modifier.fillMaxWidth().height(32.dp)) {
+        val grow = reveal.value.coerceIn(0f, 1f)
         val r = 3.dp.toPx()
         val top = r + 1f
         val usable = size.height - top - r
@@ -709,7 +764,10 @@ private fun PingGraph(
             val ms = latencies.getOrNull(i)
             if (ms == null) { previous = null; continue }
             val point = androidx.compose.ui.geometry.Offset(xAt(i), yAt(ms))
-            previous?.let { drawLine(line, it, point, 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round) }
+            previous?.let {
+                val end = if (i == count - 1) it + (point - it) * grow else point
+                drawLine(line, it, end, 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
             previous = point
         }
         for (i in 0 until count) {
@@ -720,8 +778,9 @@ private fun PingGraph(
             }
             val point = androidx.compose.ui.geometry.Offset(xAt(i), yAt(ms))
             val color = grades.of(ms)
-            if (relayedAt.getOrNull(i) == true) drawCircle(color, r, point, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
-            else drawCircle(color, r, point)
+            val dot = if (i == count - 1) r * grow else r
+            if (relayedAt.getOrNull(i) == true) drawCircle(color, dot, point, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+            else drawCircle(color, dot, point)
         }
     }
 }
@@ -829,7 +888,14 @@ internal fun PeerInfoCard(
             // one line of titleLarge beside the icon and the chevron on a narrow
             // phone, and wrapping it after the date reads better than cutting the
             // seconds off.
-            Text(
+            if (card.group == PeerDetailGroup.TRAFFIC) {
+                // Traffic grows while the sheet is open: its figures roll instead of jumping.
+                RollingText(
+                    card.lead,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            } else Text(
                 card.lead,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
@@ -1000,11 +1066,7 @@ private fun PeerLeadCopyButton(
         return
     }
     IconButton(onClick = onCopy, modifier = Modifier.size(36.dp)) {
-        Crossfade(
-            targetState = copied,
-            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-            label = "peerLeadCopyAck"
-        ) { done ->
+        PopSwap(copied, label = "peerLeadCopyAck") { done ->
             if (done) {
                 Icon(
                     Icons.Default.Check,
@@ -1089,11 +1151,7 @@ private fun PeerDetailRow(
             )
         } else if (copyable) {
             Spacer(Modifier.width(8.dp))
-            Crossfade(
-                targetState = copied,
-                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                label = "peerCopyAck"
-            ) { done ->
+            PopSwap(copied, label = "peerCopyAck") { done ->
                 if (done) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -1129,12 +1187,14 @@ private fun PeerDetailRow(
  * cancelled. The events of a hold are consumed, so the card's own click does not also fire
  * when the finger lifts; a quick tap passes through to it untouched.
  */
-private fun Modifier.pingHold(onHold: (Boolean) -> Unit): Modifier = composed {
+private fun Modifier.pingHold(onPress: (Boolean) -> Unit = {}, onHold: (Boolean) -> Unit): Modifier = composed {
     val haptic = LocalHapticFeedback.current
     val latest by rememberUpdatedState(onHold)
+    val pressed by rememberUpdatedState(onPress)
     pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            pressed(true)
             val endedEarly = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -1144,6 +1204,7 @@ private fun Modifier.pingHold(onHold: (Boolean) -> Unit): Modifier = composed {
                 }
                 @Suppress("UNREACHABLE_CODE") true
             }
+            pressed(false)
             if (endedEarly != null) return@awaitEachGesture
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             latest(true)

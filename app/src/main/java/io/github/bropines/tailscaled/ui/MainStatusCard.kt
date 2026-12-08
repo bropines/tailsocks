@@ -1,5 +1,14 @@
 package io.github.bropines.tailscaled.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.*
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -108,11 +117,19 @@ fun StatusCard(
     // A phone's "tap" is the remote's OK on a television.
     val touchWording = Feature.TOUCH_GESTURES_HINTS.offered()
     val interactions = remember { MutableInteractionSource() }
+    // The card gives under the finger and springs back: it reads as the switch it is.
+    val pressed by interactions.collectIsPressedAsState()
+    val pressScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = softSpring(),
+        label = "status_press"
+    )
 
     Surface(
         shape = shape,
         color = backgroundColor,
         modifier = modifier
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .fillMaxWidth()
             .heightIn(min = 130.dp)
             .animateContentSize()
@@ -149,7 +166,16 @@ fun StatusCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val busy = isProcessing || state == "STARTING" || state == "CONNECTING"
-            AnimatedContent(targetState = if (busy) "BUSY" else state, label = "status_icon") { shown ->
+            // The new state's icon pops in on a spring as the old one shrinks away: the spinner
+            // becoming the tick is the moment the tailnet is up.
+            AnimatedContent(
+                targetState = if (busy) "BUSY" else state,
+                transitionSpec = {
+                    (scaleIn(popSpring(), initialScale = 0.3f) + fadeIn(softSpring())) togetherWith
+                        (scaleOut(softSpring(), targetScale = 0.3f) + fadeOut(softSpring()))
+                },
+                label = "status_icon"
+            ) { shown ->
                 Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                     when (shown) {
                         "BUSY" -> LoadingIndicator(color = contentColor, modifier = Modifier.size(40.dp))
@@ -181,7 +207,14 @@ fun StatusCard(
                 "NEEDS_APPROVAL" -> stringResource(R.string.notif_awaiting_approval)
                 else -> stringResource(R.string.status_stopped)
             }
-            AnimatedContent(targetState = title, label = "status_title") { t ->
+            AnimatedContent(
+                targetState = title,
+                transitionSpec = {
+                    (slideInVertically(softSpring()) { it / 2 } + fadeIn(softSpring())) togetherWith
+                        (slideOutVertically(softSpring()) { -it / 2 } + fadeOut(softSpring()))
+                },
+                label = "status_title"
+            ) { t ->
                 Text(
                     text = t,
                     fontSize = 24.sp,
