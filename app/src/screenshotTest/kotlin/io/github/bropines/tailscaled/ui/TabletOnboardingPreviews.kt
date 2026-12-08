@@ -46,6 +46,20 @@ fun TabletTunExcludedApps() = AdaptiveShowcase { TunExcludedAppsScreen(onBack = 
 @PreviewTest @PhoneSizes @Composable
 fun PhoneTunExcludedApps() = AdaptiveShowcase { TunExcludedAppsScreen(onBack = {}, initialApps = demoApps) }
 
+/** With system apps that have no launcher icon (issue #33): one chosen, so listed; the rest behind the chip. */
+@PreviewTest @PhoneSizes @Composable
+fun PhoneTunExcludedAppsSystem() = AdaptiveShowcase {
+    TunExcludedAppsScreen(
+        onBack = {},
+        initialApps = (demoApps + listOf(
+            AppItem("com.google.android.projection.gearhead", "Android Auto", icon = null, hiddenSystem = true),
+            AppItem("com.google.android.gms", "Google Play services", icon = null, hiddenSystem = true),
+            AppItem("com.android.bluetooth", "Bluetooth", icon = null, hiddenSystem = true),
+        )).sortedBy { it.label.lowercase() },
+        previewInclude = setOf("com.google.android.projection.gearhead"),
+    )
+}
+
 /** The same screen in "only the selected apps" mode, two apps through the tunnel. */
 @PreviewTest @PhoneSizes @Composable
 fun PhoneTunIncludedApps() = AdaptiveShowcase {

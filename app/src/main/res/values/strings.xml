@@ -1175,4 +1175,5 @@
     <string name="settings_connection_summary_desc">Device, peers online, exit node and relay under the status card. Off keeps the main screen to a single screenful.</string>
     <string name="logs_jump_new">%1$d new</string>
     <string name="notif_chip_connecting">Joining</string>
+    <string name="tun_apps_show_system">System apps (%1$d)</string>
 </resources>

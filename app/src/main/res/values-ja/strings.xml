@@ -1021,4 +1021,5 @@
     <string name="settings_connection_summary_desc">ステータスカードの下に、デバイス、オンラインのデバイス数、出口ノード、リレーを表示します。オフにすると、メイン画面は 1 画面に収まります。</string>
     <string name="logs_jump_new">新着 %1$d 件</string>
     <string name="notif_chip_connecting">接続中</string>
+    <string name="tun_apps_show_system">システムアプリ (%1$d)</string>
 </resources>

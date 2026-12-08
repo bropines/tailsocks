@@ -1021,4 +1021,5 @@
     <string name="settings_connection_summary_desc">상태 카드 아래에 기기, 온라인 피어, 출구 노드, 릴레이를 표시합니다. 끄면 메인 화면을 한 화면에 맞게 유지합니다.</string>
     <string name="logs_jump_new">새 항목 %1$d개</string>
     <string name="notif_chip_connecting">연결 중</string>
+    <string name="tun_apps_show_system">시스템 앱 (%1$d)</string>
 </resources>

@@ -1022,4 +1022,5 @@
     <string name="settings_connection_summary_desc">在狀態卡下方顯示裝置、線上節點、出口節點與中繼。關閉後主介面保持一屏。</string>
     <string name="logs_jump_new">%1$d 則新紀錄</string>
     <string name="notif_chip_connecting">連線中</string>
+    <string name="tun_apps_show_system">系統應用程式 (%1$d)</string>
 </resources>

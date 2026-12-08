@@ -60,6 +60,8 @@ data class AppItem(
     val icon: ImageBitmap?,
     /** False for a package that is on the exclusion list but no longer on the phone. */
     val installed: Boolean = true,
+    /** A system package with no launcher icon (Android Auto, Google Play services): listed only on request. */
+    val hiddenSystem: Boolean = false,
 )
 
 class TunExcludedAppsActivity : ComponentActivity() {
@@ -110,6 +112,9 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
     var searchQuery by remember { mutableStateOf("") }
     // A preview of "only the selected apps" opens on the chosen ones.
     var showOnlyExcluded by remember { mutableStateOf(previewInclude != null) }
+    // System apps without a launcher icon, off by default: a phone has a few hundred, and most
+    // are parts of Android nobody routes. A chosen one is listed whatever this says.
+    var showSystem by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         if (initialApps != null) return@LaunchedEffect
@@ -169,7 +174,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
     }
 
     // Filter apps based on search query and tab/chip selection
-    val filteredApps = remember(apps, searchQuery, showOnlyExcluded, excluded.value, persistedExcluded.value) {
+    val filteredApps = remember(apps, searchQuery, showOnlyExcluded, showSystem, excluded.value, persistedExcluded.value) {
         // In the "bypassed" view an app switched off stays on screen, switch off,
         // until the screen is left — a slip can be undone where it happened.
         val bypassedView = excluded.value + persistedExcluded.value
@@ -177,7 +182,9 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
             val matchesSearch = app.label.contains(searchQuery, ignoreCase = true) || 
                                 app.packageName.contains(searchQuery, ignoreCase = true)
             val matchesFilter = !showOnlyExcluded || app.packageName in bypassedView
-            matchesSearch && matchesFilter
+            // A search looks through them too: a name typed is a name looked for.
+            val shown = !app.hiddenSystem || showSystem || app.packageName in bypassedView || searchQuery.isNotBlank()
+            matchesSearch && matchesFilter && shown
         }
     }
 
@@ -218,17 +225,32 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
                 )
             }
             val filterChips: @Composable (Modifier) -> Unit = { modifier ->
+                val listed = apps.count { !it.hiddenSystem || showSystem }
                 val filterOptions = listOf(
-                    stringResource(R.string.tun_apps_filter_all) + " (${apps.size})",
+                    stringResource(R.string.tun_apps_filter_all) + " ($listed)",
                     stringResource(if (include) R.string.tun_apps_filter_included else R.string.tun_apps_filter_excluded) + " (${excluded.value.size})"
                 )
-                SlidingSegmentedChips(
-                    options = filterOptions,
-                    selectedIndex = if (showOnlyExcluded) 1 else 0,
-                    onOptionSelected = { idx -> showOnlyExcluded = (idx == 1) },
-                    modifier = modifier,
-                    height = 38.dp
-                )
+                Column(modifier) {
+                    SlidingSegmentedChips(
+                        options = filterOptions,
+                        selectedIndex = if (showOnlyExcluded) 1 else 0,
+                        onOptionSelected = { idx -> showOnlyExcluded = (idx == 1) },
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 38.dp
+                    )
+                    val hidden = apps.count { it.hiddenSystem }
+                    if (hidden > 0) {
+                        FilterChip(
+                            selected = showSystem,
+                            onClick = { showSystem = !showSystem },
+                            label = { Text(stringResource(R.string.tun_apps_show_system, hidden)) },
+                            leadingIcon = if (showSystem) {
+                                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            } else null,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
+                }
             }
             // Which way the list works, over the list it edits; and what it does not do.
             val modeChips: @Composable (Modifier) -> Unit = { modifier ->
@@ -510,20 +532,20 @@ private fun AppExclusionCard(icons: AppIcons, app: AppItem, isExcluded: Boolean,
 
 /**
  * The apps to choose from, by label only: the icons are loaded per row as the list scrolls
- * ([AppIcons]), so the list shows once the labels are read. A system package is listed only
- * when it can be launched; the launch-intent lookup is asked of system packages alone.
+ * ([AppIcons]), so the list shows once the labels are read. Every package comes back; a system
+ * one that cannot be launched is marked [AppItem.hiddenSystem] (the launch-intent lookup is asked
+ * of system packages alone), and the screen lists those on request — Android Auto is one, and
+ * the tunnel takes any package name (issue #33).
  */
 private fun loadInstalledApps(context: Context): List<AppItem> {
     val pm = context.packageManager
     return pm.getInstalledApplications(0)
-        .filter { info ->
-            val isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-            val isTailSocks = info.packageName.startsWith("io.github.bropines.tailscaled")
-            !isTailSocks && (!isSystem || pm.getLaunchIntentForPackage(info.packageName) != null)
-        }
+        .filter { info -> !info.packageName.startsWith("io.github.bropines.tailscaled") }
         .map { info ->
+            val isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
             val label = try { pm.getApplicationLabel(info).toString() } catch (_: Exception) { info.packageName }
-            AppItem(info.packageName, label, icon = null)
+            AppItem(info.packageName, label, icon = null,
+                hiddenSystem = isSystem && pm.getLaunchIntentForPackage(info.packageName) == null)
         }
         .sortedBy { it.label.lowercase() }
 }
