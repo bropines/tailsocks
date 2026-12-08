@@ -61,6 +61,8 @@ private val LOG_IPV4 = """\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?\b""".toReg
 private val LOG_IPV6 = """\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b""".toRegex()
 private val LOG_KEY_VALUE = """\b([a-zA-Z0-9_\-]+)=([^\s]+)\b""".toRegex()
 private val LOG_WORD = """\b[a-zA-Z_]+\b""".toRegex()
+/** A header at the start of a line after the first, `CACHE-CONTROL:` — a dump of an HTTP or UPnP reply, unfolded ([unescapeLogDump]). */
+private val LOG_HEADER = """(?<=\n)[A-Za-z][A-Za-z0-9.-]*:(?=\s|$)""".toRegex()
 private val LOG_SUCCESS_WORDS = setOf("success", "successful", "ok", "online", "active", "connected", "working", "available", "healthy")
 private val LOG_ERROR_WORDS = setOf("error", "failed", "fail", "blocked", "offline", "unavailable", "unreachable", "exception", "panic", "warning", "warn")
 
@@ -107,7 +109,7 @@ fun highlightLogMessage(
         val text = message
         var lastIdx = 0
         
-        val matches = (ipRegex.findAll(text) + ipv6Regex.findAll(text) + keyValueRegex.findAll(text))
+        val matches = (LOG_HEADER.findAll(text) + ipRegex.findAll(text) + ipv6Regex.findAll(text) + keyValueRegex.findAll(text))
             .sortedBy { it.range.first }
             .toList()
 
@@ -125,7 +127,11 @@ fun highlightLogMessage(
             appendWithKeywords(text.substring(lastIdx, start), palette, successKeywords, errorKeywords)
             
             val matchText = match.value
-            if (ipRegex.matches(matchText) || ipv6Regex.matches(matchText)) {
+            if (LOG_HEADER.matches(matchText) || (matchText.endsWith(':') && start > 0 && text[start - 1] == '\n')) {
+                withStyle(style = SpanStyle(color = palette.key, fontWeight = FontWeight.Medium)) {
+                    append(matchText)
+                }
+            } else if (ipRegex.matches(matchText) || ipv6Regex.matches(matchText)) {
                 withStyle(style = SpanStyle(color = palette.address, fontWeight = FontWeight.Medium)) {
                     append(matchText)
                 }
@@ -197,4 +203,23 @@ private fun AnnotatedString.Builder.appendWithKeywords(
             append(text.substring(lastIdx))
         }
     }
+}
+
+/**
+ * [message] with the line breaks it carries as text — `\r\n` or `\n`, as a reply logged with
+ * %q arrives (portmapper's UPnP answers) — made real, and the blank lines between them dropped:
+ * a dump that was one screen-wide line becomes lines the Logs screen folds to its first three.
+ * A message with a single `\n` in it is left alone, it is more likely a path or a pattern. For
+ * the screen only; Copy and Save keep the line as it was logged.
+ */
+internal fun unescapeLogDump(message: String): String {
+    val crlf = message.contains("\\r\\n")
+    if (!crlf && message.windowed(2).count { it == "\\n" } < 2) return message
+    return message
+        .replace("\\r\\n", "\n")
+        .replace("\\n", "\n")
+        .replace("\\\"", "\"")
+        .lineSequence()
+        .filter { it.isNotBlank() }
+        .joinToString("\n")
 }

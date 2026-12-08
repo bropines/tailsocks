@@ -1208,10 +1208,12 @@ private fun LogEntryRow(log: LogEntry, scale: Float, expanded: Boolean, onToggle
     val context = LocalContext.current
     val defaultColor = MaterialTheme.colorScheme.onSurface
     val hintColor = MaterialTheme.colorScheme.primary
-    val lineCount = remember(log.message) { log.message.count { it == '\n' } + 1 }
+    // A reply logged with its line breaks as text (\r\n) is unfolded into lines first, so it folds.
+    val message = remember(log.message) { unescapeLogDump(log.message) }
+    val lineCount = remember(message) { message.count { it == '\n' } + 1 }
     val foldable = lineCount > FOLD_OVER_LINES
-    val text = remember(log, defaultColor, expanded, onToggle == null) {
-        val shown = if (foldable && !expanded) log.message.lineSequence().take(FOLDED_LINES).joinToString("\n") else log.message
+    val text = remember(log, message, defaultColor, expanded, onToggle == null) {
+        val shown = if (foldable && !expanded) message.lineSequence().take(FOLDED_LINES).joinToString("\n") else message
         val body = highlightLogMessage(log.timestamp, log.category, shown, defaultColor, withPrefix = false)
         val hint = when {
             !foldable -> null
