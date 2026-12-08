@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [6.8.2] - 2026-12-08
+
+### Fixed
+
+- **Apps in the tunnel** lists system apps that have no launcher icon, such as Android Auto or Google Play services: a **System apps** chip shows them, a search finds them anyway, and one already chosen is always listed instead of greyed out as not installed. Thanks to @gilbertorconde ([#33](https://github.com/bropines/tailsocks/issues/33)).
+
 ## [6.8.1] - 2026-12-08
 
 ### Changed
