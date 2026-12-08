@@ -352,7 +352,16 @@ func ReUp() {
 				Login(opt.AuthKey)
 			}
 		} else {
-			go registerMachineWithAuthKey(currentDaemonCtx(), opt)
+			// The same question first: a running session needs nothing, and the
+			// registration below, on every trip to the foreground, only logged
+			// "Daemon startup state" and "preserving it" again over a daemon that
+			// had been up for hours.
+			switch state := backendState(); state {
+			case "Running", "Starting":
+				slog.Debug("ReUp: the session is alive, leaving it alone", "backend_state", state)
+			default:
+				go registerMachineWithAuthKey(currentDaemonCtx(), opt)
+			}
 		}
 	}
 }

@@ -8,6 +8,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 - Logs: a reply logged with its line breaks as text, such as a router's UPnP answer, is shown as lines and folds to its first three like any long entry; once opened, its headers (`CACHE-CONTROL:`, `LOCATION:`) are coloured like keys. Copy and Save keep the line as it was logged.
 
+### Fixed
+
+- Opening the app no longer logs "Daemon startup state" and "Account has an active session, preserving it" again over a session that is running: an account without an auth key went through the whole sign-in check on every return to the app.
+
 ## [6.8.0] - 2026-12-08
 
 ### Changed
