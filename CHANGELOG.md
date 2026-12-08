@@ -2,7 +2,7 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
-## [Unreleased]
+## [6.8.0] - 2026-12-08
 
 ### Changed
 
@@ -24,15 +24,12 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ### Fixed
 
-- Japanese: the "Phone & tablet" tab no longer runs onto a second line; a tab whose label is too long in any language now shrinks it to fit.
+- A tab whose label is too long for its place (in Japanese, say) shrinks it to fit instead of running onto a second line.
 - Bottom sheets held sideways: they stay below the status bar, What's new opens whole instead of halfway, and About gives its list the room its Close row took — Close is now a filled button beside the title.
 - Changing the language no longer blanks the screen for a moment: the screens are rebuilt by the app, which keeps the old picture until the new one is drawn, instead of by Android, which tore them down first.
 - VPN mode: one-word names such as `nas` resolve again. Tailscale 1.106 no longer answers them at 100.100.100.100 and expects the system to add the tailnet's domain first, so the VPN now hands Android the MagicDNS suffix and the tailnet's search domains.
 - "What's new" shows a link as its text and opens it on a tap, instead of showing `[text](address)`.
-- Show idle peers as Idle and label the home screen’s DERP region as Home DERP.
-- Refresh each peer’s route during and shortly after pinging.
-- Show per-peer progress and the latest latency while Ping all measures each peer.
-- Show five ping latencies in peer details, with direct paths in green and relays in orange.
+- Idle devices show as Idle, and the home screen names its DERP region Home DERP. A device's route is read again during a ping and shortly after it, and Ping all shows each device's progress and latest latency as it goes. Thanks to @YeongT ([#32](https://github.com/bropines/tailsocks/pull/32)).
 
 ## [6.7.1] - 2026-12-07
 
