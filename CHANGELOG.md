@@ -7,6 +7,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Changed
 
 - Logs: a reply logged with its line breaks as text, such as a router's UPnP answer, is shown as lines and folds to its first three like any long entry; once opened, its headers (`CACHE-CONTROL:`, `LOCATION:`) are coloured like keys. Copy and Save keep the line as it was logged.
+- Logs: the chips are pages. A swipe drags the next one in beside the current one and can be let back, the chips' pill rides along, and each page keeps its own place.
 
 ### Fixed
 

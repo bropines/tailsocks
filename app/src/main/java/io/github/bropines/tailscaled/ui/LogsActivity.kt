@@ -31,6 +31,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -560,7 +561,11 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
     var isRefreshing by remember { mutableStateOf(false) }
     
     var scale by remember { mutableFloatStateOf(1f) }
-    val listState = rememberLazyListState()
+    // A page per chip, swiped like pages (HorizontalPager below), each with its own place in
+    // its list. A page first seen opens on its tail, so swiping onto it does not show its top.
+    val pageStates = remember { mutableMapOf<String, androidx.compose.foundation.lazy.LazyListState>() }
+    fun stateOf(category: String, tail: Int): androidx.compose.foundation.lazy.LazyListState =
+        pageStates.getOrPut(category) { androidx.compose.foundation.lazy.LazyListState((tail - 1).coerceAtLeast(0)) }
 
     // A television: no pinch, no pull, no touch selection, no clipboard to paste from, and
     // maybe no document picker. The log is read page by page with the arrows (tvReadingPane),
@@ -615,24 +620,36 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
         }
     }
 
-    val displayedLogs = remember(allLogs, selectedCategory, searchQuery) {
+    val todayLabel = stringResource(R.string.logs_day_today)
+    val yesterdayLabel = stringResource(R.string.logs_day_yesterday)
+    /** The rows of [category]'s page: its lines, the search, the day dividers, the repeats folded. */
+    fun rowsOf(category: String): List<LogRow> = foldRepeatedRows(withDayDividers(
         allLogs.filter { log ->
-            val matchCategory = when (selectedCategory) {
+            val matchCategory = when (category) {
                 "ALL" -> true
                 // An error is a level as much as a category: the daemon file's
                 // lines are all ROOT and the app's own logAndroid("ERROR", "CORE", …)
                 // are CORE, and the ERROR chip used to show neither.
                 "ERROR" -> log.category == "ERROR" || log.level == "ERROR"
-                else -> log.category == selectedCategory
+                else -> log.category == category
             }
             val matchQuery = searchQuery.isEmpty() || log.message.contains(searchQuery, ignoreCase = true)
             matchCategory && matchQuery
-        }
+        },
+        todayLabel, yesterdayLabel
+    ))
+    val rows = remember(allLogs, selectedCategory, searchQuery, todayLabel, yesterdayLabel) { rowsOf(selectedCategory) }
+    val listState = stateOf(selectedCategory, rows.size)
+    val pagerState = androidx.compose.foundation.pager.rememberPagerState(
+        initialPage = categories.indexOf(selectedCategory).coerceAtLeast(0)
+    ) { categories.size }
+    // The page the finger left the pager on is the chip; a chip tapped scrolls the pager to it.
+    LaunchedEffect(pagerState.settledPage, categories) {
+        categories.getOrNull(pagerState.settledPage)?.let { if (it != selectedCategory) { selectedCategory = it; isAutoScroll = true } }
     }
-    val todayLabel = stringResource(R.string.logs_day_today)
-    val yesterdayLabel = stringResource(R.string.logs_day_yesterday)
-    val rows = remember(displayedLogs, todayLabel, yesterdayLabel) {
-        foldRepeatedRows(withDayDividers(displayedLogs, todayLabel, yesterdayLabel))
+    LaunchedEffect(selectedCategory, categories) {
+        val target = categories.indexOf(selectedCategory)
+        if (target >= 0 && target != pagerState.settledPage && !pagerState.isScrollInProgress) pagerState.animateScrollToPage(target)
     }
 
     val saveFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -767,7 +784,7 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
     // back to the bottom while the user was reading further up — "the log is
     // stuck at the bottom". A manual scroll away from the end switches following
     // off; scrolling back to the end, or the arrow button, switches it on again.
-    val isAtBottom by remember {
+    val isAtBottom by remember(listState) {
         derivedStateOf {
             val info = listState.layoutInfo
             val last = info.visibleItemsInfo.lastOrNull()?.index ?: -1
@@ -952,6 +969,8 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
                         ScrollableSlidingSegmentedChips(
                             items = if (tv) categoryItems else countedItems,
                             selectedIndex = selectedCategoryIndex,
+                            // The pill rides along with a page being dragged.
+                            positionOffset = (pagerState.currentPage + pagerState.currentPageOffsetFraction).takeIf { pagerState.isScrollInProgress },
                             onOptionSelected = { idx ->
                                 selectedCategory = categories[idx]
                                 isAutoScroll = true
@@ -1071,108 +1090,107 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
         PullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = { coroutineScope.launch { loadLogsData(true) } },
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                // A pinch sizes the text. Sideways is the pager's.
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val event = awaitPointerEvent()
+                            val zoom = event.calculateZoom()
+                            if (event.changes.size > 1 && kotlin.math.abs(zoom - 1f) > 0.002f) {
+                                scale = (scale * zoom).coerceIn(0.5f, 4f)
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                },
             // A remote does not pull, and its held arrow is taken for one; the log reads
             // itself again every two seconds anyway.
             enabled = !tv
         ) {
-            if (loaded && rows.isEmpty()) {
-                // In a list, so a pull still refreshes. A filter that hides everything says
-                // which one and offers to lift it; an empty buffer just says it is empty.
-                LazyColumn(Modifier.fillMaxSize()) {
-                    item {
-                        val fill = Modifier.fillParentMaxSize()
-                        when {
-                            allLogs.isNotEmpty() && searchQuery.isNotEmpty() -> EmptyState(
-                                icon = Icons.Default.SearchOff,
-                                text = stringResource(R.string.state_nothing_found),
-                                modifier = fill,
-                                actionLabel = stringResource(R.string.state_clear_search),
-                                onAction = { searchQuery = "" }
-                            )
-                            allLogs.isNotEmpty() && selectedCategory != "ALL" -> EmptyState(
-                                icon = Icons.Default.FilterAltOff,
-                                text = stringResource(R.string.state_logs_category_empty, selectedCategory),
-                                modifier = fill,
-                                actionLabel = stringResource(R.string.state_show_all),
-                                onAction = { selectedCategory = "ALL" }
-                            )
-                            else -> EmptyState(
-                                icon = Icons.Default.Description,
-                                text = stringResource(R.string.state_logs_empty),
-                                modifier = fill
-                            )
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                // A remote moves by the chips; its arrows read the page.
+                userScrollEnabled = !tv,
+                beyondViewportPageCount = 0,
+                key = { categories.getOrElse(it) { "$it" } },
+                modifier = Modifier.fillMaxSize()
+            ) { index ->
+                val page = categories.getOrElse(index) { "ALL" }
+                val pageRows = if (page == selectedCategory) rows
+                    else remember(allLogs, page, searchQuery, todayLabel, yesterdayLabel) { rowsOf(page) }
+                val pageState = stateOf(page, pageRows.size)
+                if (loaded && pageRows.isEmpty()) {
+                    // In a list, so a pull still refreshes. A filter that hides everything says
+                    // which one and offers to lift it; an empty buffer just says it is empty.
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        item {
+                            val fill = Modifier.fillParentMaxSize()
+                            when {
+                                allLogs.isNotEmpty() && searchQuery.isNotEmpty() -> EmptyState(
+                                    icon = Icons.Default.SearchOff,
+                                    text = stringResource(R.string.state_nothing_found),
+                                    modifier = fill,
+                                    actionLabel = stringResource(R.string.state_clear_search),
+                                    onAction = { searchQuery = "" }
+                                )
+                                allLogs.isNotEmpty() && page != "ALL" -> EmptyState(
+                                    icon = Icons.Default.FilterAltOff,
+                                    text = stringResource(R.string.state_logs_category_empty, page),
+                                    modifier = fill,
+                                    actionLabel = stringResource(R.string.state_show_all),
+                                    onAction = { selectedCategory = "ALL" }
+                                )
+                                else -> EmptyState(
+                                    icon = Icons.Default.Description,
+                                    text = stringResource(R.string.state_logs_empty),
+                                    modifier = fill
+                                )
+                            }
                         }
                     }
-                }
-            } else {
-                val lines: @Composable () -> Unit = {
-                    LazyColumn(
-                        state = listState,
-                        // Room under the last line for the buttons, which otherwise cover the tail.
-                        // A television keeps them beside the log instead, out of the way of the
-                        // arrows: the log is a stop of its own and the buttons are the next.
-                        contentPadding = PaddingValues(bottom = if (tv) 16.dp else 72.dp),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .then(if (tv) Modifier.padding(end = LogButtonsStrip) else Modifier)
-                            .tvReadingPane(listState, focusOnce = initialFocusSpent)
-                            .padding(horizontal = 8.dp)
-                            .pointerInput(categories) {
-                                // A pinch sizes the text; a sideways swipe moves to the next or the
-                                // previous chip. The vertical part is left to the list's own scroll.
-                                val swipe = 72.dp.toPx()
-                                awaitEachGesture {
-                                    awaitFirstDown(requireUnconsumed = false)
-                                    var dx = 0f
-                                    var dy = 0f
-                                    var zoomed = false
-                                    do {
-                                        val event = awaitPointerEvent()
-                                        val zoom = event.calculateZoom()
-                                        if (event.changes.size > 1 && kotlin.math.abs(zoom - 1f) > 0.002f) {
-                                            zoomed = true
-                                            scale = (scale * zoom).coerceIn(0.5f, 4f)
-                                        }
-                                        val pan = event.calculatePan()
-                                        dx += pan.x
-                                        dy += pan.y
-                                    } while (event.changes.any { it.pressed })
-                                    if (!zoomed && kotlin.math.abs(dx) > swipe && kotlin.math.abs(dx) > 2 * kotlin.math.abs(dy)) {
-                                        val at = categories.indexOf(selectedCategory).coerceAtLeast(0)
-                                        val next = (at + if (dx < 0) 1 else -1).coerceIn(0, categories.lastIndex)
-                                        if (next != at) {
-                                            selectedCategory = categories[next]
-                                            isAutoScroll = true
-                                        }
+                } else {
+                    val lines: @Composable () -> Unit = {
+                        LazyColumn(
+                            state = pageState,
+                            // Room under the last line for the buttons, which otherwise cover the tail.
+                            // A television keeps them beside the log instead, out of the way of the
+                            // arrows: the log is a stop of its own and the buttons are the next.
+                            contentPadding = PaddingValues(bottom = if (tv) 16.dp else 72.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (tv) Modifier.padding(end = LogButtonsStrip) else Modifier)
+                                .tvReadingPane(pageState, focusOnce = initialFocusSpent)
+                                .padding(horizontal = 8.dp)
+
+                        ) {
+                            items(pageRows, contentType = { it::class }) { row ->
+                                when (row) {
+                                    is LogRow.Day -> DayDivider(row.label)
+                                    is LogRow.Entry -> {
+                                        val key = foldKey(row.log)
+                                        LogEntryRow(
+                                            log = row.log,
+                                            repeats = row.repeats,
+                                            scale = scale,
+                                            expanded = unfoldLong || key in unfolded,
+                                            // A line that is a stop of its own would take the arrows from
+                                            // the page: on a television the folds are one button above.
+                                            onToggle = if (tv) null else {
+                                                { unfolded = if (key in unfolded) unfolded - key else unfolded + key }
+                                            }
+                                        )
                                     }
                                 }
                             }
-                    ) {
-                        items(rows, contentType = { it::class }) { row ->
-                            when (row) {
-                                is LogRow.Day -> DayDivider(row.label)
-                                is LogRow.Entry -> {
-                                    val key = foldKey(row.log)
-                                    LogEntryRow(
-                                        log = row.log,
-                                        repeats = row.repeats,
-                                        scale = scale,
-                                        expanded = unfoldLong || key in unfolded,
-                                        // A line that is a stop of its own would take the arrows from
-                                        // the page: on a television the folds are one button above.
-                                        onToggle = if (tv) null else {
-                                            { unfolded = if (key in unfolded) unfolded - key else unfolded + key }
-                                        }
-                                    )
-                                }
-                            }
                         }
                     }
+                    // No touch selection on a television, and a thousand selectable lines are weight
+                    // the page-by-page reading does not need.
+                    if (tv) lines() else SelectionContainer { lines() }
                 }
-                // No touch selection on a television, and a thousand selectable lines are weight
-                // the page-by-page reading does not need.
-                if (tv) lines() else SelectionContainer { lines() }
             }
         }
     }

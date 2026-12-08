@@ -1,4 +1,7 @@
 package io.github.bropines.tailscaled.core
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawOutline
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.BuildConfig
 
@@ -912,7 +915,9 @@ fun ScrollableSlidingSegmentedChips(
     selectedIndex: Int,
     onOptionSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    height: Dp = 40.dp
+    height: Dp = 40.dp,
+    /** Where the pill is while something drags it (a pager's page and fraction); null to follow [selectedIndex]. */
+    positionOffset: Float? = null
 ) {
     // Opened on the selected chip, so a screen that starts on a later one does not draw the
     // row from its start and then slide across.
@@ -921,13 +926,39 @@ fun ScrollableSlidingSegmentedChips(
         listState.animateScrollToItem(selectedIndex)
     }
 
+    // One pill that slides from chip to chip on a spring, as in the row that does not scroll:
+    // its place is read from the row's layout at draw time, between the two chips it is
+    // passing, so it moves with the row when the row is scrolled too.
+    val pillAt by animateFloatAsState(
+        targetValue = positionOffset ?: selectedIndex.toFloat(),
+        animationSpec = if (positionOffset != null) androidx.compose.animation.core.snap() else io.github.bropines.tailscaled.ui.softSpring(),
+        label = "scrollPillAt"
+    )
+    val pillColor by androidx.compose.animation.animateColorAsState(
+        targetValue = items.getOrNull(selectedIndex)?.containerColor ?: MaterialTheme.colorScheme.primaryContainer,
+        animationSpec = tween(durationMillis = 180),
+        label = "scrollPillColor"
+    )
+    val pillShape = MaterialTheme.shapes.medium
     androidx.compose.foundation.lazy.LazyRow(
         state = listState,
         modifier = modifier
             .height(height)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(3.dp),
+            .padding(3.dp)
+            .drawBehind {
+                val infos = listState.layoutInfo.visibleItemsInfo
+                val from = infos.firstOrNull { it.index == kotlin.math.floor(pillAt).toInt() }
+                val to = infos.firstOrNull { it.index == kotlin.math.ceil(pillAt).toInt() }
+                val a = from ?: to ?: return@drawBehind
+                val b = to ?: from ?: return@drawBehind
+                val t = pillAt - kotlin.math.floor(pillAt)
+                val x = a.offset + (b.offset - a.offset) * t
+                val w = a.size + (b.size - a.size) * t
+                val outline = pillShape.createOutline(androidx.compose.ui.geometry.Size(w, size.height), layoutDirection, this)
+                translate(left = x) { drawOutline(outline, pillColor) }
+            },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -939,11 +970,6 @@ fun ScrollableSlidingSegmentedChips(
             val itemContainer = item.containerColor ?: defaultContainer
             val itemContent = item.contentColor ?: defaultContent
 
-            val bgColor by androidx.compose.animation.animateColorAsState(
-                targetValue = if (isSelected) itemContainer else androidx.compose.ui.graphics.Color.Transparent,
-                animationSpec = tween(durationMillis = 180),
-                label = "chipBgColor"
-            )
             val contentColor by androidx.compose.animation.animateColorAsState(
                 targetValue = if (isSelected) itemContent else MaterialTheme.colorScheme.onSurfaceVariant,
                 animationSpec = tween(durationMillis = 180),
@@ -956,7 +982,6 @@ fun ScrollableSlidingSegmentedChips(
                     .fillMaxHeight()
                     .tvFocusRing(source, MaterialTheme.shapes.medium)
                     .clip(MaterialTheme.shapes.medium)
-                    .background(bgColor)
                     .selectable(
                         selected = isSelected,
                         interactionSource = source,
