@@ -28,6 +28,68 @@ To prevent a recursive routing loop (AdGuard -> TailSocks -> AdGuard):
     *.YOUR_SPLIT_DOMAIN.site
     ```
     *(Replace `YOUR_SPLIT_DOMAIN.site` with your actual corporate or private domain configured in Tailscale).*
+*   **Allow raw Tailnet IPv4 (`100.64.0.0/10`):**
+    *   Find **IPv4 ranges excluded from filtering** (or `pref.vpn.ipv4.excluded.routes`).
+    *   Remove or comment out `100.64.0.0/10`:
+        ```text
+        // 100.64.0.0/10
+        ```
+    *   *Why:* By default, AdGuard excludes CGNAT (`100.64.0.0/10`) from its VPN. Hostnames still work via FakeDNS (`198.18.0.0/15`), but direct connections to `100.x.y.z` (such as KDE Connect or raw IP access) will bypass AdGuard and never reach the TailSocks SOCKS5 proxy.
+*   **Allow raw Tailnet IPv6 (`fd7a:115c:a1e0::/48`, optional):**
+    *   Find **IPv6 ranges excluded from filtering** (or `pref.vpn.ipv6.excluded.routes`).
+    *   By default, AdGuard excludes `f000::/4`, which also covers Tailscale's ULA range (`fd7a:115c:a1e0::/48`). Instead of removing `f000::/4` completely, replace it with the split ranges below (copy the entire block):
+
+    <details>
+    <summary>IPv6 ranges without Tailscale ULA (<code>fd7a:115c:a1e0::/48</code>)</summary>
+
+    ```text
+    f000::/5
+    f800::/6
+    fc00::/8
+    fd00::/10
+    fd40::/11
+    fd60::/12
+    fd70::/13
+    fd78::/15
+    fd7a::/20
+    fd7a:1000::/24
+    fd7a:1100::/26
+    fd7a:1140::/28
+    fd7a:1150::/29
+    fd7a:1158::/30
+    fd7a:115c::/33
+    fd7a:115c:8000::/35
+    fd7a:115c:a000::/40
+    fd7a:115c:a100::/41
+    fd7a:115c:a180::/42
+    fd7a:115c:a1c0::/43
+    fd7a:115c:a1e1::/48
+    fd7a:115c:a1e2::/47
+    fd7a:115c:a1e4::/46
+    fd7a:115c:a1e8::/45
+    fd7a:115c:a1f0::/44
+    fd7a:115c:a200::/39
+    fd7a:115c:a400::/38
+    fd7a:115c:a800::/37
+    fd7a:115c:b000::/36
+    fd7a:115c:c000::/34
+    fd7a:115d::/32
+    fd7a:115e::/31
+    fd7a:1160::/27
+    fd7a:1180::/25
+    fd7a:1200::/23
+    fd7a:1400::/22
+    fd7a:1800::/21
+    fd7a:2000::/19
+    fd7a:4000::/18
+    fd7a:8000::/17
+    fd7b::/16
+    fd7c::/14
+    fd80::/9
+    fe00::/7
+    ```
+
+    </details>
 
 ### 4. Connect AdGuard to TailSocks Proxy (Mandatory)
 Since TailSocks runs in userspace, resolving a `.ts.net` IP is not enough—AdGuard must also know how to reach that IP. You **must** route the traffic through the SOCKS5 proxy.
