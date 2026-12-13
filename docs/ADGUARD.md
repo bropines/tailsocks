@@ -31,13 +31,18 @@ To prevent a recursive routing loop (AdGuard -> TailSocks -> AdGuard):
 *   **Allow raw Tailnet IPv4 (`100.64.0.0/10`):**
     *   Find **IPv4 ranges excluded from filtering** (or `pref.vpn.ipv4.excluded.routes`).
     *   Remove or comment out `100.64.0.0/10`:
-        ```text
-        // 100.64.0.0/10
+        ```diff
+        - 100.64.0.0/10
+        + // 100.64.0.0/10
         ```
     *   *Why:* By default, AdGuard excludes CGNAT (`100.64.0.0/10`) from its VPN. Hostnames still work via FakeDNS (`198.18.0.0/15`), but direct connections to `100.x.y.z` (such as KDE Connect or raw IP access) will bypass AdGuard and never reach the TailSocks SOCKS5 proxy.
 *   **Allow raw Tailnet IPv6 (`fd7a:115c:a1e0::/48`, optional):**
     *   Find **IPv6 ranges excluded from filtering** (or `pref.vpn.ipv6.excluded.routes`).
-    *   By default, AdGuard excludes `f000::/4`, which also covers Tailscale's ULA range (`fd7a:115c:a1e0::/48`). Instead of removing `f000::/4` completely, replace it with the split ranges below (copy the entire block):
+    *   By default, AdGuard excludes `f000::/4`, which also covers Tailscale's ULA range (`fd7a:115c:a1e0::/48`). Comment out `f000::/4` and paste the split ranges below instead (copy the block inside `<details>`):
+        ```diff
+        - f000::/4
+        + // f000::/4
+        ```
 
     <details>
     <summary>IPv6 ranges without Tailscale ULA (<code>fd7a:115c:a1e0::/48</code>)</summary>
