@@ -55,7 +55,13 @@ func runNetcheck() (*tailcfg.DERPMap, *netcheck.Report, error) {
 		Logf:   func(format string, args ...any) { slog.Info("netcheck", "msg", fmt.Sprintf(format, args...)) },
 	}
 
-	report, err := c.GetReport(context.Background(), &dm, nil)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := c.Standalone(ctx, ":0"); err != nil {
+		slog.Info("netcheck: UDP test failure", "err", err)
+	}
+
+	report, err := c.GetReport(ctx, &dm, nil)
 	if err != nil {
 		return nil, nil, fmt.Errorf("netcheck failed: %w", err)
 	}
