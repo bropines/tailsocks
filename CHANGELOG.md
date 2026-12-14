@@ -4,17 +4,6 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
-### Changed
-
-- **Status card** now opens the tunnel mode picker on long press. Gestures can restore the easter egg or disable the action.
-- **Bypass** separates the active connection from the settings you edit. Configure ByeDPI or a proxy before switching.
-- **Interface** uses equal-height tiles for Auto, Phone and TV, just like the tunnel modes.
-
-### Fixed
-
-- **Status card** shows the full VPN key beside the checkmark.
-- **Battery warning** on Android 9 and later appears only when background work is restricted. You can dismiss it.
-
 ## [6.9.0] - 2026-12-15
 
 ### Added
@@ -23,11 +12,16 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ### Changed
 
+- **Status card** now opens the tunnel mode picker on long press. Gestures can restore the easter egg or disable the action.
+- **Bypass** separates the active connection from the settings you edit. Configure ByeDPI or a proxy before switching.
+- **Interface** uses equal-height tiles for Auto, Phone and TV, just like the tunnel modes.
 - **TUN engine** now has two tiles in VPN settings. Tap Native or HEV to switch directly.
 - **Settings** use tiles for the theme, tunnel apps, transparent mode, wake policy, Taildrive downloads and initial connection mode.
 
 ### Fixed
 
+- **Status card** shows the full VPN key beside the checkmark.
+- **Battery warning** on Android 9 and later appears only when background work is restricted. You can dismiss it.
 - **Restarting** a non-root daemon now waits for the previous process to exit and skips the fixed one-second delay.
 - **ByeDPI** no longer reports a listener error when you stop the proxy.
 - **Core and bridge** now use Go 1.27.5 and updated networking and SFTP dependencies.
