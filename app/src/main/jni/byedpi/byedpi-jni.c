@@ -39,6 +39,16 @@ static jlong g_run_id;       /* which one */
 static jlong g_stopped_id;   /* every run up to this id was asked to stop */
 static int g_wake_fd = -1;   /* the listening socket of the loop, -1 without one */
 
+/* shutdown on the duplicate wakes accept4 with EINVAL. Only a stop for
+ * this run makes that error expected; a stale stop must not hide a fault. */
+int android_listener_stopped(int error) {
+    if (error != EINVAL) return 0;
+    pthread_mutex_lock(&g_lock);
+    int stopped = g_running && g_wake_fd >= 0 && g_run_id <= g_stopped_id;
+    pthread_mutex_unlock(&g_lock);
+    return stopped;
+}
+
 /*
  * The core was written to parse its arguments once per process, and here one
  * process runs it again at every start of the bypass. clear_params() frees

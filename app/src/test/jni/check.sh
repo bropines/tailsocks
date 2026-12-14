@@ -14,3 +14,7 @@ cc -std=gnu99 -ffunction-sections -fdata-sections -Wl,--gc-sections \
    -fsanitize=undefined -fno-sanitize-recover=all -I"$jni/byedpi/byedpi_core" \
    parser-bounds.c -o "$out/parser"
 "$out/parser"
+cc -std=gnu11 -ffunction-sections -fdata-sections -Wl,--gc-sections -pthread \
+   -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" -I"$jni/byedpi" -I"$jni/byedpi/byedpi_core" \
+   byedpi-stop.c -o "$out/byedpi-stop"
+"$out/byedpi-stop"

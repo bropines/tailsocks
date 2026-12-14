@@ -618,7 +618,10 @@ static int on_accept(struct poolhd *pool, struct eval *val, int et)
             if (get_e() == EAGAIN ||
                     get_e() == EINPROGRESS)
                 break;
-            uniperror("accept");
+#ifdef ANDROID_APP
+            if (!android_listener_stopped(errno))
+#endif
+                uniperror("accept");
             pool->brk = 1;
             return -1;
         }

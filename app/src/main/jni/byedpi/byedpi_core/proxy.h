@@ -12,6 +12,10 @@
 
 #include "conev.h"
 
+#ifdef ANDROID_APP
+int android_listener_stopped(int error);
+#endif
+
 #define SA_SIZE(s) \
     (((const struct sockaddr *)s)->sa_family == AF_INET6) ? \
         sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in)
