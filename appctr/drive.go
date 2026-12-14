@@ -4,10 +4,12 @@ import (
 	"context"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
+	"path"
 	"strings"
 	"sync"
 	"time"
@@ -17,9 +19,13 @@ import (
 )
 
 var (
-	driveServer      *driveimpl.FileServer
-	driveServerMu    sync.Mutex
-	driveProxyServer *http.Server
+	// Serialize registration and share changes, but never block Stop on
+	// the daemon's LocalAPI. driveServerMu only protects the live instance.
+	driveApplyMu       sync.Mutex
+	driveServer        *driveimpl.FileServer
+	driveServerMu      sync.Mutex
+	driveProxyServer   *http.Server
+	driveProxyListener net.Listener
 	// driveProxyTransport is the reverse proxy's upstream pool. http.Server.
 	// Shutdown only closes the listener and the client-facing connections; the
 	// connections to the daemon live here and must be closed separately,
@@ -31,6 +37,8 @@ var (
 // StartDriveServer starts the built-in Taildrive WebDAV file server
 // and registers its local address with the tailscaled daemon.
 func StartDriveServer() (string, error) {
+	driveApplyMu.Lock()
+	defer driveApplyMu.Unlock()
 	driveServerMu.Lock()
 	if driveServer != nil {
 		addr := driveServer.Addr()
@@ -50,8 +58,15 @@ func StartDriveServer() (string, error) {
 	driveServerMu.Unlock()
 
 	go func() {
-		// Serve will run until Close() is called.
-		_ = server.Serve()
+		err := server.Serve()
+		driveServerMu.Lock()
+		defer driveServerMu.Unlock()
+		if driveServer == server {
+			// A normal Stop or failed registration already detached it.
+			server.SetShares(nil)
+			driveServer = nil
+			slog.Error("Taildrive: File server exited unexpectedly", "error", err)
+		}
 	}()
 
 	addr := server.Addr()
@@ -76,8 +91,17 @@ func StartDriveServer() (string, error) {
 		return "", fmt.Errorf("failed to register drive fileserver address: %w", err)
 	}
 
+	if !driveServerActive(server) {
+		return "", errors.New("drive server stopped during registration")
+	}
 	slog.Info("Taildrive: Fileserver address registered OK")
 	return addr, nil
+}
+
+func driveServerActive(server *driveimpl.FileServer) bool {
+	driveServerMu.Lock()
+	defer driveServerMu.Unlock()
+	return server != nil && driveServer == server
 }
 
 // driveServerPort is the port out of a FileServer address, for the log. The
@@ -98,6 +122,9 @@ func StopDriveServer() {
 
 	if driveServer != nil {
 		slog.Info("Taildrive: Stopping server")
+		// Close only closes the listener. Existing keep-alive connections
+		// must not be able to start another request against an old share.
+		driveServer.SetShares(nil)
 		_ = driveServer.Close()
 		driveServer = nil
 	}
@@ -122,82 +149,90 @@ func UpdateDriveShares(sharesJson string) error {
 	server := driveServer
 	driveServerMu.Unlock()
 
-	if server == nil {
-		return fmt.Errorf("drive server is not running")
+	driveApplyMu.Lock()
+	defer driveApplyMu.Unlock()
+	if !driveServerActive(server) {
+		return errors.New("drive server is not running")
 	}
 
-	shares := make(map[string]string)
-	for _, entry := range entries {
-		shares[entry.Name] = entry.Path
-		slog.Info("Taildrive: Share entry", "name", entry.Name, "path", entry.Path)
+	// Validate the entire list before issuing any destructive operations.
+	wanted := make(map[string]string, len(entries))
+	for i, entry := range entries {
+		name, err := drive.NormalizeShareName(entry.Name)
+		if err != nil || strings.TrimSpace(entry.Path) == "" {
+			return fmt.Errorf("invalid share %q", entry.Name)
+		}
+		if _, dup := wanted[name]; dup {
+			return fmt.Errorf("duplicate share %q", name)
+		}
+		entries[i].Name = name
+		entries[i].Path = path.Clean(entry.Path) // as LocalAPI stores it
+		wanted[name] = entries[i].Path
 	}
-	server.SetShares(shares)
 
-	// Apply/sync each share with the daemon via LocalAPI.
-	// 1. Remove the shares the daemon has and the list does not.
-	// listed is what the daemon has, by shareKey, when it could be read.
-	var listed map[string]string
-	currentStr, err := GetDriveSharesJSON()
+	raw, err := GetDriveSharesJSON()
+	var current []drive.Share
+	if err == nil {
+		err = json.Unmarshal([]byte(raw), &current)
+	}
 	if err != nil {
-		slog.Warn("Taildrive: Could not fetch current shares from daemon", "error", err)
-	} else {
-		var currentShares []drive.Share
-		if err := json.Unmarshal([]byte(currentStr), &currentShares); err == nil {
-			slog.Info("Taildrive: Current daemon shares", "count", len(currentShares))
-			// The daemon keeps names as drive.NormalizeShareName makes them —
-			// lower case — so "Taildrop" here is "taildrop" there. Compared as
-			// they were, every share named with a capital was removed and put
-			// back on each apply, cutting off whoever was reading from it.
-			wanted := make(map[string]bool, len(entries))
-			for _, entry := range entries {
-				wanted[shareKey(entry.Name)] = true
-			}
-			listed = make(map[string]string, len(currentShares))
-			for _, cs := range currentShares {
-				if wanted[shareKey(cs.Name)] {
-					listed[shareKey(cs.Name)] = cs.Path
-					continue
-				}
-				slog.Info("Taildrive: Removing stale share", "name", cs.Name)
-				if err := DeleteDriveShare(cs.Name); err != nil {
-					slog.Warn("Taildrive: Could not remove stale share", "name", cs.Name, "error", err)
-				}
-			}
-		} else {
-			slog.Warn("Taildrive: Failed to parse current shares response", "error", err, "body", currentStr)
+		// We cannot confirm any paths. Do not keep serving a folder the
+		// user may have just removed, or guess which daemon entries to delete.
+		server.SetShares(nil)
+		return fmt.Errorf("list drive shares: %w", err)
+	}
+
+	// A name alone grants access to the directory behind it. Retire
+	// removed and moved paths even if a subsequent DELETE or PUT fails.
+	// Only expose paths both sides agree on, never a rejected replacement.
+	confirmed := make(map[string]string)
+	for _, share := range current {
+		if p, ok := wanted[share.Name]; ok && p == share.Path {
+			confirmed[share.Name] = p
 		}
 	}
+	driveServerMu.Lock()
+	if driveServer != server {
+		driveServerMu.Unlock()
+		return errors.New("drive server stopped during update")
+	}
+	server.SetShares(confirmed)
+	driveServerMu.Unlock()
 
-	// 2. Put the new and changed shares. One the daemon already has under
-	// that name with that path is left alone: each PUT is a LocalAPI round
-	// trip and a prefs write in the daemon that re-notifies every watcher,
-	// and a settings apply or a service start with nothing changed used to
-	// do one per share. Without a listing every share is put, as before.
-	for _, entry := range entries {
-		if path, ok := listed[shareKey(entry.Name)]; ok && path == entry.Path {
-			slog.Debug("Taildrive: share unchanged", "name", entry.Name)
+	var failures []error
+	for _, share := range current {
+		if _, keep := wanted[share.Name]; keep {
 			continue
 		}
-		slog.Info("Taildrive: PUT share to daemon", "name", entry.Name, "path", entry.Path)
-		err = PutDriveShare(entry.Name, entry.Path)
-		if err != nil {
-			slog.Error("Taildrive: Failed to register share", "name", entry.Name, "error", err)
-			return fmt.Errorf("failed to register share %q: %w", entry.Name, err)
+		if !driveServerActive(server) {
+			return errors.New("drive server stopped during update")
 		}
-		slog.Info("Taildrive: Share registered OK", "name", entry.Name)
+		if err := DeleteDriveShare(share.Name); err != nil {
+			failures = append(failures, fmt.Errorf("remove share %q: %w", share.Name, err))
+		}
 	}
-
-	slog.Info("Taildrive: All shares updated successfully", "total", len(entries))
-	return nil
-}
-
-// shareKey is name as the daemon keeps it (drive.NormalizeShareName), for
-// telling whether two names are one share.
-func shareKey(name string) string {
-	if n, err := drive.NormalizeShareName(name); err == nil {
-		return n
+	for _, entry := range entries {
+		if _, unchanged := confirmed[entry.Name]; unchanged {
+			continue
+		}
+		if !driveServerActive(server) {
+			return errors.New("drive server stopped during update")
+		}
+		if err := PutDriveShare(entry.Name, entry.Path); err != nil {
+			failures = append(failures, fmt.Errorf("register share %q: %w", entry.Name, err))
+			continue
+		}
+		driveServerMu.Lock()
+		if driveServer != server {
+			driveServerMu.Unlock()
+			return errors.New("drive server stopped during update")
+		}
+		server.LockShares()
+		server.AddShareLocked(entry.Name, entry.Path)
+		server.UnlockShares()
+		driveServerMu.Unlock()
 	}
-	return strings.ToLower(strings.TrimSpace(name))
+	return errors.Join(failures...)
 }
 
 // StartDriveProxy starts the WebDAV reverse-proxy on the specified local address
@@ -213,9 +248,14 @@ func StartDriveProxy(localAddr, username, password string) error {
 		// same address; the old sessions — the old credentials' — end in
 		// the background, cut after the grace period if still running.
 		old, oldTransport := detachDriveProxyLocked()
-		go retireDriveProxy(old, oldTransport)
+		go retireDriveProxy(old, oldTransport, driveProxyGrace)
 	}
 
+	ln, err := net.Listen("tcp", localAddr)
+	if err != nil {
+		return fmt.Errorf("listen for Taildrive proxy: %w", err)
+	}
+	driveProxyListener = ln
 	transport := newDriveTransport()
 	reverseProxy := newDriveReverseProxy(transport)
 
@@ -254,11 +294,12 @@ func StartDriveProxy(localAddr, username, password string) error {
 
 	go func() {
 		slog.Info("Taildrive Proxy: Server started listening", "addr", localAddr)
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := server.Serve(ln); err != nil && err != http.ErrServerClosed {
 			slog.Error("Taildrive Proxy: Server error", "error", err)
 			driveProxyServerMu.Lock()
 			if driveProxyServer == server {
 				driveProxyServer = nil
+				driveProxyListener = nil
 				driveProxyTransport = nil
 				transport.CloseIdleConnections()
 			}
@@ -329,6 +370,11 @@ func detachDriveProxyLocked() (*http.Server, *http.Transport) {
 		done, cancel := context.WithCancel(context.Background())
 		cancel()
 		_ = srv.Shutdown(done)
+		// Serve may not have registered the listener with http.Server yet.
+		if driveProxyListener != nil {
+			_ = driveProxyListener.Close()
+			driveProxyListener = nil
+		}
 	}
 	return srv, tr
 }
@@ -340,11 +386,11 @@ func detachDriveProxyLocked() (*http.Server, *http.Transport) {
 // does not touch a busy connection) — the old credentials' sessions included.
 // It runs without driveProxyServerMu: holding the lock for the grace period
 // made Stop()/Start() wait behind it.
-func retireDriveProxy(srv *http.Server, tr *http.Transport) error {
+func retireDriveProxy(srv *http.Server, tr *http.Transport, grace time.Duration) error {
 	if srv == nil {
 		return nil
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), driveProxyGrace)
+	ctx, cancel := context.WithTimeout(context.Background(), grace)
 	defer cancel()
 	err := srv.Shutdown(ctx)
 	if err != nil {
@@ -368,7 +414,7 @@ func StopDriveProxy() error {
 	}
 
 	slog.Info("Taildrive Proxy: Stopping server...")
-	err := retireDriveProxy(srv, tr)
+	err := retireDriveProxy(srv, tr, driveProxyGrace)
 	if err != nil {
 		slog.Error("Taildrive Proxy: Error stopping server", "error", err)
 	} else {

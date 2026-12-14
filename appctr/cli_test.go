@@ -202,3 +202,13 @@ func TestLinkBinaries(t *testing.T) {
 	linkBinaries(pc)
 	check("a file in the way")
 }
+
+func TestCLIQuotedArgs(t *testing.T) {
+	fakeCLI(t, "#!/bin/sh\necho \"$#:$4\"\n")
+	if out := RunTailscaleCmd(`file "two words"`); !strings.Contains(out, "4:two words") {
+		t.Fatal(out)
+	}
+	if out := RunTailscaleCmd(`file "unfinished`); !strings.HasPrefix(out, "Error:") {
+		t.Fatal(out)
+	}
+}

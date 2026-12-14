@@ -6,6 +6,7 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 /**
  * What the bridge's network monitors are told about this device's network.
@@ -23,11 +24,20 @@ object NetworkSnapshot {
             if (interfaces != null) {
                 for (iface in interfaces) {
                     if (!iface.isUp || iface.isLoopback) continue
-                    val addrs = iface.inetAddresses?.toList()?.filter { !it.isLoopbackAddress }?.map { it.hostAddress ?: "" } ?: emptyList()
+                    val addrs = iface.inetAddresses?.toList().orEmpty().filterNot { it.isLoopbackAddress }
+                        .mapNotNull { it.hostAddress }
                     if (addrs.isEmpty()) continue
                     addJsonObject {
                         put("name", iface.name)
                         putJsonArray("addresses") { addrs.forEach { add(it) } }
+                        // Keep bare addresses for the daemon and setup. The bridge also
+                        // needs the subnet to match a gateway to this interface.
+                        putJsonObject("prefixLengths") {
+                            for (entry in iface.interfaceAddresses.orEmpty()) {
+                                val ip = entry.address?.hostAddress ?: continue
+                                if (ip in addrs) put(ip, entry.networkPrefixLength.toInt())
+                            }
+                        }
                         put("up", iface.isUp)
                         put("mtu", iface.mtu)
                     }

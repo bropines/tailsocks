@@ -341,7 +341,7 @@ func Login(authKey string) string {
 		// an auth URL.
 		slog.Info("LocalAPI: no node key for this profile, requesting login with the auth key")
 		if err := LoginInteractive(); err != nil {
-			slog.Warn("Could not request login after the auth-key start", "err", err)
+			return "Error: could not request login after the auth-key start"
 		}
 	}
 
@@ -353,6 +353,8 @@ func Login(authKey string) string {
 			return "Error: " + err.Error()
 		}
 
+		// A slow control server can take several seconds to return a link.
+		// The daemon already accepted the request. Only poll for its result.
 		for i := 0; i < 15; i++ {
 			time.Sleep(300 * time.Millisecond)
 			sData, err := doLocalRequest("GET", "/localapi/v0/status?peers=false", nil)
@@ -366,10 +368,6 @@ func Login(authKey string) string {
 					slog.Info("LocalAPI: AuthURL ready")
 					break
 				}
-			}
-			if i == 5 {
-				slog.Info("LocalAPI: re-triggering login-interactive")
-				_, _ = doLocalRequest("POST", "/localapi/v0/login-interactive", nil)
 			}
 		}
 	}
@@ -437,30 +435,28 @@ func GetLoginURL() string {
 
 // GetServeConfig returns the current Serve/Funnel configuration.
 func GetServeConfig() string {
-	if !IsRunning() {
-		return `{"Error": "` + errNotRunning.Error() + `"}`
+	config, err := GetServeConfigJSON()
+	if err != nil {
+		return fmt.Sprintf(`{"Error": %q}`, err.Error())
 	}
+	return config
+}
 
-	stateMu.Lock()
-	pc := PC
-	stateMu.Unlock()
-
-	client := newLocalClient(pc.Socket())
-
+// readServeConfig takes the revision and the config from the same response.
+func readServeConfig(client *http.Client) ([]byte, string, error) {
 	resp, err := client.Get("http://local-tailscaled.sock/localapi/v0/serve-config")
 	if err != nil {
-		return fmt.Sprintf(`{"Error": %q}`, err.Error())
+		return nil, "", err
 	}
 	defer resp.Body.Close()
-
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return fmt.Sprintf(`{"Error": %q}`, err.Error())
+		return nil, "", err
 	}
-
-	etag := resp.Header.Get("ETag")
-	slog.Info("LocalAPI: [GET] /localapi/v0/serve-config", "etag", etag)
-	return spliceEtag(string(data), etag)
+	if !localStatusOK(resp.StatusCode) {
+		return nil, "", fmt.Errorf("read serve config: HTTP %d", resp.StatusCode)
+	}
+	return data, resp.Header.Get("ETag"), nil
 }
 
 // spliceEtag embeds the ETag into the serve config's JSON so Kotlin can
@@ -477,16 +473,6 @@ func spliceEtag(body, etag string) string {
 		return fmt.Sprintf(`{"etag":%q,%s`, etag, s[1:])
 	}
 	return s
-}
-
-// fetchCurrentEtag retrieves the current ETag for serve-config from the daemon.
-func fetchCurrentEtag(client *http.Client) string {
-	resp, err := client.Get("http://local-tailscaled.sock/localapi/v0/serve-config")
-	if err != nil {
-		return ""
-	}
-	defer resp.Body.Close()
-	return resp.Header.Get("ETag")
 }
 
 // SetServeConfig updates the Serve/Funnel configuration.
@@ -517,51 +503,38 @@ func SetServeConfig(configJson string) string {
 
 	client := newLocalClient(socket)
 
-	// The services before and after the write decide what happens to
-	// AdvertiseServices once it has gone through (syncAdvertisedServices). A
-	// config that could not be read counts as empty: every service in the new
-	// one is then advertised, as upstream does for one it has just created.
-	servicesBefore, beforeErr := currentServeServices()
-	if beforeErr != nil {
-		slog.Warn("LocalAPI: could not read the serve config before the write", "err", beforeErr)
+	// Keep a caller's revision even if the latest GET shows a newer one.
+	// For an unversioned write, guard the snapshot used for AdvertiseServices.
+	before, currentTag, err := readServeConfig(client)
+	if err != nil {
+		return "Error (Read): " + err.Error()
 	}
+	if etag == "" {
+		etag = currentTag
+	}
+	if etag == "" {
+		return "Error: missing Serve configuration revision"
+	}
+	servicesBefore := serveServiceNames(before)
 	servicesAfter := serveServiceNames(cleanJson)
 
 	// STEP 1: Full reset of ServeConfig.
 	slog.Info("LocalAPI: ServeConfig [Step 1/2] Resetting config", "if_match", etag)
-	// We use a nil config by sending an empty object.
-	// For some daemon versions, we might need to be even more explicit if it doesn't clear AllowFunnel.
 	resetReq, _ := http.NewRequest("POST", "http://local-tailscaled.sock/localapi/v0/serve-config", strings.NewReader("{}"))
-	if etag != "" {
-		resetReq.Header.Set("If-Match", etag)
-	}
-
+	resetReq.Header.Set("If-Match", etag)
 	resetResp, err := client.Do(resetReq)
-	var nextEtag = etag
-	resetFailure := ""
-	if err == nil {
-		data, _ := io.ReadAll(resetResp.Body)
-		if resetResp.StatusCode == http.StatusOK || resetResp.StatusCode == http.StatusNoContent {
-			nextEtag = resetResp.Header.Get("ETag")
-			slog.Info("LocalAPI: Reset successful", "status", resetResp.StatusCode, "new_etag", nextEtag)
-		} else {
-			slog.Warn("LocalAPI: Reset returned non-OK status", "status", resetResp.StatusCode, "body", string(data))
-			resetFailure = fmt.Sprintf("HTTP %d: %s", resetResp.StatusCode, string(data))
-		}
-		resetResp.Body.Close()
-	} else {
-		slog.Error("LocalAPI: Reset request failed", "err", err)
-		resetFailure = "Error (Reset): " + err.Error()
+	if err != nil {
+		return "Error (Reset): " + err.Error()
 	}
-
-	// If the config is literally "{}", the reset is the whole operation.
+	data, _ := io.ReadAll(resetResp.Body)
+	resetResp.Body.Close()
+	// Never proceed after a failed reset. In particular a stale If-Match
+	// must not be retried as an unconditional write.
+	if resetResp.StatusCode != http.StatusOK && resetResp.StatusCode != http.StatusNoContent {
+		return fmt.Sprintf("HTTP %d: %s", resetResp.StatusCode, string(data))
+	}
+	nextEtag := resetResp.Header.Get("ETag")
 	if string(cleanJson) == "{}" {
-		slog.Info("LocalAPI: Full purge requested, stopping after reset")
-		// A reset that failed has cleared nothing: saying "OK" here told the
-		// user the rules were gone while a Funnel stayed public.
-		if resetFailure != "" {
-			return resetFailure
-		}
 		if err := syncAdvertisedServices(servicesBefore, nil); err != nil {
 			slog.Error("LocalAPI: AdvertiseServices sync failed", "err", err)
 			return "Error (AdvertiseServices): " + err.Error()
@@ -570,8 +543,17 @@ func SetServeConfig(configJson string) string {
 	}
 
 	if nextEtag == "" {
-		nextEtag = fetchCurrentEtag(client)
-		slog.Info("LocalAPI: Refetched ETag after reset", "etag", nextEtag)
+		// The core returns the revision on GET only. Do not adopt another
+		// writer's revision if it has already installed new rules.
+		data, tag, err := readServeConfig(client)
+		if err != nil {
+			return "Error (Read after reset): " + err.Error()
+		}
+		var empty map[string]json.RawMessage
+		if json.Unmarshal(data, &empty) != nil || len(empty) != 0 || tag == "" {
+			return "Error: cannot confirm empty Serve configuration after reset"
+		}
+		nextEtag = tag
 	}
 
 	time.Sleep(200 * time.Millisecond)
@@ -580,14 +562,12 @@ func SetServeConfig(configJson string) string {
 	slog.Info("LocalAPI: ServeConfig [Step 2/2] Applying new config", "if_match", nextEtag, "payload", string(cleanJson))
 
 	applyReq, _ := http.NewRequest("POST", "http://local-tailscaled.sock/localapi/v0/serve-config", strings.NewReader(string(cleanJson)))
-	if nextEtag != "" {
-		applyReq.Header.Set("If-Match", nextEtag)
-	}
+	applyReq.Header.Set("If-Match", nextEtag)
 
-	// A reset that went through and an apply that did not leave the daemon
-	// with no rules at all; the list follows that.
+	// A concurrent writer may already have installed rules after the reset.
+	// Only withdraw the old services if the daemon still has our empty config.
 	applyFailed := func() {
-		if resetFailure != "" {
+		if _, tag, err := readServeConfig(client); err != nil || tag != nextEtag {
 			return
 		}
 		if err := syncAdvertisedServices(servicesBefore, nil); err != nil {

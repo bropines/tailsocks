@@ -50,7 +50,11 @@ func ForceRefresh() {
 }
 
 func RunTailscaleCmd(commandStr string) string {
-	return RunTailscaleArgs(strings.Fields(commandStr)...)
+	args, problems := tokenizeArgs(commandStr)
+	if len(problems) > 0 {
+		return "Error: " + strings.Join(problems, ", ")
+	}
+	return RunTailscaleArgs(args...)
 }
 
 // cliDeadline bounds one console command. The console passes free text, and
@@ -154,6 +158,17 @@ func RunTailscaleArgs(parts ...string) string {
 	return outStr
 }
 
+// loginWithKey is for background callers with no UI to receive Login's
+// result. Never put the LocalAPI response body in an exported log: the
+// server can include credentials or a sign-in link in the error.
+func loginWithKey(key string) bool {
+	if Login(key) != "OK" {
+		slog.Error("LocalAPI: authentication with the configured key failed")
+		return false
+	}
+	return true
+}
+
 // registerRun/registerBusy keep a single registration attempt alive per daemon
 // run. Every app resume calls ForceRefresh → ReUp, which used to spawn another
 // polling loop; several of them then raced and flooded the log with the same
@@ -242,7 +257,9 @@ func registerMachineWithAuthKey(ctx context.Context, opt *StartOptions) {
 			}
 		}
 		slog.Info("LocalAPI: triggering interactive login for new session")
-		_ = LoginInteractive()
+		if err := LoginInteractive(); err != nil {
+			slog.Warn("LocalAPI: interactive login request failed")
+		}
 		return
 	}
 
@@ -252,7 +269,7 @@ func registerMachineWithAuthKey(ctx context.Context, opt *StartOptions) {
 		// the sequence: the order of prefs, Start and the login request is what
 		// makes an auth key register at all, and a second copy of it drifts.
 		slog.Info("LocalAPI: authenticating with auth key")
-		Login(opt.AuthKey)
+		loginWithKey(opt.AuthKey)
 		return
 	}
 
@@ -376,7 +393,9 @@ func registerMachineWithAuthKey(ctx context.Context, opt *StartOptions) {
 		return
 	}
 	slog.Info("Account requires authentication (BackendState: " + statusResp.BackendState + "). Triggering interactive login.")
-	_ = LoginInteractive()
+	if err := LoginInteractive(); err != nil {
+		slog.Warn("LocalAPI: interactive login request failed")
+	}
 }
 
 // registerPollInterval is how often the keyless registration looks at the

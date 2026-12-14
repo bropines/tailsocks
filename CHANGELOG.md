@@ -7,6 +7,13 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Fixed
 
 - **Network check** now sends UDP STUN probes instead of always reporting **UDP STUN: Blocked** and measuring DERP latencies over HTTPS alone. Thanks to @S4nd-0 ([#35](https://github.com/bropines/tailsocks/issues/35)).
+- **Network check** reports which port mapping protocols the router answers (UPnP, NAT-PMP and PCP). It distinguishes a skipped check from a router that did not respond.
+- **DNS** sends reverse lookups for tailnet addresses to the daemon and keeps them out of the proxy’s public fallback.
+- **Extra arguments** keep working when `--ssh` is requested outside Root Mode. The console preserves quoted arguments.
+- **Sign-in** can use the enabled local Web UI before the device is signed in. Waiting for a login link no longer requests a second one.
+- **Taildrive** reports a busy proxy port and failed share changes. It serves only confirmed paths and can start again after an unexpected server exit.
+- **Serve** stops on a failed reset and checks the configuration revision before replacing rules.
+- **ByeDPI** reports a missing native library and retries a stopped proxy the next time settings are applied.
 
 ## [6.8.5] - 2026-12-08
 

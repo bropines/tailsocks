@@ -15,12 +15,15 @@ object ByeDpiProxy {
      *  this run from one meant for another. Only grows; guarded by the monitor. */
     private var runId = 0L
 
-    init {
-        try {
-            System.loadLibrary("byedpi")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to load libbyedpi.so", e)
-        }
+    private val libraryLoaded = try {
+        System.loadLibrary("byedpi")
+        true
+    } catch (e: LinkageError) {
+        Log.e(TAG, "Failed to load libbyedpi.so", e)
+        false
+    } catch (e: SecurityException) {
+        Log.e(TAG, "Loading libbyedpi.so denied", e)
+        false
     }
 
     @JvmStatic
@@ -49,7 +52,11 @@ object ByeDpiProxy {
 
     @Synchronized
     fun start(customFlags: String, context: android.content.Context): Pair<String, Int>? {
-        if (isRunning) return null
+        if (isRunning) return activeAddress
+        if (!libraryLoaded) {
+            _status.value = ByeDpiStatus.Failed(-3)
+            return null
+        }
         isRunning = true
         val id = ++runId
         // A previous run may still be leaving its loop, and the native core

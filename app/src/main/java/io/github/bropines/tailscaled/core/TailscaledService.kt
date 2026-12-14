@@ -2229,7 +2229,7 @@ class TailscaledService : Service() {
                 // 200 ms sleep), writes preferences, touches files and the package
                 // manager and makes a JNI call — so it runs here, once, and not on
                 // the main thread as the restart check below used to.
-                val options = buildStartOptions()
+                val options = buildStartOptions() ?: return@Thread
                 // What runs now keeps its own list. Stopping it would let the traffic it
                 // carries out directly.
                 killSwitchListProblem(options)?.let { problem ->
@@ -2426,7 +2426,10 @@ class TailscaledService : Service() {
     private fun startSequence(stale: () -> Boolean, ownsCleanup: () -> Boolean) {
         // buildStartOptions does file IO, preference writes, a ServerSocket
         // bind (ByeDPI) and a JNI call — all off the main thread.
-        val options = buildStartOptions()
+        val options = buildStartOptions() ?: run {
+            refreshHandler.post { if (!stale()) stopMe() }
+            return
+        }
         try {
             if (stale()) {
                 // buildStartOptions may already have started ByeDPI; the stop
@@ -2640,7 +2643,7 @@ class TailscaledService : Service() {
         return false
     }
 
-    private fun buildStartOptions(): StartOptions {
+    private fun buildStartOptions(): StartOptions? {
         val activeAccount = AccountManager.getActiveAccount(this)
         val profilePrefs = getSharedPreferences("appctr_${activeAccount.id}", Context.MODE_PRIVATE)
         val stateDir = "${filesDir.absolutePath}/states/${activeAccount.id}"
@@ -2668,7 +2671,9 @@ class TailscaledService : Service() {
         val ipv6Disabled = GlobalSettings.isCPByeDpiIpv6Disabled(this@TailscaledService)
 
         if (byedpiEnabled) {
-            if (byedpiProxyAddress == null || flags != lastStartedFlags || ipv6Disabled != lastStartedIpv6Disabled) {
+            if (byedpiProxyAddress == null || ByeDpiProxy.activeAddress != byedpiProxyAddress ||
+                flags != lastStartedFlags || ipv6Disabled != lastStartedIpv6Disabled
+            ) {
                 if (byedpiProxyAddress != null) {
                     try { ByeDpiProxy.stop() } catch (e: Exception) {}
                     try { Thread.sleep(200) } catch (e: Exception) {}
@@ -2684,6 +2689,17 @@ class TailscaledService : Service() {
             lastStartedIpv6Disabled = null
         }
 
+        // An unavailable native library must not silently switch control traffic
+        // to a direct connection. Keep a single snapshot across a concurrent stop.
+        val bypassAddress = byedpiProxyAddress
+        if (byedpiEnabled && bypassAddress == null) {
+            Log.e(TAG, "ByeDPI unavailable, refusing to start or apply settings")
+            refreshHandler.post {
+                android.widget.Toast.makeText(this, R.string.byedpi_unavailable, android.widget.Toast.LENGTH_LONG).show()
+            }
+            return null
+        }
+
         return StartOptions().apply {
             socks5Server = GlobalSettings.getSocks5BindAddr(this@TailscaledService)
             socks5User   = GlobalSettings.getString(this@TailscaledService, "socks5_user", "")
@@ -2691,8 +2707,8 @@ class TailscaledService : Service() {
             httpProxy    = GlobalSettings.getHttpProxyBindAddr(this@TailscaledService)
             // Read by the daemon at start (TS_HTTP_PROXY_AUTH, patch 41).
             httpProxyAuth = GlobalSettings.isHttpProxyAuthEnabled(this@TailscaledService)
-            controlProxy = if (byedpiEnabled && byedpiProxyAddress != null) {
-                "socks5://${byedpiProxyAddress!!.first}:${byedpiProxyAddress!!.second}"
+            controlProxy = if (byedpiEnabled && bypassAddress != null) {
+                "socks5://${bypassAddress.first}:${bypassAddress.second}"
             } else {
                 GlobalSettings.getControlProxyUrl(this@TailscaledService)
             }

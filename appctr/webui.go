@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 
 	"tailscale.com/client/local"
@@ -21,7 +22,37 @@ type webUIState struct {
 	tr  *http.Transport
 }
 
+// Serialize a rebind with shutdown. Checking ctx under the same lock prevents a
+// delayed settings sync from reopening the listener after its daemon stopped.
+var webUIMu sync.Mutex
+
+func applyWebUI(ctx context.Context, opt *StartOptions) {
+	webUIMu.Lock()
+	defer webUIMu.Unlock()
+	if ctx.Err() != nil {
+		return
+	}
+	stateMu.Lock()
+	enabled, addr := opt.EnableWebUI, opt.WebUIAddr
+	current := lastOptions == opt && PC.Socket() != ""
+	stateMu.Unlock()
+	if !current {
+		return
+	}
+	if !enabled {
+		stopWebUILocked()
+		return
+	}
+	startWebUILocked(addr)
+}
+
 func StartWebUI(addr string) {
+	webUIMu.Lock()
+	defer webUIMu.Unlock()
+	startWebUILocked(addr)
+}
+
+func startWebUILocked(addr string) {
 	stateMu.Lock()
 	if webUI != nil {
 		if webUI.srv.Addr == addr {
@@ -30,7 +61,7 @@ func StartWebUI(addr string) {
 		}
 		// Address changed, need to restart
 		stateMu.Unlock()
-		StopWebUI()
+		stopWebUILocked()
 		stateMu.Lock()
 	}
 	pc := PC
@@ -91,12 +122,19 @@ func StartWebUI(addr string) {
 		stateMu.Unlock()
 		if mine {
 			// Listen failed without a StopWebUI to clean up after us.
+			st.ws.Shutdown()
 			st.tr.CloseIdleConnections()
 		}
 	}()
 }
 
 func StopWebUI() {
+	webUIMu.Lock()
+	defer webUIMu.Unlock()
+	stopWebUILocked()
+}
+
+func stopWebUILocked() {
 	stateMu.Lock()
 	st := webUI
 	webUI = nil

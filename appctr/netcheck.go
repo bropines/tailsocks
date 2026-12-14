@@ -12,8 +12,10 @@ import (
 
 	"tailscale.com/net/netcheck"
 	"tailscale.com/net/netmon"
+	"tailscale.com/net/portmapper"
 	"tailscale.com/tailcfg"
 	"tailscale.com/tstime"
+	"tailscale.com/util/eventbus"
 )
 
 type DERPInfo struct {
@@ -53,6 +55,16 @@ func runNetcheck() (*tailcfg.DERPMap, *netcheck.Report, error) {
 	c := &netcheck.Client{
 		NetMon: nm,
 		Logf:   func(format string, args ...any) { slog.Info("netcheck", "msg", fmt.Sprintf(format, args...)) },
+	}
+
+	// GetReport treats a failed gateway lookup as three negative answers.
+	// Leave the probe unset instead when there is no suitable LAN gateway.
+	if _, _, ok := netmon.LikelyHomeRouterIP(); ok {
+		bus := eventbus.New()
+		defer bus.Close()
+		pm := portmapper.NewClient(portmapper.Config{EventBus: bus, NetMon: nm, Logf: c.Logf})
+		defer pm.Close()
+		c.PortMapper = pm
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -184,6 +196,9 @@ func portMappingSummary(r *netcheck.Report) string {
 	}
 	if r.PCP.EqualBool(true) {
 		got = append(got, "PCP")
+	}
+	if len(got) == 0 {
+		return "none detected"
 	}
 	return strings.Join(got, ", ")
 }

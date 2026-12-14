@@ -98,3 +98,18 @@ func TestStopDriveProxyCutsATransferInFlight(t *testing.T) {
 		t.Error("the stopped proxy is still recorded")
 	}
 }
+
+func TestDriveProxyImmediateRebind(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	ln.Close()
+	defer StopDriveProxy()
+	for range 5 {
+		if err := StartDriveProxy(addr, "test", "secret"); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

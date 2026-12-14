@@ -4,9 +4,6 @@
 package appctr
 
 import (
-	"encoding/json"
-	"net"
-
 	"github.com/wlynxg/anet"
 	"tailscale.com/net/netmon"
 )
@@ -18,44 +15,8 @@ func init() {
 		state := latestInterfaceState
 		stateMu.Unlock()
 
-		if state != "" {
-			var list []struct {
-				Name      string   `json:"name"`
-				Addresses []string `json:"addresses"`
-				Up        bool     `json:"up"`
-				MTU       int      `json:"mtu"`
-			}
-			if err := json.Unmarshal([]byte(state), &list); err == nil && len(list) > 0 {
-				ret := make([]netmon.Interface, 0, len(list))
-				for _, iface := range list {
-					if !iface.Up {
-						continue
-					}
-					ni := netmon.Interface{
-						Interface: &net.Interface{
-							Name:  iface.Name,
-							MTU:   iface.MTU,
-							Flags: net.FlagUp,
-						},
-					}
-					for _, addr := range iface.Addresses {
-						ip := net.ParseIP(addr)
-						if ip != nil {
-							mask := net.CIDRMask(32, 32)
-							if ip.To4() == nil {
-								mask = net.CIDRMask(128, 128)
-							}
-							ni.AltAddrs = append(ni.AltAddrs, &net.IPNet{IP: ip, Mask: mask})
-						}
-					}
-					if len(ni.AltAddrs) > 0 {
-						ret = append(ret, ni)
-					}
-				}
-				if len(ret) > 0 {
-					return ret, nil
-				}
-			}
+		if ifaces := snapshotInterfaces(state); len(ifaces) != 0 {
+			return ifaces, nil
 		}
 
 		// 2. Fallback to anet

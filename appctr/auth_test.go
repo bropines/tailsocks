@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -235,7 +236,7 @@ func newFakeDaemon(s fakeState) *fakeDaemon { return &fakeDaemon{fakeState: s} }
 
 // serveFakeDaemon puts d behind a Unix socket and points the bridge at it, as
 // an attached daemon; the cleanup takes the bridge off it again.
-func serveFakeDaemon(t *testing.T, d *fakeDaemon, opt *StartOptions) {
+func serveFakeDaemon(t *testing.T, d http.Handler, opt *StartOptions) {
 	t.Helper()
 	dir := t.TempDir()
 	sock := filepath.Join(dir, "d.sock")
@@ -487,5 +488,74 @@ func TestAnAuthKeyRegistersWithTheDefaultServerOnceTheLoginServerIsCleared(t *te
 	assertStartedFor(t, got, defaultControlURL)
 	if got.registeredOn != defaultControlURL {
 		t.Errorf("the key was registered with %q, want the default server; calls %q", got.registeredOn, got.calls)
+	}
+}
+
+// A slow control server can still be working on the link several polls in.
+func TestLoginRequestsOneLinkWhileWaiting(t *testing.T) {
+	var requests, polls atomic.Int32
+	serveFakeDaemon(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/localapi/v0/login-interactive":
+			requests.Add(1)
+		case "/localapi/v0/status":
+			if requests.Load() > 0 && polls.Add(1) >= 7 {
+				io.WriteString(w, `{"AuthURL":"https://login.example/link"}`)
+				return
+			}
+		}
+		io.WriteString(w, "{}")
+	}), nil)
+	if res := Login(""); res != "OK" {
+		t.Fatal(res)
+	}
+	if requests.Load() != 1 || polls.Load() < 7 {
+		t.Fatalf("login requests=%d polls=%d", requests.Load(), polls.Load())
+	}
+}
+
+func TestAuthKeyLoginRefused(t *testing.T) {
+	serveFakeDaemon(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/localapi/v0/login-interactive" {
+			http.Error(w, "sensitive contents", http.StatusConflict)
+			return
+		}
+		io.WriteString(w, `{"BackendState":"NeedsLogin","HaveNodeKey":false}`)
+	}), nil)
+	if res := Login("test-key"); !strings.HasPrefix(res, "Error:") || strings.Contains(res, "sensitive contents") {
+		t.Fatalf("unexpected result %q", res)
+	}
+}
+
+func TestLoginWebUIIsIndependentOfPrefs(t *testing.T) {
+	for _, state := range []string{"NeedsLogin", "Starting"} {
+		t.Run(state, func(t *testing.T) {
+			d := newFakeDaemon(fakeState{state: state})
+			if state == "Starting" {
+				d.authURL = "https://login.example/link"
+			}
+			opt := &StartOptions{EnableWebUI: true, WebUIAddr: "127.0.0.1:0"}
+			serveFakeDaemon(t, d, opt)
+			ctx, cancel := context.WithCancel(context.Background())
+			defer StopWebUI()
+			defer cancel()
+			syncSettings(ctx, opt)
+			running := func() bool {
+				stateMu.Lock()
+				defer stateMu.Unlock()
+				return webUI != nil
+			}
+			waitEvent(t, "login server", running)
+			d.mu.Lock()
+			d.authURL = "https://login.example/link"
+			d.mu.Unlock()
+			ApplySettings(&StartOptions{})
+			if running() {
+				t.Fatal("login server still enabled")
+			}
+			if got := d.snapshot(); len(got.calls) > 0 {
+				t.Fatalf("login session changed: %q", got.calls)
+			}
+		})
 	}
 }

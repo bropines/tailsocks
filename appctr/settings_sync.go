@@ -29,6 +29,13 @@ func syncSettings(ctx context.Context, opt *StartOptions) {
 			return
 		}
 
+		// The local login server is independent of the daemon's RunWebClient
+		// preference. It must also be available while we wait for a login.
+		applyWebUI(ctx, opt)
+		if ctx.Err() != nil {
+			return
+		}
+
 		// Check backend status; skip PATCH /prefs if in NeedsLogin state to avoid resetting controlclient / interrupting interactive login
 		statusDataStr, err := GetStatusJSON(false)
 		if err == nil && len(statusDataStr) > 0 {
@@ -89,16 +96,17 @@ func syncSettings(ctx context.Context, opt *StartOptions) {
 			prefs["OverrideDNSResolversSet"] = true
 		}
 
-		// Under the lock: SetPrefs and the native TUN relaunch write this
-		// field of the same options while a sync is in flight.
+		// A live settings change or native TUN relaunch can update these
+		// fields of the same options while a sync is in flight.
 		stateMu.Lock()
 		exitNodeID := opt.ExitNodeID
+		enableWebUI := opt.EnableWebUI
 		stateMu.Unlock()
 		prefs["ExitNodeID"] = exitNodeID
 		prefs["ExitNodeIDSet"] = true
 		prefs["ExitNodeIP"] = ""
 		prefs["ExitNodeIPSet"] = true
-		prefs["RunWebClient"] = opt.EnableWebUI
+		prefs["RunWebClient"] = enableWebUI
 		prefs["RunWebClientSet"] = true
 		prefs["WantRunning"] = true
 		prefs["WantRunningSet"] = true
@@ -140,15 +148,6 @@ func syncSettings(ctx context.Context, opt *StartOptions) {
 		}
 		if err != nil {
 			slog.Error("Failed to sync settings via LocalAPI", "error", err)
-		}
-
-		if ctx.Err() != nil {
-			return
-		}
-		if opt.EnableWebUI {
-			StartWebUI(opt.WebUIAddr)
-		} else {
-			StopWebUI()
 		}
 	}()
 }
@@ -210,7 +209,17 @@ func ApplySettings(opt *StartOptions) {
 			Start(opt)
 			return
 		}
-		slog.Info("Login in progress, ignoring ApplySettings to protect session")
+		// Keep the daemon configuration intact, including the login link.
+		// Only the bridge's own listener can be changed independently here.
+		if old != nil && old.StatePath == opt.StatePath {
+			stateMu.Lock()
+			if lastOptions == old {
+				old.EnableWebUI, old.WebUIAddr = opt.EnableWebUI, opt.WebUIAddr
+			}
+			stateMu.Unlock()
+			applyWebUI(currentDaemonCtx(), old)
+		}
+		slog.Info("Login in progress, deferring daemon settings to protect session")
 		return
 	}
 
@@ -272,7 +281,8 @@ func ApplySettings(opt *StartOptions) {
 
 	if opt.AuthKey != "" && opt.AuthKey != old.AuthKey {
 		slog.Info("AuthKey changed, triggering Login via LocalAPI")
-		Login(opt.AuthKey)
+		applyWebUI(currentDaemonCtx(), opt)
+		loginWithKey(opt.AuthKey)
 		return
 	}
 
@@ -349,7 +359,7 @@ func ReUp() {
 				}
 			default:
 				// NeedsLogin, NoState, or a status that could not be read.
-				Login(opt.AuthKey)
+				loginWithKey(opt.AuthKey)
 			}
 		} else {
 			// The same question first: a running session needs nothing, and the

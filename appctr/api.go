@@ -349,11 +349,11 @@ func GetServeConfigJSON() (string, error) {
 	if !IsRunning() {
 		return "", ErrDaemonNotRunning
 	}
-	data, err := doLocalRequest("GET", "/localapi/v0/serve-config", nil)
+	data, etag, err := readServeConfig(newLocalClient(getPC().Socket()))
 	if err != nil {
-		return "", fmt.Errorf("GetServeConfigJSON failed: %w", err)
+		return "", err
 	}
-	return string(data), nil
+	return spliceEtag(string(data), etag), nil
 }
 
 // SetServeConfigJSON applies new Serve/Funnel rules following the mandatory Reset-then-Apply pattern.
@@ -361,23 +361,11 @@ func SetServeConfigJSON(configJSON string) error {
 	if !IsRunning() {
 		return ErrDaemonNotRunning
 	}
-	// 1. Mandatory Reset pattern: POST empty object {} to clear stale daemon state
-	_, resetErr := doLocalRequest("POST", "/localapi/v0/serve-config", strings.NewReader("{}"))
-
-	if configJSON == "" || configJSON == "{}" {
-		// The reset is the whole operation here. Its failure used to be
-		// dropped, and "cleared" reported while a Funnel stayed public.
-		if resetErr != nil {
-			return fmt.Errorf("SetServeConfigJSON reset failed: %w", resetErr)
-		}
-		slog.Info("SetServeConfigJSON: reset complete, cleared serve config")
-		return nil
+	if configJSON == "" {
+		configJSON = "{}"
 	}
-
-	// 2. Apply new configuration
-	_, err := doLocalRequest("POST", "/localapi/v0/serve-config", strings.NewReader(configJSON))
-	if err != nil {
-		return fmt.Errorf("SetServeConfigJSON failed: %w", err)
+	if result := SetServeConfig(configJSON); result != "OK" {
+		return fmt.Errorf("SetServeConfigJSON: %s", result)
 	}
 	return nil
 }

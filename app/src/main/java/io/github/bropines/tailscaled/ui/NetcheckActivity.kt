@@ -73,11 +73,20 @@ private data class NetcheckReport(
     @SerialName("IPv4") val ipv4: Boolean = false,
     @SerialName("IPv6") val ipv6: Boolean = false,
     @SerialName("MappingVariesByDestIP") val mappingVaries: Boolean = false,
+    @SerialName("UPnP") val upnp: Boolean? = null,
+    @SerialName("PMP") val pmp: Boolean? = null,
+    @SerialName("PCP") val pcp: Boolean? = null,
     @SerialName("GlobalV4") val globalV4: String = "",
     @SerialName("GlobalV6") val globalV6: String = "",
     @SerialName("PreferredDERP") val preferredDerp: Int = 0,
     @SerialName("RegionLatency") val regionLatency: Map<String, Double?>? = null
 )
+
+/** Null when the check was skipped. An empty list means no service answered. */
+internal fun portMappingProtocols(upnp: Boolean?, pmp: Boolean?, pcp: Boolean?): List<String>? {
+    if (upnp == null && pmp == null && pcp == null) return null
+    return listOfNotNull("UPnP".takeIf { upnp == true }, "NAT-PMP".takeIf { pmp == true }, "PCP".takeIf { pcp == true })
+}
 
 @Serializable
 private data class DerpMetaEntry(
@@ -148,6 +157,7 @@ data class DiagnosticsReport(
     val ipv6Working: Boolean,
     val ipv6Address: String,
     val mappingVaries: Boolean,
+    val portMapping: String,
     val preferredDerpId: Int,
     val preferredDerpName: String,
     val totalPeers: Int,
@@ -278,6 +288,12 @@ internal fun parseNetcheck(
     val ipv4 = netcheck.ipv4
     val ipv6 = netcheck.ipv6
     val mappingVaries = netcheck.mappingVaries
+    val protocols = portMappingProtocols(netcheck.upnp, netcheck.pmp, netcheck.pcp)
+    val portMapping = context.getString(R.string.netcheck_port_mapping, when {
+        protocols == null -> context.getString(R.string.netcheck_port_mapping_skipped)
+        protocols.isEmpty() -> context.getString(R.string.netcheck_port_mapping_none)
+        else -> protocols.joinToString()
+    })
     val globalV4 = netcheck.globalV4
     val globalV6 = netcheck.globalV6
 
@@ -303,6 +319,7 @@ internal fun parseNetcheck(
     healthOutput.append(context.getString(R.string.netcheck_ipv4, if (ipv4) "✅ Yes, $globalV4" else "❌ No"))
     healthOutput.append(context.getString(R.string.netcheck_ipv6, if (ipv6) "✅ Yes, $globalV6" else "❌ No"))
     healthOutput.append(context.getString(R.string.netcheck_nat_mapping, if (mappingVaries) "⚠️ Yes (Symmetric NAT)" else "✅ No"))
+    healthOutput.appendLine(portMapping)
     // Said only when it is a problem, as on the screen; the diagnostics report has it always.
     if (link != null && link.verdict is MtuVerdict.TooSmall) {
         healthOutput.append(context.getString(R.string.netcheck_report_mtu_small, link.verdict.mtu, link.iface, link.verdict.needed))
@@ -335,6 +352,7 @@ internal fun parseNetcheck(
             ipv6Working = ipv6,
             ipv6Address = globalV6,
             mappingVaries = mappingVaries,
+            portMapping = portMapping,
             preferredDerpId = preferredDerp,
             preferredDerpName = preferredDerpName,
             totalPeers = peerCount,
@@ -913,6 +931,13 @@ private fun NetcheckProtocolCard(report: DiagnosticsReport, modifier: Modifier =
                 successText = stringResource(R.string.netcheck_nat_varies_no),
                 failText = stringResource(R.string.netcheck_nat_varies_yes),
                 warnStyle = true
+            )
+
+            // A router without port mapping is normal, including on mobile data.
+            Text(
+                text = report.portMapping,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             CapabilityRow(

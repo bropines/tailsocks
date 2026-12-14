@@ -383,6 +383,9 @@
     <string name="netcheck_udp">UDP: %1$s\n</string>
     <string name="netcheck_ipv4">IPv4: %1$s\n</string>
     <string name="netcheck_ipv6">IPv6: %1$s\n</string>
+    <string name="netcheck_port_mapping">Проброс портов: %1$s</string>
+    <string name="netcheck_port_mapping_skipped">Не проверялся</string>
+    <string name="netcheck_port_mapping_none">Протоколы не обнаружены</string>
     <string name="netcheck_nat_mapping">Особенности сопоставления NAT: %1$s\n</string>
     <string name="netcheck_nearest_derp">Ближайший DERP ID: %1$d\n</string>
     <string name="netcheck_derp_latency">\n--- ЗАДЕРЖКА DERP ---\n</string>
@@ -747,6 +750,7 @@
     <string name="settings_byedpi_status_stopped">Остановлен</string>
     <string name="settings_byedpi_status_ignored">Активен на socks5://%1$s · пропущено: %2$s</string>
     <string name="settings_byedpi_status_builtin">Активен на socks5://%1$s · встроенные флаги, ваши не приняты</string>
+    <string name="byedpi_unavailable">Не удалось загрузить ByeDPI. Отключите его в настройках или восстановите библиотеку, установив приложение поверх текущего.</string>
     <string name="settings_byedpi_status_failed">Не работает (код %1$d): связи с сервером координации нет. См. журнал</string>
     <string name="settings_byedpi_desc">Обходит блокировки и DPI для трафика сервера координации Tailscale с помощью локальной фрагментации пакетов. Работает полностью в userspace.</string>
     <string name="settings_proxy_import">Вставить ссылку прокси / URI</string>

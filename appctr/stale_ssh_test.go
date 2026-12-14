@@ -42,3 +42,21 @@ func TestClearStaleSSH(t *testing.T) {
 		t.Errorf("root daemon: the profile's switch was lost: %v", prefs)
 	}
 }
+
+func TestExtraSSHRespectsDaemonMode(t *testing.T) {
+	for _, root := range []bool{false, true} {
+		if root {
+			stateMu.Lock()
+			old := externalSocketPath
+			externalSocketPath = "/test/root.sock"
+			stateMu.Unlock()
+			defer func() { stateMu.Lock(); externalSocketPath = old; stateMu.Unlock() }()
+		}
+		prefs := map[string]any{}
+		clearStaleSSH(prefs)
+		applyExtraArgs(prefs, "--ssh --shields-up")
+		if prefs["RunSSH"] != root || prefs["RunSSHSet"] != true || prefs["ShieldsUp"] != true {
+			t.Fatalf("root=%v: %v", root, prefs)
+		}
+	}
+}

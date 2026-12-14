@@ -190,7 +190,11 @@ func runPostStart(ctx context.Context, opt *StartOptions, notReadyMsg string) {
 		return
 	}
 	if opt.AuthKey != "" {
-		Login(opt.AuthKey)
+		if !loginWithKey(opt.AuthKey) {
+			// Do not request WantRunning on a control client that failed to start.
+			applyWebUI(ctx, opt)
+			return
+		}
 	} else {
 		registerMachineWithAuthKey(ctx, opt)
 	}
@@ -291,7 +295,9 @@ func DetachExternal() {
 func releaseGoResources() {
 	// A setup session that is still listening ends with the daemon (setup.go).
 	setupDaemonReleased()
-	StopWebUI()
+	// Stop after cancelling this run so an in-flight settings sync cannot
+	// start the login listener again. The stateMu defer below unlocks first.
+	defer StopWebUI()
 	StopDriveServer()
 	// The Taildrive reverse proxy dials the SOCKS port of the daemon being
 	// released. Kotlin stops it on its own shutdown path only, not when the

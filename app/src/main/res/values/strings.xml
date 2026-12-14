@@ -416,6 +416,9 @@
     <string name="netcheck_udp">UDP: %1$s\n</string>
     <string name="netcheck_ipv4">IPv4: %1$s\n</string>
     <string name="netcheck_ipv6">IPv6: %1$s\n</string>
+    <string name="netcheck_port_mapping">Port mapping: %1$s</string>
+    <string name="netcheck_port_mapping_skipped">Not checked</string>
+    <string name="netcheck_port_mapping_none">None detected</string>
     <string name="netcheck_nat_mapping">NAT Mapping Varies: %1$s\n</string>
     <string name="netcheck_nearest_derp">Nearest DERP ID: %1$d\n</string>
     <string name="netcheck_derp_latency">\n--- DERP LATENCY ---\n</string>
@@ -794,6 +797,7 @@
     <string name="settings_byedpi_status_stopped">Stopped</string>
     <string name="settings_byedpi_status_ignored">Active on socks5://%1$s · ignored: %2$s</string>
     <string name="settings_byedpi_status_builtin">Active on socks5://%1$s · built-in flags, yours were not accepted</string>
+    <string name="byedpi_unavailable">Could not load ByeDPI. Disable it in Settings or reinstall the app to restore the library.</string>
     <string name="settings_byedpi_status_failed">Not running (code %1$d): no control connection. See Logs</string>
     <string name="settings_byedpi_desc">Bypasses censorship/DPI for Tailscale coordination server traffic using local packet fragmentation. Runs entirely in userspace.</string>
     <string name="settings_proxy_import">Import Proxy Link / URI</string>

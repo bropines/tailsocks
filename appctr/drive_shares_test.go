@@ -5,12 +5,15 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"tailscale.com/drive"
 	"tailscale.com/drive/driveimpl"
@@ -66,7 +69,7 @@ func (d *fakeShareDaemon) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func serveFakeShareDaemon(t *testing.T, d *fakeShareDaemon) {
+func serveFakeShareDaemon(t *testing.T, d http.Handler) {
 	t.Helper()
 	dir := t.TempDir()
 	sock := filepath.Join(dir, "d.sock")
@@ -177,5 +180,111 @@ func TestUpdateDriveSharesPutsOnlyWhatChanged(t *testing.T) {
 	}
 	if d.shares["sdcard"] != "/storage/emulated/0/DCIM" {
 		t.Errorf("sdcard is at %q", d.shares["sdcard"])
+	}
+}
+
+func TestDriveServerUnexpectedExitAllowsRestart(t *testing.T) {
+	serveFakeDaemon(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusCreated)
+	}), &StartOptions{})
+	defer StopDriveServer()
+	addr, err := StartDriveServer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	driveServerMu.Lock()
+	server := driveServer
+	driveServerMu.Unlock()
+	// Simulate Serve returning without a stop requested by the app.
+	if err := server.Close(); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for driveServerActive(server) {
+		if time.Now().After(deadline) {
+			t.Fatal("exited server still recorded as running")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	next, err := StartDriveServer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next == addr {
+		t.Fatal("restart reused a dead address")
+	}
+}
+
+func TestStopDriveServerDuringRegistration(t *testing.T) {
+	registering, release := make(chan struct{}), make(chan struct{})
+	serveFakeDaemon(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/localapi/v0/drive/fileserver-address" {
+			close(registering)
+			<-release
+		}
+		w.WriteHeader(http.StatusCreated)
+	}), &StartOptions{})
+	defer StopDriveServer()
+	result := make(chan error, 1)
+	go func() { _, err := StartDriveServer(); result <- err }()
+	select {
+	case <-registering:
+	case <-time.After(2 * time.Second):
+		close(release)
+		t.Fatal("registration never started")
+	}
+	stopped := make(chan struct{})
+	go func() { StopDriveServer(); close(stopped) }()
+	select {
+	case <-stopped:
+	case <-time.After(2 * time.Second):
+		t.Error("stop blocked by registration")
+	}
+	close(release)
+	if err := <-result; err == nil {
+		t.Error("start reported success after stop")
+	}
+}
+
+func TestUpdateDriveSharesOnlyServesConfirmedPaths(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "check"), []byte("test"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	d := &fakeShareDaemon{shares: map[string]string{"old": dir, "move": "/old", "keep": dir}}
+	serveFakeShareDaemon(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "DELETE" {
+			http.Error(w, "delete refused", 403)
+			return
+		}
+		if r.Method == "PUT" {
+			body, _ := io.ReadAll(r.Body)
+			var share drive.Share
+			json.Unmarshal(body, &share)
+			if share.Name == "move" {
+				http.Error(w, "move refused", 403)
+				return
+			}
+			r.Body = io.NopCloser(strings.NewReader(string(body)))
+		}
+		d.ServeHTTP(w, r)
+	}))
+	driveServerMu.Lock()
+	server := driveServer
+	driveServerMu.Unlock()
+	server.SetShares(map[string]string{"old": dir, "move": dir, "keep": dir})
+	entries, _ := json.Marshal([]ShareEntry{{"Keep", dir}, {"move", dir}, {" New ", dir}})
+	err := UpdateDriveShares(string(entries))
+	if err == nil || !strings.Contains(err.Error(), "delete refused") || !strings.Contains(err.Error(), "move refused") {
+		t.Fatalf("expected both errors, got %v", err)
+	}
+	token, _, _ := strings.Cut(server.Addr(), "|")
+	for name, want := range map[string]int{"old": 404, "move": 404, "keep": 200, "new": 200} {
+		req := httptest.NewRequest("GET", "/"+token+"/"+name+"/check", nil)
+		res := httptest.NewRecorder()
+		server.ServeHTTP(res, req)
+		if res.Code != want {
+			t.Errorf("%s returned %d, want %d", name, res.Code, want)
+		}
 	}
 }

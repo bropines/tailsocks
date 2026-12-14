@@ -332,9 +332,6 @@ func extraArgPrefs(raw string, warnf func(format string, args ...any)) map[strin
 			}
 		case "ssh":
 			if _, v, ok := boolValue(f, warnf); ok {
-				if v {
-					warnf("%s: the Tailscale SSH server runs only in Root Mode; in other modes the daemon rejects it", f.raw)
-				}
 				set("RunSSH", v)
 			}
 		case "exit-node-allow-lan-access":
@@ -515,6 +512,18 @@ func applyExtraArgs(prefs map[string]any, raw string) map[string]any {
 	extra := extraArgPrefs(raw, func(format string, args ...any) {
 		slog.Warn("Extra arguments: " + fmt.Sprintf(format, args...))
 	})
+	// The daemon validates the whole PATCH. Dropping only the unsupported
+	// request preserves the other flags and the stale SSH reset.
+	if extra["RunSSH"] == true {
+		stateMu.Lock()
+		root := externalSocketPath != ""
+		stateMu.Unlock()
+		if !root {
+			slog.Warn("Extra arguments: ignoring --ssh outside Root Mode")
+			delete(extra, "RunSSH")
+			delete(extra, "RunSSHSet")
+		}
+	}
 	if len(extra) == 0 {
 		return nil
 	}

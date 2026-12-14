@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -309,6 +310,21 @@ func dnsAnswersQuestion(resp dnsmessage.Message, q dnsmessage.Question) bool {
 // the answer, whatever it is, and silence is SERVFAIL.
 var dnsRescueOff atomic.Bool
 
+// tailnetReverseZone matches the reverse zones of 100.64.0.0/10 and
+// fd7a:115c:a1e0::/48, including queries for the zone itself.
+func tailnetReverseZone(domain string) bool {
+	const v6 = "0.e.1.a.c.5.1.1.a.7.d.f.ip6.arpa"
+	if domain == v6 || strings.HasSuffix(domain, "."+v6) {
+		return true
+	}
+	prefix, ok := strings.CutSuffix(domain, ".100.in-addr.arpa")
+	if !ok {
+		return false
+	}
+	octet, err := strconv.Atoi(prefix[strings.LastIndexByte(prefix, '.')+1:])
+	return err == nil && octet >= 64 && octet <= 127
+}
+
 func processDNSQuery(query []byte, fallbacks []string, dohUrl string) []byte {
 	var msg dnsmessage.Message
 	if err := msg.Unpack(query); err != nil || len(msg.Questions) == 0 {
@@ -321,7 +337,9 @@ func processDNSQuery(query []byte, fallbacks []string, dohUrl string) []byte {
 	suffix := getMagicDNSSuffix()
 	domain = magicDNSQueryName(domain, suffix)
 
-	if strings.HasSuffix(domain, ".arpa") {
+	strict := dnsRescueOff.Load()
+	reverse := tailnetReverseZone(domain)
+	if strings.HasSuffix(domain, ".arpa") && !reverse && !strict {
 		return tryFallbackDNS(query, fallbacks, dohUrl)
 	}
 
@@ -348,8 +366,8 @@ func processDNSQuery(query []byte, fallbacks []string, dohUrl string) []byte {
 	// resolver's own address as the name's A record when that failed.
 	// A public name skips it while the resolver is known not to answer; see
 	// resolverPausedUntil.
-	strict := dnsRescueOff.Load()
-	if !strict && !isMagicDNS && time.Now().UnixMilli() < resolverPausedUntil.Load() && !mustAskDaemon() {
+	private := isMagicDNS || reverse
+	if !strict && !private && time.Now().UnixMilli() < resolverPausedUntil.Load() && !mustAskDaemon() {
 		return tryFallbackDNS(query, fallbacks, dohUrl)
 	}
 	// The endpoint takes a few record types by name and answers anything else
@@ -359,7 +377,7 @@ func processDNSQuery(query []byte, fallbacks []string, dohUrl string) []byte {
 	// name has no such record, and is never sent to a public server.
 	typeStr, known := dnsQueryTypeName(q.Type)
 	if !known {
-		if isMagicDNS || strict {
+		if private || strict {
 			return packNoData(msg)
 		}
 		return tryFallbackDNS(query, fallbacks, dohUrl)
@@ -382,7 +400,7 @@ func processDNSQuery(query []byte, fallbacks []string, dohUrl string) []byte {
 			// For a tailnet name, trust the daemon's verdict — including NODATA
 			// and NXDOMAIN. Falling through would resend the internal name to a
 			// public resolver, leaking it and overriding the correct answer.
-			if (isMagicDNS || strict) && wellFormed {
+			if (private || strict) && wellFormed {
 				dnsResp.Bytes[0] = query[0]
 				dnsResp.Bytes[1] = query[1]
 				return dnsResp.Bytes
@@ -391,7 +409,7 @@ func processDNSQuery(query []byte, fallbacks []string, dohUrl string) []byte {
 	}
 
 	// A tailnet name that reached here has no answer; do not leak it publicly.
-	if isMagicDNS {
+	if private {
 		return packNoData(msg)
 	}
 	if strict {
