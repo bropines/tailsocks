@@ -62,3 +62,19 @@ internal fun relaunchAfterTunStop(daemonStays: Boolean, userWantsRunning: Boolea
  */
 internal fun rootRoutingApplies(rootMode: Boolean, rootTun: Boolean, rootDaemonAttached: Boolean): Boolean =
     rootMode && rootTun && rootDaemonAttached
+
+/**
+ * Appctr.stop waits for its child to exit. Root uses a separate shell whose
+ * stop result does not confirm exit after SIGKILL. Keep its grace period
+ * across mode changes, and keep recovery backoff independent of both paths.
+ */
+internal fun restartPauseMillis(
+    recovery: Boolean,
+    rootMode: Boolean,
+    rootDaemonAttached: Boolean,
+    rootRoutingInstalled: Boolean,
+): Long = when {
+    recovery -> 1_500L
+    rootMode || rootDaemonAttached || rootRoutingInstalled -> 1_000L
+    else -> 0L
+}

@@ -9,7 +9,12 @@ import (
 	"time"
 )
 
-var cmd *exec.Cmd
+type daemonChild struct {
+	*exec.Cmd
+	done chan struct{} // closed after Wait, before the supervisor can block on startMu
+}
+
+var cmd *daemonChild
 var PC pathControl
 var currentLogLevel int32 = 1
 var dnsProxyCancel context.CancelFunc

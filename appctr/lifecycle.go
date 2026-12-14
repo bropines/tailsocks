@@ -9,7 +9,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 )
 
@@ -35,18 +34,7 @@ func startLocked(opt *StartOptions, intent uint64) {
 	if intent != lifecycleIntent.Load() {
 		return
 	}
-	stateMu.Lock()
-	var old *os.Process
-	if cmd != nil {
-		old = cmd.Process
-	}
-	stateMu.Unlock()
 	stopLocked()
-	// The successor binds the same SOCKS/HTTP ports. A fixed one-second pause
-	// was not always enough for the predecessor to let go of them (a relaunch
-	// mid-login died with "address already in use"), so wait for the process
-	// to be gone — Stop() kills it after two seconds at the latest.
-	waitProcessGone(old, 4*time.Second)
 	time.Sleep(300 * time.Millisecond)
 	if intent != lifecycleIntent.Load() {
 		return
@@ -125,23 +113,6 @@ func startLocked(opt *StartOptions, intent uint64) {
 	if opt.DnsProxy != "" {
 		RestartDNS()
 	}
-}
-
-// waitProcessGone polls until p no longer exists or timeout passes. Signal 0
-// probes without delivering anything; once the supervisor's Wait has reaped
-// the process it reports "already finished".
-func waitProcessGone(p *os.Process, timeout time.Duration) {
-	if p == nil {
-		return
-	}
-	deadline := time.Now().Add(timeout)
-	for time.Now().Before(deadline) {
-		if err := p.Signal(syscall.Signal(0)); err != nil {
-			return
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
-	slog.Warn("Previous daemon still alive after the grace period, launching the successor anyway", "pid", p.Pid)
 }
 
 // Do not let a previous supervisor pass a generation check, pause, and
@@ -300,18 +271,31 @@ func Stop() {
 func stopLocked() {
 	releaseGoResources()
 	stateMu.Lock()
-	defer stateMu.Unlock()
-	if cmd != nil && cmd.Process != nil {
-		_ = cmd.Process.Signal(os.Interrupt)
-		go func(p *os.Process) {
-			time.Sleep(2 * time.Second)
-			_ = p.Kill()
-		}(cmd.Process)
-		cmd = nil
-	}
+	child := cmd
+	cmd = nil
+	stateMu.Unlock()
 	// IsRunning answers false only from here on: tell the app again, after
 	// the reset inside releaseGoResources already did (events.go).
 	publishBridgeState()
+
+	// Android often calls Stop and Start separately. A later Start cannot
+	// see a child we have already unregistered, so wait here, under startMu
+	// but outside stateMu. Wait runs before the supervisor takes startMu.
+	if child == nil {
+		return
+	}
+	_ = child.Process.Signal(os.Interrupt)
+	select {
+	case <-child.done:
+		return
+	case <-time.After(2 * time.Second):
+		_ = child.Process.Kill()
+	}
+	select {
+	case <-child.done:
+	case <-time.After(2 * time.Second):
+		slog.Warn("Timed out waiting for daemon exit after kill", "pid", child.Process.Pid)
+	}
 }
 
 // DetachExternal releases every Go-side resource bound to an externally managed

@@ -287,7 +287,9 @@ func tailscaledCmd(p pathControl, generation uint64, dnsFallbacks string, socksA
 		stateMu.Unlock()
 		return err
 	}
-	cmd = c
+	child := &daemonChild{Cmd: c, done: make(chan struct{})}
+	defer close(child.done)
+	cmd = child
 	stateMu.Unlock()
 
 	// A daemon log line can exceed bufio.Scanner's default 64 KB token, which

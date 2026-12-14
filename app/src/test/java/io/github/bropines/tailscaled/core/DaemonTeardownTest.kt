@@ -66,4 +66,14 @@ class DaemonTeardownTest {
             assertEquals(args.toString(), expected, rootRoutingApplies(args[0], args[1], args[2]))
         }
     }
+
+    @Test
+    fun `manual restart skips the grace period only for an embedded daemon`() {
+        assertEquals(0L, restartPauseMillis(false, false, false, false))
+        assertEquals(1_000L, restartPauseMillis(false, true, false, false))
+        assertEquals(1_000L, restartPauseMillis(false, false, true, false))
+        assertEquals(1_000L, restartPauseMillis(false, false, false, true))
+        assertEquals(1_500L, restartPauseMillis(true, false, false, false))
+        assertEquals(1_500L, restartPauseMillis(true, true, true, true))
+    }
 }

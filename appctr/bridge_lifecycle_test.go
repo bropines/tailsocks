@@ -288,3 +288,56 @@ func TestTailcatSingleStart(t *testing.T) {
 	ln.Close()
 	check(func() error { return TailcatServerStart(path, "8080", false, "", false) })
 }
+
+// A full service restart calls Stop and Start separately. By the time Stop
+// returns the old child's listeners must be gone, even after a slow SIGINT.
+func TestStopReapsEmbeddedDaemon(t *testing.T) {
+	routeMu.Lock()
+	route := defaultRoutePath
+	routeMu.Unlock()
+	defer func() {
+		routeMu.Lock()
+		defaultRoutePath = route
+		routeMu.Unlock()
+	}()
+	for _, tc := range []struct {
+		name, trap string
+		killed     bool
+	}{
+		{"graceful", "sleep 0.1; exit 0", false},
+		{"unresponsive", "", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			script := filepath.Join(dir, "daemon.sh")
+			body := "#!/bin/sh\ntrap '" + tc.trap + "' INT\ntouch ready\nwhile :; do sleep 0.02; done\n"
+			if err := os.WriteFile(script, []byte(body), 0700); err != nil {
+				t.Fatal(err)
+			}
+			pc := newPathControl(script, filepath.Join(dir, "sock"), filepath.Join(dir, "state"))
+			stateMu.Lock()
+			runIntent = lifecycleIntent.Load()
+			gen := daemonGeneration
+			stateMu.Unlock()
+			result := make(chan error, 1)
+			go func() { result <- tailscaledCmd(pc, gen, "", "", "", "", "", "", "", hostinfoReport{}, nil) }()
+			defer Stop()
+			waitEvent(t, "daemon signal handler", func() bool { _, err := os.Stat(filepath.Join(dir, "ready")); return err == nil })
+			stateMu.Lock()
+			child := cmd
+			stateMu.Unlock()
+			if child == nil {
+				t.Fatal("child was never registered")
+			}
+			Stop()
+			select {
+			case <-child.done:
+			default:
+				t.Fatal("Stop returned before Wait")
+			}
+			if err := <-result; (err != nil) != tc.killed {
+				t.Fatalf("daemon exit = %v, want killed=%v", err, tc.killed)
+			}
+		})
+	}
+}

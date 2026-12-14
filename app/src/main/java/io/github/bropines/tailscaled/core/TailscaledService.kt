@@ -1497,18 +1497,25 @@ class TailscaledService : Service() {
         Appctr.logAndroid("WARN", "CORE", "$reason, restarting the daemon (attempt $autoRestartsDone)")
         updateNotification(CardState.RECONNECTING)
 
-        restartInOrder(1500)
+        restartInOrder(recovery = true)
     }
 
     /** Called on main. The new start is queued behind our own teardown and any older one. */
-    private fun restartInOrder(pauseMs: Long, allowPrompt: Boolean = false) {
+    private fun restartInOrder(allowPrompt: Boolean = false, recovery: Boolean = false) {
         commands.invalidate()
         val ticket = commands.generation
         commands.submit(ticket) {
             ownTeardown {
+                // Read before shutdown clears the attached daemon and routing flags.
+                val pauseMs = restartPauseMillis(
+                    recovery = recovery,
+                    rootMode = GlobalSettings.isRootModeEnabled(this),
+                    rootDaemonAttached = runningRootSpec != null,
+                    rootRoutingInstalled = GlobalSettings.isRootRoutingInstalled(this)
+                )
                 stopTunnelForShutdown()
                 shutdownDaemon()
-                Thread.sleep(pauseMs)
+                if (pauseMs > 0) Thread.sleep(pauseMs)
             }
         }
         startTailscale(allowPrompt)
@@ -2295,7 +2302,7 @@ class TailscaledService : Service() {
             ServiceWatchdog.schedule(this)
             cancelRefreshTick()
             ShareTargets.clear(this)
-            restartInOrder(1000, allowPrompt)
+            restartInOrder(allowPrompt = allowPrompt)
             scheduleRefreshTick(1000)
             return START_STICKY
         }
