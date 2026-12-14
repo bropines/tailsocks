@@ -809,13 +809,14 @@ private fun rootSettingTitles(): Set<String> = setOf(
  * ground and an "Active" mark. Root's is in the error tones, as its warning is.
  */
 @Composable
-private fun ModeTile(
+internal fun ModeTile(
     title: String,
     icon: ImageVector,
     active: Boolean,
-    danger: Boolean,
-    busy: Boolean,
+    danger: Boolean = false,
+    busy: Boolean = false,
     modifier: Modifier = Modifier,
+    nested: Boolean = false,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -842,17 +843,24 @@ private fun ModeTile(
         color = container,
         border = if (active) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
         modifier = modifier
-            .heightIn(min = 108.dp)
+            .heightIn(min = if (nested) 88.dp else 108.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .semantics { selected = active; role = androidx.compose.ui.semantics.Role.RadioButton }
     ) {
+        // An engine may be chosen while VPN is off. Mark the preference without
+        // claiming it is the active mode.
+        if (nested && active) {
+            Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.TopEnd) {
+                Icon(Icons.Default.Check, null, tint = content, modifier = Modifier.size(16.dp))
+            }
+        }
         Column(
-            Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            Modifier.padding(horizontal = 8.dp, vertical = if (nested) 8.dp else 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
-                Modifier.size(40.dp).background(if (active) accent else accent.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
+                Modifier.size(if (nested) 34.dp else 40.dp).background(if (active) accent else accent.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = if (active) scheme.onPrimary else accent)
@@ -868,7 +876,7 @@ private fun ModeTile(
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp),
                 softWrap = false
             )
-            AnimatedVisibility(active) {
+            if (!nested) AnimatedVisibility(active) {
                 Text(
                     stringResource(R.string.tunnel_mode_active),
                     style = MaterialTheme.typography.labelSmall,

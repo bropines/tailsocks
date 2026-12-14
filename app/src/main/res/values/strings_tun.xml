@@ -3,7 +3,7 @@
     <!-- TUN mode: the engine picker on the TUN settings page -->
     <string name="tun_engine_title">TUN engine</string>
     <string name="tun_engine_native">Native</string>
-    <string name="tun_engine_hev" translatable="false">hev-socks5-tunnel</string>
+    <string name="tun_engine_hev" translatable="false">HEV</string>
     <string name="tun_engine_native_short">Recommended: tailscaled runs the tunnel</string>
     <string name="tun_engine_hev_short">Compatibility: via the local SOCKS5 proxy</string>
     <string name="tun_engine_native_desc">Native: tailscaled runs the tunnel itself. MagicDNS, split DNS and exit nodes come straight from the daemon.\n• Turning an exit node on or off, or a change in accepted subnet routes, rebuilds the tunnel in place; only if that fails is the daemon relaunched for a few seconds.\n• MTU 1280. If it misbehaves on this device, switch to hev-socks5-tunnel.</string>

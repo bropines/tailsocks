@@ -1,7 +1,11 @@
 package io.github.bropines.tailscaled.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AllInclusive
@@ -11,11 +15,11 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,15 +66,35 @@ fun TunSettingsCard(
     onTransparentChange: (String) -> Unit,
 ) {
     val hev = engine == TunEngines.HEV
-    var picking by remember { mutableStateOf(false) }
     var pickingTransparent by remember { mutableStateOf(false) }
 
     SettingsCard(title = stringResource(R.string.settings_sect_tun_mode)) {
-        SettingsClickableItem(
-            title = stringResource(R.string.tun_engine_title),
-            subtitle = stringResource(if (hev) R.string.tun_engine_hev_desc else R.string.tun_engine_native_desc),
-            icon = Icons.Default.Memory
-        ) { picking = true }
+        val title = stringResource(R.string.tun_engine_title)
+        Column(Modifier.fillMaxWidth().settingAnchor(title)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 10.dp).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ModeTile(
+                    title = stringResource(R.string.tun_engine_native),
+                    icon = Icons.Default.Bolt,
+                    active = !hev,
+                    nested = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = { if (hev) onEngineChange(TunEngines.NATIVE) }
+                )
+                ModeTile(
+                    title = stringResource(R.string.tun_engine_hev),
+                    icon = Icons.Default.SwapHoriz,
+                    active = hev,
+                    nested = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = { if (!hev) onEngineChange(TunEngines.HEV) }
+                )
+            }
+            HelpText(stringResource(if (hev) R.string.tun_engine_hev_desc else R.string.tun_engine_native_desc))
+        }
 
         // Only the native engine hands a rebuilt device to the running daemon.
         AnimatedVisibility(visible = !hev) {
@@ -163,7 +187,7 @@ fun TunSettingsCard(
     }
 
     if (pickingTransparent) {
-        // Resolved here, as the engine's below: the sheet is a window of its own.
+        // Resolved here: the sheet is a window of its own.
         PickerSheet(
             title = stringResource(R.string.settings_tun_transparent_title),
             options = tunTransparentOptions(),
@@ -172,36 +196,7 @@ fun TunSettingsCard(
             onDismiss = { pickingTransparent = false }
         )
     }
-
-    if (picking) {
-        // Resolved here: the sheet is a window of its own and would look its
-        // words up in the system language — see wrapContextWithLocale().
-        PickerSheet(
-            title = stringResource(R.string.tun_engine_title),
-            options = tunEngineOptions(),
-            selected = engine,
-            onPick = { if (it != engine) onEngineChange(it) },
-            onDismiss = { picking = false }
-        )
-    }
 }
-
-/** The engine picker's rows, in the composition's language. */
-@Composable
-internal fun tunEngineOptions(): List<PickerOption<String>> = listOf(
-    PickerOption(
-        value = TunEngines.NATIVE,
-        label = stringResource(R.string.tun_engine_native),
-        icon = Icons.Default.Bolt,
-        supporting = stringResource(R.string.tun_engine_native_short)
-    ),
-    PickerOption(
-        value = TunEngines.HEV,
-        label = stringResource(R.string.tun_engine_hev),
-        icon = Icons.Default.SwapHoriz,
-        supporting = stringResource(R.string.tun_engine_hev_short)
-    ),
-)
 
 /** Transparent mode's choices, in the composition's language. */
 @Composable

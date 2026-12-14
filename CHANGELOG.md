@@ -4,6 +4,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
+### Changed
+
+- **TUN engine** now has two tiles in VPN settings. Tap Native or HEV to switch directly.
+
 ## [6.9.0] - 2026-12-15
 
 ### Added

@@ -21,7 +21,7 @@ import io.github.bropines.tailscaled.core.TunEngines
 import io.github.bropines.tailscaled.core.TunTransparent
 
 // The TUN settings card under "VPN (TUN)" in Settings → Tunnel mode, on each engine,
-// its engine and transparent-mode pickers, and the main card while another VPN app holds
+// its inline engine choices and transparent-mode picker, and the main card while another VPN app holds
 // the slot. The Settings previews show proxy mode, where the card is hidden.
 
 @Preview(name = "1-phone", device = "spec:width=411dp,height=1100dp,dpi=420")
@@ -55,27 +55,6 @@ fun TunSettingsNative() = AdaptiveShowcase { TunCard(TunEngines.NATIVE) }
 
 @PreviewTest @TunSizes @Composable
 fun TunSettingsHev() = AdaptiveShowcase { TunCard(TunEngines.HEV) }
-
-@PreviewTest
-@Preview(name = "1-phone", device = "spec:width=411dp,height=891dp,dpi=420")
-@Preview(name = "1-phone-ru", device = "spec:width=411dp,height=891dp,dpi=420", locale = "ru")
-@Composable
-fun TunEnginePicker() = AdaptiveShowcase {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.BottomCenter) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
-        ) {
-            PickerSheetContent(
-                title = stringResource(R.string.tun_engine_title),
-                options = tunEngineOptions(),
-                selected = TunEngines.NATIVE,
-                monospace = false,
-                onRowClick = {}
-            )
-        }
-    }
-}
 
 @PreviewTest
 @Preview(name = "1-phone", device = "spec:width=411dp,height=891dp,dpi=420")
