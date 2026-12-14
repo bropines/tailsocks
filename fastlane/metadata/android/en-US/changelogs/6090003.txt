@@ -1,0 +1,3 @@
+Network check now tests UDP and waits for slower routers to report port mapping.
+Native TUN keeps DNS and IP settings separate for each profile. Fixed VPN restart and HEV startup issues.
+Open the Web UI from Settings. Improved sign-in, Taildrive, Serve, automation and the admin console. Updated Go to 1.27.5.

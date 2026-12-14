@@ -4,28 +4,31 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
+## [6.9.0] - 2026-12-15
+
 ### Added
 
 - **Web UI** opens in the browser from the button beside its address in Settings.
 
 ### Fixed
 
-- **Network check** aligns port mapping with the other protocol results and distinguishes a skipped check from no response.
-- **ByeDPI** no longer logs an error when its log reader stops normally.
-
-## [6.8.6] - 2026-12-15
-
-### Fixed
-
 - **Core and bridge** now use Go 1.27.5 and updated networking and SFTP dependencies.
 - **Network check** now sends UDP STUN probes instead of always reporting **UDP STUN: Blocked** and measuring DERP latencies over HTTPS alone. Thanks to @S4nd-0 ([#35](https://github.com/bropines/tailsocks/issues/35)).
-- **Network check** reports which port mapping protocols the router answers (UPnP, NAT-PMP and PCP). It distinguishes a skipped check from a router that did not respond.
+- **Port mapping** shows which protocols answered (UPnP, NAT-PMP and PCP) alongside other network results. Manual checks wait up to two seconds and retry NAT-PMP. Skipped checks have their own status.
 - **DNS** sends reverse lookups for tailnet addresses to the daemon and keeps them out of the proxy’s public fallback.
 - **Extra arguments** keep working when `--ssh` is requested outside Root Mode. The console preserves quoted arguments.
 - **Sign-in** can use the enabled local Web UI before the device is signed in. Waiting for a login link no longer requests a second one.
 - **Taildrive** reports a busy proxy port and failed share changes. It serves only confirmed paths and can start again after an unexpected server exit.
 - **Serve** stops on a failed reset and checks the configuration revision before replacing rules.
 - **ByeDPI** reports a missing native library and retries a stopped proxy the next time settings are applied.
+- **ByeDPI** no longer logs an error when its log reader stops normally.
+- **Native TUN** uses the daemon’s DNS for proxy lookups, respects exit node DNS and keeps cached IPs and search domains separate for each profile.
+- **VPN and Root Mode** serialize shutdown and restart. A delayed command from an old session can no longer stop a new tunnel. Network changes clear stale routes.
+- **HEV** checks the tunnel address and reports startup failures. The tunnel can start again after an early exit.
+- **Tasker and AppFunctions** check VPN consent and Root Mode before enabling TUN and handle Android refusing to start the service.
+- **Admin Console** cancels pending requests when you leave and reports changes that could not be verified.
+- **Tailcat and Taildrive** clean up concurrent connections and pending calls on shutdown.
+- **Native libraries** handle allocation failures more safely. ByeDPI now processes high-numbered groups correctly.
 
 ## [6.8.5] - 2026-12-08
 
