@@ -21,7 +21,7 @@
    "components": [
     {
      "name": "Go standard library and runtime",
-     "version": "go1.27.4",
+     "version": "go1.27.5",
      "url": "https://go.dev",
      "license": "BSD-3-Clause",
      "texts": [
@@ -366,7 +366,7 @@
     },
     {
      "name": "github.com/klauspost/compress",
-     "version": "v1.20.2",
+     "version": "v1.20.5",
      "url": "https://pkg.go.dev/github.com/klauspost/compress",
      "license": "Apache-2.0, BSD-3-Clause, MIT",
      "texts": [
@@ -464,7 +464,7 @@
     },
     {
      "name": "github.com/pkg/sftp",
-     "version": "v1.13.11",
+     "version": "v1.13.13",
      "url": "https://pkg.go.dev/github.com/pkg/sftp",
      "license": "BSD-2-Clause",
      "texts": [
@@ -614,7 +614,7 @@
     },
     {
      "name": "golang.org/x/crypto",
-     "version": "v0.59.0",
+     "version": "v0.60.0",
      "url": "https://pkg.go.dev/golang.org/x/crypto",
      "license": "BSD-3-Clause",
      "texts": [
@@ -654,7 +654,7 @@
     },
     {
      "name": "golang.org/x/net",
-     "version": "v0.62.0",
+     "version": "v0.64.0",
      "url": "https://pkg.go.dev/golang.org/x/net",
      "license": "BSD-3-Clause",
      "texts": [
@@ -684,7 +684,7 @@
     },
     {
      "name": "golang.org/x/sys",
-     "version": "v0.50.0",
+     "version": "v0.51.0",
      "url": "https://pkg.go.dev/golang.org/x/sys",
      "license": "BSD-3-Clause",
      "texts": [
@@ -744,7 +744,7 @@
     },
     {
      "name": "software.sslmate.com/src/go-pkcs12",
-     "version": "v0.7.3",
+     "version": "v0.8.0",
      "url": "https://pkg.go.dev/software.sslmate.com/src/go-pkcs12",
      "license": "BSD-3-Clause",
      "texts": [

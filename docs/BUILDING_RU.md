@@ -11,6 +11,8 @@ TailSocks собирает собственное ядро Tailscale: форк, 
 3. **Агрессивное Оптимизирование:** С помощью большого набора тегов сборки Go (`ts_omit_systray`, `ts_omit_kube`, `ts_omit_aws`, `ts_omit_bird`, `ts_omit_drive` и др.) из кода вырезаются неиспользуемые компоненты Linux, серверных систем и корпоративных модулей.
 4. **Результат:** Один `libtailscale.so` на каждую ABI — демон со встроенным CLI (`ts_include_cli`), быстро компилирующийся и минимально расходующий ресурсы в песочнице Android.
 
+В репозитории ядра [TailSocks core](https://github.com/bropines/tailsocks-core/actions/workflows/tailsocks.yml) проверяет каждый push и PR в `tailsocks`. CI собирает демон для Linux и Android arm64 со встроенной CLI, запускает сетевые тесты и проверяет три минимальные сборки NATLab. Полные тесты на виртуальных машинах можно запустить вручную. Для `natlab-test` также работает метка PR `run-natlab-tests`. Ежедневный `govulncheck` отдельно проверяет пакеты Linux с тестами и демон Android с флагами приложения. При изменении флагов в `appctr/build.sh` обновите и `.github/scripts/tailsocks-android.sh` в ядре.
+
 ---
 
 ## 🛠️ Требования к Окружению
@@ -18,8 +20,8 @@ TailSocks собирает собственное ядро Tailscale: форк, 
 - **Операционная система**: Linux / macOS
 - **Go**: конкретная версия не требуется — сборка использует `GOTOOLCHAIN=auto` и сама скачивает нужный тулчейн Go
 - **Android SDK**: compileSdk 37, targetSdk 35, minSdk 24
-- **Android NDK**: 27.x (переменная `ANDROID_NDK_HOME`)
-- **gomobile**: `go install golang.org/x/mobile/cmd/gomobile@latest && gomobile init`
+- **Android NDK**: 28.2.13676358 (переменная `ANDROID_NDK_HOME`)
+- **gomobile и gobind** из версии `golang.org/x/mobile`, указанной в `appctr/go.mod`
 - **Gradle**: 8.x+ (используется обертка `./gradlew`)
 - **Keystore для релиза**: собственный `.jks` и переменные `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (см. ниже)
 

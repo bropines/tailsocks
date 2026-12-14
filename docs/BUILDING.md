@@ -9,6 +9,8 @@ TailSocks builds its own Tailscale core, kept as a fork with every change as a c
 3. **Aggressive Trimming:** Uses a massive array of Go build tags (`ts_omit_systray`, `ts_omit_kube`, `ts_omit_aws`, `ts_omit_bird`, `ts_omit_drive`, etc.) to strip out desktop Linux and enterprise features. 
 4. **Result:** One `libtailscale.so` per ABI — the daemon with the CLI linked in (`ts_include_cli`) — that compiles quickly and operates efficiently in the Android sandbox.
 
+In the core repository, [TailSocks core](https://github.com/bropines/tailsocks-core/actions/workflows/tailsocks.yml) checks pushes and pull requests to `tailsocks`. It builds the Linux daemon and the Android arm64 daemon with its CLI, runs networking tests and compiles three minimal NATLab variants. The full VM suites run on demand. The `run-natlab-tests` PR label also triggers `natlab-test`. Daily `govulncheck` jobs scan Linux packages with tests and the Android daemon with the app’s build tags separately. Keep the core’s `.github/scripts/tailsocks-android.sh` in sync when changing tags in `appctr/build.sh`.
+
 ## Build Steps
 
 **1. Clone the repository:**

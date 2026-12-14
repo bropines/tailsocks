@@ -354,7 +354,7 @@ State as of 2026-10-14, at 5.0.0.
       gives Android the search domains (`Appctr.getSearchDomains`, LocalAPI `dns-config`). New in
       the core: DERP over WebSocket as a fallback. **Verify on devices:** Root Mode SSH (tailssh
       was reworked in 1.106), the kill switch, DNS (14/42), Taildrop, the device swap (24), port
-      mapping (#31), switching profiles. F-Droid's recipe needs srclib `go@go1.27.4` at the
+      mapping (#31), switching profiles. F-Droid's recipe needs srclib `go@go1.27.5` at the
       release (it already builds submodules).
 - [x] **Update Tailscale to 1.104.5 (2026-11-08).** Mostly Tailscale SSH hardening (stricter
       environment and uid checks, a refusal to run a non-root session as root without the

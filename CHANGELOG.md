@@ -6,6 +6,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ### Fixed
 
+- **Core and bridge** now use Go 1.27.5 and updated networking and SFTP dependencies.
 - **Network check** now sends UDP STUN probes instead of always reporting **UDP STUN: Blocked** and measuring DERP latencies over HTTPS alone. Thanks to @S4nd-0 ([#35](https://github.com/bropines/tailsocks/issues/35)).
 - **Network check** reports which port mapping protocols the router answers (UPnP, NAT-PMP and PCP). It distinguishes a skipped check from a router that did not respond.
 - **DNS** sends reverse lookups for tailnet addresses to the daemon and keeps them out of the proxy’s public fallback.
