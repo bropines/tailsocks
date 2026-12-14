@@ -159,6 +159,9 @@ jobs:
           java-version: "21"
           distribution: "temurin"
 
+      - name: Test HEV worker lifecycle and native parser bounds
+        run: sh app/src/test/jni/check.sh
+
       # Writes Gradle's caches from main only (the action's default) and reads
       # them everywhere, the release workflow's tags included.
       - name: Setup Gradle

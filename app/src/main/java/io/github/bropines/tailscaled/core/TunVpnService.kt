@@ -58,8 +58,6 @@ class TunVpnService : VpnService() {
         const val TUN_DNS_IP   = "100.100.100.100"
 
         /** hev's gateway / device address. */
-        const val TUN_ADDR_V4  = "10.0.0.1"
-        const val TUN_PREFIX   = 8
         const val TUN_ADDR_V6  = "fd00::1"
         const val TUN_PREFIX_V6 = 64
         const val TUN_MTU      = 1500
@@ -103,7 +101,12 @@ class TunVpnService : VpnService() {
         /** The DNS search domains the device was given, comma-separated (see [searchDomainsNow]). */
         @Volatile private var builtSearchDomains = ""
         /** The last search domains the daemon answered with, for a start while it cannot answer. */
-        @Volatile private var lastSearchDomains: List<String> = emptyList()
+        private val searchDomains = TunSearchDomains()
+
+        // Both JNI engines are process-wide. The queue must outlive a service
+        // instance so that a new start waits for the previous engine's stop.
+        private val executor = Executors.newSingleThreadExecutor()
+        private val owner = TunOwner<TunVpnService>()
         @Volatile private var lastRouteCheckAt = 0L
         @Volatile private var lastRouteRebuildAt = 0L
         /** The routes revision ([DaemonEvents.revision]) the last check read. */
@@ -166,20 +169,23 @@ class TunVpnService : VpnService() {
         private const val SELF_IPS_PREF = "native_tun_self_ips"
         private const val ROUTES_PREF = "tun_offered_routes"
 
-        private fun profilePrefs(context: Context) =
-            context.getSharedPreferences("appctr_${AccountManager.getActiveAccount(context).id}", Context.MODE_PRIVATE)
+        private fun profilePrefs(context: Context, profileId: String) =
+            context.getSharedPreferences("appctr_$profileId", Context.MODE_PRIVATE)
 
         /** The node's addresses from the last native start, per profile; lets the VPN come up before the daemon. */
         fun cachedSelfIps(context: Context): List<String> =
-            profilePrefs(context).getString(SELF_IPS_PREF, "")!!.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            cachedSelfIps(context, AccountManager.getActiveAccount(context).id)
+
+        private fun cachedSelfIps(context: Context, profileId: String): List<String> =
+            profilePrefs(context, profileId).getString(SELF_IPS_PREF, "")!!.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
         /** The subnet routes the tailnet offered when last asked, per profile; for a device built before the daemon answers. */
-        private fun cachedOfferedRoutes(context: Context): List<TunRoutes.Cidr> =
-            TunRoutes.decode(profilePrefs(context).getString(ROUTES_PREF, ""))
+        private fun cachedOfferedRoutes(context: Context, profileId: String): List<TunRoutes.Cidr> =
+            TunRoutes.decode(profilePrefs(context, profileId).getString(ROUTES_PREF, ""))
 
-        private fun cacheOfferedRoutes(context: Context, routes: List<TunRoutes.Cidr>) {
+        private fun cacheOfferedRoutes(context: Context, profileId: String, routes: List<TunRoutes.Cidr>) {
             val encoded = TunRoutes.encode(routes)
-            val prefs = profilePrefs(context)
+            val prefs = profilePrefs(context, profileId)
             if (prefs.getString(ROUTES_PREF, "") != encoded) prefs.edit().putString(ROUTES_PREF, encoded).apply()
         }
 
@@ -200,16 +206,16 @@ class TunVpnService : VpnService() {
          * not accept them. Live from the daemon when it can answer, cached per
          * profile otherwise.
          */
-        private fun offeredRoutesNow(context: Context, routeAll: Boolean): List<TunRoutes.Cidr> {
+        private fun offeredRoutesNow(context: Context, profileId: String, routeAll: Boolean): List<TunRoutes.Cidr> {
             if (!routeAll) return emptyList()
             val live = if (Appctr.isRunning()) {
                 runCatching { TunRoutes.offeredRoutes(Appctr.getStatusFromAPI()) }.getOrNull()
             } else null
             if (live != null) {
-                cacheOfferedRoutes(context, live)
+                cacheOfferedRoutes(context, profileId, live)
                 return live
             }
-            return cachedOfferedRoutes(context)
+            return cachedOfferedRoutes(context, profileId)
         }
 
         /**
@@ -221,15 +227,11 @@ class TunVpnService : VpnService() {
          * the daemon when it can answer, the last answer otherwise; null when the
          * daemon runs but could not be asked, so a check leaves the device alone.
          */
-        private fun searchDomainsNow(corpDns: Boolean): List<String>? {
-            if (!corpDns) return emptyList()
-            if (!Appctr.isRunning()) return lastSearchDomains
-            val live = runCatching {
-                Appctr.getSearchDomains().split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            }.getOrNull() ?: return null
-            if (live.isNotEmpty()) lastSearchDomains = live
-            return live
-        }
+        private fun searchDomainsNow(profileId: String, corpDns: Boolean, fallback: Boolean): List<String>? =
+            searchDomains.read(profileId, corpDns, fallback) {
+                if (!Appctr.isRunning()) null
+                else runCatching { Appctr.getSearchDomainsForProfile(profileId) }.getOrNull()
+            }
 
         /** "Excluded IP ranges" that Android will actually apply: behind an exit node, on 13+. */
         private fun appliedExclusions(context: Context, fullTunnel: Boolean): List<TunRoutes.Cidr> {
@@ -237,9 +239,9 @@ class TunVpnService : VpnService() {
             return GlobalSettings.getTunExcludedCIDRs(context).split(",").mapNotNull { TunRoutes.parse(it) }
         }
 
-        /** What the bridge knows right now: the bus snapshot, LocalAPI, or its last-known copy. */
-        private fun selfIpsNow(): List<String> =
-            (try { Appctr.getSelfIPs() } catch (e: Exception) { "" })
+        /** Only the requested profile’s live addresses. */
+        private fun selfIpsNow(profileId: String): List<String> =
+            (try { Appctr.getSelfIPsForProfile(profileId) } catch (e: Exception) { "" })
                 .split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
         /**
@@ -263,13 +265,14 @@ class TunVpnService : VpnService() {
         fun rebuildReason(context: Context): String? {
             if (!GlobalSettings.isTunModeEnabled(context) || GlobalSettings.isRootModeEnabled(context)) return null
             if (!ProxyState.isUserLetRunning(context)) return null
+            val profileId = AccountManager.getActiveAccount(context).id
             if (waitingForAddresses) {
                 if (VpnConsent.given(context) != true || VpnConsent.vpnUp(context)) return null
-                return if (selfIpsNow().isNotEmpty()) "the node's addresses are known now" else null
+                return if (selfIpsNow(profileId).isNotEmpty()) "the node's addresses are known now" else null
             }
             if (!isRunning) return null
             if (builtEngine == ENGINE_NATIVE) {
-                val live = selfIpsNow()
+                val live = selfIpsNow(profileId)
                 if (live.isNotEmpty() && live.toSet() != builtSelfIps.toSet()) return "the node's addresses changed"
             }
             // Android's lockdown is switched in Android's settings, which tell
@@ -286,7 +289,7 @@ class TunVpnService : VpnService() {
             checkedRoutesRevision = revision
             routeRebuildHeld = false
             val (routeAll, corpDns) = routePrefs(context)
-            val domains = searchDomainsNow(corpDns)?.joinToString(",")
+            val domains = searchDomainsNow(profileId, corpDns, fallback = false)?.joinToString(",")
             if (domains != null && domains != builtSearchDomains) {
                 return "the DNS search domains changed ([$builtSearchDomains] -> [$domains])"
             }
@@ -294,7 +297,7 @@ class TunVpnService : VpnService() {
             val offered = if (routeAll) {
                 runCatching { TunRoutes.offeredRoutes(Appctr.getStatusFromAPI()) }.getOrNull() ?: return null
             } else emptyList()
-            cacheOfferedRoutes(context, offered)
+            cacheOfferedRoutes(context, profileId, offered)
             val want = TunRoutes.encode(TunRoutes.forDevice(offered, builtDefaultV4, builtDefaultV6, builtExclusions))
             if (want == builtRoutes) return null
             val gap = if (builtEngine == ENGINE_NATIVE && lastSwapWorked) ROUTE_SWAP_MIN_GAP_MS else ROUTE_REBUILD_MIN_GAP_MS
@@ -308,7 +311,7 @@ class TunVpnService : VpnService() {
         }
 
         // JNI interface (hev-socks5-tunnel)
-        @JvmStatic external fun TProxyStartService(configPath: String, fd: Int)
+        @JvmStatic external fun TProxyStartService(configPath: String, fd: Int): Int
         @JvmStatic external fun TProxyStopService()
         @JvmStatic external fun TProxyGetStats(): LongArray
 
@@ -332,7 +335,8 @@ class TunVpnService : VpnService() {
         }
     }
 
-    private val executor = Executors.newSingleThreadExecutor()
+    @Volatile private var latestStartId = 0
+    private var currentProfileId: String? = null
     private var tunFd: ParcelFileDescriptor? = null
     private var currentExitNodeId: String? = null
     /** Whether the device carries the default route; the only exit-node fact the Builder knows. */
@@ -345,6 +349,7 @@ class TunVpnService : VpnService() {
 
     /** What a start has decided the device must look like. */
     private class Plan(
+        val profileId: String,
         val engine: String,
         val exitNodeId: String,
         val routes: List<TunRoutes.Cidr>,
@@ -360,6 +365,7 @@ class TunVpnService : VpnService() {
 
     /** The Builder's inputs beyond engine and default route, as one comparable string. */
     private fun builderInputs(plan: Plan): String = listOf(
+        plan.profileId,
         GlobalSettings.getTunExcludedApps(this).sorted().joinToString(","),
         GlobalSettings.isTunAppsInclude(this).toString(),
         GlobalSettings.getTunIncludedApps(this).sorted().joinToString(","),
@@ -377,6 +383,7 @@ class TunVpnService : VpnService() {
     // -------------------------------------------------------------------------
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        latestStartId = startId
         // One card for the whole app: this service goes foreground on the main
         // service's notification id, so the two do not stack. On stop it detaches
         // instead of removing, leaving the card to the main service.
@@ -404,26 +411,33 @@ class TunVpnService : VpnService() {
                 }
                 // The card is the main service's whenever it runs.
                 stopForeground(if (Appctr.isRunning()) STOP_FOREGROUND_DETACH else STOP_FOREGROUND_REMOVE)
-                stopSelf()
+                stopSelfResult(startId)
                 return START_NOT_STICKY
             }
             if (action == VpnService.SERVICE_INTERFACE) startCoreForAlwaysOn()
         }
 
         val daemonStays = intent?.getBooleanExtra(EXTRA_DAEMON_STAYS, false) == true
-        executor.submit {
+        executor.execute {
+            if (live !== this) return@execute
             try {
                 if (action == ACTION_STOP) {
                     waitingForAddresses = false
-                    stopTunInternal(relaunchDaemon = relaunchAfterTunStop(daemonStays, ProxyState.isUserLetRunning(this)))
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        stopSelf()
+                    owner.release(this) {
+                        stopTunInternal(relaunchDaemon = relaunchAfterTunStop(daemonStays, ProxyState.isUserLetRunning(this)))
                     }
+                    finishCommand(startId)
                 } else {
-                    startTunInternal()
+                    owner.claim(this) { previous -> previous.stopTunInternal(relaunchDaemon = false) }
+                    if (!startTunInternal()) {
+                        owner.release(this) { stopTunInternal() }
+                        finishCommand(startId)
+                    }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error processing action $action in background", e)
+                owner.release(this) { stopTunInternal() }
+                finishCommand(startId)
             }
         }
         return START_STICKY
@@ -469,22 +483,25 @@ class TunVpnService : VpnService() {
         }
     }
 
+    private fun finishCommand(startId: Int) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (live !== this || latestStartId != startId) return@post
+            stopForeground(if (ProxyState.isUserLetRunning(this)) STOP_FOREGROUND_DETACH else STOP_FOREGROUND_REMOVE)
+            stopSelfResult(startId)
+        }
+    }
+
     override fun onRevoke() {
         Log.i(TAG, "VPN permission revoked by system")
-        executor.submit {
+        val startId = latestStartId
+        executor.execute {
+            if (live !== this || latestStartId != startId) return@execute
             waitingForAddresses = false
-            stopTunInternal()
-            // Another VPN app took the slot (or the user revoked it in Android's
-            // settings): the connection stays, as a proxy, until the user takes
-            // the slot back; see [isDisplaced]. Set here, on the executor, after
-            // any start that was still running: a start clears it when done, and
-            // a revoke that landed during a device swap must come out last.
+            owner.release(this) { stopTunInternal() }
             if (ProxyState.isUserLetRunning(this)) setDisplaced(this, true)
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                stopSelf()
-            }
+            // VpnService's default onRevoke calls stopSelf unconditionally.
+            finishCommand(startId)
         }
-        super.onRevoke()
     }
 
     override fun onCreate() {
@@ -494,10 +511,7 @@ class TunVpnService : VpnService() {
 
     override fun onDestroy() {
         if (live === this) live = null
-        executor.submit {
-            stopTunInternal()
-        }
-        executor.shutdown()
+        executor.execute { owner.release(this) { stopTunInternal() } }
         super.onDestroy()
     }
 
@@ -505,9 +519,9 @@ class TunVpnService : VpnService() {
     // Start / Stop Internal (Runs on executor thread)
     // -------------------------------------------------------------------------
 
-    private fun startTunInternal() {
-        val activeAccount = AccountManager.getActiveAccount(this)
-        val profilePrefs = getSharedPreferences("appctr_${activeAccount.id}", Context.MODE_PRIVATE)
+    private fun startTunInternal(): Boolean {
+        val profileId = AccountManager.getActiveAccount(this).id
+        val profilePrefs = profilePrefs(this, profileId)
         val exitNodeId = profilePrefs.getString("exit_node_id", "") ?: ""
 
         val engine = GlobalSettings.getTunEngine(this)
@@ -519,15 +533,16 @@ class TunVpnService : VpnService() {
         val defaultV4 = wantFullTunnel || transparent
         val defaultV6 = (wantFullTunnel || transparent) && GlobalSettings.isTunIpv6Enabled(this)
         val plan = Plan(
+            profileId = profileId,
             engine = engine,
             exitNodeId = exitNodeId,
-            routes = TunRoutes.forDevice(offeredRoutesNow(this, routeAll), defaultV4, defaultV6, exclusions),
+            routes = TunRoutes.forDevice(offeredRoutesNow(this, profileId, routeAll), defaultV4, defaultV6, exclusions),
             tailscaleDns = engine != ENGINE_NATIVE || corpDns,
             transparent = transparent,
-            searchDomains = searchDomainsNow(corpDns) ?: lastSearchDomains,
+            searchDomains = searchDomainsNow(profileId, corpDns, fallback = true).orEmpty(),
         )
         val wantInputs = builderInputs(plan)
-        var knownIps = nativeSelfIps
+        var knownIps = if (currentProfileId == profileId) nativeSelfIps else emptyList()
         // The native engine with a daemon up: the new device goes up beside the
         // old one and the daemon moves onto it, see [startNativeTunInternal].
         var replace = false
@@ -539,34 +554,29 @@ class TunVpnService : VpnService() {
             // was established from. Switching from one exit node to another
             // changes none of that — the daemon re-points WireGuard itself, the
             // tunnel stays up.
-            val liveIps = if (currentEngine == ENGINE_NATIVE) selfIpsNow() else emptyList()
+            val liveIps = if (currentEngine == ENGINE_NATIVE) selfIpsNow(profileId) else emptyList()
             val ipsChanged = liveIps.isNotEmpty() && liveIps.toSet() != nativeSelfIps.toSet()
             val inputsChanged = currentBuilderInputs != wantInputs
             if (currentFullTunnel == wantFullTunnel && currentEngine == engine && !ipsChanged && !inputsChanged) {
                 if (currentExitNodeId != exitNodeId) Log.i(TAG, "Exit node '$currentExitNodeId' -> '$exitNodeId': routes unchanged, keeping the device")
                 currentExitNodeId = exitNodeId
-                return
+                return true
             }
             if (ipsChanged) knownIps = liveIps
-            replace = currentEngine == ENGINE_NATIVE && engine == ENGINE_NATIVE &&
+            replace = currentProfileId == profileId && currentEngine == ENGINE_NATIVE && engine == ENGINE_NATIVE &&
                 GlobalSettings.isTunSwapInPlace(this) &&
                 runCatching { Appctr.isRunning() }.getOrDefault(false)
             Log.i(TAG, "TUN parameters changed (default route $currentFullTunnel -> $wantFullTunnel, engine '$currentEngine' -> '$engine', addresses ${if (ipsChanged) "changed" else "same"}, exclusions/IPv6/address/routes/DNS ${if (inputsChanged) "changed" else "same"}), ${if (replace) "replacing the device in place" else "restarting TUN interface"}...")
             if (!replace) stopTunInternal(nativeStartFollows = engine == ENGINE_NATIVE)
         }
         currentExitNodeId = exitNodeId
+        currentProfileId = profileId
         currentFullTunnel = wantFullTunnel
         currentEngine = engine
         currentBuilderInputs = wantInputs
 
         val started = if (engine == ENGINE_NATIVE) startNativeTunInternal(plan, knownIps, replace) else startHevTunInternal(plan)
-        if (!started) {
-            // A replacement that failed leaves the old device behind: it goes too,
-            // as a stop would have taken it before the start.
-            if (replace) stopTunInternal()
-            android.os.Handler(android.os.Looper.getMainLooper()).post { stopSelf() }
-            return
-        }
+        if (!started) return false
         setDisplaced(this, false)
         builtEngine = engine
         builtSelfIps = if (engine == ENGINE_NATIVE) nativeSelfIps else emptyList()
@@ -577,6 +587,7 @@ class TunVpnService : VpnService() {
         builtExclusions = exclusions
         builtRoutes = TunRoutes.encode(plan.routes)
         builtSearchDomains = plan.searchDomains.joinToString(",")
+        return true
     }
 
     /** hev-socks5-tunnel on a device with a private gateway address. Returns false when nothing was established. */
@@ -592,20 +603,9 @@ class TunVpnService : VpnService() {
             .split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
         val tunAddrRaw = GlobalSettings.getTunAddress(this)
-        var tunIp = TUN_ADDR_V4
-        var tunPrefix = TUN_PREFIX
-        try {
-            if (tunAddrRaw.contains("/")) {
-                val parts = tunAddrRaw.split("/")
-                if (parts.size == 2) {
-                    tunIp = parts[0].trim()
-                    tunPrefix = parts[1].trim().toIntOrNull() ?: TUN_PREFIX
-                }
-            } else if (tunAddrRaw.isNotEmpty()) {
-                tunIp = tunAddrRaw.trim()
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to parse custom TUN address: $tunAddrRaw, using default", e)
+        val (tunIp, tunPrefix) = hevAddress(tunAddrRaw) ?: run {
+            Log.e(TAG, "Invalid HEV interface address")
+            return false
         }
 
         // The tailnet's own IPv6 always rides the tunnel: the daemon carries it to
@@ -672,7 +672,11 @@ class TunVpnService : VpnService() {
 
         // Start hev tunnel (JNI).
         Log.i(TAG, "Calling TProxyStartService JNI...")
-        TProxyStartService(configFile.absolutePath, fd.fd)
+        val result = TProxyStartService(configFile.absolutePath, fd.fd)
+        if (result != 0) {
+            Log.e(TAG, "HEV initialization failed ($result)")
+            return false
+        }
         isRunning = true
         waitingForAddresses = false
         Log.i(TAG, "TUN started (hev): socks=$socksAddr mtu=$mtu full=$fullTunnel transparent=${plan.transparent} subnets=${plan.routes.size}")
@@ -846,7 +850,7 @@ class TunVpnService : VpnService() {
      * underlying network, the way it does for any VPN without DNS.
      */
     private fun startNativeTunInternal(plan: Plan, knownIps: List<String>, replace: Boolean = false): Boolean {
-        val selfIps = knownIps.ifEmpty { waitForSelfIps() }
+        val selfIps = knownIps.ifEmpty { waitForSelfIps(plan.profileId) }
         if (selfIps.isEmpty()) {
             waitingForAddresses = true
             Log.w(TAG, "Native TUN: the node's addresses are unknown (no netmap yet); starting once it has them")
@@ -904,7 +908,7 @@ class TunVpnService : VpnService() {
         isRunning = true
         waitingForAddresses = false
         nativeSelfIps = selfIps
-        profilePrefs(this).edit().putString(SELF_IPS_PREF, selfIps.joinToString(",")).apply()
+        profilePrefs(this, plan.profileId).edit().putString(SELF_IPS_PREF, selfIps.joinToString(",")).apply()
         Log.i(TAG, "Native TUN started: addrs=$selfIps full=$fullTunnel transparent=${plan.transparent} subnets=${plan.routes.size} dns=${plan.tailscaleDns} mtu=$TUN_MTU_NATIVE")
         return true
     }
@@ -942,16 +946,16 @@ class TunVpnService : VpnService() {
      * it. Without one (the VPN is being established before the first daemon
      * start) fall back to the addresses cached from the last native run.
      */
-    private fun waitForSelfIps(timeoutMs: Long = 8000L): List<String> {
+    private fun waitForSelfIps(profileId: String, timeoutMs: Long = 8000L): List<String> {
         val daemonUp = try { Appctr.isRunning() } catch (e: Exception) { false }
         if (!daemonUp) {
-            val ips = selfIpsNow().ifEmpty { cachedSelfIps(this) }
+            val ips = cachedSelfIps(this, profileId)
             if (ips.isNotEmpty()) Log.i(TAG, "Native TUN: no daemon yet, using the cached addresses $ips")
             return ips
         }
         val deadline = System.currentTimeMillis() + timeoutMs
         while (true) {
-            val ips = selfIpsNow()
+            val ips = selfIpsNow(profileId)
             if (ips.isNotEmpty() || System.currentTimeMillis() >= deadline) return ips
             try { Thread.sleep(250) } catch (_: InterruptedException) { return emptyList() }
         }
@@ -1014,15 +1018,11 @@ class TunVpnService : VpnService() {
         }
         tunFd = null
 
-        // One card, two services (see onStartCommand). While the core keeps
-        // running the card is the main service's, so this one only lets go of
-        // it. When the whole connection is going down the main service may
-        // already have left the foreground: Android keeps a card that another
-        // service of the app still holds, and letting go of it then left
-        // "Stopping…" on screen for good, over a stopped app. Whichever of the
-        // two leaves last takes the card with it.
-        val coreStays = nativeStartFollows || ProxyState.isUserLetRunning(this)
-        stopForeground(if (coreStays) STOP_FOREGROUND_DETACH else STOP_FOREGROUND_REMOVE)
+        currentEngine = null
+        currentProfileId = null
+        nativeSelfIps = emptyList()
+        currentBuilderInputs = null
+        // Only finishCommand may detach the notification. A rebuild keeps it.
         Log.i(TAG, "TUN service stop sequence completed")
     }
 

@@ -145,13 +145,8 @@ android {
             ndkBuild {
                 arguments("APP_CFLAGS+=-DPKGNAME=io/github/bropines/tailscaled/core -DCLSNAME=TunVpnService -ffile-prefix-map=${rootDir}=.")
                 arguments("APP_LDFLAGS+=-Wl,--build-id=none")
-                // Build only what the app loads. hev-socks5-tunnel/Android.mk also
-                // declares hev-socks5-tunnel-bin, a standalone program from
-                // upstream's own packaging: it compiles the same sources a second
-                // time for every ABI and nothing here runs it — TunVpnService
-                // loads the shared library. Named here rather than edited out of
-                // the makefile, because that file belongs to a submodule where the
-                // change would live on one disk and nowhere else.
+                // The in-tree HEV adapter reports startup errors to Kotlin.
+                // Its JNI signature differs from the upstream wrapper.
                 targets("byedpi", "hev-socks5-tunnel")
             }
         }
@@ -177,11 +172,9 @@ android {
         }
     }
 
-    if (!file("src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so").exists()) {
-        externalNativeBuild {
-            ndkBuild {
-                path = file("src/main/jni/Android.mk")
-            }
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Android.mk")
         }
     }
 

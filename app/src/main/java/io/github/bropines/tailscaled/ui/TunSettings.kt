@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.TunEngines
 import io.github.bropines.tailscaled.core.TunTransparent
+import io.github.bropines.tailscaled.core.hevAddress
 
 /**
  * The settings of the VPN (TUN) mode, shown under its option in Settings →
@@ -128,12 +129,14 @@ fun TunSettingsCard(
         AnimatedVisibility(visible = hev) {
             Column {
                 TunDivider()
+                val addressHint = stringResource(R.string.settings_tun_address_desc)
                 SettingsEditItem(
                     title = stringResource(R.string.settings_tun_address_title),
                     value = tunAddress,
                     icon = Icons.Default.Settings,
                     placeholder = "10.0.0.1/8",
-                    description = stringResource(R.string.settings_tun_address_desc),
+                    description = addressHint,
+                    error = { if (hevAddress(it) == null) addressHint else null },
                     onSave = onTunAddressChange
                 )
             }

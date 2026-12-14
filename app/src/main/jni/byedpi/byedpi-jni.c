@@ -72,12 +72,15 @@ Java_io_github_bropines_tailscaled_core_ByeDpiProxy_jniSetLogPath(JNIEnv *env, j
         }
         if (path) {
             const char *path_str = (*env)->GetStringUTFChars(env, path, 0);
-            g_log_file_path = strdup(path_str);
-            (*env)->ReleaseStringUTFChars(env, path, path_str);
-
-            /* Start the file anew for the run that follows. */
-            FILE *f = fopen(g_log_file_path, "w");
-            if (f) fclose(f);
+            if (path_str) {
+                g_log_file_path = strdup(path_str);
+                (*env)->ReleaseStringUTFChars(env, path, path_str);
+                if (g_log_file_path) {
+                    /* Start the file anew for the run that follows. */
+                    FILE *f = fopen(g_log_file_path, "w");
+                    if (f) fclose(f);
+                }
+            }
         }
     }
     pthread_mutex_unlock(&g_lock);
@@ -194,21 +197,28 @@ Java_io_github_bropines_tailscaled_core_ByeDpiProxy_jniStartProxy(JNIEnv *env, j
     if (busy) return RUN_FAILED;
     if (stopped) return 0;
 
-    int argc = (*env)->GetArrayLength(env, args);
-    char **argv = calloc(argc, sizeof(char *));
+    int result = RUN_FAILED;
+    int argc = args ? (*env)->GetArrayLength(env, args) : 0;
+    char **argv = argc > 0 ? calloc((size_t)argc + 1, sizeof(*argv)) : NULL;
+    if (!argv) goto done;
     for (int i = 0; i < argc; i++) {
         jstring arg = (jstring) (*env)->GetObjectArrayElement(env, args, i);
+        if (!arg) goto cleanup;
         const char *arg_str = (*env)->GetStringUTFChars(env, arg, 0);
-        argv[i] = strdup(arg_str);
-        (*env)->ReleaseStringUTFChars(env, arg, arg_str);
+        if (arg_str) {
+            argv[i] = strdup(arg_str);
+            (*env)->ReleaseStringUTFChars(env, arg, arg_str);
+        }
         (*env)->DeleteLocalRef(env, arg);
+        if (!argv[i]) goto cleanup;
     }
-    int result = run_proxy(argc, argv, id);
+    result = run_proxy(argc, argv, id);
     /* Before argv goes: the settings still point into it. */
     reset_params();
+cleanup:
     for (int i = 0; i < argc; i++) free(argv[i]);
     free(argv);
-
+done:
     pthread_mutex_lock(&g_lock);
     g_running = false;
     pthread_mutex_unlock(&g_lock);

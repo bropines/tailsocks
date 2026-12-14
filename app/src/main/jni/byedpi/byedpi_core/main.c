@@ -243,10 +243,11 @@ char *data_from_str(const char *str, ssize_t *size)
     }
     ssize_t i = parse_cform(d, len, str, len);
     
-    char *m = len != i ? realloc(d, i) : 0;
     if (i == 0) {
+        free(d);
         return 0;
     }
+    char *m = len != i ? realloc(d, i) : 0;
     *size = i;
     return m ? m : d;
 }
@@ -596,6 +597,10 @@ void *add(void **root, int *n, size_t ss)
 
 static struct desync_params *add_group(struct desync_params *prev)
 {
+    if ((unsigned)params.dp_n >= sizeof(params.dp_full_mask) * CHAR_BIT) {
+        LOG(LOG_E, "too many groups!\n");
+        return 0;
+    }
     struct desync_params *dp = calloc(1, sizeof(*prev));
     if (!dp) {
         return 0;
@@ -605,7 +610,7 @@ static struct desync_params *add_group(struct desync_params *prev)
         prev->next = dp;
     }
     dp->id = params.dp_n;
-    dp->bit = 1 << dp->id;
+    dp->bit = UINT64_C(1) << dp->id;
     dp->str = "";
     
     params.dp_n++;
@@ -1274,9 +1279,6 @@ int parse_args(int argc, char **argv)
         if (!dp) {
             return -1;
         }
-    }
-    if ((size_t )params.dp_n > sizeof(dp->bit) * 8) {
-        LOG(LOG_E, "too many groups!\n");
     }
     if (params.baddr.sa.sa_family != AF_INET6) {
         params.ipv6 = 0;

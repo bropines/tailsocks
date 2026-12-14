@@ -216,6 +216,9 @@ jobs:
           distribution: "temurin"
           # No cache here: setup-gradle below caches Gradle's home itself.
 
+      - name: Test HEV worker lifecycle and native parser bounds
+        run: sh app/src/test/jni/check.sh
+
       # Reads Gradle's caches and writes them only on the default branch (the
       # action's default): a tag's run is read-only. They are kept fresh by
       # ci.yml's runs on main — before it, the entries every tag restored dated
