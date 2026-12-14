@@ -137,7 +137,7 @@ func guardedFallbackDNS(query []byte, fallbacks []string, dohUrl string) []byte 
 		}
 		// The DoH client dials through the same port when there is one.
 		if dohUrl != "none" && dohUrl != "" {
-			if resp, err := forwardDNSviaDoH(query, dohUrl); err == nil {
+			if resp, err := forwardDNSviaDoH(query, dohUrl, socks, user, pass); err == nil {
 				return resp
 			}
 		}

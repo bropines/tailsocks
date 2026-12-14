@@ -3,20 +3,21 @@ package appctr
 import (
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 )
 
 // The daemon reads the gateway from the file next to the route file (patch 06,
 // loadDefaultGateway); the port mapper finds the router through it (issue #31).
 func TestDefaultGatewayFile(t *testing.T) {
-	stateMu.Lock()
+	routeMu.Lock()
 	savedPath, savedGW, savedRoute := defaultRoutePath, defaultGateway, defaultRouteInterface
 	defaultRoutePath, defaultGateway, defaultRouteInterface = "", "", ""
-	stateMu.Unlock()
+	routeMu.Unlock()
 	t.Cleanup(func() {
-		stateMu.Lock()
+		routeMu.Lock()
 		defaultRoutePath, defaultGateway, defaultRouteInterface = savedPath, savedGW, savedRoute
-		stateMu.Unlock()
+		routeMu.Unlock()
 	})
 
 	read := func(path string) string {
@@ -59,5 +60,23 @@ func TestDefaultGatewayFile(t *testing.T) {
 	}
 	if _, err := os.Stat(gwFile + ".tmp"); !os.IsNotExist(err) {
 		t.Fatalf("temporary file left behind: %v", err)
+	}
+
+	if err := os.WriteFile(route, []byte("wlan0"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	SeedRootNetworkRoute(filepath.Dir(route))
+	if got := read(route); got != "" {
+		t.Fatalf("stale route = %q", got)
+	}
+
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() { SeedRootNetworkRoute(filepath.Dir(route)) })
+	}
+	SetDefaultRouteInterface("rmnet0")
+	wg.Wait()
+	if got := read(route); got != "rmnet0" {
+		t.Fatalf("published route = %q", got)
 	}
 }

@@ -69,3 +69,17 @@ func TestSwapNativeTunWithoutADaemonKeepsTheNewDevice(t *testing.T) {
 		t.Fatal("ClearNativeTun kept the device or its transparent mode")
 	}
 }
+
+// nativeTunFile is the fd the next daemon launch inherits, or nil.
+func nativeTunFile() *os.File {
+	nativeTun.Lock()
+	defer nativeTun.Unlock()
+	return nativeTun.f
+}
+
+// nativeTunEgress is the transparent mode of that device.
+func nativeTunEgress() bool {
+	nativeTun.Lock()
+	defer nativeTun.Unlock()
+	return nativeTun.egress
+}

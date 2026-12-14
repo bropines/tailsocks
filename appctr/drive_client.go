@@ -71,46 +71,42 @@ type DriveResult struct {
 // DriveCall is one request of the app's, or one stream. Cancel, from any
 // thread, ends whatever it is doing.
 type DriveCall struct {
-	mu       sync.Mutex
-	cancels  []context.CancelFunc
-	canceled bool
+	mu     sync.Mutex
+	ctx    context.Context
+	cancel context.CancelFunc
 }
 
 // NewDriveCall is a call not yet made.
 func NewDriveCall() *DriveCall { return &DriveCall{} }
 
-// Cancel aborts the call's request in flight and every later one.
-func (c *DriveCall) Cancel() {
+// root is shared by all requests of one call. A completed request cancels
+// its child context, which also removes it from the parent's active set.
+func (c *DriveCall) root() (context.Context, context.CancelFunc) {
 	c.mu.Lock()
-	c.canceled = true
-	cancels := c.cancels
-	c.cancels = nil
-	c.mu.Unlock()
-	for _, cancel := range cancels {
-		cancel()
+	defer c.mu.Unlock()
+	if c.ctx == nil {
+		c.ctx, c.cancel = context.WithCancel(context.Background())
 	}
+	return c.ctx, c.cancel
 }
 
-// context is a context for one request of c, with timeoutMs if it is above 0.
+// Cancel aborts the call's requests in flight and every later one.
+func (c *DriveCall) Cancel() {
+	_, cancel := c.root()
+	cancel()
+}
+
 func (c *DriveCall) context(timeoutMs int) (context.Context, context.CancelFunc) {
-	ctx, cancel := context.WithCancel(context.Background())
+	parent, _ := c.root()
 	if timeoutMs > 0 {
-		ctx, cancel = context.WithTimeout(ctx, time.Duration(timeoutMs)*time.Millisecond)
+		return context.WithTimeout(parent, time.Duration(timeoutMs)*time.Millisecond)
 	}
-	c.mu.Lock()
-	if c.canceled {
-		cancel()
-	} else {
-		c.cancels = append(c.cancels, cancel)
-	}
-	c.mu.Unlock()
-	return ctx, cancel
+	return context.WithCancel(parent)
 }
 
 func (c *DriveCall) isCanceled() bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.canceled
+	ctx, _ := c.root()
+	return ctx.Err() != nil
 }
 
 // driveURL is the service address's URL of the plain path p.

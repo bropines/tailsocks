@@ -595,35 +595,34 @@ func listenToBus(ctx context.Context, tr *http.Transport) (connected bool, err e
 		if err := dec.Decode(&msg); err != nil {
 			return true, err
 		}
-		// A message decoded just as the listener was stopped belongs to the
-		// daemon being released; applying it would repopulate the snapshot
-		// releaseGoResources has just reset.
-		if ctx.Err() != nil {
-			return true, ctx.Err()
+		if err := applyBusNotify(ctx, &msg); err != nil {
+			return true, err
 		}
-		applyNotify(&msg)
 	}
 }
 
-// applyNotify merges a single Notify message into busState and DNS caches,
-// then forwards the parts other components subscribe to.
-func applyNotify(msg *BusNotify) {
-	kinds := applyNotifyLocked(msg)
+// Cancellation and reset must not slip between accepting a message and
+// writing the previous profile's addresses into the new run's snapshot.
+func applyBusNotify(ctx context.Context, msg *BusNotify) error {
+	busStateMu.Lock()
+	if err := ctx.Err(); err != nil {
+		busStateMu.Unlock()
+		return err
+	}
+	kinds := mergeBusNotifyLocked(msg)
+	busStateMu.Unlock()
 	// Outside the lock: the Kotlin listeners may call back into appctr. The
 	// change events only queue here; their own goroutine delivers them.
 	daemonEvents.publish(kinds...)
 	if msg.IncomingFiles != nil {
 		notifyTaildropListener(msg.IncomingFiles)
 	}
+	return nil
 }
 
-// applyNotifyLocked merges msg under busStateMu and returns the kinds of
-// change event it caused (events.go), for the caller to publish once the
-// lock is released.
-func applyNotifyLocked(msg *BusNotify) []eventKind {
-	busStateMu.Lock()
-	defer busStateMu.Unlock()
-
+// mergeBusNotifyLocked merges msg and returns events to publish after
+// releasing busStateMu.
+func mergeBusNotifyLocked(msg *BusNotify) []eventKind {
 	if msg.ErrMessage != nil {
 		slog.Error("Bus: daemon error message", "msg", *msg.ErrMessage)
 	}

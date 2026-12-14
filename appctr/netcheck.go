@@ -62,7 +62,7 @@ func runNetcheck() (*tailcfg.DERPMap, *netcheck.Report, error) {
 	if _, _, ok := netmon.LikelyHomeRouterIP(); ok {
 		bus := eventbus.New()
 		defer bus.Close()
-		pm := portmapper.NewClient(portmapper.Config{EventBus: bus, NetMon: nm, Logf: c.Logf})
+		pm := portmapper.NewClient(portmapper.Config{EventBus: bus, NetMon: nm, Logf: c.Logf, ManualProbe: true})
 		defer pm.Close()
 		c.PortMapper = pm
 	}

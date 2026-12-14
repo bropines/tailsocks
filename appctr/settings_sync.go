@@ -187,27 +187,61 @@ func mergeClientPrefs(prefs map[string]any, raw string) map[string]any {
 }
 
 func ApplySettings(opt *StartOptions) {
-	stateMu.Lock()
-	old := lastOptions
-	stateMu.Unlock()
-
-	// First, and whatever happens below: switching remote management off must
-	// not wait for a login to finish or a restart to be decided.
-	remoteSwitch(opt)
-
-	if !IsRunning() {
-		slog.Info("Tailscaled not running, performing full start")
-		Start(opt)
+	if opt == nil {
 		return
 	}
+	// A settings request is never permission to start a stopped daemon.
+	// Bind it to the current run before any socket probes or login lookup.
+	stateMu.Lock()
+	generation, intent, ctx := daemonGeneration, lifecycleIntent.Load(), daemonCtx
+	active := PC.Socket() != "" && (ctx == nil || runIntent == intent)
+	stateMu.Unlock()
+	if !active {
+		return
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	} // SetExternalSocketPath
 
-	if GetLoginURL() != "" {
+	startMu.Lock()
+	if intent != lifecycleIntent.Load() || !isCurrentGeneration(generation) {
+		startMu.Unlock()
+		return
+	}
+	// Switching remote management off must not wait on a login.
+	remoteSwitch(opt)
+	startMu.Unlock()
+
+	if !IsRunning() {
+		return
+	}
+	loginPending := GetLoginURL() != ""
+	startMu.Lock()
+	if intent != lifecycleIntent.Load() || !isCurrentGeneration(generation) {
+		startMu.Unlock()
+		return
+	}
+	follow := applySettingsLocked(opt, loginPending, intent, ctx)
+	startMu.Unlock()
+	if follow != nil && ctx.Err() == nil {
+		follow()
+	}
+}
+
+// Commit configuration while serialized with Stop/Start. Blocking LocalAPI
+// work runs afterwards, so it cannot hold teardown behind a socket timeout.
+func applySettingsLocked(opt *StartOptions, loginPending bool, intent uint64, ctx context.Context) func() {
+	stateMu.Lock()
+	old, external := lastOptions, externalSocketPath != ""
+	stateMu.Unlock()
+
+	if loginPending {
 		// A login in progress is kept from every change but the one that makes
 		// it pointless: its link is for a server the user has just replaced.
-		if old != nil && old.LoginServer != opt.LoginServer {
+		if !external && old != nil && old.LoginServer != opt.LoginServer {
 			slog.Info("Login server changed while a login was in progress, performing full restart")
-			Start(opt)
-			return
+			startLocked(opt, intent)
+			return nil
 		}
 		// Keep the daemon configuration intact, including the login link.
 		// Only the bridge's own listener can be changed independently here.
@@ -217,10 +251,10 @@ func ApplySettings(opt *StartOptions) {
 				old.EnableWebUI, old.WebUIAddr = opt.EnableWebUI, opt.WebUIAddr
 			}
 			stateMu.Unlock()
-			applyWebUI(currentDaemonCtx(), old)
+			applyWebUI(ctx, old)
 		}
 		slog.Info("Login in progress, deferring daemon settings to protect session")
-		return
+		return nil
 	}
 
 	if old == nil {
@@ -229,9 +263,10 @@ func ApplySettings(opt *StartOptions) {
 		dnsRescueOff.Store(opt != nil && opt.DnsRescueOff)
 		storeExitGuard(opt)
 		stateMu.Unlock()
-		ReUp()
-		syncSettings(currentDaemonCtx(), opt)
-		return
+		return func() {
+			ReUp()
+			syncSettings(ctx, opt)
+		}
 	}
 
 	if old.Socks5Server != opt.Socks5Server ||
@@ -249,13 +284,10 @@ func ApplySettings(opt *StartOptions) {
 		old.ExitGuardDNS != opt.ExitGuardDNS ||
 		old.ExitGuardAllow != opt.ExitGuardAllow ||
 		old.ControlPort80 != opt.ControlPort80 {
-		stateMu.Lock()
-		external := externalSocketPath != ""
-		stateMu.Unlock()
 		if !external {
 			slog.Info("Critical settings or account changed, performing full restart")
-			Start(opt)
-			return
+			startLocked(opt, intent)
+			return nil
 		}
 		// Attached to a daemon this bridge did not launch (Root Mode): Start would
 		// launch a second one beside it, which dies on the listeners the first one
@@ -279,22 +311,24 @@ func ApplySettings(opt *StartOptions) {
 		RestartDNS()
 	}
 
-	if opt.AuthKey != "" && opt.AuthKey != old.AuthKey {
-		slog.Info("AuthKey changed, triggering Login via LocalAPI")
-		applyWebUI(currentDaemonCtx(), opt)
-		loginWithKey(opt.AuthKey)
-		return
-	}
-
-	if opt.DoReset {
-		slog.Info("Reset requested via Logout")
-		if !logoutFailed(Logout()) {
-			consumeReset()
+	return func() {
+		if opt.AuthKey != "" && opt.AuthKey != old.AuthKey {
+			slog.Info("AuthKey changed, triggering Login via LocalAPI")
+			applyWebUI(ctx, opt)
+			loginWithKey(opt.AuthKey)
+			return
 		}
-		return
-	}
 
-	syncSettings(currentDaemonCtx(), opt)
+		if opt.DoReset {
+			slog.Info("Reset requested via Logout")
+			if !logoutFailed(Logout()) {
+				consumeReset()
+			}
+			return
+		}
+
+		syncSettings(ctx, opt)
+	}
 }
 
 // consumeReset clears the one-shot reset flag once the reset has been carried

@@ -325,9 +325,20 @@ func (c *tcConn) set(f func(c *tcConn)) {
 // shared log names the connection.
 func TailcatStart(id, name, addr, privateKey, mappings string, socksPort int, socksUser, socksPass string) error {
 	tcMu.Lock()
+	err := tailcatStartLocked(id, name, addr, privateKey, mappings, socksPort, socksUser, socksPass)
+	c := tcConns[id]
+	tcMu.Unlock()
+	if err == nil {
+		c.notify() // The listener may call back into the bridge.
+	}
+	return err
+}
+
+// Hold tcMu from the availability check through binding and registration of
+// every worker. Stop must never see a listener with a zero WaitGroup.
+func tailcatStartLocked(id, name, addr, privateKey, mappings string, socksPort int, socksUser, socksPass string) error {
 	_, running := tcConns[id]
 	cacheDir := tcCacheDir
-	tcMu.Unlock()
 	if running {
 		return fmt.Errorf("already running")
 	}
@@ -385,9 +396,7 @@ func TailcatStart(id, name, addr, privateKey, mappings string, socksPort int, so
 	ctx, cancel := context.WithCancel(context.Background())
 	c.cancel = cancel
 
-	tcMu.Lock()
 	tcConns[id] = c
-	tcMu.Unlock()
 	slog.Info("Tailcat: connection started", "id", id, "listening", strings.Join(c.listening, ", "), "socks", c.socks)
 
 	for i, m := range ms {
@@ -400,7 +409,6 @@ func TailcatStart(id, name, addr, privateKey, mappings string, socksPort int, so
 	}
 	c.wg.Add(1)
 	go c.watch(ctx)
-	c.notify()
 	return nil
 }
 

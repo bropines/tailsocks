@@ -184,8 +184,18 @@ func tcFields(s string) []string {
 // the settings are checked; the server comes up, or keeps trying, by itself.
 func TailcatServerStart(keyFile, ports string, exitNode bool, allowed string, allowAll bool) error {
 	tsMu.Lock()
-	running := tsSrv != nil
+	err := tailcatServerStartLocked(keyFile, ports, exitNode, allowed, allowAll)
+	srv := tsSrv
 	tsMu.Unlock()
+	if err == nil {
+		srv.notify()
+	}
+	return err
+}
+
+// Serialize validation, publication and wg.Add with TailcatServerStop.
+func tailcatServerStartLocked(keyFile, ports string, exitNode bool, allowed string, allowAll bool) error {
+	running := tsSrv != nil
 	if running {
 		return errors.New("already running")
 	}
@@ -208,9 +218,7 @@ func TailcatServerStart(keyFile, ports string, exitNode bool, allowed string, al
 	srv := &tcServer{tcLog: tcLog{name: "server"}, wake: make(chan struct{}, 1), state: "starting", active: map[net.Conn]struct{}{}}
 	ctx, cancel := context.WithCancel(context.Background())
 	srv.cancel = cancel
-	tsMu.Lock()
 	tsSrv = srv
-	tsMu.Unlock()
 	slog.Info("Tailcat: server starting", "ports", fmt.Sprint(portList), "exitNode", exitNode, "allowed", len(keys), "allowAll", allowAll)
 
 	srv.wg.Add(1)
@@ -239,7 +247,6 @@ func TailcatServerStart(keyFile, ports string, exitNode bool, allowed string, al
 			}
 		}
 	}()
-	srv.notify()
 	return nil
 }
 

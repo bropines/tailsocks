@@ -171,15 +171,7 @@ func tailscaledCmd(p pathControl, generation uint64, dnsFallbacks string, socksA
 
 	linkBinaries(p)
 
-	// Native TUN: the VpnService device travels as fd 3 (see nativetun.go).
-	tunFile := nativeTunFile()
-	tunArg := "--tun=userspace-networking"
-	if tunFile != nil {
-		tunArg = "--tun=android-vpn"
-	}
-
 	args := []string{
-		tunArg,
 		"--socks5-server=" + socksAddr,
 		fmt.Sprintf("--statedir=%s", p.State()),
 		fmt.Sprintf("--socket=%s", p.Socket()),
@@ -268,22 +260,12 @@ func tailscaledCmd(p pathControl, generation uint64, dnsFallbacks string, socksA
 	}
 	c.Env = append(c.Env, hostinfo.env()...)
 	c.Env = append(c.Env, extraEnv...)
-	if tunFile != nil {
-		c.ExtraFiles = []*os.File{tunFile} // fd 3 in the child
-		c.Env = append(c.Env, "TS_TUN_FD=3")
-		if nativeTunEgress() {
-			// Transparent mode, for the device it starts on (android_vpn_egress.go).
-			c.Env = append(c.Env, "TS_ANDROID_VPN_EGRESS=1")
-		}
-		slog.Info("Daemon launch: native TUN, the VpnService device is attached")
-	}
-
 	// Check, start and register under one lock so Stop() can never observe a
 	// launch it is unable to retire: before this section the generation check
 	// abandons the launch, after it cmd is set and Stop() signals the process.
 	// The fork/exec takes a few milliseconds and happens once per run.
 	stateMu.Lock()
-	if generation != daemonGeneration {
+	if generation != daemonGeneration || runIntent != lifecycleIntent.Load() {
 		stateMu.Unlock()
 		return errLaunchSuperseded
 	}
@@ -294,10 +276,14 @@ func tailscaledCmd(p pathControl, generation uint64, dnsFallbacks string, socksA
 	}
 	stdErr, err := c.StderrPipe()
 	if err != nil {
+		// Start normally closes both ends on failure, but it will never
+		// run if allocating the second pipe failed.
+		stdOut.Close()
+		c.Stdout.(*os.File).Close()
 		stateMu.Unlock()
 		return err
 	}
-	if err := c.Start(); err != nil {
+	if err := startWithNativeTun(c); err != nil {
 		stateMu.Unlock()
 		return err
 	}

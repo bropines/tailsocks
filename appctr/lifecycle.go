@@ -8,34 +8,49 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
 
-// startMu makes Start one at a time. It spends seconds between retiring the
-// old daemon and launching the new one, and a second Start in that window (a
-// settings change during a native TUN relaunch) used to run the same steps in
-// between: the first then killed the leftover daemons and removed the socket —
-// those of the daemon the second had just launched.
+// startMu serializes lifecycle transactions. Record the intent before
+// waiting for the lock: Stop can supersede an earlier Start while it waits
+// for the old process. Internal restarts belong to the existing intent and
+// must never create a new one on behalf of an obsolete run.
 var startMu sync.Mutex
+var lifecycleIntent atomic.Uint64
+var runIntent uint64 // guarded by stateMu
 
 func Start(opt *StartOptions) {
+	if opt == nil {
+		return
+	}
+	intent := lifecycleIntent.Add(1)
 	startMu.Lock()
 	defer startMu.Unlock()
+	startLocked(opt, intent)
+}
 
+func startLocked(opt *StartOptions, intent uint64) {
+	if intent != lifecycleIntent.Load() {
+		return
+	}
 	stateMu.Lock()
 	var old *os.Process
 	if cmd != nil {
 		old = cmd.Process
 	}
 	stateMu.Unlock()
-	Stop()
+	stopLocked()
 	// The successor binds the same SOCKS/HTTP ports. A fixed one-second pause
 	// was not always enough for the predecessor to let go of them (a relaunch
 	// mid-login died with "address already in use"), so wait for the process
 	// to be gone — Stop() kills it after two seconds at the latest.
 	waitProcessGone(old, 4*time.Second)
 	time.Sleep(300 * time.Millisecond)
+	if intent != lifecycleIntent.Load() {
+		return
+	}
 
 	// Default the SOCKS address before opt is published: lastOptions readers,
 	// GConfig (DNS-over-SOCKS, DoH, Taildrive proxy) and the daemon command
@@ -54,6 +69,7 @@ func Start(opt *StartOptions) {
 	dnsRescueOff.Store(opt != nil && opt.DnsRescueOff)
 	storeExitGuard(opt)
 	daemonStartTime = time.Now()
+	runIntent = intent
 	ctx := newDaemonRunLocked()
 	generation := daemonGeneration
 	stateMu.Unlock()
@@ -94,12 +110,11 @@ func Start(opt *StartOptions) {
 		// Wait(); when its daemon finally exits it used to call Stop(), which
 		// by then pointed at the freshly started process — killing the daemon
 		// the restart had just brought up and reporting the service as dead.
-		if !isCurrentGeneration(generation) {
+		if !stopExitedRun(generation, intent) {
 			slog.Info("Previous daemon exited after a restart, leaving the current one alone", "generation", generation)
 			return
 		}
 
-		Stop()
 		if opt.CloseCallBack != nil {
 			opt.CloseCallBack.Close()
 		}
@@ -129,13 +144,34 @@ func waitProcessGone(p *os.Process, timeout time.Duration) {
 	slog.Warn("Previous daemon still alive after the grace period, launching the successor anyway", "pid", p.Pid)
 }
 
+// Do not let a previous supervisor pass a generation check, pause, and
+// then take down a successor. Callbacks run after unlocking.
+func stopExitedRun(generation, intent uint64) bool {
+	startMu.Lock()
+	defer startMu.Unlock()
+	if intent != lifecycleIntent.Load() || !isCurrentGeneration(generation) {
+		return false
+	}
+	stopLocked()
+	return true
+}
+
 func AttachExternal(opt *StartOptions) {
-	// A re-attach without an intervening DetachExternal (the root daemon died
-	// and a START intent relaunched it) must retire the previous run — its
-	// DNS proxy, bus listener and post-start goroutines —
-	// instead of running them alongside the new ones. On a first attach every
-	// step is a no-op, so this mirrors Start()'s Stop() prologue.
-	releaseGoResources()
+	if opt == nil {
+		return
+	}
+	intent := lifecycleIntent.Add(1)
+	startMu.Lock()
+	defer startMu.Unlock()
+	if intent != lifecycleIntent.Load() {
+		return
+	}
+	// A previous embedded child is ours to retire. An external process
+	// has no cmd here, so only its bridge resources are detached.
+	stopLocked()
+	if intent != lifecycleIntent.Load() {
+		return
+	}
 
 	stateMu.Lock()
 	externalSocketPath = opt.SocketPath
@@ -144,6 +180,7 @@ func AttachExternal(opt *StartOptions) {
 	dnsRescueOff.Store(opt != nil && opt.DnsRescueOff)
 	storeExitGuard(opt)
 	daemonStartTime = time.Now()
+	runIntent = intent
 	ctx := newDaemonRunLocked()
 	pc := PC
 	stateMu.Unlock()
@@ -205,25 +242,19 @@ func runPostStart(ctx context.Context, opt *StartOptions, notReadyMsg string) {
 }
 
 func RestartDNS() {
+	// Replace the listener's cancel atomically with respect to another
+	// restart or teardown. A stopped run must not recreate its DNS proxy.
 	stateMu.Lock()
 	opt := lastOptions
 	if dnsProxyCancel != nil {
 		dnsProxyCancel()
 		dnsProxyCancel = nil
 	}
-	stateMu.Unlock()
-
-	if opt == nil || opt.DnsProxy == "" {
+	if opt == nil || opt.DnsProxy == "" || daemonCtx == nil || runIntent != lifecycleIntent.Load() {
+		stateMu.Unlock()
 		return
 	}
-
-	// Register the cancel synchronously, before the goroutine sleeps. The old
-	// code slept first, so two quick RestartDNS calls left two listeners
-	// fighting for the port, and a Stop() during the sleep window could not
-	// cancel a proxy that had not registered yet — it then started after Stop
-	// with no owner.
-	ctx, cancel := context.WithCancel(context.Background())
-	stateMu.Lock()
+	ctx, cancel := context.WithCancel(daemonCtx)
 	dnsProxyCancel = cancel
 	stateMu.Unlock()
 
@@ -252,20 +283,24 @@ func RestartDNS() {
 }
 
 func Stop() {
-	releaseGoResources()
+	intent := lifecycleIntent.Add(1)
+	startMu.Lock()
+	defer startMu.Unlock()
+	if intent != lifecycleIntent.Load() {
+		return
+	}
+	nativeTun.Lock()
+	nativeTun.swapPending = false
+	nativeTun.Unlock()
+	stopLocked()
+}
 
+// stopLocked is also used internally by Start and TUN replacement. The
+// caller owns startMu and has already checked its intent.
+func stopLocked() {
+	releaseGoResources()
 	stateMu.Lock()
 	defer stateMu.Unlock()
-	// Intentional stop: retire the supervisor parked in Wait() for this
-	// process. Otherwise it treats the exit as a crash and reports it through
-	// CloseCallBack, which tears the service down in the middle of a restart
-	// (RESTART_ACTION, auto-reconnect) and flips desired_running to false.
-	// The bump happens even when cmd is still nil: a launch that has not
-	// registered its process yet checks the generation before starting it, so
-	// a Stop() in that window abandons the launch instead of orphaning a
-	// daemon the app believes is already stopped. Start() bumps the generation
-	// again for the run it launches.
-	daemonGeneration++
 	if cmd != nil && cmd.Process != nil {
 		_ = cmd.Process.Signal(os.Interrupt)
 		go func(p *os.Process) {
@@ -283,6 +318,12 @@ func Stop() {
 // (root) daemon without terminating the daemon process itself. Used when the
 // service stops but the user asked the root daemon to keep running.
 func DetachExternal() {
+	intent := lifecycleIntent.Add(1)
+	startMu.Lock()
+	defer startMu.Unlock()
+	if intent != lifecycleIntent.Load() {
+		return
+	}
 	releaseGoResources()
 	publishBridgeState()
 	slog.Info("Detached from external daemon")
@@ -293,35 +334,10 @@ func DetachExternal() {
 // context of the post-start goroutines — and clears the socket path so no
 // further LocalAPI request is attempted.
 func releaseGoResources() {
-	// A setup session that is still listening ends with the daemon (setup.go).
-	setupDaemonReleased()
-	// Stop after cancelling this run so an in-flight settings sync cannot
-	// start the login listener again. The stateMu defer below unlocks first.
-	defer StopWebUI()
-	StopDriveServer()
-	// The Taildrive reverse proxy dials the SOCKS port of the daemon being
-	// released. Kotlin stops it on its own shutdown path only, not when the
-	// system destroys the service or the supervisor reports a crash, so the
-	// bridge has to be self-sufficient here.
-	_ = StopDriveProxy()
-	// The remote-management listener answers through the daemon being released.
-	remoteRelease()
-	StopIPNBusListener()
-	FlushDNS()
-	// After the listener is gone, so a late notification from the old stream
-	// cannot repopulate the snapshot with the previous daemon's state. Without
-	// the reset GetBackendState/GetLoginURL kept answering from the old run
-	// ("Running" for a daemon still in NoState, a dead AuthURL that made
-	// SetPrefs a silent no-op) until the new bus stream happened to overwrite it.
-	resetBusState()
-	// Drop the pooled LocalAPI connection so nothing is left holding the
-	// daemon's socket after the bridge has let go of it, and the DoH pool that
-	// tunnels through its SOCKS port.
-	closeLocalClient()
-	closeDoHClient()
-
+	// Invalidate launch, socket and run together before draining listeners.
+	// No late runPostStart can subscribe to the retired socket after Stop.
 	stateMu.Lock()
-	defer stateMu.Unlock()
+	daemonGeneration++
 	externalSocketPath = ""
 	daemonStartTime = time.Time{}
 	PC.SetSocket("")
@@ -331,6 +347,33 @@ func releaseGoResources() {
 		dnsProxyCancel()
 		dnsProxyCancel = nil
 	}
+	stateMu.Unlock()
+
+	// A setup session that is still listening ends with the daemon (setup.go).
+	setupDaemonReleased()
+	StopWebUI()
+	StopDriveServer()
+	// The Taildrive reverse proxy dials the SOCKS port of the daemon being
+	// released. Kotlin stops it on its own shutdown path only, not when the
+	// system destroys the service or the supervisor reports a crash, so the
+	// bridge has to be self-sufficient here.
+	_ = StopDriveProxy()
+	// The remote-management listener answers through the daemon being released.
+	remoteRelease()
+	StopIPNBusListener()
+	// After the listener is gone, so a late notification from the old stream
+	// cannot repopulate the snapshot with the previous daemon's state. Without
+	// the reset GetBackendState/GetLoginURL kept answering from the old run
+	// ("Running" for a daemon still in NoState, a dead AuthURL that made
+	// SetPrefs a silent no-op) until the new bus stream happened to overwrite it.
+	resetBusState()
+	FlushDNS()
+	// Drop the pooled LocalAPI connection so nothing is left holding the
+	// daemon's socket after the bridge has let go of it, and the DoH pool that
+	// tunnels through its SOCKS port.
+	closeLocalClient()
+	closeDoHClient()
+
 }
 
 // killLeftoverDaemons removes any tailscaled a previous process left behind.

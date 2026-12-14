@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"path/filepath"
 	"sync"
 	"syscall"
 )
@@ -12,6 +13,9 @@ var latestInterfaceState string
 
 // defaultRouteInterface is the name last reported by SetDefaultRouteInterface,
 // and defaultRoutePath is the file the daemon reads it from.
+// routeMu serializes an update and its publication with startup seeding.
+// Never hold stateMu during filesystem IO.
+var routeMu sync.Mutex
 var defaultRouteInterface string
 var defaultRoutePath string
 
@@ -81,29 +85,27 @@ var GConfig GlobalConfig
 func SetDefaultRouteInterface(name string) {
 	// The network monitors in this process — tailcat's — read the default
 	// route from here, as the official app's do.
+	routeMu.Lock()
+	defer routeMu.Unlock()
 	setInProcessDefaultRoute(name)
-	stateMu.Lock()
 	if name == defaultRouteInterface {
-		stateMu.Unlock()
 		return
 	}
 	defaultRouteInterface = name
 	path := defaultRoutePath
-	stateMu.Unlock()
 
 	if path == "" {
 		return
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, []byte(name), 0o600); err != nil {
-		slog.Debug("Could not write the default route interface", "err", err)
-		return
+	writeNetworkFile(path, name)
+}
+
+// SeedRootNetworkRoute publishes the app's latest network before a root
+// daemon starts. AttachExternal runs after that daemon's initial read.
+func SeedRootNetworkRoute(filesDir string) {
+	if filesDir != "" {
+		seedDefaultRoute(filepath.Join(filesDir, "netroute"))
 	}
-	if err := os.Rename(tmp, path); err != nil {
-		slog.Debug("Could not publish the default route interface", "err", err)
-		return
-	}
-	slog.Info("Default route interface", "name", name)
 }
 
 // SetDefaultGateway records the IPv4 gateway of the network that carries the
@@ -119,33 +121,32 @@ func SetDefaultRouteInterface(name string) {
 // the route file whenever it reloads that one (patch 06), so the gateway is
 // reported before the interface.
 func SetDefaultGateway(gw string) {
+	routeMu.Lock()
+	defer routeMu.Unlock()
 	setInProcessDefaultGateway(gw)
-	stateMu.Lock()
 	if gw == defaultGateway {
-		stateMu.Unlock()
 		return
 	}
 	defaultGateway = gw
 	path := defaultRoutePath
-	stateMu.Unlock()
 	if path != "" {
-		writeGatewayFile(path+gatewayFileSuffix, gw)
+		writeNetworkFile(path+gatewayFileSuffix, gw)
 	}
 }
 
-// writeGatewayFile replaces the gateway file in one step, so the daemon never
+// writeNetworkFile replaces a network file in one step, so the daemon never
 // reads half of an address.
-func writeGatewayFile(path, gw string) {
+func writeNetworkFile(path, value string) {
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, []byte(gw), 0o600); err != nil {
-		slog.Debug("Could not write the default gateway", "err", err)
+	if err := os.WriteFile(tmp, []byte(value), 0o600); err != nil {
+		slog.Debug("Could not write network state", "err", err)
 		return
 	}
 	if err := os.Rename(tmp, path); err != nil {
-		slog.Debug("Could not publish the default gateway", "err", err)
+		slog.Debug("Could not publish network state", "err", err)
 		return
 	}
-	slog.Info("Default gateway", "addr", gw)
+	slog.Info("Published network state", "file", filepath.Base(path), "value", value)
 }
 
 // seedDefaultRoute makes path the file SetDefaultRouteInterface keeps current
@@ -153,18 +154,15 @@ func writeGatewayFile(path, gw string) {
 // start (TS_NETROUTE_FILE, patch 06). The gateway file next to it is written
 // even when empty, so a daemon never starts with a gateway from an old network.
 func seedDefaultRoute(path string) {
-	stateMu.Lock()
+	routeMu.Lock()
+	defer routeMu.Unlock()
 	defaultRoutePath = path
 	route := defaultRouteInterface
 	gw := defaultGateway
-	stateMu.Unlock()
-	writeGatewayFile(path+gatewayFileSuffix, gw)
-	if route == "" {
-		return
-	}
-	if err := os.WriteFile(path, []byte(route), 0o600); err != nil {
-		slog.Debug("Could not seed the default route interface", "err", err)
-	}
+	writeNetworkFile(path+gatewayFileSuffix, gw)
+	// An empty route is a real update. A missing file also prevents the
+	// daemon from reading the gateway alongside it.
+	writeNetworkFile(path, route)
 }
 
 // InjectNetworkState takes Kotlin's view of the interfaces and, just as

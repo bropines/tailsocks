@@ -517,7 +517,7 @@ func tryFallbackDNS(query []byte, fallbacks []string, dohUrl string) []byte {
 
 	// Fallback to DoH (which will go via SOCKS5 if socks is set)
 	if dohUrl != "none" && dohUrl != "" {
-		resp, err := forwardDNSviaDoH(query, dohUrl)
+		resp, err := forwardDNSviaDoH(query, dohUrl, socks, user, pass)
 		if err == nil {
 			return resp
 		}
@@ -570,12 +570,12 @@ var (
 	dohClient    *http.Client
 )
 
-func dohHTTPClient(socks, user, pass string) *http.Client {
+func dohHTTPClient(socks, user, pass string) (*http.Client, error) {
 	key := socks + "\x00" + user + "\x00" + pass
 	dohClientMu.Lock()
 	defer dohClientMu.Unlock()
 	if dohClient != nil && dohClientKey == key {
-		return dohClient
+		return dohClient, nil
 	}
 	if dohClient != nil {
 		// The SOCKS settings changed; the old pool points at the old proxy.
@@ -592,17 +592,18 @@ func dohHTTPClient(socks, user, pass string) *http.Client {
 		TLSHandshakeTimeout: 5 * time.Second,
 	}
 	if socks != "" {
-		// Route DoH through the SOCKS proxy (i.e. the tailnet / exit node) when
-		// one is configured; a dialer error leaves the direct transport, which is
-		// what the per-query code did as well.
-		if dial, err := socksDialContext(socks, user, pass); err == nil {
-			tr.Proxy = nil
-			tr.DialContext = dial
+		// A configured SOCKS transport is mandatory, including when a
+		// future dialer implementation validates its address at construction.
+		dial, err := socksDialContext(socks, user, pass)
+		if err != nil {
+			return nil, err
 		}
+		tr.Proxy = nil
+		tr.DialContext = dial
 	}
 	dohClient = &http.Client{Timeout: 5 * time.Second, Transport: tr}
 	dohClientKey = key
-	return dohClient
+	return dohClient, nil
 }
 
 // closeDoHClient drops the cached DoH pool. Its connections tunnel through the
@@ -617,10 +618,12 @@ func closeDoHClient() {
 	}
 }
 
-func forwardDNSviaDoH(query []byte, dohUrl string) ([]byte, error) {
+func forwardDNSviaDoH(query []byte, dohUrl, socks, user, pass string) ([]byte, error) {
 	encoded := base64.RawURLEncoding.EncodeToString(query)
-	socks, user, pass, _ := GConfig.get()
-	client := dohHTTPClient(socks, user, pass)
+	client, err := dohHTTPClient(socks, user, pass)
+	if err != nil {
+		return nil, err
+	}
 
 	url := dohUrl
 	if strings.Contains(url, "?") {

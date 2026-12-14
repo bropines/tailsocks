@@ -21,12 +21,29 @@ import (
 //
 // "" with no error while the daemon has no netmap yet.
 func GetSearchDomains() (string, error) {
+	return searchDomainsForRun("")
+}
+
+// GetSearchDomainsForProfile distinguishes a valid empty list from a
+// missing netmap or a profile switch, so Android can keep its own cache.
+func GetSearchDomainsForProfile(profileID string) (string, error) {
+	if profileID == "" {
+		return "", ErrDaemonNotRunning
+	}
+	return searchDomainsForRun(profileID)
+}
+
+func searchDomainsForRun(profileID string) (string, error) {
+	gen, ok := profileRun(profileID)
+	if !ok {
+		return "", ErrDaemonNotRunning
+	}
 	if !IsRunning() {
 		return "", ErrDaemonNotRunning
 	}
 	data, err := doLocalRequest("GET", "/localapi/v0/dns-config", nil)
 	if err != nil {
-		if strings.Contains(err.Error(), "no netmap") {
+		if profileID == "" && strings.Contains(err.Error(), "no netmap") {
 			return "", nil
 		}
 		return "", fmt.Errorf("GetSearchDomains failed: %w", err)
@@ -34,6 +51,9 @@ func GetSearchDomains() (string, error) {
 	domains, err := searchDomainsFromDNSConfig(data)
 	if err != nil {
 		return "", fmt.Errorf("GetSearchDomains: %w", err)
+	}
+	if now, ok := profileRun(profileID); !ok || now != gen {
+		return "", ErrDaemonNotRunning
 	}
 	return strings.Join(domains, ","), nil
 }

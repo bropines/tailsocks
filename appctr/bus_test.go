@@ -1,6 +1,7 @@
 package appctr
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 )
@@ -123,4 +124,12 @@ func TestPrefsPatchFields(t *testing.T) {
 			t.Errorf("prefsPatchFields(%s) = %q, want %q", c.payload, got, c.want)
 		}
 	}
+}
+
+func applyNotify(msg *BusNotify) { _ = applyBusNotify(context.Background(), msg) }
+
+func applyNotifyLocked(msg *BusNotify) []eventKind {
+	busStateMu.Lock()
+	defer busStateMu.Unlock()
+	return mergeBusNotifyLocked(msg)
 }
