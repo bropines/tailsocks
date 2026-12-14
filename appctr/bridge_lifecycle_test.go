@@ -83,8 +83,15 @@ func TestAttachRetiresOlderRun(t *testing.T) {
 	routeMu.Lock()
 	route := defaultRoutePath
 	routeMu.Unlock()
+	// A real detach retains pairings for the next run of that profile.
+	remote.mu.Lock()
+	store := remote.store
+	remote.mu.Unlock()
 	defer func() {
 		DetachExternal()
+		remote.mu.Lock()
+		remote.store = store
+		remote.mu.Unlock()
 		stateMu.Lock()
 		PC, lastOptions = pc, previous
 		stateMu.Unlock()
