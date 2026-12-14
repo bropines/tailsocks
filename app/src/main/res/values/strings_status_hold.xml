@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_status_hold_title">Long press on the status card</string>
+    <string name="gesture_status_hold_mode">Choose a tunnel mode</string>
+    <string name="gesture_status_hold_aside">Show an easter egg</string>
+    <string name="search_sum_gesture_status_hold">Choose what happens when you press and hold the status card on the main screen.</string>
+    <string name="search_kw_gesture_status_hold">long press, hold, main screen, status card, tunnel mode, proxy, TUN, root, easter egg</string>
+</resources>

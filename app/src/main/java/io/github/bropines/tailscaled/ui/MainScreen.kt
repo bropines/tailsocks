@@ -156,7 +156,7 @@ fun MainScreen(
 
     // The account in use, the list, and the sheet and dialogs that change them (MainAccounts.kt).
     val acc = rememberMainAccounts(context)
-    // A long press on the status card puts a line there for a while. Nothing reads it
+    // The optional status card easter egg shows a line for a while. Nothing reads it
     // back and nothing is stored: it is decoration, and it clears itself.
     val statusAsideState = remember { mutableStateOf<String?>(null) }
     var statusAside by statusAsideState
@@ -268,7 +268,10 @@ fun MainScreen(
         if (tv) confirmStop = true else stopNow()
     }
     val siblingFoundState = remember { mutableStateOf<SiblingBuild.Found?>(null) }
-    // The status card's two swipes (core/Gestures.kt): read again on coming back, from Settings too.
+    // Re-read the status card gestures when returning from Settings.
+    val touchGestures = Feature.TOUCH_GESTURES_HINTS.offered()
+    var statusHold by remember(touchGestures) { mutableStateOf(Gestures.statusHold(context, touchGestures)) }
+    var showTunnelMode by rememberSaveable { mutableStateOf(false) }
     var statusSwipes by remember { mutableStateOf(Gestures.statusToEnd(context) to Gestures.statusToStart(context)) }
     var siblingFound by siblingFoundState
     fun startNow() {
@@ -326,6 +329,7 @@ fun MainScreen(
         daemon, acc, exitNode, flags, prefs, globalPrefs, demo, inPreview,
         onResumed = {
             if (previewLayout == null && !layoutState.editing) layoutState.layout = MainLayoutStore.load(context, remoteTileOffered, arrangeable)
+            statusHold = Gestures.statusHold(context, touchGestures)
             statusSwipes = Gestures.statusToEnd(context) to Gestures.statusToStart(context)
         },
     )
@@ -427,7 +431,7 @@ fun MainScreen(
         // wider, and eight menu cards stretched into slabs.
 
         // What names a tap on a phone names the remote's OK on a television.
-        val touchWording = Feature.TOUCH_GESTURES_HINTS.offered()
+        val touchWording = touchGestures
 
         val proxyState = daemon.proxyState
         val exitNodeIp = exitNode.exitNodeIp
@@ -457,6 +461,9 @@ fun MainScreen(
         // off from every relay — and each of those reads differently.
         val serviceUp = proxyState == "ACTIVE" || proxyState == "CONNECTION_ISSUE" ||
             (proxyState == "LOGGED_OUT" && !inPreview && ProxyState.isActualRunning())
+        if (showTunnelMode && touchGestures && !editing) {
+            MainTunnelModeSheet(serviceUp, flags) { showTunnelMode = false }
+        }
         val cardState = when {
             proxyState == "LOGGED_OUT" && serviceUp -> "NEEDS_LOGIN"
             proxyState == "CONNECTION_ISSUE" -> "DEGRADED"
@@ -545,7 +552,8 @@ fun MainScreen(
 
         val banners: @Composable () -> Unit = {
             MainBanners(
-                isBatteryOptimizationsIgnored = flags.isBatteryOptimizationsIgnored,
+                batteryNotice = flags.batteryNotice,
+                dismissBatteryNotice = { flags.dismissBatteryNotice(globalPrefs) },
                 show410Warning = daemon.show410Warning,
                 proxyState = proxyState,
                 yieldedToForeignVpn = yieldedToForeignVpn,
@@ -598,6 +606,8 @@ fun MainScreen(
                 requestStop = { requestStop() },
                 startNow = { startNow() },
                 fillHeight = fillHeight,
+                statusHold = statusHold,
+                openTunnelMode = { showTunnelMode = true },
                 swipeToEnd = statusSwipes.first,
                 swipeToStart = statusSwipes.second,
                 swipeAction = ::statusSwipe,

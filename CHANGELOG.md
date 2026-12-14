@@ -4,6 +4,17 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
+### Changed
+
+- **Status card** now opens the tunnel mode picker on long press. Gestures can restore the easter egg or disable the action.
+- **Bypass** separates the active connection from the settings you edit. Configure ByeDPI or a proxy before switching.
+- **Interface** uses equal-height tiles for Auto, Phone and TV, just like the tunnel modes.
+
+### Fixed
+
+- **Status card** shows the full VPN key beside the checkmark.
+- **Battery warning** on Android 9 and later appears only when background work is restricted. You can dismiss it.
+
 ## [6.9.0] - 2026-12-15
 
 ### Added

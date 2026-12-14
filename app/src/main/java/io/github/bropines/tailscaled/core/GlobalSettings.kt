@@ -89,6 +89,20 @@ object GlobalSettings {
     }
 
     // Control Plane Proxy
+    // One edit so readers never observe both modes off during a switch.
+    internal fun setControlMode(context: Context, mode: ControlMode) {
+        getPrefs(context).edit()
+            .putBoolean(KEY_CP_ENABLED, mode == ControlMode.PROXY)
+            .putBoolean("cp_byedpi_enabled", mode == ControlMode.BYEDPI)
+            .apply()
+    }
+
+    internal fun saveControlProxy(context: Context, type: String, host: String, port: String, user: String, pass: String) {
+        getPrefs(context).edit()
+            .putString("cp_type", type).putString("cp_host", host).putString("cp_port", port)
+            .putString("cp_user", user).putString("cp_pass", pass).apply()
+    }
+
     fun isCPProxyEnabled(context: Context) = getPrefs(context).getBoolean(KEY_CP_ENABLED, false)
     fun setCPProxyEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean(KEY_CP_ENABLED, enabled).apply()
 
@@ -343,6 +357,15 @@ object GlobalSettings {
     // -------------------------------------------------------------------------
     // TUN Mode (Android VpnService; native engine or hev-socks5-tunnel)
     // -------------------------------------------------------------------------
+
+    internal fun saveTunnelMode(context: Context, mode: Int) {
+        require(mode in 0..2)
+        getPrefs(context).edit().apply {
+            if (mode == 2 && isTunModeEnabled(context)) putBoolean("root_tun_enabled", true)
+            putBoolean("tun_mode_enabled", mode == 1)
+            putBoolean("root_mode_enabled", mode == 2)
+        }.apply()
+    }
 
     fun isTunModeEnabled(context: Context): Boolean = getBoolean(context, "tun_mode_enabled", false)
     fun setTunModeEnabled(context: Context, enabled: Boolean) = setBoolean(context, "tun_mode_enabled", enabled)

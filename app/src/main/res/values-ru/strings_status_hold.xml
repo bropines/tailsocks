@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_status_hold_title">Долгое нажатие на карточку статуса</string>
+    <string name="gesture_status_hold_mode">Выбрать режим туннелирования</string>
+    <string name="gesture_status_hold_aside">Показать пасхалку</string>
+    <string name="search_sum_gesture_status_hold">Выберите действие при удержании карточки статуса на главном экране.</string>
+    <string name="search_kw_gesture_status_hold">долгое нажатие, удержание, зажатие, главная плитка, главный экран, карточка статуса, режим туннелирования, прокси, TUN, root, пасхалка</string>
+</resources>

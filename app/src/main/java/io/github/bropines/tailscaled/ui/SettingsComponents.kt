@@ -98,17 +98,37 @@ fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
+/** The draft survives a tab change, but never goes into saved instance state. */
+@Stable
+internal class ControlProxyDraft(context: Context) {
+    var type by mutableStateOf(GlobalSettings.getCPField(context, "type", "SOCKS5"))
+    var host by mutableStateOf(GlobalSettings.getCPField(context, "host"))
+    var port by mutableStateOf(GlobalSettings.getCPField(context, "port"))
+    var user by mutableStateOf(GlobalSettings.getCPField(context, "user"))
+    var pass by mutableStateOf(GlobalSettings.getCPField(context, "pass"))
+    val effectivePort get() = port.ifEmpty { if (type == "SOCKS5") "1080" else "8080" }
+    val valid get() = validControlProxy(type, host.trim(), effectivePort)
+    private fun fields() = listOf(type, host, port, user, pass)
+    private var saved by mutableStateOf(fields())
+    val dirty get() = saved != fields()
+    val savedEndpoint: String? get() {
+        val (scheme, address, number) = saved
+        if (address.isBlank()) return null
+        val defaultPort = if (scheme == "SOCKS5") "1080" else "8080"
+        return "$scheme · $address:${number.ifBlank { defaultPort }}"
+    }
+
+    fun save(context: Context) {
+        host = host.trim()
+        GlobalSettings.saveControlProxy(context, type, host, port, user, pass)
+        saved = fields()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ControlProxyDialog(onDismiss: () -> Unit, onApply: () -> Unit) {
+internal fun ControlProxyEditor(draft: ControlProxyDraft, active: Boolean, onApply: () -> Unit) = with(draft) {
     val context = LocalContext.current
-    var enabled by remember { mutableStateOf(GlobalSettings.isCPProxyEnabled(context)) }
-    var type by remember { mutableStateOf(GlobalSettings.getCPField(context, "type", "SOCKS5")) }
-    var host by remember { mutableStateOf(GlobalSettings.getCPField(context, "host")) }
-    var port by remember { mutableStateOf(GlobalSettings.getCPField(context, "port")) }
-    var user by remember { mutableStateOf(GlobalSettings.getCPField(context, "user")) }
-    var pass by remember { mutableStateOf(GlobalSettings.getCPField(context, "pass")) }
-
     var importUri by remember { mutableStateOf("") }
     var presets by remember { mutableStateOf(GlobalSettings.getCPPresets(context)) }
     var showSavePresetDialog by remember { mutableStateOf(false) }
@@ -116,8 +136,6 @@ fun ControlProxyDialog(onDismiss: () -> Unit, onApply: () -> Unit) {
 
     val copiesLink = Feature.CLIPBOARD_ACTIONS.offered()
     // Strings resolved in the parent composition — see wrapContextWithLocale().
-    val strSettingsControlProxyTitle = stringResource(R.string.settings_control_proxy_title)
-    val strSettingsControlProxyEnable = stringResource(R.string.settings_control_proxy_enable)
     val strSettingsProxyImport = stringResource(R.string.settings_proxy_import)
     val strSettingsProxyCdPasteParse = stringResource(R.string.settings_proxy_cd_paste_parse)
     val strSettingsProxyPresetAddChip = stringResource(R.string.settings_proxy_preset_add_chip)
@@ -127,187 +145,172 @@ fun ControlProxyDialog(onDismiss: () -> Unit, onApply: () -> Unit) {
     val strSettingsControlProxyUsername = stringResource(R.string.settings_control_proxy_username)
     val strSettingsControlProxyPassword = stringResource(R.string.settings_control_proxy_password)
     val strSettingsProxyCopyBtn = stringResource(R.string.settings_proxy_copy_btn)
-    val strSettingsProxyApply = stringResource(R.string.settings_proxy_apply)
     val strActionCancel = stringResource(R.string.action_cancel)
-    AppAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(strSettingsControlProxyTitle) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(strSettingsControlProxyEnable, Modifier.weight(1f))
-                    FocusSwitch(checked = enabled, onCheckedChange = { enabled = it })
-                }
-                Spacer(Modifier.height(16.dp))
+    val title = stringResource(R.string.settings_control_proxy_title)
+    Column(Modifier.fillMaxWidth().settingAnchor(title)) {
+        // Import Section. PageTextField, here and below: five fields in a column are
+        // a page of them, which a remote crosses on its way to the buttons.
+        PageTextField(
+            value = importUri,
+            onValueChange = { importUri = it },
+            label = strSettingsProxyImport,
+            placeholder = "socks5://user:pass@host:port",
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            trailingIcon = {
+                IconButton(onClick = {
+                    val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    val clipData = if (importUri.isBlank()) clipboardManager.primaryClip else null
+                    val clipboardText = if (clipData != null && clipData.itemCount > 0) {
+                        clipData.getItemAt(0).text?.toString()?.trim()
+                    } else null
 
-                if (enabled) {
-                    // Import Section. PageTextField, here and below: five fields in a column are
-                    // a page of them, which a remote crosses on its way to the buttons.
-                    PageTextField(
-                        value = importUri,
-                        onValueChange = { importUri = it },
-                        label = strSettingsProxyImport,
-                        placeholder = "socks5://user:pass@host:port",
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        trailingIcon = {
-                            IconButton(onClick = {
-                                val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                val clipData = clipboardManager.primaryClip
-                                val clipboardText = if (clipData != null && clipData.itemCount > 0) {
-                                    clipData.getItemAt(0).text?.toString()?.trim()
-                                } else null
+                    val linkToParse = if (importUri.isBlank() && !clipboardText.isNullOrEmpty()) {
+                        importUri = clipboardText
+                        clipboardText
+                    } else {
+                        importUri.trim()
+                    }
 
-                                val linkToParse = if (!clipboardText.isNullOrEmpty()) {
-                                    importUri = clipboardText
-                                    clipboardText
-                                } else {
-                                    importUri.trim()
-                                }
-
-                                if (linkToParse.isNotEmpty()) {
-                                    val parsed = GlobalSettings.parseProxyUri(linkToParse)
-                                    if (parsed != null) {
-                                        type = parsed["type"] ?: "SOCKS5"
-                                        host = parsed["host"] ?: ""
-                                        port = parsed["port"] ?: ""
-                                        user = parsed["user"] ?: ""
-                                        pass = parsed["pass"] ?: ""
-                                        importUri = ""
-                                        Toast.makeText(context, context.getString(R.string.settings_proxy_parsed_success), Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        Toast.makeText(context, context.getString(R.string.settings_proxy_import_error), Toast.LENGTH_SHORT).show()
-                                    }
-                                } else {
-                                    Toast.makeText(context, context.getString(R.string.settings_proxy_clipboard_empty), Toast.LENGTH_SHORT).show()
-                                }
-                            }) {
-                                Icon(Icons.Default.ContentPaste, contentDescription = strSettingsProxyCdPasteParse)
-                            }
+                    if (linkToParse.isNotEmpty()) {
+                        val parsed = GlobalSettings.parseProxyUri(linkToParse)
+                        if (parsed != null) {
+                            type = parsed["type"] ?: "SOCKS5"
+                            host = parsed["host"] ?: ""
+                            port = parsed["port"] ?: ""
+                            user = parsed["user"] ?: ""
+                            pass = parsed["pass"] ?: ""
+                            importUri = ""
+                            Toast.makeText(context, context.getString(R.string.settings_proxy_parsed_success), Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, context.getString(R.string.settings_proxy_import_error), Toast.LENGTH_SHORT).show()
                         }
-                    )
-                    Spacer(Modifier.height(8.dp))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        InputChip(
-                            selected = false,
-                            onClick = {
-                                if (host.isNotEmpty() && port.isNotEmpty()) {
-                                    presetName = "$host:$port"
-                                    showSavePresetDialog = true
-                                } else {
-                                    Toast.makeText(context, context.getString(R.string.settings_proxy_preset_fill_fields_error), Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                            label = { Text(strSettingsProxyPresetAddChip) },
-                            leadingIcon = { Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp)) }
-                        )
-
-                        presets.forEach { preset ->
-                            InputChip(
-                                selected = false,
-                                onClick = {
-                                    type = preset.type
-                                    host = preset.host
-                                    port = preset.port
-                                    user = preset.user
-                                    pass = preset.pass
-                                },
-                                label = { Text(preset.name) },
-                                trailingIcon = {
-                                    IconButton(
-                                        onClick = {
-                                            val updated = presets.filter { it != preset }
-                                            presets = updated
-                                            GlobalSettings.saveCPPresets(context, updated)
-                                        },
-                                        modifier = Modifier.size(16.dp)
-                                    ) {
-                                        Icon(Icons.Default.Close, null, modifier = Modifier.size(12.dp))
-                                    }
-                                }
-                            )
-                        }
+                    } else {
+                        Toast.makeText(context, context.getString(R.string.settings_proxy_clipboard_empty), Toast.LENGTH_SHORT).show()
                     }
-
-                    Spacer(Modifier.height(16.dp))
-
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(strSettingsControlProxyType, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(8.dp))
-                        val proxyTypes = listOf("SOCKS5", "HTTP", "HTTPS")
-                        val selectedProxyTypeIdx = proxyTypes.indexOf(type).coerceAtLeast(0)
-                        SlidingSegmentedChips(
-                            options = proxyTypes,
-                            selectedIndex = selectedProxyTypeIdx,
-                            onOptionSelected = { idx -> type = proxyTypes[idx] },
-                            modifier = Modifier.fillMaxWidth(),
-                            height = 36.dp
-                        )
-                    }
-                    Spacer(Modifier.height(16.dp))
-
-                    PageTextField(value = host, onValueChange = { host = it }, label = strSettingsControlProxyHost, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
-                    PageTextField(
-                        value = port,
-                        onValueChange = { newValue ->
-                            val digits = newValue.filter { it.isDigit() }
-                            if (digits.length <= 5) {
-                                val num = digits.toIntOrNull()
-                                if (num == null || num <= 65535) {
-                                    port = digits
-                                }
-                            }
-                        },
-                        label = strSettingsControlProxyPort,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        placeholder = if (type == "SOCKS5") "1080" else "8080",
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    PageTextField(value = user, onValueChange = { user = it }, label = strSettingsControlProxyUsername, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
-                    PageTextField(value = pass, onValueChange = { pass = it }, label = strSettingsControlProxyPassword, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
-
-                    // The link is made to be pasted elsewhere: offered where there is a clipboard to speak of.
-                    if (copiesLink) Spacer(Modifier.height(12.dp))
-
-                    if (copiesLink) OutlinedButton(
-                        onClick = {
-                            val uri = GlobalSettings.buildProxyUri(type, host, port, user, pass)
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("Proxy URI", uri))
-                            Toast.makeText(context, context.getString(R.string.settings_proxy_copied), Toast.LENGTH_SHORT).show()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        Icon(Icons.Default.Share, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(strSettingsProxyCopyBtn)
-                    }
+                }) {
+                    Icon(Icons.Default.ContentPaste, contentDescription = strSettingsProxyCdPasteParse)
                 }
             }
-        },
-        confirmButton = {
-            Button(onClick = {
-                GlobalSettings.setCPProxyEnabled(context, enabled)
-                GlobalSettings.setCPField(context, "type", type)
-                GlobalSettings.setCPField(context, "host", host)
-                GlobalSettings.setCPField(context, "port", port)
-                GlobalSettings.setCPField(context, "user", user)
-                GlobalSettings.setCPField(context, "pass", pass)
-                onApply()
-                onDismiss()
-            }) { Text(strSettingsProxyApply) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(strActionCancel) } }
-    )
+        )
+        Spacer(Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            InputChip(
+                selected = false,
+                onClick = {
+                    if (valid) {
+                        presetName = "$host:$effectivePort"
+                        showSavePresetDialog = true
+                    } else {
+                        Toast.makeText(context, context.getString(R.string.settings_proxy_preset_fill_fields_error), Toast.LENGTH_SHORT).show()
+                    }
+                },
+                label = { Text(strSettingsProxyPresetAddChip) },
+                leadingIcon = { Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp)) }
+            )
+
+            presets.forEach { preset ->
+                InputChip(
+                    selected = false,
+                    onClick = {
+                        type = preset.type
+                        host = preset.host
+                        port = preset.port
+                        user = preset.user
+                        pass = preset.pass
+                    },
+                    label = { Text(preset.name) },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                val updated = presets.filter { it != preset }
+                                presets = updated
+                                GlobalSettings.saveCPPresets(context, updated)
+                            },
+                            modifier = Modifier.size(16.dp)
+                        ) {
+                            Icon(Icons.Default.Close, null, modifier = Modifier.size(12.dp))
+                        }
+                    }
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(strSettingsControlProxyType, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            val proxyTypes = listOf("SOCKS5", "HTTP", "HTTPS")
+            val selectedProxyTypeIdx = proxyTypes.indexOf(type).coerceAtLeast(0)
+            SlidingSegmentedChips(
+                options = proxyTypes,
+                selectedIndex = selectedProxyTypeIdx,
+                onOptionSelected = { idx -> type = proxyTypes[idx] },
+                modifier = Modifier.fillMaxWidth(),
+                height = 36.dp
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+
+        PageTextField(value = host, onValueChange = { host = it }, label = strSettingsControlProxyHost, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
+        PageTextField(
+            value = port,
+            onValueChange = { newValue ->
+                val digits = newValue.filter { it.isDigit() }
+                if (digits.length <= 5) {
+                    val num = digits.toIntOrNull()
+                    if (num == null || num <= 65535) {
+                        port = digits
+                    }
+                }
+            },
+            label = strSettingsControlProxyPort,
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            placeholder = if (type == "SOCKS5") "1080" else "8080",
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        PageTextField(value = user, onValueChange = { user = it }, label = strSettingsControlProxyUsername, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
+        PageTextField(value = pass, onValueChange = { pass = it }, label = strSettingsControlProxyPassword,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
+
+        // The link is made to be pasted elsewhere: offered where there is a clipboard to speak of.
+        if (copiesLink) Spacer(Modifier.height(12.dp))
+
+        if (copiesLink) OutlinedButton(
+            enabled = valid,
+            onClick = {
+                val uri = GlobalSettings.buildProxyUri(type, host.trim(), effectivePort, user, pass)
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("Proxy URI", uri))
+                Toast.makeText(context, context.getString(R.string.settings_proxy_copied), Toast.LENGTH_SHORT).show()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium
+        ) {
+            Icon(Icons.Default.Share, null)
+            Spacer(Modifier.width(8.dp))
+            Text(strSettingsProxyCopyBtn)
+        }
+        if (host.isNotEmpty() && !valid) {
+            Text(stringResource(R.string.control_proxy_invalid), color = MaterialTheme.colorScheme.error)
+        }
+        Button(
+            enabled = valid && dirty,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            onClick = { save(context); onApply() }
+        ) { Text(stringResource(if (active) R.string.settings_proxy_apply else R.string.action_save)) }
+    }
 
     if (showSavePresetDialog) {
         // Strings resolved in the parent composition — see wrapContextWithLocale().

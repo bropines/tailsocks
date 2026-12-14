@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_direct">Напрямую</string>
+    <string name="control_proxy">Прокси</string>
+    <string name="control_direct_desc">TailSocks подключается к серверу координации напрямую.</string>
+    <string name="control_direct_help">У этого режима нет дополнительных параметров. При переходе на прямое подключение настройки ByeDPI и прокси сохранятся.</string>
+    <string name="control_proxy_desc">Подключение к серверу координации через ваш прокси SOCKS5, HTTP или HTTPS.</string>
+    <string name="control_shared">Для всех режимов</string>
+    <string name="control_proxy_setup">Чтобы включить прокси, укажите хост и сохраните настройки.</string>
+    <string name="control_proxy_unsaved">Перед включением прокси сохраните изменения.</string>
+    <string name="control_proxy_invalid">Проверьте хост и порт (1–65535). Пустое поле порта означает порт по умолчанию.</string>
+</resources>

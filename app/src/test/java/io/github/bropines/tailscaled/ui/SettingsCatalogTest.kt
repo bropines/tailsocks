@@ -35,6 +35,7 @@ class SettingsCatalogTest {
         "NodeSwitchRow" to 2,
         // The tunnel modes of SettingsTunnel.kt: always called by name.
         "ModeOption" to 2,
+        "ModeTiles" to 0,
     )
 
     /**

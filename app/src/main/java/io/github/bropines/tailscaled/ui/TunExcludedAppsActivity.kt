@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -256,10 +255,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
             // Which way the list works, over the list it edits; and what it does not do.
             val modeTiles: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
-                    Row(
-                        Modifier.fillMaxWidth().selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    ModeTileRow {
                         ModeTile(
                             title = stringResource(R.string.tun_apps_mode_exclude),
                             icon = Icons.Default.RemoveCircleOutline,

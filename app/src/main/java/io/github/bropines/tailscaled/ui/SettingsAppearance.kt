@@ -67,10 +67,7 @@ private fun ThemeTiles(theme: SettingsThemeChoice) {
         Column(Modifier.padding(bottom = 8.dp).settingAnchor(stringResource(R.string.settings_theme_title), outset = 6.dp)) {
             Text(stringResource(R.string.settings_theme_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.fillMaxWidth().selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            ModeTileRow {
                 themeOptions.forEachIndexed { index, (value, icon, title) ->
                     ModeTile(
                         title = title,
@@ -477,6 +474,12 @@ private fun peerLabel(s: PeerSwipe) = when (s) {
     PeerSwipe.OPEN_WEB -> R.string.gesture_peer_open_web
 }
 
+internal fun statusHoldLabel(action: StatusHold): Int = when (action) {
+    StatusHold.TUNNEL_MODE -> R.string.gesture_status_hold_mode
+    StatusHold.ASIDE -> R.string.gesture_status_hold_aside
+    StatusHold.NONE -> R.string.gesture_none
+}
+
 private fun statusLabel(s: StatusSwipe) = when (s) {
     StatusSwipe.NONE -> R.string.gesture_none
     StatusSwipe.NEXT_ACCOUNT -> R.string.gesture_status_next_account
@@ -523,7 +526,7 @@ private val swipeAreas = listOf(
 )
 
 /**
- * The Gestures card: the back preview's switch, and a row per swipe. A row's summary names
+ * The Gestures card: the back preview, a status card long press and a row per swipe. A row's summary names
  * both directions; tapping it opens one sheet with the two directions side by side, each a
  * row of choices that applies at once. (Two lists one after the other read as the same list
  * opening twice.)
@@ -540,6 +543,27 @@ private fun GesturesSettings() {
     ) {
         Gestures.setPredictiveBack(context, it)
         predictiveBack = it
+    }
+
+    var hold by remember { mutableStateOf(Gestures.statusHold(context, touch = true)) }
+    var pickingHold by remember { mutableStateOf(false) }
+    SettingsClickableItem(
+        title = stringResource(R.string.gestures_status_hold_title),
+        subtitle = stringResource(statusHoldLabel(hold)),
+        icon = Icons.Default.TouchApp,
+        onClick = { pickingHold = true }
+    )
+    if (pickingHold) {
+        PickerSheet(
+            title = stringResource(R.string.gestures_status_hold_title),
+            options = StatusHold.entries.map { PickerOption(it, stringResource(statusHoldLabel(it))) },
+            selected = hold,
+            onPick = {
+                Gestures.set(context, Gestures.KEY_STATUS_HOLD, it.id)
+                hold = it
+            },
+            onDismiss = { pickingHold = false },
+        )
     }
 
     // The stored ids, by preference key: what the summaries show and the sheet marks.

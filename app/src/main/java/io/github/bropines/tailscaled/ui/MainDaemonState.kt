@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -130,7 +131,7 @@ internal class MainConnectionFlags(
     dnsHasFallback: MutableState<Boolean>,
     isRootYielded: MutableState<Boolean>,
     isRootShared: MutableState<Boolean>,
-    isBatteryOptimizationsIgnored: MutableState<Boolean>,
+    batteryNotice: MutableState<BatteryNotice?>,
 ) {
     var isTunEnabled by isTunEnabled
     // TUN mode is on, but another VPN app took the slot: the card must not say
@@ -153,9 +154,40 @@ internal class MainConnectionFlags(
     // Read when the screen is resumed (the observer in MainDaemonEffects): it changes only in
     // the system's settings, and coming back from there resumes this screen. It was a binder
     // call every 2 s.
-    var isBatteryOptimizationsIgnored by isBatteryOptimizationsIgnored
+    var batteryNotice by batteryNotice
+        private set
+
+    fun refreshBatteryNotice(context: Context, prefs: SharedPreferences) {
+        val restricted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching { context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted }.getOrNull()
+        } else null
+        val exempt = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            when (AppPermissions.state(context, AppPermission.BATTERY)) {
+                PermState.GRANTED -> true
+                PermState.DENIED -> false
+                else -> null
+            }
+        } else null
+        val banner = batteryBanner(
+            supportsBackgroundRestriction = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P,
+            backgroundRestricted = restricted,
+            dozeExempt = exempt,
+            dismissed = prefs.getString(BATTERY_NOTICE_DISMISSED, null),
+        )
+        if (banner.clearDismissal) prefs.edit().remove(BATTERY_NOTICE_DISMISSED).apply()
+        batteryNotice = banner.notice
+    }
+
+    fun dismissBatteryNotice(prefs: SharedPreferences) {
+        val notice = batteryNotice ?: return
+        prefs.edit().putString(BATTERY_NOTICE_DISMISSED, notice.name).apply()
+        batteryNotice = null
+    }
 
     val globalPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
+        if (key == "root_mode_enabled") {
+            this.isRootEnabled = sharedPreferences.getBoolean("root_mode_enabled", false)
+        }
         if (key == "tun_mode_enabled") {
             this.isTunEnabled = sharedPreferences.getBoolean("tun_mode_enabled", false)
         }
@@ -171,10 +203,12 @@ internal class MainConnectionFlags(
     }
 }
 
+private const val BATTERY_NOTICE_DISMISSED = "battery_notice_dismissed"
+
 @Composable
 internal fun rememberMainConnectionFlags(): MainConnectionFlags {
     val context = LocalContext.current
-    val isBatteryOptimizationsIgnored = remember { mutableStateOf(true) }
+    val batteryNotice = remember { mutableStateOf<BatteryNotice?>(null) }
     val isTunEnabled = remember { mutableStateOf(GlobalSettings.isTunModeEnabled(context)) }
     val isTunDisplaced = remember { mutableStateOf(TunVpnService.isDisplaced(context)) }
     val isRootEnabled = remember { mutableStateOf(GlobalSettings.isRootModeEnabled(context)) }
@@ -182,7 +216,7 @@ internal fun rememberMainConnectionFlags(): MainConnectionFlags {
     val isRootYielded = remember { mutableStateOf(GlobalSettings.isRootRoutingYielded(context)) }
     val isRootShared = remember { mutableStateOf(GlobalSettings.isRootRoutingShared(context)) }
     return remember {
-        MainConnectionFlags(isTunEnabled, isTunDisplaced, isRootEnabled, dnsHasFallback, isRootYielded, isRootShared, isBatteryOptimizationsIgnored)
+        MainConnectionFlags(isTunEnabled, isTunDisplaced, isRootEnabled, dnsHasFallback, isRootYielded, isRootShared, batteryNotice)
     }
 }
 
@@ -449,6 +483,7 @@ internal fun MainDaemonEffects(
         DisposableEffect(globalPrefs) {
             globalPrefs.registerOnSharedPreferenceChangeListener(globalPrefsListener)
             isTunEnabled = globalPrefs.getBoolean("tun_mode_enabled", false)
+            isRootEnabled = globalPrefs.getBoolean("root_mode_enabled", false)
             isTunDisplaced = globalPrefs.getBoolean(TunVpnService.DISPLACED_PREF, false)
             isRootYielded = globalPrefs.getBoolean("root_routing_yielded", false)
             isRootShared = globalPrefs.getBoolean("root_routing_shared", false)
@@ -468,15 +503,7 @@ internal fun MainDaemonEffects(
                     dnsHasFallback = GlobalSettings.dnsHasFallback(context)
                     isRootYielded = GlobalSettings.isRootRoutingYielded(context)
                     isRootShared = GlobalSettings.isRootRoutingShared(context)
-                    // Check battery optimization status (a binder call; not in a preview, which has none).
-                    if (!inPreview && demo == null) {
-                        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-                        isBatteryOptimizationsIgnored = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            pm.isIgnoringBatteryOptimizations(context.packageName)
-                        } else {
-                            true
-                        }
-                    }
+                    if (!inPreview && demo == null) refreshBatteryNotice(context, globalPrefs)
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)

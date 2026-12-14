@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_direct">Direct</string>
+    <string name="control_byedpi" translatable="false">ByeDPI</string>
+    <string name="control_proxy">Proxy</string>
+    <string name="control_direct_desc">TailSocks connects to the coordination server directly.</string>
+    <string name="control_direct_help">This mode has no extra settings. Switching back to direct keeps your ByeDPI and proxy settings for later.</string>
+    <string name="control_proxy_desc">Connect to the coordination server through your SOCKS5, HTTP or HTTPS proxy.</string>
+    <string name="control_shared">All modes</string>
+    <string name="control_proxy_setup">Enter a proxy host and save it before switching.</string>
+    <string name="control_proxy_unsaved">Save your changes before switching to this proxy.</string>
+    <string name="control_proxy_invalid">Check the host and port (1–65535). Leave the port blank to use the default.</string>
+</resources>

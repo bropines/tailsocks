@@ -706,7 +706,7 @@
     <string name="settings_password_empty">Password cannot be empty</string>
     <string name="settings_backup_action">Backup</string>
     <string name="settings_restore_action">Restore</string>
-    <string name="settings_control_proxy_title">Control Plane Proxy</string>
+    <string name="settings_control_proxy_title">Coordination server proxy</string>
     <string name="settings_control_proxy_enable">Enable Proxy</string>
     <string name="settings_control_proxy_type">Proxy Type</string>
     <string name="settings_control_proxy_host">Host</string>
@@ -793,8 +793,8 @@
     <string name="main_tun_split_tunnel_desc">Tailscale subnet traffic is routed through the VPN</string>
 
     <string name="settings_tab_byedpi">DPI Bypass</string>
-    <string name="settings_byedpi_enable">Enable ByeByeDPI Bypass</string>
-    <string name="settings_byedpi_flags">ByeByeDPI Flags</string>
+    <string name="settings_byedpi_enable">ByeDPI settings</string>
+    <string name="settings_byedpi_flags">ByeDPI flags</string>
     <string name="settings_byedpi_status_active">Active on socks5://%1$s</string>
     <string name="settings_byedpi_status_stopped">Stopped</string>
     <string name="settings_byedpi_status_ignored">Active on socks5://%1$s · ignored: %2$s</string>
@@ -850,7 +850,7 @@
     <string name="settings_proxy_preset_save_btn">Save</string>
     <string name="settings_proxy_preset_fill_fields_error">Please fill Host and Port fields first!</string>
     <string name="settings_byedpi_warning_override">Note: Enabling ByeByeDPI will override the Control Proxy settings with its own local proxy service.</string>
-    <string name="settings_byedpi_ipv6_disabled">Force IPv4 (Disable IPv6)</string>
+    <string name="settings_byedpi_ipv6_disabled">IPv4 only</string>
     <string name="settings_byedpi_ipv6_disabled_desc">Force ByeDPI proxy to resolve and connect only using IPv4 to avoid handshake failures on IPv6 addresses.</string>
 
     <string name="onboarding_perm_notif_title">Allow Notifications</string>
@@ -908,7 +908,7 @@
     <string name="settings_proxy_parsed_success">Proxy link parsed!</string>
     <string name="settings_proxy_clipboard_empty">Clipboard and field are empty</string>
     <string name="settings_proxy_cd_paste_parse">Paste and parse</string>
-    <string name="settings_proxy_preset_add_chip">Save</string>
+    <string name="settings_proxy_preset_add_chip">Save as preset</string>
     <string name="settings_copy_cd_format">Copy %1$s</string>
     <string name="main_submit_key">Submit Key</string>
     <string name="main_proxy_setup">Proxy Setup</string>
@@ -965,7 +965,7 @@
     <string name="settings_cat_dns" translatable="false">DNS</string>
     <string name="settings_cat_dns_desc">MagicDNS, DNS proxy and fallback servers</string>
     <string name="settings_cat_bypass">Censorship bypass</string>
-    <string name="settings_cat_bypass_desc">Control plane proxy and ByeByeDPI</string>
+    <string name="settings_cat_bypass_desc">Direct connection, ByeDPI or proxy</string>
     <string name="settings_cat_sharing">Sharing &amp; access</string>
     <string name="settings_cat_sharing_desc">Taildrop, Taildrive, Serve &amp; Funnel, web interface</string>
     <string name="settings_cat_background">Background &amp; permissions</string>

@@ -38,7 +38,8 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 internal fun MainBanners(
-    isBatteryOptimizationsIgnored: Boolean,
+    batteryNotice: BatteryNotice?,
+    dismissBatteryNotice: () -> Unit,
     show410Warning: Boolean,
     proxyState: String,
     yieldedToForeignVpn: Boolean,
@@ -46,28 +47,44 @@ internal fun MainBanners(
 ) {
     val context = LocalContext.current
     Column {
-        // Not where there is no battery to be optimised for.
-androidx.compose.animation.AnimatedVisibility(visible = !isBatteryOptimizationsIgnored && Feature.BATTERY_OPTIMISATION_PROMPT.offered(), enter = MainAppear, exit = MainDisappear) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = batteryNotice != null && Feature.BATTERY_OPTIMISATION_PROMPT.offered(),
+            enter = MainAppear, exit = MainDisappear
+        ) {
+            // Keep the text in place through the exit animation.
+            val restricted = remember { batteryNotice == BatteryNotice.RESTRICTED }
             Surface(
                 color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.8f),
                 shape = MaterialTheme.shapes.large,
-                // Clipped before the click, so the ripple keeps the banner's corners.
                 modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(MaterialTheme.shapes.large).clickable {
-                    if (!context.tryStartActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) {
+                    val opened = if (restricted) {
+                        val app = android.net.Uri.fromParts("package", context.packageName, null)
+                        context.tryStartActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+                    } else AppPermissions.open(context, AppPermission.BATTERY)
+                    if (!opened) {
                         Toast.makeText(context, context.getString(R.string.main_cannot_open_battery_settings), Toast.LENGTH_SHORT).show()
                     }
                 }
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Default.BatteryAlert, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
                     Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(stringResource(R.string.main_battery_warn_title), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
-                        Text(stringResource(R.string.main_battery_warn_desc), 
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(if (restricted) R.string.main_background_restricted_title else R.string.main_battery_warn_title),
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                        Text(
+                            stringResource(if (restricted) R.string.main_background_restricted_desc else R.string.main_battery_warn_desc),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                    IconButton(onClick = dismissBatteryNotice) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.main_battery_hide),
+                            tint = MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }
             }
@@ -232,6 +249,8 @@ internal fun ColumnScope.MainStatusCell(
     scope: CoroutineScope,
     requestStop: () -> Unit,
     startNow: () -> Unit,
+    statusHold: StatusHold,
+    openTunnelMode: () -> Unit,
     /** The card takes the height its column has left (a weight in [cardModifier]). */
     fillHeight: Boolean = false,
     swipeToEnd: StatusSwipe = StatusSwipe.NONE,
@@ -271,10 +290,14 @@ internal fun ColumnScope.MainStatusCell(
         isYieldedToForeignVpn = yieldedToForeignVpn,
         isSharedWithForeignVpn = sharedWithForeignVpn,
         aside = statusAside,
+        longPressLabel = if (bare || editing || statusHold == StatusHold.NONE) null else stringResource(statusHoldLabel(statusHold)),
         onLongPress = {
-            if (editing) return@StatusCard
-            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-            statusAside = StatusAsides.pick(context, statusAside)
+            if (bare || editing || isProcessing) return@StatusCard
+            when (statusHold) {
+                StatusHold.TUNNEL_MODE -> openTunnelMode()
+                StatusHold.ASIDE -> statusAside = StatusAsides.pick(context, statusAside)
+                StatusHold.NONE -> Unit
+            }
         }
     ) {
         if (isProcessing || editing) return@StatusCard

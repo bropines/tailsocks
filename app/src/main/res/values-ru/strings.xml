@@ -660,7 +660,7 @@
     <string name="settings_password_empty">Пароль не может быть пустым</string>
     <string name="settings_backup_action">Бэкап</string>
     <string name="settings_restore_action">Восстановить</string>
-    <string name="settings_control_proxy_title">Прокси Control Plane</string>
+    <string name="settings_control_proxy_title">Прокси для сервера координации</string>
     <string name="settings_control_proxy_enable">Включить прокси</string>
     <string name="settings_control_proxy_type">Тип прокси</string>
     <string name="settings_control_proxy_host">Хост</string>
@@ -746,8 +746,8 @@
     <string name="main_tun_full_tunnel_desc">Весь трафик направляется через VPN</string>
     <string name="main_tun_split_tunnel_desc">Трафик подсетей Tailscale направляется через VPN</string>
     <string name="settings_tab_byedpi">Обход DPI</string>
-    <string name="settings_byedpi_enable">Включить обход ByeByeDPI</string>
-    <string name="settings_byedpi_flags">Флаги ByeByeDPI</string>
+    <string name="settings_byedpi_enable">Настройки ByeDPI</string>
+    <string name="settings_byedpi_flags">Флаги ByeDPI</string>
     <string name="settings_byedpi_status_active">Активен на socks5://%1$s</string>
     <string name="settings_byedpi_status_stopped">Остановлен</string>
     <string name="settings_byedpi_status_ignored">Активен на socks5://%1$s · пропущено: %2$s</string>
@@ -800,7 +800,7 @@
     <string name="settings_proxy_preset_save_btn">Сохранить</string>
     <string name="settings_proxy_preset_fill_fields_error">Пожалуйста, сначала заполните поля хоста и порта!</string>
     <string name="settings_byedpi_warning_override">Памятка: Включение ByeByeDPI заменит настройки Control Proxy (прокси панели управления) на свой собственный локальный прокси.</string>
-    <string name="settings_byedpi_ipv6_disabled">Принудительный IPv4 (Отключить IPv6)</string>
+    <string name="settings_byedpi_ipv6_disabled">Только IPv4</string>
     <string name="settings_byedpi_ipv6_disabled_desc">Принудительно направлять трафик ByeDPI только через IPv4 для предотвращения сброса соединений на IPv6-адресах.</string>
     <string name="main_conn_issue_title">Проблема с подключением</string>
     <string name="main_conn_issue_desc">Похоже, возникли проблемы с подключением к серверу. Если сервер координации заблокирован, настройте обход через собственный прокси или включите ByeByeDPI.</string>
@@ -852,7 +852,7 @@
     <string name="settings_proxy_parsed_success">Ссылка на прокси разобрана!</string>
     <string name="settings_proxy_clipboard_empty">Буфер обмена и поле пусты</string>
     <string name="settings_proxy_cd_paste_parse">Вставить и разобрать</string>
-    <string name="settings_proxy_preset_add_chip">Сохранить</string>
+    <string name="settings_proxy_preset_add_chip">Сохранить как пресет</string>
     <string name="settings_copy_cd_format">Скопировать «%1$s»</string>
     <string name="main_submit_key">Отправить ключ</string>
     <string name="main_proxy_setup">Настройка прокси</string>
@@ -908,7 +908,7 @@
     <string name="settings_cat_proxies_desc">SOCKS5 и HTTP на этом устройстве, доступ из локальной сети</string>
     <string name="settings_cat_dns_desc">MagicDNS, DNS-прокси и резервные серверы</string>
     <string name="settings_cat_bypass">Обход блокировок</string>
-    <string name="settings_cat_bypass_desc">Прокси для control plane и ByeByeDPI</string>
+    <string name="settings_cat_bypass_desc">Напрямую, через ByeDPI или прокси</string>
     <string name="settings_cat_sharing">Общий доступ</string>
     <string name="settings_cat_sharing_desc">Taildrop, Taildrive, Serve и Funnel, веб-интерфейс</string>
     <string name="settings_cat_background">Работа в фоне и разрешения</string>

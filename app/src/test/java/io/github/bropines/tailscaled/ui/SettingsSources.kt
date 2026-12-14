@@ -67,8 +67,10 @@ internal class SourceCall(val file: String, val line: Int, val name: String, val
 internal fun callsOf(file: String, source: String, names: List<String>): List<SourceCall> {
     val calls = ArrayList<SourceCall>()
     val pattern = Regex("\\b(${names.joinToString("|")})\\(")
+    val declaration = Regex("""\bfun\s+(?:<[^>\n]+>\s+)?$""")
     for (match in pattern.findAll(source)) {
-        if (source.substring(maxOf(0, match.range.first - 4), match.range.first) == "fun ") continue
+        val start = match.range.first
+        if (declaration.containsMatchIn(source.substring(source.lastIndexOf('\n', start) + 1, start))) continue
         val arguments = ArrayList<String>()
         val current = StringBuilder()
         var depth = 0

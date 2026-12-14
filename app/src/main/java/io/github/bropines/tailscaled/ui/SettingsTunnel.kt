@@ -121,25 +121,7 @@ internal fun SettingsTunnelPage(
         // bypasses some apps and we took the default route for those alone.
         var rootRoutingYielded by remember { mutableStateOf(GlobalSettings.isRootRoutingYielded(context)) }
         var rootRoutingShared by remember { mutableStateOf(GlobalSettings.isRootRoutingShared(context)) }
-        var showRootWarningDialog by remember { mutableStateOf(false) }
-        var showTunWarningDialog by remember { mutableStateOf(false) }
         var showTakeDeviceDialog by remember { mutableStateOf(false) }
-        // Android hands the VPN slot to one app at a time and revokes it from
-        // whoever held it, without asking that app. It does not say who that is,
-        // so we can only report that the slot is taken — by AdGuard, a private
-        // DNS app, another tunnel — and let the user decide.
-        // Read afresh each time the dialog is raised, not once per composition.
-        val foreignVpnActive = remember(showTunWarningDialog) {
-            runCatching {
-                val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
-                // A one-off look when the dialog opens; allNetworks is deprecated
-                // only in favour of callbacks, which a dialog does not need.
-                @Suppress("DEPRECATION")
-                cm.allNetworks.any { n ->
-                    cm.getNetworkCapabilities(n)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
-                } && !TunVpnService.isRunning
-            }.getOrDefault(false)
-        }
         var isRootBusy by remember { mutableStateOf(false) }
         // Whether the Root tab is shown: its rows read the boot script and the CLI over su
         // then, in any mode — they are set up before Root Mode is switched on now.
@@ -176,51 +158,6 @@ internal fun SettingsTunnelPage(
                     serviceScript = script
                     serviceScriptInstalled = script.installed
                     cliInstalled = cli
-                }
-            }
-        }
-
-        // Exactly what the old "Enable Native Root Mode" switch ran when it was
-        // switched off. The selector calls it for both of the other two modes, so
-        // the teardown lives in one place instead of being duplicated per branch.
-        //
-        // thenTun: the switch is Root -> VPN. The TUN key is written here, after the
-        // Root key and before the restart below is sent, and without an APPLY_SETTINGS
-        // of its own: the restart starts the connection in VPN mode (modeSwitchCommand).
-        fun disableRootMode(thenTun: Boolean = false) {
-            rootModeEnabled = false
-            val hadRouting = GlobalSettings.isRootRoutingInstalled(context)
-            GlobalSettings.setRootModeEnabled(context, false)
-            if (thenTun) {
-                tunModeEnabled = true
-                GlobalSettings.setTunModeEnabled(context, true)
-            }
-            val hadScript = serviceScriptInstalled
-            serviceScriptInstalled = false
-            Toast.makeText(context, context.getString(R.string.settings_root_mode_disabled_toast), Toast.LENGTH_SHORT).show()
-            // The application context: the work outlives this screen (settingsWork).
-            val app = context.applicationContext
-            settingsWork.launch {
-                if (hadScript) RootUtils.setServiceScriptInstalled(app, false)
-                // Take the system rules and the daemon down here rather
-                // than hoping a later stop does it: nothing else knows
-                // Root Mode was ever on once the setting is cleared.
-                // One root shell removes the routing, kills the daemon and
-                // hands its state back to the app (it used to be three).
-                RootUtils.stopRootDaemon("${app.filesDir.absolutePath}/tailscaled.sock", handBackTo = app)
-                if (hadRouting) {
-                    GlobalSettings.setRootRoutingInstalled(app, false)
-                    GlobalSettings.setRootRoutingYielded(app, false)
-                    GlobalSettings.setRootRoutingShared(app, false)
-                }
-                // Whether the user wants a connection, not whether this process
-                // happens to own a daemon: in Root Mode the daemon is a separate
-                // root process the app only attaches to, so Appctr.isRunning()
-                // reported false here and switching modes quietly did nothing
-                // until the service was toggled by hand. startService needs no
-                // main thread, and no suspension point is left to cancel it.
-                if (ProxyState.isUserLetRunning(app)) {
-                    app.startService(Intent(app, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
                 }
             }
         }
@@ -281,55 +218,6 @@ internal fun SettingsTunnelPage(
             )
         }
 
-        // The three switches between modes, as the warning dialogs ran them; the sheet
-        // (ModeSwitchSheet) asks first, these do it.
-        fun switchToProxy() {
-            // Root goes down first, the TUN key is written second — so no APPLY_SETTINGS
-            // ever lands with Root Mode still on and a TUN start pending.
-            if (rootModeEnabled) disableRootMode()
-            if (tunModeEnabled) {
-                tunModeEnabled = false
-                saveGlobalPref("tun_mode_enabled", false)
-            }
-        }
-        fun switchToTun() {
-            // One command carries the switch: from Root the restart disableRootMode sends,
-            // otherwise the apply.
-            when (modeSwitchCommand(selectedMode, 1)) {
-                ModeSwitchCommand.RESTART -> disableRootMode(thenTun = true)
-                ModeSwitchCommand.APPLY_SETTINGS -> if (!tunModeEnabled) {
-                    tunModeEnabled = true
-                    saveGlobalPref("tun_mode_enabled", true)
-                }
-                ModeSwitchCommand.NONE -> {}
-            }
-        }
-        fun switchToRoot() {
-            isRootBusy = true
-            scope.launch {
-                val granted = withContext(Dispatchers.IO) { RootUtils.isRootAvailable() }
-                isRootBusy = false
-                if (!granted) {
-                    Toast.makeText(context, context.getString(R.string.settings_root_access_unavailable), Toast.LENGTH_LONG).show()
-                    return@launch
-                }
-                rootModeEnabled = true
-                GlobalSettings.setRootModeEnabled(context, true)
-                if (GlobalSettings.isTunModeEnabled(context)) {
-                    // Root takes the tunnel over: the VpnService flag goes off with it,
-                    // the two mode keys are never both true. The restart stops the VPN.
-                    GlobalSettings.setRootTunEnabled(context, true)
-                    rootTunEnabled = true
-                    GlobalSettings.setTunModeEnabled(context, false)
-                    tunModeEnabled = false
-                }
-                Toast.makeText(context, context.getString(R.string.settings_root_mode_enabled_toast), Toast.LENGTH_SHORT).show()
-                if (ProxyState.isUserLetRunning(context)) {
-                    context.startService(Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
-                }
-            }
-        }
-
         val rootOffered = withRoot || rootModeEnabled
         // The mode whose settings are shown: the one in use, or the one a search landed on.
         // Picked apart from the mode in use — every mode is set up without switching to it.
@@ -345,107 +233,28 @@ internal fun SettingsTunnelPage(
                 }
             )
         }
-        var asking by remember { mutableStateOf<Int?>(null) }
         LaunchedEffect(settingsTab) { settingsTabProbe.value = settingsTab == 2 }
 
-        val modeTitles = listOf(
-            stringResource(R.string.settings_tunnel_mode_proxy),
-            stringResource(R.string.settings_tunnel_mode_vpn),
-            stringResource(R.string.settings_tunnel_mode_root),
-        )
-        val modeDescs = listOf(
-            stringResource(R.string.settings_tunnel_mode_proxy_desc),
-            stringResource(R.string.settings_tunnel_mode_vpn_desc),
-            stringResource(R.string.settings_tunnel_mode_root_desc),
-        )
-        val modeIcons = listOf(Icons.Default.SwapHoriz, Icons.Default.VpnLock, Icons.Default.Security)
-
-        // The modes, side by side: the one in use filled and marked, a tap on another asks
-        // in a sheet. Not radio rows any more — a mode is switched on purpose, and its
-        // settings no longer hide behind the switch.
-        val count = if (rootOffered) 3 else 2
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            for (i in 0 until count) {
-                ModeTile(
-                    title = modeTitles[i],
-                    icon = modeIcons[i],
-                    active = i == selectedMode,
-                    danger = i == 2,
-                    busy = i == 2 && isRootBusy,
-                    modifier = Modifier.weight(1f).settingAnchor(modeTitles[i], shape = MaterialTheme.shapes.large),
-                    onClick = { if (i != selectedMode) asking = i else settingsTab = i }
-                )
-            }
-        }
-        HelpText(modeDescs[selectedMode], modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp))
-
-        Text(
-            stringResource(R.string.tunnel_mode_settings_title),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-        )
-        SlidingSegmentedChips(
-            items = (0 until count).map { i ->
-                SegmentedChipItem(
-                    modeTitles[i], modeIcons[i],
-                    containerColor = if (i == 2) MaterialTheme.colorScheme.errorContainer else null,
-                    contentColor = if (i == 2) MaterialTheme.colorScheme.onErrorContainer else null
-                )
-            },
-            selectedIndex = settingsTab.coerceAtMost(count - 1),
-            onOptionSelected = { settingsTab = it },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            height = 40.dp
-        )
-
-        // A mode not in use: its settings are kept and take effect when it is switched on.
-        AnimatedVisibility(visible = settingsTab != selectedMode) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp)
-                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f), MaterialTheme.shapes.medium)
-                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    stringResource(R.string.tunnel_mode_inactive_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.weight(1f).padding(vertical = 6.dp)
-                )
-                TextButton(onClick = { asking = settingsTab }) { Text(stringResource(R.string.tunnel_mode_switch_action)) }
-            }
-        }
-
-        asking?.let { to ->
-            ModeSwitchSheet(
-                title = stringResource(R.string.tunnel_mode_switch_title, modeTitles[to]),
-                icon = modeIcons[to],
-                body = when (to) {
-                    1 -> stringResource(if (foreignVpnActive) R.string.settings_tun_warning_body_busy else R.string.settings_tun_warning_body)
-                    2 -> stringResource(R.string.settings_root_warning_dialog_body)
-                    else -> modeDescs[0]
-                },
-                danger = to == 2,
-                onConfirm = {
-                    when (to) {
-                        0 -> switchToProxy()
-                        1 -> switchToTun()
-                        2 -> switchToRoot()
+        ModeSelector(
+            modes = tunnelModeOptions(context, rootOffered, isRootBusy),
+            selectedMode = selectedMode,
+            settingsTab = settingsTab,
+            onTab = { settingsTab = it },
+            onSwitch = { to ->
+                if (!isRootBusy) scope.launch {
+                    isRootBusy = true
+                    try {
+                        switchTunnelMode(context, to)
+                        rootModeEnabled = GlobalSettings.isRootModeEnabled(context)
+                        tunModeEnabled = GlobalSettings.isTunModeEnabled(context)
+                        rootTunEnabled = GlobalSettings.isRootTunEnabled(context)
+                        if (selectedMode == 2 && !rootModeEnabled) serviceScriptInstalled = false
+                    } finally {
+                        isRootBusy = false
                     }
-                    settingsTab = to
-                },
-                onDismiss = { asking = null }
-            )
-        }
+                }
+            }
+        )
 
         // The settings slide in from the side of the tab picked, as pages do.
         androidx.compose.animation.AnimatedContent(
@@ -805,6 +614,146 @@ private fun rootSettingTitles(): Set<String> = setOf(
     stringResource(R.string.settings_root_kill_daemon_title),
 )
 
+internal data class SettingsMode(
+    val title: String,
+    val icon: ImageVector,
+    val description: String,
+    val warning: String = description,
+    val setupHint: String? = null,
+    val danger: Boolean = false,
+    val busy: Boolean = false,
+)
+
+@Composable
+internal fun tunnelModeOptions(context: Context, rootOffered: Boolean, isRootBusy: Boolean): List<SettingsMode> {
+    val foreignVpnActive = remember(context) {
+        runCatching {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            // A one-off look when the dialog opens; allNetworks is deprecated
+            // only in favour of callbacks, which a dialog does not need.
+            @Suppress("DEPRECATION")
+            cm.allNetworks.any { n ->
+                cm.getNetworkCapabilities(n)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
+            } && !TunVpnService.isRunning
+        }.getOrDefault(false)
+    }
+    return buildList {
+        add(SettingsMode(
+            stringResource(R.string.settings_tunnel_mode_proxy), Icons.Default.SwapHoriz,
+            stringResource(R.string.settings_tunnel_mode_proxy_desc)
+        ))
+        add(SettingsMode(
+            stringResource(R.string.settings_tunnel_mode_vpn), Icons.Default.VpnLock,
+            stringResource(R.string.settings_tunnel_mode_vpn_desc),
+            warning = stringResource(if (foreignVpnActive) R.string.settings_tun_warning_body_busy else R.string.settings_tun_warning_body)
+        ))
+        if (rootOffered) add(SettingsMode(
+            stringResource(R.string.settings_tunnel_mode_root), Icons.Default.Security,
+            stringResource(R.string.settings_tunnel_mode_root_desc),
+            warning = stringResource(R.string.settings_root_warning_dialog_body),
+            danger = true, busy = isRootBusy
+        ))
+    }
+}
+
+/** Browsing a tab never changes the active mode. Only a confirmed switch does. */
+@Composable
+internal fun ModeSelector(
+    modes: List<SettingsMode>,
+    selectedMode: Int,
+    settingsTab: Int,
+    onTab: (Int) -> Unit,
+    onSwitch: (Int) -> Unit,
+) {
+    var asking by remember(selectedMode, modes.size) { mutableStateOf<Int?>(null) }
+    val count = modes.size
+    fun choose(i: Int) {
+        if (i == selectedMode || modes[i].setupHint != null) onTab(i)
+        else asking = i
+    }
+    ModeTileRow(Modifier.padding(bottom = 10.dp)) {
+        for (i in 0 until count) {
+            ModeTile(
+                title = modes[i].title,
+                icon = modes[i].icon,
+                active = i == selectedMode,
+                danger = modes[i].danger,
+                busy = modes[i].busy,
+                modifier = Modifier.weight(1f).settingAnchor(modes[i].title, shape = MaterialTheme.shapes.large),
+                onClick = { choose(i) }
+            )
+        }
+    }
+    HelpText(modes[selectedMode].description, modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp))
+
+    Text(
+        stringResource(R.string.tunnel_mode_settings_title),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+    )
+    SlidingSegmentedChips(
+        items = (0 until count).map { i ->
+            SegmentedChipItem(
+                modes[i].title, modes[i].icon,
+                containerColor = if (modes[i].danger) MaterialTheme.colorScheme.errorContainer else null,
+                contentColor = if (modes[i].danger) MaterialTheme.colorScheme.onErrorContainer else null
+            )
+        },
+        selectedIndex = settingsTab.coerceAtMost(count - 1),
+        onOptionSelected = onTab,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        height = 40.dp
+    )
+
+    // A mode not in use: its settings are kept and take effect when it is switched on.
+    AnimatedVisibility(visible = settingsTab != selectedMode) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp)
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f), MaterialTheme.shapes.medium)
+                .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(
+                modes[settingsTab].setupHint ?: stringResource(R.string.tunnel_mode_inactive_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.weight(1f).padding(vertical = 6.dp)
+            )
+            if (modes[settingsTab].setupHint == null) {
+                TextButton(onClick = { choose(settingsTab) }) { Text(stringResource(R.string.tunnel_mode_switch_action)) }
+            }
+        }
+    }
+
+    asking?.let { to ->
+        val mode = modes[to]
+        ModeSwitchSheet(
+            title = stringResource(R.string.tunnel_mode_switch_title, mode.title),
+            icon = mode.icon,
+            body = mode.warning,
+            danger = mode.danger,
+            onConfirm = { onTab(to); onSwitch(to) },
+            onDismiss = { asking = null }
+        )
+    }
+}
+
+// Measure after dividing up the width: a translated label may wrap on just one tile.
+@Composable
+internal fun ModeTileRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        content = content
+    )
+}
+
 internal data class ModeChoice<T>(val value: T, val title: String, val icon: ImageVector)
 
 /** Inline settings with one stored choice. A folder may be picked again. */
@@ -819,10 +768,7 @@ internal fun <T> ModeTiles(
 ) {
     Column(Modifier.fillMaxWidth().settingAnchor(title)) {
         Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 10.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        ModeTileRow(Modifier.padding(vertical = 10.dp)) {
             choices.forEach { choice ->
                 ModeTile(
                     title = choice.title,
@@ -878,6 +824,7 @@ internal fun ModeTile(
         border = if (active) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
         modifier = modifier
             .tvFocusRing(pressed, MaterialTheme.shapes.large)
+            .fillMaxHeight()
             .heightIn(min = if (nested) 88.dp else 108.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .semantics { selected = active; role = androidx.compose.ui.semantics.Role.RadioButton }

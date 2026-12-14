@@ -199,6 +199,7 @@ object SettingsCatalog {
         val touch = Feature.TOUCH_GESTURES_HINTS
         row("gestures_back", SettingsPage.APPEARANCE, R.string.gestures_back_title, R.string.gestures_back_desc, R.string.search_kw_gestures_back, gestures, feature = touch)
         row("gesture_peer", SettingsPage.APPEARANCE, R.string.gestures_peer_title, R.string.search_sum_gesture_peer, R.string.search_kw_gesture_peer, gestures, feature = touch)
+        row("gesture_status_hold", SettingsPage.APPEARANCE, R.string.gestures_status_hold_title, R.string.search_sum_gesture_status_hold, R.string.search_kw_gesture_status_hold, gestures, feature = touch)
         row("gesture_status", SettingsPage.APPEARANCE, R.string.gestures_status_title, R.string.search_sum_gesture_status, R.string.search_kw_gesture_status, gestures, feature = touch)
         row("gesture_file", SettingsPage.APPEARANCE, R.string.gestures_file_title, R.string.search_sum_gesture_file, R.string.search_kw_gesture_file, gestures, feature = touch)
 

@@ -1,6 +1,7 @@
 package io.github.bropines.tailscaled.ui
 
 import io.github.bropines.tailscaled.R
+import io.github.bropines.tailscaled.core.ControlMode
 import io.github.bropines.tailscaled.core.Feature
 import io.github.bropines.tailscaled.core.ProfileHostinfo
 import io.github.bropines.tailscaled.core.GlobalSettings
@@ -26,7 +27,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -486,10 +486,7 @@ fun SlideHowItWorks() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
-                Modifier.fillMaxWidth().selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            ModeTileRow {
                 ModeTile(
                     title = stringResource(R.string.settings_tunnel_mode_proxy),
                     icon = Icons.Default.SwapHoriz,
@@ -584,13 +581,8 @@ fun SlideControlPlane(profilePrefs: android.content.SharedPreferences) {
 @Composable
 fun SlideBypassSetup() {
     val context = LocalContext.current
-    var bypassMode by remember {
-        mutableStateOf(
-            if (GlobalSettings.isCPByeDpiEnabled(context)) "bbd"
-            else if (GlobalSettings.isCPProxyEnabled(context)) "proxy"
-            else "none"
-        )
-    }
+    var bypassMode by remember { mutableStateOf(context.controlMode()) }
+    val modes = controlModes()
 
     var proxyLink by remember { mutableStateOf("") }
     var proxyType by remember { mutableStateOf(GlobalSettings.getCPField(context, "type", "SOCKS5")) }
@@ -603,24 +595,6 @@ fun SlideBypassSetup() {
     var showSavePresetDialog by remember { mutableStateOf(false) }
     var presetName by remember { mutableStateOf("") }
 
-    fun applyBypassSettings(mode: String) {
-        bypassMode = mode
-        when (mode) {
-            "none" -> {
-                GlobalSettings.setCPByeDpiEnabled(context, false)
-                GlobalSettings.setCPProxyEnabled(context, false)
-            }
-            "bbd" -> {
-                GlobalSettings.setCPByeDpiEnabled(context, true)
-                GlobalSettings.setCPProxyEnabled(context, false)
-            }
-            "proxy" -> {
-                GlobalSettings.setCPByeDpiEnabled(context, false)
-                GlobalSettings.setCPProxyEnabled(context, true)
-            }
-        }
-    }
-
     SlideContainer(
         icon = Icons.Default.Shield,
         title = stringResource(R.string.first_start_bypass_title),
@@ -630,43 +604,18 @@ fun SlideBypassSetup() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            listOf(
-                "none" to stringResource(R.string.first_start_bypass_mode_none),
-                "bbd" to stringResource(R.string.first_start_bypass_mode_bbd),
-                "proxy" to stringResource(R.string.first_start_bypass_mode_proxy)
-            ).forEach { (mode, label) ->
-                val isSelected = bypassMode == mode
-                Card(
-                    shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .shapedClickable(MaterialTheme.shapes.medium) { applyBypassSettings(mode) }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // The card is the remote's stop; the button in it would be a second one.
-                        RadioButton(
-                            selected = isSelected,
-                            onClick = { applyBypassSettings(mode) },
-                            modifier = Modifier.tvNoFocus()
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                        )
+            ModeTileRow {
+                modes.forEachIndexed { index, mode ->
+                    ModeTile(mode.title, mode.icon, active = index == bypassMode.ordinal,
+                        nested = true, modifier = Modifier.weight(1f)) {
+                        bypassMode = ControlMode.entries[index]
+                        GlobalSettings.setControlMode(context, bypassMode)
                     }
                 }
             }
+            HelpText(modes[bypassMode.ordinal].description)
 
-            if (bypassMode == "proxy") {
+            if (bypassMode == ControlMode.PROXY) {
                 Card(
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(

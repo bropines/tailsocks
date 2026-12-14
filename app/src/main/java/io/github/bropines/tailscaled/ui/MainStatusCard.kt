@@ -84,6 +84,7 @@ fun StatusCard(
     /** Shown in place of the card's own subtitle while it is set. */
     aside: String? = null,
     modifier: Modifier = Modifier,
+    longPressLabel: String? = null,
     onLongPress: () -> Unit = {},
     onToggle: () -> Unit
 ) {
@@ -154,6 +155,9 @@ fun StatusCard(
                     haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
                     onToggle()
                 },
+                // Consume even an unassigned hold so releasing it cannot toggle the VPN.
+                onLongClickLabel = longPressLabel,
+                hapticFeedbackEnabled = longPressLabel != null,
                 onLongClick = onLongPress
             ),
         tonalElevation = 4.dp
@@ -170,13 +174,15 @@ fun StatusCard(
             // becoming the tick is the moment the tailnet is up.
             AnimatedContent(
                 targetState = if (busy) "BUSY" else state,
+                contentAlignment = Alignment.Center,
                 transitionSpec = {
                     (scaleIn(popSpring(), initialScale = 0.3f) + fadeIn(softSpring())) togetherWith
                         (scaleOut(softSpring(), targetScale = 0.3f) + fadeOut(softSpring()))
                 },
                 label = "status_icon"
             ) { shown ->
-                Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                // Keep the spinner's height, but let the check and VPN key use their full width.
+                Box(modifier = Modifier.height(40.dp), contentAlignment = Alignment.Center) {
                     when (shown) {
                         "BUSY" -> LoadingIndicator(color = contentColor, modifier = Modifier.size(40.dp))
                         "ACTIVE" -> Row(verticalAlignment = Alignment.CenterVertically) {

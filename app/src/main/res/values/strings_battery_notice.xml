@@ -1,0 +1,5 @@
+<resources>
+    <string name="main_background_restricted_title">Background activity restricted</string>
+    <string name="main_background_restricted_desc">Android may interrupt the connection when you leave TailSocks. Tap to review the app’s battery settings.</string>
+    <string name="main_battery_hide">Dismiss battery warning</string>
+</resources>

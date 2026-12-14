@@ -291,8 +291,6 @@ fun SettingsScreen(
     val sharing = remember { SettingsSharingState(context, profilePrefs) }
     val taildropFolderChooser = rememberReceiveFolderChooser { sharing.taildropFolder = it }
     val background = remember { SettingsBackgroundState(context) }
-    // The control proxy: its row on the Censorship bypass page, its dialog over the screen.
-    val bypass = remember { SettingsBypassState(context) }
     val proxies = remember { SettingsProxiesState(context, activeAccount.name) }
     val dns = remember { SettingsDnsState(context) }
     val diagnostics = remember { SettingsDiagnosticsState(context) }
@@ -431,7 +429,7 @@ fun SettingsScreen(
                         rootPage.id -> SettingsTunnelPage(env, tunnel, proxies.socks5, excludedAppsLauncher, true)
                         "proxies" -> SettingsProxiesPage(env, proxies)
                         "dns" -> SettingsDnsPage(env, dns)
-                        "bypass" -> SettingsBypassPage(context, bypass)
+                        "bypass" -> SettingsBypassPage(context)
                         "sharing" -> SettingsSharingPage(env, sharing, taildropFolderChooser)
                         "background" -> SettingsBackgroundPage(env, background)
                         "appearance" -> SettingsAppearancePage(env, theme) { remoteOpen = true }
@@ -634,8 +632,6 @@ fun SettingsScreen(
     }
     if (pageOver != null && !tv) pageOver()
     }
-
-    SettingsControlProxyDialog(context, bypass)
 
     SettingsBackupDialogs(backup)
 }

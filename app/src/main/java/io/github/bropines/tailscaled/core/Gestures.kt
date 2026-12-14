@@ -41,6 +41,18 @@ enum class StatusSwipe(val id: String) {
     }
 }
 
+/** Long press on the main status card. A TV remote keeps the original aside. */
+enum class StatusHold(val id: String) {
+    TUNNEL_MODE("tunnel_mode"),
+    ASIDE("aside"),
+    NONE("none");
+
+    companion object {
+        fun resolve(id: String?, touch: Boolean): StatusHold =
+            if (touch) entries.firstOrNull { it.id == id } ?: TUNNEL_MODE else ASIDE
+    }
+}
+
 /** What a swipe on a received or saved Taildrop file does. */
 enum class FileSwipe(val id: String) {
     NONE("none"),
@@ -69,6 +81,7 @@ object Gestures {
     const val KEY_PREDICTIVE_BACK = "gesture_predictive_back"
     const val KEY_PEER_TO_END = "gesture_peer_to_end"
     const val KEY_PEER_TO_START = "gesture_peer_to_start"
+    const val KEY_STATUS_HOLD = "gesture_status_hold"
     const val KEY_STATUS_TO_END = "gesture_status_to_end"
     const val KEY_STATUS_TO_START = "gesture_status_to_start"
     const val KEY_FILE_TO_END = "gesture_file_to_end"
@@ -77,7 +90,7 @@ object Gestures {
     val KEYS = listOf(
         KEY_PREDICTIVE_BACK,
         KEY_PEER_TO_END, KEY_PEER_TO_START,
-        KEY_STATUS_TO_END, KEY_STATUS_TO_START,
+        KEY_STATUS_TO_END, KEY_STATUS_TO_START, KEY_STATUS_HOLD,
         KEY_FILE_TO_END, KEY_FILE_TO_START,
     )
 
@@ -87,6 +100,8 @@ object Gestures {
 
     fun peerToEnd(context: Context) = PeerSwipe.byId(GlobalSettings.getString(context, KEY_PEER_TO_END, "")) ?: PeerSwipe.SEND_FILE
     fun peerToStart(context: Context) = PeerSwipe.byId(GlobalSettings.getString(context, KEY_PEER_TO_START, "")) ?: PeerSwipe.COPY_IP
+    fun statusHold(context: Context, touch: Boolean) =
+        StatusHold.resolve(GlobalSettings.getString(context, KEY_STATUS_HOLD, ""), touch)
     fun statusToEnd(context: Context) = StatusSwipe.byId(GlobalSettings.getString(context, KEY_STATUS_TO_END, "")) ?: StatusSwipe.NEXT_ACCOUNT
     fun statusToStart(context: Context) = StatusSwipe.byId(GlobalSettings.getString(context, KEY_STATUS_TO_START, "")) ?: StatusSwipe.EXIT_NODE_PICKER
     fun fileToEnd(context: Context) = FileSwipe.byId(GlobalSettings.getString(context, KEY_FILE_TO_END, "")) ?: FileSwipe.OPEN
