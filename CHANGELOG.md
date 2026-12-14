@@ -2,7 +2,7 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
-## [6.8.6] - 2026-12-14
+## [6.8.6] - 2026-12-15
 
 ### Fixed
 
