@@ -4,18 +4,21 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
-### Changed
-
-- **TUN engine** now has two tiles in VPN settings. Tap Native or HEV to switch directly.
-
 ## [6.9.0] - 2026-12-15
 
 ### Added
 
 - **Web UI** opens in the browser from the button beside its address in Settings.
 
+### Changed
+
+- **TUN engine** now has two tiles in VPN settings. Tap Native or HEV to switch directly.
+- **Settings** use tiles for the theme, tunnel apps, transparent mode, wake policy, Taildrive downloads and initial connection mode.
+
 ### Fixed
 
+- **Restarting** a non-root daemon now waits for the previous process to exit and skips the fixed one-second delay.
+- **ByeDPI** no longer reports a listener error when you stop the proxy.
 - **Core and bridge** now use Go 1.27.5 and updated networking and SFTP dependencies.
 - **Network check** now sends UDP STUN probes instead of always reporting **UDP STUN: Blocked** and measuring DERP latencies over HTTPS alone. Thanks to @S4nd-0 ([#35](https://github.com/bropines/tailsocks/issues/35)).
 - **Port mapping** shows which protocols answered (UPnP, NAT-PMP and PCP) alongside other network results. Manual checks wait up to two seconds and retry NAT-PMP. Skipped checks have their own status.
