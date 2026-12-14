@@ -521,6 +521,7 @@ fun SettingsEditItem(
     error: ((String) -> String?)? = null,
     /** What to know before saving, always in full above the field. */
     note: String = "",
+    trailingAction: (@Composable () -> Unit)? = null,
     onSave: (String) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
@@ -576,7 +577,7 @@ fun SettingsEditItem(
                 }
             },
             leadingContent = { Icon(icon, null, tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)) },
-            trailingContent = if (!enabled) { { Icon(Icons.Default.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(18.dp)) } } else null,
+            trailingContent = if (!enabled) { { Icon(Icons.Default.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(18.dp)) } } else trailingAction,
             colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
         ) { Text(title, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)) }
     }

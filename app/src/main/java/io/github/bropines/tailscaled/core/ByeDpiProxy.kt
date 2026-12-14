@@ -203,6 +203,9 @@ object ByeDpiProxy {
                     }
                     Thread.sleep(500)
                 }
+            } catch (_: InterruptedException) {
+                // stopLogReader interrupts the polling sleep on shutdown.
+                Thread.currentThread().interrupt()
             } catch (e: Exception) {
                 Log.e(TAG, "Log reader error", e)
             }

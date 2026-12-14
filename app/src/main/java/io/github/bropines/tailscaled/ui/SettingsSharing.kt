@@ -2,6 +2,7 @@ package io.github.bropines.tailscaled.ui
 
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.*
+import java.net.URI
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -31,6 +32,21 @@ internal class SettingsSharingState(context: Context, profilePrefs: SharedPrefer
     var shareTargets by mutableStateOf(GlobalSettings.isShareTargetsEnabled(context))
     var enableWebUI by mutableStateOf(profilePrefs.getBoolean("enable_webui", false))
     var webUIAddr by mutableStateOf(profilePrefs.getString("webui_addr", "127.0.0.1:8080") ?: "127.0.0.1:8080")
+}
+
+/** A wildcard binds every interface. Open it locally without changing the bind address. */
+internal fun webUiBrowserUrl(address: String): String? {
+    val endpoint = address.trim()
+    val uri = runCatching { URI("http://" + if (endpoint.startsWith(":")) "127.0.0.1$endpoint" else endpoint) }
+        .getOrNull() ?: return null
+    if (uri.port !in 1..65535 || uri.rawUserInfo != null || !uri.rawPath.isNullOrEmpty() ||
+        uri.rawQuery != null || uri.rawFragment != null) return null
+    val host = when (val host = uri.host ?: return null) {
+        "0.0.0.0" -> "127.0.0.1"
+        "[::]", "[0:0:0:0:0:0:0:0]" -> "[::1]"
+        else -> host
+    }
+    return "http://$host:${uri.port}/"
 }
 
 // F. Sharing & access
@@ -107,7 +123,18 @@ internal fun SettingsSharingPage(env: SettingsPageEnv, state: SettingsSharingSta
             AnimatedVisibility(visible = enableWebUI) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                    SettingsEditItem(stringResource(R.string.settings_web_address_title), webUIAddr, Icons.Default.Link) { webUIAddr = it; saveProfilePref("webui_addr", it) }
+                    val links = rememberLinkOpener()
+                    val url = remember(webUIAddr) { webUiBrowserUrl(webUIAddr) }
+                    SettingsEditItem(
+                        stringResource(R.string.settings_web_address_title), webUIAddr, Icons.Default.Link,
+                        trailingAction = {
+                            IconButton(enabled = url != null, onClick = {
+                                if (url != null) links.open(url, context.getString(R.string.settings_web_address_title))
+                            }) {
+                                Icon(Icons.Default.OpenInBrowser, stringResource(R.string.settings_open_web_ui))
+                            }
+                        }
+                    ) { webUIAddr = it; saveProfilePref("webui_addr", it) }
                 }
             }
         }

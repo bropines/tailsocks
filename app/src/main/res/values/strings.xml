@@ -416,6 +416,7 @@
     <string name="netcheck_udp">UDP: %1$s\n</string>
     <string name="netcheck_ipv4">IPv4: %1$s\n</string>
     <string name="netcheck_ipv6">IPv6: %1$s\n</string>
+    <string name="netcheck_port_mapping_label">Port mapping</string>
     <string name="netcheck_port_mapping">Port mapping: %1$s</string>
     <string name="netcheck_port_mapping_skipped">Not checked</string>
     <string name="netcheck_port_mapping_none">None detected</string>
@@ -697,6 +698,7 @@
     <string name="settings_sect_web">Web Interface</string>
     <string name="settings_web_enable_title">Enable Web UI</string>
     <string name="settings_web_enable_desc">Run built-in Tailscale web server</string>
+    <string name="settings_open_web_ui">Open Web UI in browser</string>
     <string name="settings_web_address_title">Web UI Address</string>
     <string name="settings_sect_admin_api">Admin Console API</string>
     <string name="settings_sect_adv_profile">Advanced Profile</string>

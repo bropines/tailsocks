@@ -158,6 +158,7 @@ data class DiagnosticsReport(
     val ipv6Address: String,
     val mappingVaries: Boolean,
     val portMapping: String,
+    val portMappingDetected: Boolean,
     val preferredDerpId: Int,
     val preferredDerpName: String,
     val totalPeers: Int,
@@ -289,11 +290,11 @@ internal fun parseNetcheck(
     val ipv6 = netcheck.ipv6
     val mappingVaries = netcheck.mappingVaries
     val protocols = portMappingProtocols(netcheck.upnp, netcheck.pmp, netcheck.pcp)
-    val portMapping = context.getString(R.string.netcheck_port_mapping, when {
+    val portMapping = when {
         protocols == null -> context.getString(R.string.netcheck_port_mapping_skipped)
         protocols.isEmpty() -> context.getString(R.string.netcheck_port_mapping_none)
         else -> protocols.joinToString()
-    })
+    }
     val globalV4 = netcheck.globalV4
     val globalV6 = netcheck.globalV6
 
@@ -319,7 +320,7 @@ internal fun parseNetcheck(
     healthOutput.append(context.getString(R.string.netcheck_ipv4, if (ipv4) "✅ Yes, $globalV4" else "❌ No"))
     healthOutput.append(context.getString(R.string.netcheck_ipv6, if (ipv6) "✅ Yes, $globalV6" else "❌ No"))
     healthOutput.append(context.getString(R.string.netcheck_nat_mapping, if (mappingVaries) "⚠️ Yes (Symmetric NAT)" else "✅ No"))
-    healthOutput.appendLine(portMapping)
+    healthOutput.appendLine(context.getString(R.string.netcheck_port_mapping, portMapping))
     // Said only when it is a problem, as on the screen; the diagnostics report has it always.
     if (link != null && link.verdict is MtuVerdict.TooSmall) {
         healthOutput.append(context.getString(R.string.netcheck_report_mtu_small, link.verdict.mtu, link.iface, link.verdict.needed))
@@ -353,6 +354,7 @@ internal fun parseNetcheck(
             ipv6Address = globalV6,
             mappingVaries = mappingVaries,
             portMapping = portMapping,
+            portMappingDetected = !protocols.isNullOrEmpty(),
             preferredDerpId = preferredDerp,
             preferredDerpName = preferredDerpName,
             totalPeers = peerCount,
@@ -934,10 +936,12 @@ private fun NetcheckProtocolCard(report: DiagnosticsReport, modifier: Modifier =
             )
 
             // A router without port mapping is normal, including on mobile data.
-            Text(
-                text = report.portMapping,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+            CapabilityRow(
+                label = stringResource(R.string.netcheck_port_mapping_label),
+                success = report.portMappingDetected,
+                successText = report.portMapping,
+                failText = report.portMapping,
+                warnStyle = true
             )
 
             CapabilityRow(

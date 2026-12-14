@@ -2,6 +2,17 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Added
+
+- **Web UI** opens in the browser from the button beside its address in Settings.
+
+### Fixed
+
+- **Network check** aligns port mapping with the other protocol results and distinguishes a skipped check from no response.
+- **ByeDPI** no longer logs an error when its log reader stops normally.
+
 ## [6.8.6] - 2026-12-15
 
 ### Fixed

@@ -383,9 +383,10 @@
     <string name="netcheck_udp">UDP: %1$s\n</string>
     <string name="netcheck_ipv4">IPv4: %1$s\n</string>
     <string name="netcheck_ipv6">IPv6: %1$s\n</string>
+    <string name="netcheck_port_mapping_label">Проброс портов</string>
     <string name="netcheck_port_mapping">Проброс портов: %1$s</string>
     <string name="netcheck_port_mapping_skipped">Не проверялся</string>
-    <string name="netcheck_port_mapping_none">Протоколы не обнаружены</string>
+    <string name="netcheck_port_mapping_none">Не обнаружен</string>
     <string name="netcheck_nat_mapping">Особенности сопоставления NAT: %1$s\n</string>
     <string name="netcheck_nearest_derp">Ближайший DERP ID: %1$d\n</string>
     <string name="netcheck_derp_latency">\n--- ЗАДЕРЖКА DERP ---\n</string>
@@ -651,6 +652,7 @@
     <string name="settings_sect_web">Веб-интерфейс</string>
     <string name="settings_web_enable_title">Включить Веб-интерфейс</string>
     <string name="settings_web_enable_desc">Запустить встроенный веб-сервер Tailscale</string>
+    <string name="settings_open_web_ui">Открыть веб-интерфейс в браузере</string>
     <string name="settings_web_address_title">Адрес Веб-интерфейса</string>
     <string name="settings_sect_admin_api">API консоли администратора</string>
     <string name="settings_sect_adv_profile">Расширенный профиль</string>
