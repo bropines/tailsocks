@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [6.8.6] - 2026-12-14
+
+### Fixed
+
+- **Network check** now sends UDP STUN probes instead of always reporting **UDP STUN: Blocked** and measuring DERP latencies over HTTPS alone. Thanks to @S4nd-0 ([#35](https://github.com/bropines/tailsocks/issues/35)).
+
 ## [6.8.5] - 2026-12-08
 
 ### Changed
