@@ -174,7 +174,9 @@ class TailcatService : Service() {
 
         /** Stops everything and keeps the switches as they are; the core calls this as it stops. */
         fun suspend(context: Context) {
-            if (anyRunning()) runCatching { send(context, ACTION_SUSPEND, null) }
+            // A queued RESUME may not have published a running connection yet.
+            val pending = TailcatConnections.load(context).any { it.enabled } || TailcatServer.load(context).enabled
+            if (anyRunning() || pending) runCatching { send(context, ACTION_SUSPEND, null) }
                 .onFailure { Log.w(TAG, "tailcat not suspended: ${it.message}") }
         }
 
@@ -263,7 +265,7 @@ class TailcatService : Service() {
                         startServer()
                     }
                     ACTION_SERVER_STOP -> runCatching { Appctr.tailcatServerStop() }
-                    ACTION_RESUME -> {
+                    ACTION_RESUME -> if (ProxyState.isUserLetRunning(this)) {
                         refreshStatuses()
                         TailcatConnections.load(this).filter { it.enabled && it.id !in running.value }.forEach { startConnection(it.id) }
                         if (TailcatServer.load(this).enabled && serverRunning.value == null) startServer()

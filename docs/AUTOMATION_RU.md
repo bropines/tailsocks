@@ -39,7 +39,7 @@ TailSocks поддерживает полнофункциональное фон
 | `io.github.bropines.tailscaled.action.SET_EXIT_NODE` | `io.github.bropines.tailscaled.SET_EXIT_NODE` | `exit_node` (String; псевдоним `exit_node_ip`). Tailscale IP узла, `best` — узел, который Tailscale рекомендует сейчас, или `none` / `disabled` / `off` для сброса. | Устанавливает Exit Node активного профиля и применяет его «на лету», если демон запущен. `best` выбирается один раз, требует запущенного демона и ничего не меняет, если рекомендации нет. |
 | `io.github.bropines.tailscaled.action.SWITCH_ACCOUNT` | `io.github.bropines.tailscaled.SWITCH_ACCOUNT` | `account` (String; псевдонимы `account_id`, `account_name`). ID или имя профиля без учёта регистра. | Переключает активный профиль; демон перезапускается, если работал. Неизвестное имя пишется в лог и игнорируется. |
 | `io.github.bropines.tailscaled.action.SET_BYEDPI` | `io.github.bropines.tailscaled.SET_BYEDPI` | `enabled` (Boolean, опционально), `flags` (String, опционально) | Включает/выключает обход ByeDPI и/или заменяет его флаги, затем повторно применяет настройки. |
-| `io.github.bropines.tailscaled.action.SET_TUN` | `io.github.bropines.tailscaled.SET_TUN` | `enabled` (Boolean, обязателен) | Включает или выключает прозрачный TUN-режим и повторно применяет настройки. Без extra `enabled` игнорируется. |
+| `io.github.bropines.tailscaled.action.SET_TUN` | `io.github.bropines.tailscaled.SET_TUN` | `enabled` (Boolean, обязателен) | Включает или выключает прозрачный TUN-режим и повторно применяет настройки. Для включения заранее разрешите VPN на устройстве и выключите Root Mode. Для отключения разрешение не требуется. Без extra `enabled` команда игнорируется. |
 
 Длинная форма `…action.X` и короткий псевдоним объявлены в манифесте и работают одинаково.
 
@@ -149,13 +149,15 @@ TailSocks регистрирует в системе **14 AppFunctions** (`andro
 | `getAvailableExitNodes()` | чтение | Узлы, объявленные как Exit Node, с online-статусом и отметкой активного. |
 | `getTailnetPeers()` | чтение | Все узлы tailnet: имя, IP, ОС, online-статус. |
 | `getAccounts()` | чтение | Настроенные профили и активный. |
-| `connect(exitNodeIp)` | изменение | Запускает службу, при необходимости предварительно выбрав Exit Node; ждёт до ~6 с и сообщает фактическое состояние. |
-| `disconnect()` | изменение | Останавливает службу (окончательно, как ручной Stop). |
+| `connect(exitNodeIp)` | изменение | Принимает известный IP Exit Node или `""`, чтобы оставить текущий выбор. Отклоняет `best`, строку из пробелов или неизвестный IP до запуска. После запроса запуска ждёт около 6 с и возвращает успех только при `BackendState = Running`. Для рекомендации вызовите `selectExitNode("best")` после подключения. |
+| `disconnect()` | изменение | Запрашивает остановку, как ручной Stop. При успешной отправке запроса `isConnected` может ещё быть истинным. |
 | `toggle()` | изменение | `disconnect()`, если работает, иначе `connect("")`. |
 | `selectExitNode(exitNodeIp)` | изменение | Устанавливает Exit Node по Tailscale IP (`best` берёт узел, рекомендованный Tailscale; `off` / `none` / пустая строка сбрасывает) и передаёт его работающему демону. |
 | `clearExitNode()` | изменение | То же, что `selectExitNode("")`. |
 | `switchAccount(accountNameOrId)` | изменение | Переключает активный профиль по имени или ID; перезапускает демон, если он работал. |
 | `setByeDpi(enabled, flags)` | изменение | Включает/выключает обход ByeDPI, при необходимости заменяя флаги. |
-| `setTunMode(enabled)` | изменение | Переключает прозрачный TUN-режим. |
+| `setTunMode(enabled)` | изменение | Для включения нужны разрешение VPN и выключенный Root Mode. Для отключения разрешение не требуется. |
 | `setAllowLanAccess(enabled)` | изменение | Переключает **Доступ из локальной сети** (привязка SOCKS5/HTTP/DNS к `0.0.0.0`). |
 | `setMagicDns(enabled)` | изменение | Переключает MagicDNS (`accept_dns`). |
+
+Если Android отклоняет запуск службы, функция возвращает `success = false`. Уже сохранённый профиль или настройка остаются в силе. Сообщение указывает, что удалось сохранить и удалось ли запросить применение.

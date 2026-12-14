@@ -2,7 +2,7 @@ package io.github.bropines.tailscaled.admin.keys
 
 import android.content.Context
 import io.github.bropines.tailscaled.R
-import io.github.bropines.tailscaled.admin.api.AdminApiException
+import io.github.bropines.tailscaled.admin.console.verifiedRemoval
 import io.github.bropines.tailscaled.admin.api.ApiKey
 import io.github.bropines.tailscaled.admin.api.AuthKeyRequest
 import io.github.bropines.tailscaled.admin.api.KeyType
@@ -114,8 +114,7 @@ object KeyChanges {
             ),
             apply = { it.deleteKey(k.id) },
             verify = { b ->
-                val after = runCatching { b.getKey(k.id) }
-                after.exceptionOrNull() is AdminApiException.NotFound || after.getOrNull()?.let { it.isRevoked || it.invalid == true } == true
+                verifiedRemoval({ b.getKey(k.id) }) { it.isRevoked || it.invalid == true }
             },
         )
     }

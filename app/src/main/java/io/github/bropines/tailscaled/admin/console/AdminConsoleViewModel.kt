@@ -239,7 +239,7 @@ class AdminConsoleViewModel(app: Application) : AndroidViewModel(app) {
         if (!started) {
             started = true
             viewModelScope.launch {
-                runCatching { b.refreshCapabilities() }.onFailure { Log.i(TAG, "capabilities: ${it.message}") }
+                attempt { b.refreshCapabilities() }.onFailure { Log.i(TAG, "capabilities: ${it.message}") }
             }
             loadSelf()
         }
@@ -401,7 +401,9 @@ class AdminConsoleViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { set(it, current.copy(loading = true)) }
         return viewModelScope.launch {
             // Decoding a large tailnet's lists is not for the main thread.
-            val result = runCatching { withContext(Dispatchers.Default) { fetch(b) } }
+            val result = attemptLoad(onCancel = {
+                if (backend === b) _state.update { set(it, get(it).copy(loading = false)) }
+            }) { withContext(Dispatchers.Default) { fetch(b) } }
             if (backend !== b) return@launch
             _state.update { s ->
                 val prev = get(s)

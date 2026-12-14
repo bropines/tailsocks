@@ -3,6 +3,8 @@ package io.github.bropines.tailscaled.core
 import android.content.Context
 import androidx.core.content.edit
 import appctr.Appctr
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 object ProxyState {
     private const val PREF = "proxy_state"
@@ -28,6 +30,10 @@ object ProxyState {
             .getSharedPreferences(PREF, Context.MODE_PRIVATE)
             .getBoolean(KEY_DESIRED, false)
     }
+
+    /** UI callers must keep both the bridge and the detached Root socket probe off main. */
+    suspend fun probeRunning(context: Context): Boolean =
+        withContext(Dispatchers.IO) { isActualRunning(context) }
 
     /**
      * Whether a daemon we can talk to is alive right now.

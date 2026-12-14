@@ -11,6 +11,7 @@ import io.github.bropines.tailscaled.admin.api.CredentialKind
 import io.github.bropines.tailscaled.admin.api.DeviceInviteRequest
 import io.github.bropines.tailscaled.admin.api.UserRole
 import io.github.bropines.tailscaled.admin.console.AdminConsoleViewModel
+import io.github.bropines.tailscaled.admin.console.attemptLoad
 import io.github.bropines.tailscaled.admin.console.ConsoleChanges
 import io.github.bropines.tailscaled.admin.console.ConsoleState
 import io.github.bropines.tailscaled.admin.console.Loadable
@@ -51,7 +52,9 @@ class UsersController internal constructor(private val vm: AdminConsoleViewModel
         if (current.loading || (!force && current.fresh(System.currentTimeMillis(), FRESH_MS))) return
         vm.update { it.copy(userInvites = current.copy(loading = true)) }
         vm.viewModelScope.launch {
-            val r = runCatching { b.listUserInvites() }
+            val r = attemptLoad(onCancel = {
+                if (vm.backend === b) vm.update { it.copy(userInvites = it.userInvites.copy(loading = false)) }
+            }) { b.listUserInvites() }
             if (vm.backend !== b) return@launch
             vm.update { s ->
                 s.copy(
@@ -71,7 +74,9 @@ class UsersController internal constructor(private val vm: AdminConsoleViewModel
         if (current.loading || (!force && current.fresh(System.currentTimeMillis(), FRESH_MS))) return
         vm.update { it.copy(deviceInvites = it.deviceInvites + (id to current.copy(loading = true, error = null))) }
         vm.viewModelScope.launch {
-            val r = runCatching { b.listDeviceInvites(id) }
+            val r = attemptLoad(onCancel = {
+                if (vm.backend === b) vm.update { it.copy(deviceInvites = it.deviceInvites + (id to current)) }
+            }) { b.listDeviceInvites(id) }
             if (vm.backend !== b) return@launch
             vm.update { s ->
                 val prev = s.deviceInvites[id] ?: Loadable()

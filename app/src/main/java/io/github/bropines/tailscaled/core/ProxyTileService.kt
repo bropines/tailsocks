@@ -14,6 +14,12 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.util.Log
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Quick Settings tile.
@@ -32,6 +38,9 @@ class ProxyTileService : TileService() {
 
     /** Set on click so a slow start/stop does not flip the tile back visually. */
     private var pendingState: Boolean? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var readJob: Job? = null
+    private var toggleJob: Job? = null
     private var statusReceiver: BroadcastReceiver? = null
 
     override fun onTileAdded() {
@@ -46,12 +55,14 @@ class ProxyTileService : TileService() {
     }
 
     override fun onStopListening() {
+        readJob?.cancel()
         unregisterStatusReceiver()
         pendingState = null
         super.onStopListening()
     }
 
     override fun onDestroy() {
+        scope.cancel()
         unregisterStatusReceiver()
         super.onDestroy()
     }
@@ -69,7 +80,14 @@ class ProxyTileService : TileService() {
     }
 
     private fun toggle() {
-        val isRunning = ProxyState.isActualRunning(this)
+        if (toggleJob?.isActive == true) return
+        readJob?.cancel()
+        toggleJob = scope.launch {
+            sendToggle(ProxyState.probeRunning(this@ProxyTileService))
+        }
+    }
+
+    private fun sendToggle(isRunning: Boolean) {
         val target = !isRunning
 
         pendingState = target
@@ -143,14 +161,13 @@ class ProxyTileService : TileService() {
     }
 
     private fun updateTile() {
-        val running = ProxyState.isActualRunning(this)
-        val pending = pendingState
-
-        // Drop the optimistic state once reality has caught up with it.
-        if (pending != null && pending == running) {
-            pendingState = null
+        readJob?.cancel()
+        readJob = scope.launch {
+            val running = ProxyState.probeRunning(this@ProxyTileService)
+            // Drop the optimistic state once reality has caught up with it.
+            if (pendingState == running) pendingState = null
+            renderTile(pendingState ?: running, transitioning = pendingState != null)
         }
-        renderTile(pendingState ?: running, transitioning = pendingState != null)
     }
 
     private fun renderTile(active: Boolean, transitioning: Boolean) {

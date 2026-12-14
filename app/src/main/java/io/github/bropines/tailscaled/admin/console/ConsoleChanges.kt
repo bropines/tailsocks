@@ -2,7 +2,6 @@ package io.github.bropines.tailscaled.admin.console
 
 import android.content.Context
 import io.github.bropines.tailscaled.R
-import io.github.bropines.tailscaled.admin.api.AdminApiException
 import io.github.bropines.tailscaled.admin.api.AdminArea
 import io.github.bropines.tailscaled.admin.api.ApiDevice
 import io.github.bropines.tailscaled.admin.api.ApiKey
@@ -161,7 +160,7 @@ object ConsoleChanges {
             diff = listOf(DiffLine(ctx.getString(R.string.admin2_diff_device), listOfNotNull(d.name.ifBlank { null }, d.ipv4).joinToString(" · "), null)),
         ),
         apply = { it.deleteDevice(d.pathId) },
-        verify = { b -> runCatching { b.getDevice(d.pathId) }.exceptionOrNull() is AdminApiException.NotFound },
+        verify = { b -> verifiedRemoval({ b.getDevice(d.pathId) }) },
     )
 
     // ------------------------------------------------------------------ keys
@@ -239,7 +238,7 @@ object ConsoleChanges {
             diff = listOf(DiffLine(ctx.getString(R.string.admin2_diff_status), ConsoleText.status(ctx, u.userStatus, u.status), null)),
         ),
         apply = { it.deleteUser(u.id) },
-        verify = { b -> runCatching { b.getUser(u.id) }.exceptionOrNull() is AdminApiException.NotFound },
+        verify = { b -> verifiedRemoval({ b.getUser(u.id) }) },
     )
 
     // ------------------------------------------------------------------ DNS

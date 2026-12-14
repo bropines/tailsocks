@@ -1,13 +1,14 @@
 package io.github.bropines.tailscaled.appfunctions
 
 import android.content.Context
-import android.content.Intent
 import androidx.appfunctions.AppFunction
 import androidx.appfunctions.AppFunctionContext
 import androidx.appfunctions.AppFunctionSerializable
 import io.github.bropines.tailscaled.core.AccountManager
 import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.core.ProxyState
+import io.github.bropines.tailscaled.core.requestAutomationCommand
+import io.github.bropines.tailscaled.core.tunAutomationRefusal
 import io.github.bropines.tailscaled.core.TailscaledService
 import io.github.bropines.tailscaled.core.DaemonStatus
 import io.github.bropines.tailscaled.core.ExitNodeApply
@@ -15,6 +16,7 @@ import io.github.bropines.tailscaled.core.ExitNodeSuggestion
 import appctr.Appctr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 
 @AppFunctionSerializable
 data class TailSocksStatus(
@@ -93,7 +95,27 @@ data class SettingsResult(
     val message: String
 )
 
+/** The empty argument preserves the selection. Only selectExitNode accepts a recommendation. */
+internal fun connectInputProblem(raw: String): String? = when {
+    raw.isNotEmpty() && raw.isBlank() -> "Specify an exit node IP or an empty string to keep the current selection."
+    raw.trim().equals("best", ignoreCase = true) -> "Use selectExitNode(best) after connecting."
+    else -> null
+}
+
 class TailSocksFunctions {
+
+    private fun connected() = runCatching { Appctr.isRunning() && Appctr.getBackendState() == "Running" }.getOrDefault(false)
+
+    private fun settingsResult(context: Context, name: String, enabled: Boolean): SettingsResult {
+        val running = ProxyState.isActualRunning(context)
+        val accepted = !running || requestAutomationCommand(context, TailscaledService.ACTION_APPLY_SETTINGS)
+        val message = when {
+            !accepted -> "$name saved. Android refused to apply the change to the running service."
+            !running -> "$name saved for the next start."
+            else -> "$name saved. Application of the setting was requested."
+        }
+        return SettingsResult(accepted, name, enabled, message)
+    }
 
     /** True when the on-device automation surface is turned off in settings. */
     private fun automationOff(context: Context): Boolean = !GlobalSettings.isAutomationEnabled(context)
@@ -115,14 +137,17 @@ class TailSocksFunctions {
      */
     private fun applyExitNode(context: Context, ip: String, knownId: String? = null): ExitNodeApply.Result {
         val id = if (ip.isEmpty()) "" else knownId ?: ExitNodeApply.resolveId(context, ip)
-        return ExitNodeApply.select(context, id, ip)
+        // An attached daemon can reject the change before we save it. A detached
+        // Root service must instead be able to read the new choice when it attaches.
+        return ExitNodeApply.select(context, id, ip, pushFirst = Appctr.isRunning())
     }
 
     /** What went wrong with an exit node choice, for a result's message; null when it was applied. */
     private fun exitNodeProblem(result: ExitNodeApply.Result, ip: String): String? = when (result) {
         ExitNodeApply.Result.Applied -> null
         ExitNodeApply.Result.Incomplete -> "No exit node at $ip is known to this device"
-        is ExitNodeApply.Result.Refused -> "The daemon refused the exit node: ${result.message}"
+        is ExitNodeApply.Result.Refused -> if (result.saved) "Selection saved but not applied. ${result.message}"
+            else "Selection unchanged. ${result.message}"
     }
 
     /**
@@ -134,7 +159,7 @@ class TailSocksFunctions {
         val activeAccount = AccountManager.getActiveAccount(context)
         val prefs = context.getSharedPreferences("appctr_${activeAccount.id}", Context.MODE_PRIVATE)
         
-        val isConnected = ProxyState.isActualRunning(context)
+        val isConnected = connected()
         val activeExitNodeIp = prefs.getString("exit_node_ip", "") ?: ""
         val isTunMode = GlobalSettings.isTunModeEnabled(context)
         val isByeDpiEnabled = GlobalSettings.isCPByeDpiEnabled(context)
@@ -253,33 +278,24 @@ class TailSocksFunctions {
         val context = appFunctionContext.context
         if (automationOff(context)) return blockedConnection()
 
-        val exitNodeProblem = if (exitNodeIp.isNotEmpty()) {
-            exitNodeProblem(applyExitNode(context, exitNodeIp.trim()), exitNodeIp.trim())
-        } else null
-
-        ProxyState.setUserState(context, true)
-        val intent = Intent(context, TailscaledService::class.java).apply { action = "START_ACTION" }
-        androidx.core.content.ContextCompat.startForegroundService(context, intent)
-
-        // Report the observed state rather than an optimistic "connected".
-        val connected = withContext(Dispatchers.IO) {
-            var ok = false
-            for (i in 0 until 15) {
-                if (Appctr.isRunning() && runCatching { Appctr.getBackendState() }.getOrDefault("") == "Running") { ok = true; break }
-                try { Thread.sleep(400) } catch (e: Exception) {}
-            }
-            ok || ProxyState.isActualRunning(context)
+        connectInputProblem(exitNodeIp)?.let { return ConnectionResult(false, connected(), it) }
+        val ip = exitNodeIp.trim()
+        if (ip.isNotEmpty()) {
+            val result = applyExitNode(context, ip)
+            exitNodeProblem(result, ip)?.let { return ConnectionResult(false, connected(), it) }
         }
-        return ConnectionResult(
-            success = true,
-            isConnected = connected,
-            message = when {
-                !connected -> "TailSocks is starting; not connected yet."
-                exitNodeProblem != null -> "Connected to TailSocks. $exitNodeProblem; the exit node was left as it was."
-                exitNodeIp.isNotEmpty() -> "Connected to TailSocks with Exit Node $exitNodeIp"
-                else -> "Connected to TailSocks"
-            }
-        )
+        // Only the service records desired_running once the start has reached it.
+        if (!requestAutomationCommand(context, "START_ACTION")) {
+            val saved = if (ip.isEmpty()) "" else " Exit node selection saved."
+            return ConnectionResult(false, connected(), "Android refused to start TailSocks.$saved")
+        }
+
+        repeat(15) {
+            if (connected()) return ConnectionResult(true, true, "Connected to TailSocks")
+            delay(400)
+        }
+        return if (connected()) ConnectionResult(true, true, "Connected to TailSocks")
+        else ConnectionResult(false, false, "Start requested. TailSocks is not connected yet.")
     }
 
     /**
@@ -289,14 +305,10 @@ class TailSocksFunctions {
     suspend fun disconnect(appFunctionContext: AppFunctionContext): ConnectionResult {
         val context = appFunctionContext.context
         if (automationOff(context)) return blockedConnection()
-        ProxyState.setUserState(context, false)
-        val intent = Intent(context, TailscaledService::class.java).apply { action = "STOP_ACTION" }
-        androidx.core.content.ContextCompat.startForegroundService(context, intent)
-        return ConnectionResult(
-            success = true,
-            isConnected = false,
-            message = "Disconnected TailSocks"
-        )
+        if (!requestAutomationCommand(context, "STOP_ACTION")) {
+            return ConnectionResult(false, connected(), "Android refused to stop TailSocks.")
+        }
+        return ConnectionResult(true, connected(), "Stop requested.")
     }
 
     /**
@@ -322,18 +334,22 @@ class TailSocksFunctions {
                     val problem = exitNodeProblem(applyExitNode(context, best.ip, best.id), best.ip)
                     ConnectionResult(
                         success = problem == null,
-                        isConnected = ProxyState.isActualRunning(context),
+                        isConnected = connected(),
                         message = problem ?: "Exit Node set to ${best.name} (${best.ip}), recommended by Tailscale"
                     )
                 }
                 is ExitNodeSuggestion.Outcome.Unavailable -> ConnectionResult(
                     success = false,
-                    isConnected = ProxyState.isActualRunning(context),
+                    isConnected = connected(),
                     message = "No recommended exit node: ${best.reason.name.lowercase().replace('_', ' ')}"
                 )
             }
         }
-        val ipToSet = if (exitNodeIp.equals("off", ignoreCase = true) || exitNodeIp.equals("none", ignoreCase = true)) "" else exitNodeIp.trim()
+        if (exitNodeIp.isNotEmpty() && exitNodeIp.isBlank()) {
+            return ConnectionResult(false, connected(), "Use off or an empty string to clear the exit node.")
+        }
+        val value = exitNodeIp.trim()
+        val ipToSet = if (value.equals("off", ignoreCase = true) || value.equals("none", ignoreCase = true)) "" else value
 
         // Writes both exit_node_ip and the StableID the daemon routes by, and
         // pushes it live — writing only the IP changed nothing.
@@ -341,7 +357,7 @@ class TailSocksFunctions {
 
         return ConnectionResult(
             success = problem == null,
-            isConnected = ProxyState.isActualRunning(context),
+            isConnected = connected(),
             message = problem ?: if (ipToSet.isEmpty()) "Exit Node cleared" else "Exit Node set to $ipToSet"
         )
     }
@@ -383,9 +399,8 @@ class TailSocksFunctions {
         val current = AccountManager.getActiveAccount(context)
         if (found.id != current.id) {
             AccountManager.setActiveAccount(context, found.id)
-            if (ProxyState.isActualRunning(context)) {
-                val restartIntent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
-                androidx.core.content.ContextCompat.startForegroundService(context, restartIntent)
+            if (ProxyState.isActualRunning(context) && !requestAutomationCommand(context, "RESTART_ACTION")) {
+                return AccountSwitchResult(false, found.id, found.name, "Account saved. Android refused to restart the service.")
             }
         }
 
@@ -408,13 +423,7 @@ class TailSocksFunctions {
         if (flags.isNotBlank()) {
             GlobalSettings.setCPByeDpiFlags(context, flags)
         }
-        if (ProxyState.isActualRunning(context)) {
-            val serviceIntent = Intent(context, TailscaledService::class.java).apply {
-                action = TailscaledService.ACTION_APPLY_SETTINGS
-            }
-            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
-        }
-        return SettingsResult(success = true, settingName = "ByeDPI", enabled = enabled, message = "ByeDPI ${if (enabled) "enabled" else "disabled"}")
+        return settingsResult(context, "ByeDPI", enabled)
     }
 
     /**
@@ -424,14 +433,11 @@ class TailSocksFunctions {
     suspend fun setTunMode(appFunctionContext: AppFunctionContext, enabled: Boolean): SettingsResult {
         val context = appFunctionContext.context
         if (automationOff(context)) return blockedSettings("TUN Mode")
-        GlobalSettings.setTunModeEnabled(context, enabled)
-        if (ProxyState.isActualRunning(context)) {
-            val serviceIntent = Intent(context, TailscaledService::class.java).apply {
-                action = TailscaledService.ACTION_APPLY_SETTINGS
-            }
-            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
+        tunAutomationRefusal(context, enabled)?.let {
+            return SettingsResult(false, "TUN Mode", GlobalSettings.isTunModeEnabled(context), it)
         }
-        return SettingsResult(success = true, settingName = "TUN Mode", enabled = enabled, message = "TUN Mode ${if (enabled) "enabled" else "disabled"}")
+        GlobalSettings.setTunModeEnabled(context, enabled)
+        return settingsResult(context, "TUN Mode", enabled)
     }
 
     /**
@@ -442,10 +448,7 @@ class TailSocksFunctions {
         val context = appFunctionContext.context
         if (automationOff(context)) return blockedSettings("Allow LAN Access")
         GlobalSettings.setLanAccessEnabled(context, enabled)
-        if (ProxyState.isActualRunning(context)) {
-            TailscaledService.requestApplySettings(context)
-        }
-        return SettingsResult(success = true, settingName = "Allow LAN Access", enabled = enabled, message = "Allow LAN Access ${if (enabled) "enabled" else "disabled"}")
+        return settingsResult(context, "Allow LAN Access", enabled)
     }
 
     /**
@@ -456,9 +459,6 @@ class TailSocksFunctions {
         val context = appFunctionContext.context
         if (automationOff(context)) return blockedSettings("MagicDNS")
         GlobalSettings.setBoolean(context, "accept_dns", enabled)
-        if (ProxyState.isActualRunning(context)) {
-            TailscaledService.requestApplySettings(context)
-        }
-        return SettingsResult(success = true, settingName = "MagicDNS", enabled = enabled, message = "MagicDNS ${if (enabled) "enabled" else "disabled"}")
+        return settingsResult(context, "MagicDNS", enabled)
     }
 }

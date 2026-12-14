@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.admin.console
 
+import io.github.bropines.tailscaled.admin.api.AdminApiException
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -14,6 +15,22 @@ internal suspend fun <T> attempt(block: suspend () -> T): Result<T> = try {
 } catch (e: Exception) {
     Result.failure(e)
 }
+
+/** Clear the loading indicator without publishing cancellation as an API failure. */
+internal suspend fun <T> attemptLoad(onCancel: () -> Unit, block: suspend () -> T): Result<T> = try {
+    attempt(block)
+} catch (e: CancellationException) {
+    onCancel()
+    throw e
+}
+
+/** A failed read cannot establish a mismatch. SafeChangeRunner handles it as unverified. */
+internal suspend fun <T> verifiedRemoval(read: suspend () -> T, revoked: (T) -> Boolean = { false }): Boolean =
+    try {
+        revoked(read())
+    } catch (_: AdminApiException.NotFound) {
+        true
+    }
 
 /** How a loader's answer folds into what the console already shows; pure, so it is tested. */
 internal object ConsoleLoads {

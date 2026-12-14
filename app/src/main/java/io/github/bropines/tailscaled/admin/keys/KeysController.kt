@@ -6,6 +6,7 @@ import io.github.bropines.tailscaled.admin.api.ApiKey
 import io.github.bropines.tailscaled.admin.api.AuthKeyRequest
 import io.github.bropines.tailscaled.admin.api.OAuthClientRequest
 import io.github.bropines.tailscaled.admin.console.AdminConsoleViewModel
+import io.github.bropines.tailscaled.admin.console.attemptLoad
 import io.github.bropines.tailscaled.admin.console.Loadable
 import io.github.bropines.tailscaled.admin.console.RevealedSecret
 import kotlinx.coroutines.launch
@@ -32,7 +33,9 @@ class KeysController internal constructor(private val vm: AdminConsoleViewModel)
         if (current.loading || (!force && current.value != null)) return
         vm.update { it.copy(tagOwners = current.copy(loading = true)) }
         vm.viewModelScope.launch {
-            val result = runCatching {
+            val result = attemptLoad(onCancel = {
+                if (vm.backend === b) vm.update { it.copy(tagOwners = it.tagOwners.copy(loading = false)) }
+            }) {
                 val text = b.policyFile().text
                 TagOwners.parse(text) ?: b.policyTags().associateWith { emptyList() }
             }

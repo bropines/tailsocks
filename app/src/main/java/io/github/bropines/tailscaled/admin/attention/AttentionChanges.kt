@@ -2,7 +2,7 @@ package io.github.bropines.tailscaled.admin.attention
 
 import android.content.Context
 import io.github.bropines.tailscaled.R
-import io.github.bropines.tailscaled.admin.api.AdminApiException
+import io.github.bropines.tailscaled.admin.console.verifiedRemoval
 import io.github.bropines.tailscaled.admin.api.ApiDevice
 import io.github.bropines.tailscaled.admin.api.ApiUser
 import io.github.bropines.tailscaled.admin.console.ConsoleChanges
@@ -37,7 +37,7 @@ object AttentionChanges {
             ),
         ),
         apply = { it.deleteDevice(d.pathId) },
-        verify = { b -> runCatching { b.getDevice(d.pathId) }.exceptionOrNull() is AdminApiException.NotFound },
+        verify = { b -> verifiedRemoval({ b.getDevice(d.pathId) }) },
     )
 
     fun rejectUser(ctx: Context, u: ApiUser): PlannedChange = PlannedChange(
@@ -50,6 +50,6 @@ object AttentionChanges {
             diff = listOf(DiffLine(ctx.getString(R.string.admin2_diff_status), ConsoleText.status(ctx, u.userStatus, u.status), null)),
         ),
         apply = { it.deleteUser(u.id) },
-        verify = { b -> runCatching { b.getUser(u.id) }.exceptionOrNull() is AdminApiException.NotFound },
+        verify = { b -> verifiedRemoval({ b.getUser(u.id) }) },
     )
 }

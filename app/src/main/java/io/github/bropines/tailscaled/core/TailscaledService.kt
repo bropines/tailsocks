@@ -214,15 +214,11 @@ class TailscaledService : Service() {
          * bridge directly: in Root Mode the daemon can be alive while this process
          * is not attached to it, and only the service knows how to attach.
          */
-        fun requestApplySettings(context: Context) {
-            try {
-                ContextCompat.startForegroundService(
-                    context,
-                    Intent(context, TailscaledService::class.java).apply { action = ACTION_APPLY_SETTINGS }
-                )
-            } catch (e: Exception) {
-                Log.w("TailscaledService", "Failed to request settings apply: ${e.message}")
-            }
+        fun requestApplySettings(context: Context): Boolean {
+            val intent = Intent(context, TailscaledService::class.java).setAction(ACTION_APPLY_SETTINGS)
+            val accepted = sendServiceCommand(context, intent)
+            if (!accepted) Log.w("TailscaledService", "Failed to request settings apply")
+            return accepted
         }
 
         fun sendStatusBroadcast(context: Context, statusOverride: String? = null) {
@@ -464,6 +460,7 @@ class TailscaledService : Service() {
      * start, a second START or an apply. Main thread, like every lifecycle command; never after a teardown began.
      */
     private fun scheduleRefreshTick(delayMs: Long) {
+        if (teardownStarted) return
         refreshHandler.removeCallbacks(refreshRunnable)
         refreshHandler.postDelayed(refreshRunnable, delayMs)
         if (!teardownStarted && !eventRefresher.start()) {
@@ -486,17 +483,18 @@ class TailscaledService : Service() {
      */
     private val refreshRunnable = object : Runnable {
         override fun run() {
-            if (!tickGate.tryBegin()) return
+            if (teardownStarted || !tickGate.tryBegin()) return
+            val ticket = commands.generation
             Thread {
                 val interval = try {
-                    runRefreshTick()
+                    runRefreshTick(ticket)
                 } catch (e: Exception) {
                     Log.w(TAG, "Refresh tick failed: ${e.message}")
                     15000L
                 }
                 refreshHandler.post {
                     val again = tickGate.end()
-                    if (!teardownStarted) {
+                    if (!teardownStarted && (commands.current(ticket) || again)) {
                         refreshHandler.removeCallbacks(this)
                         refreshHandler.postDelayed(this, if (again) 0L else interval)
                     }
@@ -516,7 +514,7 @@ class TailscaledService : Service() {
      * daemon's change events drive them ([eventRefresher], ServiceRefreshPlan.kt),
      * with safety nets of their own.
      */
-    private fun runRefreshTick(): Long {
+    private fun runRefreshTick(ticket: Int): Long {
         // No longer need to manually check and reset Exit Nodes here,
         // as LocalAPI synchronization in ApplySettings handles profile-dependent settings.
         // 15 s. A per-profile "refresh_interval" was read here on every tick, but
@@ -528,6 +526,7 @@ class TailscaledService : Service() {
         val backendState = if (isRunning) {
             try { Appctr.getBackendState() } catch (e: Exception) { "" }
         } else ""
+        if (teardownStarted || !commands.current(ticket)) return interval
         if (NetTrace.enabled) {
             traceBackend = backendState
             NetTrace.heartbeat(this@TailscaledService)
@@ -641,11 +640,14 @@ class TailscaledService : Service() {
         if (isRunning && backendState == "Running") {
             TunVpnService.rebuildReason(this@TailscaledService)?.let { reason ->
                 Log.i(TAG, "TUN: $reason; starting it again")
-                startTunMode()
+                commands.submit(ticket) {
+                    if (!teardownStarted && !TunVpnService.isDisplaced(this)) startTunMode(allowPrompt = false)
+                }
             }
         }
 
-        if (checkConnectionHealth(isRunning, backendState)) {
+        if (teardownStarted || !commands.current(ticket)) return interval
+        if (checkConnectionHealth(isRunning, backendState, ticket)) {
             interval = 5000L
         }
 
@@ -911,6 +913,7 @@ class TailscaledService : Service() {
                 // A refresh pass now rather than an apply from this thread: the
                 // tick is where the apply runs, one pass at a time (tickGate).
                 refreshHandler.post {
+                    if (teardownStarted || generation != rootRoutingGeneration.get()) return@post
                     refreshHandler.removeCallbacks(refreshRunnable)
                     refreshHandler.post(refreshRunnable)
                 }
@@ -1439,7 +1442,7 @@ class TailscaledService : Service() {
      *
      * @return true while a recovery is pending, so the caller polls faster.
      */
-    private fun checkConnectionHealth(isRunning: Boolean, backendState: String): Boolean {
+    private fun checkConnectionHealth(isRunning: Boolean, backendState: String, ticket: Int): Boolean {
         if (!ProxyState.isUserLetRunning(this) || teardownStarted || autoRestartInFlight) {
             return false
         }
@@ -1474,7 +1477,9 @@ class TailscaledService : Service() {
         }
 
         unhealthyTicks = 0
-        restartDaemonForRecovery("Connection did not come up (state: ${backendState.ifEmpty { "stopped" }})")
+        commands.post(ticket) {
+            restartDaemonForRecovery("Connection did not come up (state: ${backendState.ifEmpty { "stopped" }})")
+        }
         return true
     }
 
@@ -1485,39 +1490,28 @@ class TailscaledService : Service() {
      * daemon that exited on its own).
      */
     private fun restartDaemonForRecovery(reason: String) {
+        if (teardownStarted || autoRestartInFlight || !ProxyState.isUserLetRunning(this)) return
         autoRestartsDone++
         autoRestartInFlight = true
         Log.w(TAG, "$reason, restarting daemon (attempt $autoRestartsDone)")
         Appctr.logAndroid("WARN", "CORE", "$reason, restarting the daemon (attempt $autoRestartsDone)")
         updateNotification(CardState.RECONNECTING)
 
-        val gen = lifecycleGeneration.get()
-        // The recovery tears the daemon down, as a restart does: a start sequence
-        // still in flight is superseded, and the recovery's own start below is a
-        // new sequence rather than one that joins it (see [StartGate]).
-        stopGeneration.incrementAndGet()
-        // Published as the in-flight teardown so a START arriving meanwhile joins
-        // it and starts afterwards (see the START path) instead of doing nothing
-        // because the daemon still looked alive.
-        shutdownInFlight = Thread {
-            try {
-                ownTeardown {
-                    stopTunMode()
-                    shutdownDaemon()
-                    Thread.sleep(1500)
-                }
-                if (gen != lifecycleGeneration.get() || !ProxyState.isUserLetRunning(this)) {
-                    // A manual stop, restart or start landed during the pause; a stop
-                    // must not be undone, and a start owns the service now.
-                    Log.i(TAG, "Auto-reconnect abandoned: superseded by a stop, restart or start")
-                    return@Thread
-                }
-                teardownStarted = false
-                startTailscale()
-            } finally {
-                autoRestartInFlight = false
+        restartInOrder(1500)
+    }
+
+    /** Called on main. The new start is queued behind our own teardown and any older one. */
+    private fun restartInOrder(pauseMs: Long, allowPrompt: Boolean = false) {
+        commands.invalidate()
+        val ticket = commands.generation
+        commands.submit(ticket) {
+            ownTeardown {
+                stopTunnelForShutdown()
+                shutdownDaemon()
+                Thread.sleep(pauseMs)
             }
-        }.also { it.start() }
+        }
+        startTailscale(allowPrompt)
     }
 
     /**
@@ -1563,20 +1557,17 @@ class TailscaledService : Service() {
     private fun standDownAfterCrash() {
         if (teardownStarted) return
         teardownStarted = true
-        stopGeneration.incrementAndGet()
+        autoRestartInFlight = false
+        commands.invalidate()
         cancelRefreshTick()
-        try {
-            stopTunMode()
-        } catch (t: Throwable) {
-            Log.e(TAG, "stopTunMode failed after a daemon crash, continuing teardown", t)
-        }
         updateNotification(CardState.CONNECTION_LOST)
         ServiceWatchdog.noteDaemonCrashed(this)
         ShareTargets.clear(this)
 
         val gen = lifecycleGeneration.incrementAndGet()
-        shutdownInFlight = Thread {
+        commands.shutdown {
             try {
+                stopTunnelForShutdown()
                 shutdownDaemon()
             } finally {
                 refreshHandler.post {
@@ -1592,7 +1583,7 @@ class TailscaledService : Service() {
                     sendStatusBroadcast(this, "STOPPED")
                 }
             }
-        }.also { it.start() }
+        }
     }
 
     /**
@@ -1700,7 +1691,7 @@ class TailscaledService : Service() {
          * The active network's interface, as the platform names it; null if it could not be read.
          * Its gateway goes along, for the daemon's port mapper (see NetworkSnapshot.defaultGateway).
          */
-        private fun reportDefaultRoute(): String? = runCatching {
+        @Synchronized fun reportDefaultRoute(): String? = runCatching {
             Appctr.setDefaultGateway(NetworkSnapshot.defaultGateway(connectivityManager))
             NetworkSnapshot.defaultRouteInterface(connectivityManager).also { Appctr.setDefaultRouteInterface(it) }
         }.getOrNull()
@@ -2030,7 +2021,9 @@ class TailscaledService : Service() {
             if (key != null && key.startsWith("share_")) eventRefresher.requestShareTargets()
             // The sleep mode changed while connected: the lock and the wake-ups follow at once.
             if (key == SleepMode.KEY_ALWAYS || key == SleepMode.KEY_PERIODIC) {
-                if (ProxyState.isUserLetRunning(this@TailscaledService)) refreshHandler.post { applySleepMode() }
+                commands.post(commands.generation) {
+                    if (!teardownStarted && ProxyState.isUserLetRunning(this@TailscaledService)) applySleepMode()
+                }
             }
         }
 
@@ -2177,6 +2170,7 @@ class TailscaledService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
+        val allowPrompt = intent?.getBooleanExtra(EXTRA_AUTOMATION, false) == false
 
         if (intent == null && !ProxyState.isUserLetRunning(this)) {
             enterForeground(CardState.STOPPING)
@@ -2194,53 +2188,43 @@ class TailscaledService : Service() {
             // A settings change says nothing about the tailnet: keep what the
             // card says, and let the daemon's events change it if the change did.
             enterForeground(currentCardOrConnecting())
-            if (!ProxyState.isActualRunning(this)) {
-                // Nothing is running and the daemon is genuinely gone. Do not run
-                // the full stopMe() teardown here — it clears the user's
-                // desired-running state and kills the root daemon. Just leave the
-                // foreground quietly.
-                Log.i(TAG, "Apply/refresh with no running daemon; standing down without teardown")
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-                return START_NOT_STICKY
-            }
-            if (!Appctr.isRunning()) {
-                if (!ProxyState.isUserLetRunning(this)) {
-                    // The root daemon was deliberately left alive by a manual
-                    // Stop (root_kill_daemon_on_stop=false). A settings change
-                    // is not a start request: do not attach and, above all, do
-                    // not flip desired_running back on.
-                    Log.i(TAG, "Apply requested while detached and not wanted; standing down")
-                    stopForeground(STOP_FOREGROUND_REMOVE)
-                    stopSelf()
-                    return START_NOT_STICKY
+            if (teardownStarted) return START_NOT_STICKY
+            val ticket = commands.generation
+            val gen = lifecycleGeneration.get()
+            commands.submit(ticket) {
+                fun stale() = teardownStarted || !commands.current(ticket)
+                // Both probes can connect to a Unix socket in Root Mode. Keep them on
+                // the worker and decide whether to stand down on main, after the probe.
+                if (!Appctr.isRunning()) {
+                    val alive = ProxyState.isActualRunning(this)
+                    commands.post(ticket) {
+                        if (stale() || gen != lifecycleGeneration.get()) return@post
+                        if (alive && ProxyState.isUserLetRunning(this)) {
+                            startTailscale(allowPrompt)
+                            scheduleRefreshTick(1000)
+                        } else if (stopSelfResult(startId)) {
+                            stopForeground(STOP_FOREGROUND_REMOVE)
+                        }
+                    }
+                    return@submit
                 }
-                // The daemon is alive but this process is not attached to it —
-                // Root Mode after the app was killed. Attach through the normal
-                // start path, which applies the settings on the way.
-                Log.i(TAG, "Apply requested while detached, attaching to running daemon first")
-                ProxyState.setUserState(this, true)
-                startTailscale()
-                scheduleRefreshTick(1000)
-                return START_STICKY
-            }
-            Thread {
+                if (stale()) return@submit
                 // buildStartOptions is not a getter: it may restart ByeDPI (with a
                 // 200 ms sleep), writes preferences, touches files and the package
                 // manager and makes a JNI call — so it runs here, once, and not on
                 // the main thread as the restart check below used to.
-                val options = buildStartOptions() ?: return@Thread
+                val options = buildStartOptions() ?: return@submit
                 // What runs now keeps its own list. Stopping it would let the traffic it
                 // carries out directly.
                 killSwitchListProblem(options)?.let { problem ->
                     Log.e(TAG, "Settings not applied, the kill switch's allowed networks: $problem")
                     ServiceWatchdog.noteKillSwitchListRefused(this@TailscaledService, problem)
-                    return@Thread
+                    return@submit
                 }
                 httpProxyAuthProblem(options)?.let { problem ->
                     Log.e(TAG, "Settings not applied, the HTTP proxy cannot ask for this user name and password: $problem")
                     ServiceWatchdog.noteHttpProxyAuthRefused(this@TailscaledService, problem)
-                    return@Thread
+                    return@submit
                 }
                 // The root daemon reads its listeners, credentials and switches at start,
                 // from what RootUtils launched it with. The bridge cannot restart a daemon
@@ -2255,43 +2239,43 @@ class TailscaledService : Service() {
                         Log.i(TAG, "A setting the root daemon reads at start changed; restarting it")
                         // Lifecycle commands run on the main thread. A stop that
                         // landed meanwhile wins: RESTART would clear its guard.
-                        refreshHandler.post {
+                        commands.post(ticket) {
                             if (!teardownStarted && ProxyState.isUserLetRunning(this@TailscaledService)) {
-                                onStartCommand(Intent(this@TailscaledService, TailscaledService::class.java).setAction("RESTART_ACTION"), flags, startId)
+                                val restart = Intent(this@TailscaledService, TailscaledService::class.java)
+                                    .setAction("RESTART_ACTION").putExtra(EXTRA_AUTOMATION, !allowPrompt)
+                                onStartCommand(restart, flags, startId)
                             }
                         }
-                        return@Thread
+                        return@submit
                     }
                 }
+                // ApplySettings can also start a daemon. A Stop queued while the
+                // options were being built must prevent that, even after another START.
+                if (stale()) return@submit
                 Appctr.applySettings(options)
-                try { Thread.sleep(1500) } catch (e: Exception) {}
-                applyTagsAndRoutes(this@TailscaledService)
-                applyTaildrive(this@TailscaledService)
-                if (GlobalSettings.isTunModeEnabled(this@TailscaledService)) {
-                    // A settings change is not a request for the VPN slot: another
-                    // VPN app that took it keeps it until the user reconnects.
-                    if (TunVpnService.isDisplaced(this@TailscaledService)) {
-                        Log.i(TAG, "TUN: another VPN app holds the slot; a settings change does not take it back")
-                    } else {
-                        startTunMode()
+                refreshHandler.postDelayed({
+                    commands.submit(ticket) followUp@{
+                        if (stale()) return@followUp
+                        applyTagsAndRoutes(this)
+                        if (stale()) return@followUp
+                        applyTaildrive(this)
+                        if (stale()) return@followUp
+                        if (GlobalSettings.isTunModeEnabled(this) && !GlobalSettings.isRootModeEnabled(this)) {
+                            if (!TunVpnService.isDisplaced(this)) {
+                                startTunMode(allowPrompt)
+                            }
+                        } else {
+                            stopTunMode(daemonStays = true)
+                        }
+                        commands.post(ticket) {
+                            if (stale()) return@post
+                            settleUntil = System.currentTimeMillis() + SETTLE_WINDOW_MS
+                            scheduleRefreshTick(SETTLE_TICK_MS)
+                            scheduleRootRoutingReapply("settings were applied")
+                        }
                     }
-                } else {
-                    // The daemon outlives the tunnel here: the bridge relaunches it
-                    // in userspace mode once the native engine lets go of the device.
-                    stopTunMode(daemonStays = true)
-                }
-                // A switch between proxy and TUN relaunches the daemon a few seconds
-                // from here, and what the tick does on a new run — Taildrive's file
-                // server above all — would wait for the next 15-second tick, or the
-                // one after it. Tick closely until the relaunch has settled.
-                settleUntil = System.currentTimeMillis() + SETTLE_WINDOW_MS
-                refreshHandler.post { scheduleRefreshTick(SETTLE_TICK_MS) }
-                // The DNS, per-app and coexistence settings all change what the
-                // Root Mode ruleset should look like, and this path never used to
-                // touch it. The re-check compares the inputs and does nothing when
-                // the change was not one of them.
-                scheduleRootRoutingReapply("settings were applied")
-            }.start()
+                }, SETTLE_TICK_MS)
+            }
             return START_STICKY
         }
         
@@ -2305,39 +2289,14 @@ class TailscaledService : Service() {
             // running must not stop the service this restart brings back up, and
             // a Stop that lands during the restart's own teardown must not be
             // swallowed by stopMe()'s teardownStarted guard.
-            val gen = lifecycleGeneration.incrementAndGet()
+            lifecycleGeneration.incrementAndGet()
             teardownStarted = false
-            // The restart tears the daemon down before starting it again, so a
-            // start still in flight is superseded as it is by a stop; the
-            // restart's own startTailscale() captures the new value.
-            stopGeneration.incrementAndGet()
+            autoRestartInFlight = false
             ServiceWatchdog.schedule(this)
             cancelRefreshTick()
-            // An account switch comes this way: the old account's devices leave the share sheet.
             ShareTargets.clear(this)
-            // Published as the in-flight teardown so a START arriving meanwhile
-            // joins it and starts afterwards instead of seeing a daemon that is
-            // about to be killed and doing nothing.
-            shutdownInFlight = Thread {
-                // The whole teardown, pause included, is the restart's own: an
-                // exit the supervisor reports in it is not a crash (see
-                // classifyDaemonExit). teardownStarted was cleared above and
-                // cannot say so.
-                ownTeardown {
-                    stopTunMode()
-                    shutdownDaemon()
-                    Thread.sleep(1000)
-                }
-                if (gen != lifecycleGeneration.get()) {
-                    // A stop or a fresh START landed during the teardown; the
-                    // START path joins this thread and starts itself, a stop wins.
-                    Log.i(TAG, "Restart abandoned: superseded by a stop or start")
-                    return@Thread
-                }
-                teardownStarted = false
-                startTailscale()
-                refreshHandler.post { scheduleRefreshTick(1000) }
-            }.also { it.start() }
+            restartInOrder(1000, allowPrompt)
+            scheduleRefreshTick(1000)
             return START_STICKY
         }
 
@@ -2352,78 +2311,40 @@ class TailscaledService : Service() {
         // "could not restart" notification down.
         ServiceWatchdog.clearRevivalRefused(this)
         updateTile()
-        val pendingStop = shutdownInFlight
-        if (pendingStop != null && pendingStop.isAlive) {
-            // The previous stop is still tearing the daemon down. Appctr.isRunning()
-            // is still true at this point, so the old code just showed "Active" and
-            // started nothing — and the teardown then killed the daemon under it.
-            // Let the teardown finish (it no longer stops the service, see stopMe)
-            // and start fresh afterwards.
-            enterForeground(CardState.RESTARTING)
-            Thread {
-                try { pendingStop.join(15_000) } catch (_: InterruptedException) {}
-                startTailscale()
-            }.start()
-        } else if (!Appctr.isRunning()) {
-            enterForeground(CardState.STARTING)
-            startTailscale()
-        } else {
-            // Already up (a second tap, the watchdog): the card stands, and the
-            // event refresher reads it again (at once, if it was not running).
-            enterForeground(currentCardOrConnecting())
-        }
-        
+        enterForeground(currentCardOrConnecting())
+        startTailscale(allowPrompt)
         scheduleRefreshTick(1000)
         return START_STICKY
     }
 
-    private fun startTailscale() {
-        // Only a stop may abandon a start. teardownStarted is set by stopMe() and
-        // cleared synchronously by START/RESTART/auto-reconnect before they start,
-        // so it means "the most recent lifecycle command was a stop". The
-        // generation counter is bumped by START as well and must not be used
-        // here: a second START_ACTION during an in-flight start (tile double-tap,
-        // swipe from Recents, watchdog, Tasker) would make the first start kill
-        // the daemon it had just launched while the service kept showing Active.
-        //
-        // The flag alone is not enough either: Stop then Start clears it again,
-        // and a start thread that did not happen to sample it while it was set
-        // (it sleeps 400 ms between adoption probes, and su can take seconds)
-        // carried on beside the start queued behind the stop — two threads
-        // starting and attaching the same daemon while the stop killed it.
-        // [stopGeneration] is bumped by every stop and by nothing that only
-        // starts, so a stop at any point since this start began supersedes it,
-        // whatever came after.
-        val stopGen = stopGeneration.get()
-        fun stale() = teardownStarted || stopGen != stopGeneration.get()
-        // A superseded start tears down what it launched only while the stop is
-        // still the latest command. Once a newer start owns the service (Stop
-        // then Start), that start adopts whatever is running; tearing it down
-        // here would take the newer start's daemon with it.
-        fun ownsCleanup() = teardownStarted
-
-        // One start sequence per stop generation (see [StartGate]). Two sequences
-        // that both found no daemon used to launch one each; now a START that
-        // arrives while this one is still in flight changes nothing, and a start
-        // after a stop waits until the superseded sequence has finished unwinding.
-        val admitted = startGate.request(
-            this, stopGen,
-            onAdmitted = {
-                applySleepMode()
+    private fun startTailscale(allowPrompt: Boolean) {
+        // Take the ticket on main, before waiting for a possibly slow Root stop.
+        // Another START joins the same generation. Only a stop or restart invalidates it.
+        val ticket = commands.generation
+        fun stale() = teardownStarted || !commands.current(ticket)
+        if (stale()) return
+        val admitted = startGate.request(this, ticket) {
+            try {
+                // In Root Mode even this liveness check may touch the daemon socket.
+                if (stale()) return@request
+                val running = Appctr.isRunning()
+                if (stale() || running) return@request
+                commands.post(ticket) {
+                    if (stale()) return@post
+                    applySleepMode()
+                    TailcatService.resume(this)
+                }
                 taildriveAppliedForRun = TaildriveRun.NONE
-                // What was switched on in Tailcat comes up with the core, whichever way
-                // it starts (button, boot, watchdog): while this start is still inside
-                // the window that let it start a foreground service.
-                TailcatService.resume(this)
+                startSequence(::stale, allowPrompt)
+            } finally {
+                commands.post(ticket) { autoRestartInFlight = false }
             }
-        ) {
-            startSequence(::stale, ::ownsCleanup)
         }
         if (!admitted) Log.i(TAG, "Start requested while a start is in flight; joining it")
     }
 
     /** The body of one admitted start; runs on [startGate]'s thread. */
-    private fun startSequence(stale: () -> Boolean, ownsCleanup: () -> Boolean) {
+    private fun startSequence(stale: () -> Boolean, allowPrompt: Boolean) {
         // buildStartOptions does file IO, preference writes, a ServerSocket
         // bind (ByeDPI) and a JNI call — all off the main thread.
         val options = buildStartOptions() ?: run {
@@ -2431,13 +2352,8 @@ class TailscaledService : Service() {
             return
         }
         try {
-            if (stale()) {
-                // buildStartOptions may already have started ByeDPI; the stop
-                // that superseded us ran before that, so clean up here.
-                Log.i(TAG, "Start abandoned: stopped before the daemon was launched")
-                if (ownsCleanup()) shutdownDaemon()
-                return
-            }
+            // A superseding teardown is already queued on this same executor.
+            if (stale()) return
             // Before any launch, also the root daemon's: it would not start either, and
             // only its log would say why. As for a failed root start below, the
             // notification comes after stopMe().
@@ -2499,6 +2415,7 @@ class TailscaledService : Service() {
                     // to the next reboot.
                     val spec = rootDaemonSpec(options)
                     RootUtils.writeRootEnvFile(this@TailscaledService, spec)
+                    if (stale()) return
                     // What it was really started with is not known; taken to be
                     // this, so that only a change made from here on restarts it.
                     runningRootSpec = spec
@@ -2511,6 +2428,10 @@ class TailscaledService : Service() {
                         RootUtils.stopRootDaemon(options.socketPath, handBackTo = this@TailscaledService)
                     }
                     val spec = rootDaemonSpec(options)
+                    if (stale()) return
+                    networkCallback.reportDefaultRoute()
+                    Appctr.seedRootNetworkRoute(filesDir.absolutePath)
+                    if (stale()) return
                     val ok = RootUtils.startRootDaemon(this@TailscaledService, spec)
 
                     if (!ok) {
@@ -2532,13 +2453,7 @@ class TailscaledService : Service() {
                         }
                         return
                     }
-                    if (stale()) {
-                        // A stop landed while su was bringing the daemon up; its
-                        // teardown ran before the daemon existed, so take it down here.
-                        Log.i(TAG, "Start abandoned after the root daemon launched, shutting it down again")
-                        if (ownsCleanup()) shutdownDaemon()
-                        return
-                    }
+                    if (stale()) return
                     runningRootSpec = spec
                     Appctr.attachExternal(options)
                 }
@@ -2550,11 +2465,7 @@ class TailscaledService : Service() {
                     Log.i(TAG, "Removing leftover Root Mode routing before userspace start")
                     removeRootArtifacts(killDaemon = true)
                 }
-                if (stale()) {
-                    Log.i(TAG, "Start abandoned before launching the daemon")
-                    if (ownsCleanup()) shutdownDaemon()
-                    return
-                }
+                if (stale()) return
                 // Native TUN engine: when the node's addresses are known from the
                 // last run, establish the VPN first so the daemon's first launch
                 // is already on the device — no userspace start followed by a
@@ -2563,44 +2474,32 @@ class TailscaledService : Service() {
                 if (GlobalSettings.isTunModeEnabled(this@TailscaledService) &&
                     GlobalSettings.getTunEngine(this@TailscaledService) == TunVpnService.ENGINE_NATIVE &&
                     TunVpnService.cachedSelfIps(this@TailscaledService).isNotEmpty() &&
+                    (allowPrompt || tunAutomationRefusal(this, true) == null) &&
                     android.net.VpnService.prepare(this@TailscaledService) == null
                 ) {
-                    startTunMode()
+                    startTunMode(allowPrompt)
                     var waited = 0
                     while (!Appctr.hasNativeTun() && waited < 5000 && !stale()) { Thread.sleep(100); waited += 100 }
                     Log.i(TAG, if (Appctr.hasNativeTun()) "Native TUN established before the daemon start ($waited ms)"
                                else "Native TUN not ready after $waited ms, the daemon starts in userspace mode first")
                 }
+                if (stale()) return
                 Appctr.setExternalSocketPath("")
+                if (stale()) return
                 Appctr.start(options)
             }
-            if (stale()) {
-                // A stop landed while the daemon was starting; its teardown may
-                // have run before the daemon existed. The Go side spawns the
-                // process asynchronously, so give it a moment to appear before
-                // taking it down, or it would be left running under no service.
-                Log.i(TAG, "Start abandoned after the daemon launched, shutting it down again")
-                if (ownsCleanup()) {
-                    var waited = 0
-                    while (!Appctr.isRunning() && waited < 3000) { Thread.sleep(100); waited += 100 }
-                    shutdownDaemon()
-                }
-                return
-            }
+            if (stale()) return
             // Not "connected" yet: the daemon has only been launched. The card
             // follows it on a thread of its own, so a slow LocalAPI answer
             // cannot hold up the rest of the start.
             followCardAfterStart()
             applicationContext.sendBroadcast(Intent("START").setPackage(packageName))
             WidgetUpdates.request(this@TailscaledService)
-            if (waitForDaemonReady()) {
-                if (stale()) {
-                    Log.i(TAG, "Start abandoned after the daemon became ready, shutting it down again")
-                    if (ownsCleanup()) shutdownDaemon()
-                    return
-                }
+            if (waitForDaemonReady(stale)) {
+                if (stale()) return
                 Log.d(TAG, "Daemon readiness checkpoint reached. Launching auxiliary modules...")
                 applyTagsAndRoutes(this@TailscaledService)
+                if (stale()) return
                 // Share registration needs the node's capabilities (drive:share),
                 // which arrive with the netmap. Right after the socket appears the
                 // backend is still Starting and the daemon answers 403 "sharing not
@@ -2614,8 +2513,8 @@ class TailscaledService : Service() {
                     Log.i(TAG, "Taildrive: deferring share registration until the backend is Running")
                 }
 
-                if (GlobalSettings.isTunModeEnabled(this@TailscaledService) && !GlobalSettings.isRootModeEnabled(this@TailscaledService)) {
-                    startTunMode()
+                if (!stale() && GlobalSettings.isTunModeEnabled(this@TailscaledService) && !GlobalSettings.isRootModeEnabled(this@TailscaledService)) {
+                    startTunMode(allowPrompt)
                 }
             } else {
                 Log.w(TAG, "Daemon readiness checkpoint timed out.")
@@ -2623,13 +2522,13 @@ class TailscaledService : Service() {
         } catch (e: Exception) {
             Log.e(TAG, "Start failed", e)
             // A failure of a superseded start must not stop whatever superseded it.
-            if (!stale()) stopMe()
+            refreshHandler.post { if (!stale()) stopMe() }
         }
     }
 
-    private fun waitForDaemonReady(timeoutMs: Long = 10000L): Boolean {
+    private fun waitForDaemonReady(stale: () -> Boolean, timeoutMs: Long = 10000L): Boolean {
         val startTime = System.currentTimeMillis()
-        while (System.currentTimeMillis() - startTime < timeoutMs) {
+        while (!stale() && System.currentTimeMillis() - startTime < timeoutMs) {
             try {
                 val st = Appctr.getStatusJSON(false)
                 if (st.isNotBlank() && st.contains("BackendState")) {
@@ -2730,7 +2629,8 @@ class TailscaledService : Service() {
             statePath    = stateDir
             // The Go supervisor calls this when the daemon process exits on its
             // own. A crash is not a Stop (see onDaemonExited).
-            closeCallBack = Closer { onDaemonExited() }
+            val ticket = commands.generation
+            closeCallBack = Closer { commands.post(ticket) { onDaemonExited() } }
             doReset      = profilePrefs.getBoolean("do_reset", false)
             if (doReset) profilePrefs.edit().putBoolean("do_reset", false).apply()
 
@@ -2866,21 +2766,14 @@ class TailscaledService : Service() {
      * Bumped by every stop and every start. The deferred completion of a stop
      * (stopSelf and friends) only runs if no start superseded it meanwhile;
      * a start thread abandons its work once a stop superseded it, which it
-     * reads from [stopGeneration] rather than from this. Without
+     * reads from [commands] rather than from this. Without
      * this, STOP followed by a quick START left the service dead with
      * desired_running=true (so the watchdog "revived it by itself" later), and
      * STOP during a slow start left a daemon running under no service.
      */
     private val lifecycleGeneration = java.util.concurrent.atomic.AtomicInteger()
 
-    /**
-     * Bumped by every stop (stopMe, the crash stand-down, onDestroy) and by the
-     * teardown half of RESTART, and by nothing that only starts. A start thread
-     * captures it and abandons its work once it moves: unlike [teardownStarted],
-     * which the next START clears again, a stop cannot be missed by a thread
-     * that was asleep while it happened. See startTailscale.
-     */
-    private val stopGeneration = java.util.concurrent.atomic.AtomicInteger()
+    private val commands = ServiceCommands(startExecutor) { refreshHandler.post(it) }
 
     /**
      * How many of the service's own teardowns are running (shutdownDaemon, and
@@ -2897,9 +2790,6 @@ class TailscaledService : Service() {
             ownTeardowns.decrementAndGet()
         }
     }
-
-    /** Teardown thread of the most recent stop, while it is still running. */
-    @Volatile private var shutdownInFlight: Thread? = null
 
     /**
      * The run of the daemon (its start stamp, see [TaildriveRun]) Taildrive was last applied for once
@@ -2920,10 +2810,6 @@ class TailscaledService : Service() {
     @Volatile private var tunRequested = false
 
     private fun stopMe() {
-        if (teardownStarted) return
-        teardownStarted = true
-        stopGeneration.incrementAndGet()
-
         // Record the user's decision before anything that can fail. If the
         // teardown below crashes the process, desired_running must already be
         // false and the watchdog alarm gone, otherwise the sticky restart and the
@@ -2934,18 +2820,16 @@ class TailscaledService : Service() {
         TailcatService.suspend(this)
         // The user asked for this one, so there is no outage left to report.
         ServiceWatchdog.clearRevivalRefused(this)
+        // A crash stand-down may already be queued. A manual stop still cancels revival.
+        if (teardownStarted) return
+        teardownStarted = true
+        autoRestartInFlight = false
+        commands.invalidate()
         // Before the share sheet is cleared: no refresh may publish behind it.
         cancelRefreshTick()
         ShareTargets.clear(this)
         ExitNodeGuard.onStopped(this)
 
-        try {
-            stopTunMode()
-        } catch (t: Throwable) {
-            // stopTunMode() catches Exceptions; this covers LinkageErrors from
-            // touching TunVpnService when its native library cannot be loaded.
-            Log.e(TAG, "stopTunMode failed during stop, continuing teardown", t)
-        }
         updateNotification(CardState.STOPPING)
 
         // Root teardown talks to `su` and can take seconds; doing that on the
@@ -2953,8 +2837,9 @@ class TailscaledService : Service() {
         // triggered a stop. The service stays in the foreground until it is done
         // so the process is not killed mid-cleanup.
         val gen = lifecycleGeneration.incrementAndGet()
-        shutdownInFlight = Thread {
+        commands.shutdown {
             try {
+                stopTunnelForShutdown()
                 shutdownDaemon()
             } finally {
                 refreshHandler.post {
@@ -2973,7 +2858,16 @@ class TailscaledService : Service() {
                     sendStatusBroadcast(this, "STOPPED")
                 }
             }
-        }.also { it.start() }
+        }
+    }
+
+    // Serialized with starts, including those still inside VpnService.prepare at Stop.
+    private fun stopTunnelForShutdown() {
+        try {
+            stopTunMode()
+        } catch (e: LinkageError) {
+            Log.e(TAG, "TUN library unavailable, continuing teardown", e)
+        }
     }
 
     /** Blocking teardown of the daemon and everything attached to it. */
@@ -3188,10 +3082,16 @@ class TailscaledService : Service() {
      * here may take the slot from another VPN app, and that is the point; it is
      * never a mere check (see [VpnConsent]).
      */
-    private fun startTunMode() {
-        TunVpnService.setDisplaced(this, false)
+    private fun startTunMode(allowPrompt: Boolean) {
+        if (teardownStarted || GlobalSettings.isRootModeEnabled(this) || !GlobalSettings.isTunModeEnabled(this)) return
+        if (!allowPrompt && tunAutomationRefusal(this, true) != null) {
+            Log.w(TAG, "TUN requires VPN consent on the device")
+            return
+        }
         try {
             val prepareIntent = android.net.VpnService.prepare(this)
+            if (prepareIntent != null && !allowPrompt) return
+            TunVpnService.setDisplaced(this, false)
             tunRequested = true
             if (prepareIntent == null) {
                 Log.d(TAG, "VPN permission already granted, starting TunVpnService directly")
@@ -3339,6 +3239,8 @@ class TailscaledService : Service() {
     }
 
     override fun onDestroy() {
+        lifecycleGeneration.incrementAndGet()
+        commands.invalidate()
         cancelRefreshTick()
         refreshHandler.removeCallbacks(networkNotifyRunnable)
         refreshHandler.removeCallbacks(rootRoutingReapplyRunnable)
@@ -3346,15 +3248,14 @@ class TailscaledService : Service() {
         // case where the system tore the service down without going through it.
         if (!teardownStarted) {
             teardownStarted = true
-            stopGeneration.incrementAndGet()
             // The system destroyed us without stopMe(): the TUN tunnel would
             // otherwise stay up, forwarding into a SOCKS proxy that is gone.
-            stopTunMode()
             ShareTargets.clear(this)
             // On the start executor, not a thread of its own: a new instance's
             // start, requested right after this destroy, queues behind this
             // teardown instead of adopting a daemon the teardown then kills.
-            startExecutor.execute {
+            commands.shutdown {
+                stopTunnelForShutdown()
                 // Kills only a daemon the bridge launched; an attached root
                 // daemon is released, as in shutdownDaemon.
                 Appctr.stop()

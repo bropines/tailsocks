@@ -39,7 +39,7 @@ Every intent must carry the token in one of the following string extras (checked
 | `io.github.bropines.tailscaled.action.SET_EXIT_NODE` | `io.github.bropines.tailscaled.SET_EXIT_NODE` | `exit_node` (String; alias `exit_node_ip`). Tailscale IP of the peer, `best` for the exit node Tailscale recommends right now, or `none` / `disabled` / `off` to clear. | Sets the exit node of the active profile and applies it live if the daemon is running. `best` is resolved once, needs the daemon running, and leaves the exit node unchanged when there is no recommendation. |
 | `io.github.bropines.tailscaled.action.SWITCH_ACCOUNT` | `io.github.bropines.tailscaled.SWITCH_ACCOUNT` | `account` (String; aliases `account_id`, `account_name`). Profile ID or name, case-insensitive. | Switches the active profile; the daemon is restarted if it was running. Unknown names are logged and ignored. |
 | `io.github.bropines.tailscaled.action.SET_BYEDPI` | `io.github.bropines.tailscaled.SET_BYEDPI` | `enabled` (Boolean, optional), `flags` (String, optional) | Enables/disables the ByeDPI control-plane bypass and/or replaces its flags, then re-applies settings. |
-| `io.github.bropines.tailscaled.action.SET_TUN` | `io.github.bropines.tailscaled.SET_TUN` | `enabled` (Boolean, required) | Switches transparent TUN mode on or off and re-applies settings. Ignored without the `enabled` extra. |
+| `io.github.bropines.tailscaled.action.SET_TUN` | `io.github.bropines.tailscaled.SET_TUN` | `enabled` (Boolean, required) | Switches transparent TUN mode on or off and re-applies settings. To enable it, grant VPN consent on the device and turn Root Mode off first. Disabling needs no consent. Ignored without the `enabled` extra. |
 
 Both the long `…action.X` form and the short alias are declared in the manifest and behave identically.
 
@@ -149,13 +149,15 @@ Functions run off the main thread. **All mutating functions obey the *Allow Exte
 | `getAvailableExitNodes()` | read | Peers advertised as exit nodes, with online state and which one is active. |
 | `getTailnetPeers()` | read | All tailnet peers with name, IP, OS and online state. |
 | `getAccounts()` | read | Configured profiles and the active one. |
-| `connect(exitNodeIp)` | mutating | Starts the service, optionally selecting an exit node first; waits up to ~6 s and reports the observed state. |
-| `disconnect()` | mutating | Stops the service (final, like a manual Stop). |
+| `connect(exitNodeIp)` | mutating | Accepts a known exit node IP or `""` to keep the current selection. Rejects `best`, whitespace-only input and unknown IPs before starting. Waits about 6 s after requesting a start and reports success only for `BackendState = Running`. For a recommendation, call `selectExitNode("best")` after connecting. |
+| `disconnect()` | mutating | Requests a manual stop. Even if Android accepts the request, `isConnected` may still be true when this returns. |
 | `toggle()` | mutating | `disconnect()` if running, otherwise `connect("")`. |
 | `selectExitNode(exitNodeIp)` | mutating | Sets the exit node by Tailscale IP (`best` takes the one Tailscale recommends; `off` / `none` / empty clears it) and pushes it to the running daemon. |
 | `clearExitNode()` | mutating | Same as `selectExitNode("")`. |
 | `switchAccount(accountNameOrId)` | mutating | Switches the active profile by name or ID; restarts the daemon if it was running. |
 | `setByeDpi(enabled, flags)` | mutating | Enables/disables the ByeDPI bypass, optionally replacing its flags. |
-| `setTunMode(enabled)` | mutating | Switches transparent TUN mode. |
+| `setTunMode(enabled)` | mutating | Enabling requires VPN consent and Root Mode off. Disabling needs no consent. |
 | `setAllowLanAccess(enabled)` | mutating | Switches **LAN Access** (binds SOCKS5/HTTP/DNS to `0.0.0.0`). |
 | `setMagicDns(enabled)` | mutating | Switches MagicDNS (`accept_dns`). |
+
+If Android refuses a service start, the function returns `success = false`. A profile or setting already saved stays saved. The message distinguishes saving the choice from requesting that the running service apply it.

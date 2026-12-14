@@ -30,8 +30,8 @@ object ExitNodeApply {
         data object Applied : Result
         /** An address without a StableID, or the other way round: nothing was changed. */
         data object Incomplete : Result
-        /** The daemon refused it with [message]. Stored all the same, unless pushed first. */
-        data class Refused(val message: String) : Result
+        /** The daemon or Android refused the live change. */
+        data class Refused(val message: String, val saved: Boolean) : Result
     }
 
     /**
@@ -53,7 +53,7 @@ object ExitNodeApply {
         var refusal: String? = null
         if (pushFirst) {
             refusal = pushToDaemon(app, id)
-            if (refusal != null) return Result.Refused(refusal)
+            if (refusal != null) return Result.Refused(refusal, saved = false)
         }
         prefs.edit {
             val currentIp = prefs.getString("exit_node_ip", "").orEmpty()
@@ -82,7 +82,7 @@ object ExitNodeApply {
                 Log.w(TAG, "The tunnel was not told about the exit node: ${e.message}")
             }
         }
-        return refusal?.let { Result.Refused(it) } ?: Result.Applied
+        return refusal?.let { Result.Refused(it, saved = true) } ?: Result.Applied
     }
 
     /**
@@ -105,7 +105,9 @@ object ExitNodeApply {
             val res = try { Appctr.setPrefs(patch) } catch (e: Exception) { e.message ?: e.toString() }
             return if (res == "OK") null else res
         }
-        if (ProxyState.isActualRunning(context)) TailscaledService.requestApplySettings(context)
+        if (ProxyState.isActualRunning(context) && !TailscaledService.requestApplySettings(context)) {
+            return "Android refused to apply the selection to the running service."
+        }
         return null
     }
 

@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -63,28 +62,24 @@ class TaskerReceiver : BroadcastReceiver() {
             return
         }
 
-        val serviceIntent = Intent(context, TailscaledService::class.java)
-
         when (action) {
             ACTION_CONNECT, ALIAS_START -> {
-                serviceIntent.action = "START_ACTION"
-                startServiceSafely(context, serviceIntent)
+                requestAutomationCommand(context, "START_ACTION")
             }
             ACTION_DISCONNECT, ALIAS_STOP -> {
-                serviceIntent.action = "STOP_ACTION"
-                startServiceSafely(context, serviceIntent)
+                requestAutomationCommand(context, "STOP_ACTION")
             }
             ACTION_TOGGLE, ALIAS_TOGGLE -> {
-                val isRunning = ProxyState.isActualRunning()
-                serviceIntent.action = if (isRunning) "STOP_ACTION" else "START_ACTION"
-                startServiceSafely(context, serviceIntent)
+                onWorker {
+                    val running = ProxyState.isActualRunning(context)
+                    requestAutomationCommand(context, if (running) "STOP_ACTION" else "START_ACTION")
+                }
             }
             ACTION_RESTART, ALIAS_RESTART -> {
-                serviceIntent.action = "RESTART_ACTION"
-                startServiceSafely(context, serviceIntent)
+                requestAutomationCommand(context, "RESTART_ACTION")
             }
             ACTION_GET_STATUS, ALIAS_GET_STATUS -> {
-                TailscaledService.sendStatusBroadcast(context)
+                onWorker { TailscaledService.sendStatusBroadcast(context) }
             }
             ACTION_SET_EXIT_NODE, ALIAS_SET_EXIT_NODE -> {
                 val exitNode = intent.getStringExtra("exit_node")
@@ -92,21 +87,14 @@ class TaskerReceiver : BroadcastReceiver() {
                     ?: ""
                 // Resolving the node asks the daemon: off the main thread, with the
                 // broadcast held open until the choice is written.
-                val pending = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        handleSetExitNode(context, exitNode)
-                    } finally {
-                        pending.finish()
-                    }
-                }
+                onWorker { handleSetExitNode(context, exitNode) }
             }
             ACTION_SWITCH_ACCOUNT, ALIAS_SWITCH_ACCOUNT -> {
                 val targetAccount = intent.getStringExtra("account")
                     ?: intent.getStringExtra("account_id")
                     ?: intent.getStringExtra("account_name")
                     ?: ""
-                handleSwitchAccount(context, targetAccount)
+                onWorker { handleSwitchAccount(context, targetAccount) }
             }
             ACTION_SET_BYEDPI, ALIAS_SET_BYEDPI -> {
                 if (intent.hasExtra("enabled")) {
@@ -117,15 +105,17 @@ class TaskerReceiver : BroadcastReceiver() {
                 if (!flags.isNullOrBlank()) {
                     GlobalSettings.setCPByeDpiFlags(context, flags)
                 }
-                serviceIntent.action = TailscaledService.ACTION_APPLY_SETTINGS
-                startServiceSafely(context, serviceIntent)
+                requestAutomationCommand(context, TailscaledService.ACTION_APPLY_SETTINGS)
             }
             ACTION_SET_TUN, ALIAS_SET_TUN -> {
                 if (intent.hasExtra("enabled")) {
                     val enabled = intent.getBooleanExtra("enabled", false)
+                    tunAutomationRefusal(context, enabled)?.let {
+                        Log.w(TAG, "Ignoring SET_TUN: $it")
+                        return
+                    }
                     GlobalSettings.setTunModeEnabled(context, enabled)
-                    serviceIntent.action = TailscaledService.ACTION_APPLY_SETTINGS
-                    startServiceSafely(context, serviceIntent)
+                    requestAutomationCommand(context, TailscaledService.ACTION_APPLY_SETTINGS)
                 }
             }
             else -> {
@@ -160,7 +150,7 @@ class TaskerReceiver : BroadcastReceiver() {
                 ExitNodeApply.Result.Incomplete ->
                     Log.w(TAG, "No known exit node holds $exitNodeIp; the exit node is left as it was")
                 is ExitNodeApply.Result.Refused ->
-                    Log.w(TAG, "Stored exit node '$exitNodeIp', but the daemon refused it: ${result.message}")
+                    Log.w(TAG, "Stored exit node '$exitNodeIp', but the change could not be applied: ${result.message}")
                 ExitNodeApply.Result.Applied ->
                     Log.d(TAG, "Updated Exit Node for account ${activeAccount.name} to '$exitNodeIp' ($exitNodeId)")
             }
@@ -183,11 +173,8 @@ class TaskerReceiver : BroadcastReceiver() {
                     Log.d(TAG, "Switching active account to: ${foundAccount.name} (${foundAccount.id})")
                     AccountManager.setActiveAccount(context, foundAccount.id)
 
-                    if (ProxyState.isActualRunning()) {
-                        val serviceIntent = Intent(context, TailscaledService::class.java).apply {
-                            action = "RESTART_ACTION"
-                        }
-                        startServiceSafely(context, serviceIntent)
+                    if (ProxyState.isActualRunning(context) && !requestAutomationCommand(context, "RESTART_ACTION")) {
+                        Log.w(TAG, "The selected account was saved, but the running service could not restart")
                     }
                 }
             } else {
@@ -202,11 +189,18 @@ class TaskerReceiver : BroadcastReceiver() {
     private fun constantTimeEquals(a: String, b: String): Boolean =
         java.security.MessageDigest.isEqual(a.toByteArray(Charsets.UTF_8), b.toByteArray(Charsets.UTF_8))
 
-    private fun startServiceSafely(context: Context, serviceIntent: Intent) {
-        try {
-            ContextCompat.startForegroundService(context, serviceIntent)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to start TailscaledService via broadcast: ${e.message}", e)
+    private fun onWorker(block: () -> Unit) {
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                block()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Automation command failed", e)
+            } finally {
+                pending.finish()
+            }
         }
     }
 }

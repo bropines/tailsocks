@@ -297,7 +297,6 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".ui.TailDropReceiver" android:exported="false" />
         <receiver android:name=".core.ExitNodeGuardReceiver" android:exported="false" />
         <receiver android:name=".core.TaildropOutboxReceiver" android:exported="false" />
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.TailnetMapActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
