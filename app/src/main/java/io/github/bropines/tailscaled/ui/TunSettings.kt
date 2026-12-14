@@ -1,11 +1,7 @@
 package io.github.bropines.tailscaled.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AllInclusive
@@ -19,12 +15,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -66,35 +57,18 @@ fun TunSettingsCard(
     onTransparentChange: (String) -> Unit,
 ) {
     val hev = engine == TunEngines.HEV
-    var pickingTransparent by remember { mutableStateOf(false) }
 
     SettingsCard(title = stringResource(R.string.settings_sect_tun_mode)) {
-        val title = stringResource(R.string.tun_engine_title)
-        Column(Modifier.fillMaxWidth().settingAnchor(title)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 10.dp).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ModeTile(
-                    title = stringResource(R.string.tun_engine_native),
-                    icon = Icons.Default.Bolt,
-                    active = !hev,
-                    nested = true,
-                    modifier = Modifier.weight(1f),
-                    onClick = { if (hev) onEngineChange(TunEngines.NATIVE) }
-                )
-                ModeTile(
-                    title = stringResource(R.string.tun_engine_hev),
-                    icon = Icons.Default.SwapHoriz,
-                    active = hev,
-                    nested = true,
-                    modifier = Modifier.weight(1f),
-                    onClick = { if (!hev) onEngineChange(TunEngines.HEV) }
-                )
-            }
-            HelpText(stringResource(if (hev) R.string.tun_engine_hev_desc else R.string.tun_engine_native_desc))
-        }
+        ModeTiles(
+            title = stringResource(R.string.tun_engine_title),
+            choices = listOf(
+                ModeChoice(TunEngines.NATIVE, stringResource(R.string.tun_engine_native), Icons.Default.Bolt),
+                ModeChoice(TunEngines.HEV, stringResource(R.string.tun_engine_hev), Icons.Default.SwapHoriz),
+            ),
+            selected = if (hev) TunEngines.HEV else TunEngines.NATIVE,
+            description = stringResource(if (hev) R.string.tun_engine_hev_desc else R.string.tun_engine_native_desc),
+            onSelect = onEngineChange,
+        )
 
         // Only the native engine hands a rebuilt device to the running daemon.
         AnimatedVisibility(visible = !hev) {
@@ -138,17 +112,23 @@ fun TunSettingsCard(
         )
 
         TunDivider()
-        SettingsClickableItem(
+        ModeTiles(
             title = stringResource(R.string.settings_tun_transparent_title),
-            subtitle = stringResource(
+            choices = listOf(
+                ModeChoice(TunTransparent.OFF, stringResource(R.string.settings_tun_transparent_off), Icons.Default.Block),
+                ModeChoice(TunTransparent.LOCKDOWN, stringResource(R.string.tile_lockdown), Icons.Default.Lock),
+                ModeChoice(TunTransparent.ALWAYS, stringResource(R.string.settings_tun_transparent_always), Icons.Default.AllInclusive),
+            ),
+            selected = transparent,
+            description = stringResource(
                 when (transparent) {
                     TunTransparent.OFF -> R.string.settings_tun_transparent_off_desc
                     TunTransparent.ALWAYS -> R.string.settings_tun_transparent_always_desc
                     else -> R.string.settings_tun_transparent_lockdown_desc
                 }
             ),
-            icon = Icons.Default.Lock
-        ) { pickingTransparent = true }
+            onSelect = onTransparentChange,
+        )
 
         AnimatedVisibility(visible = hev) {
             Column {
@@ -185,41 +165,7 @@ fun TunSettingsCard(
             onClick = onOpenExcludedApps
         )
     }
-
-    if (pickingTransparent) {
-        // Resolved here: the sheet is a window of its own.
-        PickerSheet(
-            title = stringResource(R.string.settings_tun_transparent_title),
-            options = tunTransparentOptions(),
-            selected = transparent,
-            onPick = { if (it != transparent) onTransparentChange(it) },
-            onDismiss = { pickingTransparent = false }
-        )
-    }
 }
-
-/** Transparent mode's choices, in the composition's language. */
-@Composable
-internal fun tunTransparentOptions(): List<PickerOption<String>> = listOf(
-    PickerOption(
-        value = TunTransparent.OFF,
-        label = stringResource(R.string.settings_tun_transparent_off),
-        icon = Icons.Default.Block,
-        supporting = stringResource(R.string.settings_tun_transparent_off_short)
-    ),
-    PickerOption(
-        value = TunTransparent.LOCKDOWN,
-        label = stringResource(R.string.settings_tun_transparent_lockdown),
-        icon = Icons.Default.Lock,
-        supporting = stringResource(R.string.settings_tun_transparent_lockdown_short)
-    ),
-    PickerOption(
-        value = TunTransparent.ALWAYS,
-        label = stringResource(R.string.settings_tun_transparent_always),
-        icon = Icons.Default.AllInclusive,
-        supporting = stringResource(R.string.settings_tun_transparent_always_short)
-    ),
-)
 
 @Composable
 private fun TunDivider() {

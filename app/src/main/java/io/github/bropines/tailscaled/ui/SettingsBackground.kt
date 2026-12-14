@@ -104,31 +104,23 @@ internal fun SettingsBackgroundPage(env: SettingsPageEnv, state: SettingsBackgro
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
             // What the connection does while the phone sleeps (core/SleepMode.kt).
-            var pickingSleep by remember { mutableStateOf(false) }
-            val sleepLabels = mapOf(
-                SleepMode.OFF to stringResource(R.string.settings_sleep_off),
-                SleepMode.PERIODIC to stringResource(R.string.settings_sleep_periodic),
-                SleepMode.ALWAYS to stringResource(R.string.settings_sleep_always),
+            ModeTiles(
+                title = stringResource(R.string.settings_keep_awake_title),
+                choices = listOf(
+                    ModeChoice(SleepMode.OFF, stringResource(R.string.settings_sleep_off), Icons.Default.Bedtime),
+                    ModeChoice(SleepMode.PERIODIC, stringResource(R.string.tile_periodic), Icons.Default.Timer),
+                    ModeChoice(SleepMode.ALWAYS, stringResource(R.string.settings_sleep_always), Icons.Default.BatteryFull),
+                ),
+                selected = sleepMode,
+                description = stringResource(
+                    when (sleepMode) {
+                        SleepMode.OFF -> R.string.settings_sleep_off_desc
+                        SleepMode.PERIODIC -> R.string.settings_sleep_periodic_desc
+                        SleepMode.ALWAYS -> R.string.settings_force_bg_desc
+                    }
+                ),
+                onSelect = { SleepMode.set(context, it); sleepMode = it },
             )
-            val sleepDescs = mapOf(
-                SleepMode.OFF to stringResource(R.string.settings_sleep_off_desc),
-                SleepMode.PERIODIC to stringResource(R.string.settings_sleep_periodic_desc),
-                SleepMode.ALWAYS to stringResource(R.string.settings_force_bg_desc),
-            )
-            SettingsClickableItem(
-                stringResource(R.string.settings_keep_awake_title),
-                "${sleepLabels.getValue(sleepMode)} — ${sleepDescs.getValue(sleepMode)}",
-                Icons.Default.BatteryFull
-            ) { pickingSleep = true }
-            if (pickingSleep) {
-                PickerSheet(
-                    title = stringResource(R.string.settings_keep_awake_title),
-                    options = SleepMode.entries.map { PickerOption(it, sleepLabels.getValue(it), supporting = sleepDescs.getValue(it)) },
-                    selected = sleepMode,
-                    onPick = { SleepMode.set(context, it); sleepMode = it },
-                    onDismiss = { pickingSleep = false },
-                )
-            }
         }
     }
     }

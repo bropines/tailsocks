@@ -17,11 +17,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.CheckCircleOutline
+import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -253,15 +254,29 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
                 }
             }
             // Which way the list works, over the list it edits; and what it does not do.
-            val modeChips: @Composable (Modifier) -> Unit = { modifier ->
+            val modeTiles: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
-                    SlidingSegmentedChips(
-                        options = listOf(stringResource(R.string.tun_apps_mode_exclude), stringResource(R.string.tun_apps_mode_include)),
-                        selectedIndex = if (include) 1 else 0,
-                        onOptionSelected = { idx -> include = idx == 1 },
-                        modifier = Modifier.fillMaxWidth(),
-                        height = 38.dp
-                    )
+                    Row(
+                        Modifier.fillMaxWidth().selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ModeTile(
+                            title = stringResource(R.string.tun_apps_mode_exclude),
+                            icon = Icons.Default.RemoveCircleOutline,
+                            active = !include,
+                            nested = true,
+                            modifier = Modifier.weight(1f),
+                            onClick = { include = false }
+                        )
+                        ModeTile(
+                            title = stringResource(R.string.tun_apps_mode_include),
+                            icon = Icons.Default.CheckCircleOutline,
+                            active = include,
+                            nested = true,
+                            modifier = Modifier.weight(1f),
+                            onClick = { include = true }
+                        )
+                    }
                     val note = when {
                         include && rootMode -> stringResource(R.string.tun_apps_include_root_note)
                         include && excluded.value.isEmpty() -> stringResource(R.string.tun_apps_include_empty_note)
@@ -313,7 +328,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
                             .padding(padding)
                             .padding(horizontal = 16.dp)
                     ) {
-                        modeChips(Modifier.fillMaxWidth().padding(top = 8.dp))
+                        modeTiles(Modifier.fillMaxWidth().padding(top = 8.dp))
                         searchBar(Modifier.padding(vertical = 8.dp))
                         filterChips(
                             Modifier
@@ -359,7 +374,7 @@ fun TunExcludedAppsScreen(onBack: () -> Unit, initialApps: List<AppItem>? = null
                             .padding(padding)
                             .padding(horizontal = window.margin)
                     ) {
-                        modeChips(Modifier.widthIn(max = AppColumnWidth * 2).padding(top = 8.dp))
+                        modeTiles(Modifier.widthIn(max = AppColumnWidth * 2).padding(top = 8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),

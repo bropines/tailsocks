@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_tile_taildrop">Taildrop</string>
+    <string name="taildrive_tile_ask">Каждый раз</string>
+    <string name="taildrive_tile_folder">Своя папка</string>
+</resources>

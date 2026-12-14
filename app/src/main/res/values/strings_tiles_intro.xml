@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taildrive_tile_taildrop">Taildrop</string>
+    <string name="taildrive_tile_ask">Ask each time</string>
+    <string name="taildrive_tile_folder">Set folder</string>
+</resources>

@@ -55,9 +55,8 @@ internal class SettingsThemeChoice(
 // blocks that stand among the rest of Appearance where the device is offered them
 // there, and on a page of their own — Advanced → Theme and icon — where it is not.
 
-// Theme selector (Chips row)
 @Composable
-private fun ThemeChips(theme: SettingsThemeChoice) {
+private fun ThemeTiles(theme: SettingsThemeChoice) {
     with(theme) {
         val themeOptions = listOf(
             Triple("system", Icons.Default.Settings, stringResource(R.string.settings_theme_system)),
@@ -68,13 +67,21 @@ private fun ThemeChips(theme: SettingsThemeChoice) {
         Column(Modifier.padding(bottom = 8.dp).settingAnchor(stringResource(R.string.settings_theme_title), outset = 6.dp)) {
             Text(stringResource(R.string.settings_theme_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            SlidingSegmentedChips(
-                items = themeOptions.map { SegmentedChipItem(it.third, it.second) },
-                selectedIndex = selectedThemeIdx,
-                onOptionSelected = { idx -> onThemeChange(themeOptions[idx].first) },
-                modifier = Modifier.fillMaxWidth(),
-                height = 38.dp
-            )
+            Row(
+                Modifier.fillMaxWidth().selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                themeOptions.forEachIndexed { index, (value, icon, title) ->
+                    ModeTile(
+                        title = title,
+                        icon = icon,
+                        active = index == selectedThemeIdx,
+                        nested = true,
+                        modifier = Modifier.weight(1f),
+                        onClick = { if (index != selectedThemeIdx) onThemeChange(value) }
+                    )
+                }
+            }
         }
     }
 }
@@ -192,7 +199,7 @@ internal fun SettingsAppearancePage(env: SettingsPageEnv, theme: SettingsThemeCh
         // phone, side by side where the section stands in columns — the card is the whole
         // section, and alone in a column it would leave the pane's other half empty.
         val firstHalf: @Composable () -> Unit = {
-            if (themeHere) ThemeChips(theme)
+            if (themeHere) ThemeTiles(theme)
 
             // The language: a row that opens a sheet — see LanguagePicker.
             if (themeHere) Spacer(Modifier.height(12.dp))
@@ -645,7 +652,7 @@ internal fun SwipeChoiceContent(
 @Composable
 internal fun SettingsThemePage(theme: SettingsThemeChoice) {
     SettingsCard(title = stringResource(R.string.tv_settings_theme)) {
-        ThemeChips(theme)
+        ThemeTiles(theme)
         ThemePalette(theme)
         DynamicColorRow(theme)
         AmoledRow(theme)

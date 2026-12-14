@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -804,6 +805,39 @@ private fun rootSettingTitles(): Set<String> = setOf(
     stringResource(R.string.settings_root_kill_daemon_title),
 )
 
+internal data class ModeChoice<T>(val value: T, val title: String, val icon: ImageVector)
+
+/** Inline settings with one stored choice. A folder may be picked again. */
+@Composable
+internal fun <T> ModeTiles(
+    title: String,
+    choices: List<ModeChoice<T>>,
+    selected: T,
+    description: String,
+    reselectable: T? = null,
+    onSelect: (T) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().settingAnchor(title)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 10.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            choices.forEach { choice ->
+                ModeTile(
+                    title = choice.title,
+                    icon = choice.icon,
+                    active = selected == choice.value,
+                    nested = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = { if (selected != choice.value || choice.value == reselectable) onSelect(choice.value) }
+                )
+            }
+        }
+        HelpText(description)
+    }
+}
+
 /**
  * One mode as a tile: its icon in a circle, its name, and — on the one in use — a filled
  * ground and an "Active" mark. Root's is in the error tones, as its warning is.
@@ -843,6 +877,7 @@ internal fun ModeTile(
         color = container,
         border = if (active) null else BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
         modifier = modifier
+            .tvFocusRing(pressed, MaterialTheme.shapes.large)
             .heightIn(min = if (nested) 88.dp else 108.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .semantics { selected = active; role = androidx.compose.ui.semantics.Role.RadioButton }
@@ -872,9 +907,10 @@ internal fun ModeTile(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                 color = content,
-                maxLines = 1,
+                maxLines = if (nested) 2 else 1,
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp),
-                softWrap = false
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                softWrap = nested
             )
             if (!nested) AnimatedVisibility(active) {
                 Text(

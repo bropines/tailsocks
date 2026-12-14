@@ -6,8 +6,6 @@ import io.github.bropines.tailscaled.core.ProfileHostinfo
 import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.core.tryLaunch
 import io.github.bropines.tailscaled.core.tryStartActivity
-import io.github.bropines.tailscaled.core.SlidingSegmentedChips
-import io.github.bropines.tailscaled.core.SegmentedChipItem
 import io.github.bropines.tailscaled.core.PredictiveBackContainer
 import android.Manifest
 import android.content.Context
@@ -28,6 +26,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -418,9 +417,21 @@ fun SlideHowItWorks() {
     var isRootMode by remember { mutableStateOf(GlobalSettings.isRootModeEnabled(context)) }
     var showRootWarningDialog by remember { mutableStateOf(false) }
     // The root check is a `su` call that waits for the root manager's prompt — up to ten seconds
-    // the first time. It runs off the main thread, with the switch held while it does.
+    // the first time. Keep the current mode selected until the user grants access.
     var isRootBusy by remember { mutableStateOf(false) }
     val rootScope = rememberCoroutineScope()
+
+    fun selectUserspace(tun: Boolean) {
+        if (isRootBusy) return
+        if (isRootMode) {
+            GlobalSettings.setRootModeEnabled(context, false)
+            isRootMode = false
+        }
+        if (isTunMode != tun) {
+            GlobalSettings.setTunModeEnabled(context, tun)
+            isTunMode = tun
+        }
+    }
 
     if (showRootWarningDialog) {
         // Strings resolved in the parent composition — see wrapContextWithLocale().
@@ -441,6 +452,10 @@ fun SlideHowItWorks() {
                             val granted = withContext(Dispatchers.IO) { io.github.bropines.tailscaled.core.RootUtils.isRootAvailable() }
                             isRootBusy = false
                             if (granted) {
+                                if (isTunMode) {
+                                    GlobalSettings.setTunModeEnabled(context, false)
+                                    isTunMode = false
+                                }
                                 isRootMode = true
                                 GlobalSettings.setRootModeEnabled(context, true)
                                 Toast.makeText(context, context.getString(R.string.settings_root_mode_enabled_toast), Toast.LENGTH_SHORT).show()
@@ -471,30 +486,52 @@ fun SlideHowItWorks() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            SlidingSegmentedChips(
-                options = listOf(stringResource(R.string.first_start_chip_proxy), stringResource(R.string.first_start_chip_vpn)),
-                selectedIndex = if (isTunMode) 1 else 0,
-                onOptionSelected = { idx ->
-                    if (!isRootMode) {
-                        isTunMode = (idx == 1)
-                        GlobalSettings.setTunModeEnabled(context, isTunMode)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                height = 38.dp
-            )
+            Row(
+                Modifier.fillMaxWidth().selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ModeTile(
+                    title = stringResource(R.string.settings_tunnel_mode_proxy),
+                    icon = Icons.Default.SwapHoriz,
+                    active = !isRootMode && !isTunMode,
+                    nested = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = { selectUserspace(tun = false) }
+                )
+                ModeTile(
+                    title = stringResource(R.string.settings_tunnel_mode_vpn),
+                    icon = Icons.Default.VpnLock,
+                    active = !isRootMode && isTunMode,
+                    nested = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = { selectUserspace(tun = true) }
+                )
+                if (Feature.ROOT_MODE.offered() || isRootMode) {
+                    ModeTile(
+                        title = stringResource(R.string.settings_tunnel_mode_root),
+                        icon = Icons.Default.Security,
+                        active = isRootMode,
+                        danger = true,
+                        busy = isRootBusy,
+                        nested = true,
+                        modifier = Modifier.weight(1f),
+                        onClick = { if (!isRootBusy && !isRootMode) showRootWarningDialog = true }
+                    )
+                }
+            }
 
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isRootMode) 0.2f else 0.4f)
+                    containerColor = if (isRootMode) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f)
+                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = if (isRootMode) {
-                            "Root Mode active"
+                            stringResource(R.string.settings_root_sect_title)
                         } else if (!isTunMode) {
                             stringResource(R.string.first_start_mode_proxy_title)
                         } else {
@@ -502,12 +539,12 @@ fun SlideHowItWorks() {
                         },
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isRootMode) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurface
+                        color = if (isRootMode) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (isRootMode) {
-                            "Proxy and TUN modes are inactive because TailSocks operates natively as a system daemon in Root mode."
+                            stringResource(R.string.settings_root_enable_desc)
                         } else if (!isTunMode) {
                             stringResource(R.string.first_start_mode_proxy_desc)
                         } else {
@@ -515,42 +552,6 @@ fun SlideHowItWorks() {
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                    )
-                }
-            }
-
-            // Root Mode is a first choice only where it is offered as one.
-            if (Feature.ROOT_MODE.offered()) Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f)
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(Icons.Default.Security, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-                            Text(stringResource(R.string.settings_root_sect_title), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        HelpText(stringResource(R.string.settings_root_enable_desc))
-                    }
-                    Switch(
-                        checked = isRootMode,
-                        enabled = !isRootBusy,
-                        onCheckedChange = { checked ->
-                            if (checked) {
-                                showRootWarningDialog = true
-                            } else {
-                                isRootMode = false
-                                GlobalSettings.setRootModeEnabled(context, false)
-                            }
-                        }
                     )
                 }
             }
