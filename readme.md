@@ -56,9 +56,13 @@
 
 ---
 
-TailSocks runs a full [Tailscale](https://tailscale.com/) node on your Android phone (or, experimentally, Android TV) and lets you choose how it reaches the rest of the device: as a **local SOCKS5/HTTP proxy** that needs no VPN permission and coexists with any other VPN, as a **system-wide VPN** (TUN, split or full tunnel), or — on rooted devices — through a **real kernel interface** with policy routing. Everything Tailscale offers is there: [exit nodes](https://tailscale.com/kb/1103/exit-nodes), [MagicDNS](https://tailscale.com/kb/1081/magicdns), [Taildrop™](https://tailscale.com/kb/1106/taildrop), [Taildrive™](https://tailscale.com/kb/1369/taildrive), [Serve & Funnel](https://tailscale.com/kb/1242/tailscale-serve), several accounts, Headscale, and a built-in DPI bypass for the control plane where Tailscale is blocked.
+## Your tailnet, your routing rules
 
-It tells you what is actually going on: whether the tailnet is connected, still connecting or cut off from its relays, which of your devices are reachable directly and which only through a relay — and offers the one action that helps.
+TailSocks started as a way to reach a [Tailscale](https://tailscale.com/) network over **SOCKS5** while keeping Android’s VPN slot free. That’s still how **Proxy mode** works. TailSocks only handles connections you send to its local SOCKS5 or HTTP proxy. You can open your home NAS in a browser and keep your usual VPN, firewall and DNS settings for everything else.
+
+[See how it works with RethinkDNS, AdGuard and NekoBox ↓](#proxy-examples)
+
+TailSocks runs a full Tailscale node on Android phones and, experimentally, Android TV. You can also use **VPN mode** for split or full tunneling, or **Root Mode** for a kernel interface with policy routing. The app shows which peers you reach directly and which use a relay.
 
 ---
 
@@ -67,14 +71,14 @@ It tells you what is actually going on: whether the tailnet is connected, still 
 **Connecting** — [connection modes](https://bropines.github.io/tailsocks/connection-modes/)
 
 - **Three modes:** a local SOCKS5/HTTP proxy that needs no VPN permission, a system-wide VPN (TUN), or Root Mode on a real `tailscale0` (experimental).
-- **Exit nodes, MagicDNS, split DNS** and accepted subnet routes; the proxies can be opened to your Wi-Fi.
+- **[Exit nodes](https://tailscale.com/kb/1103/exit-nodes), [MagicDNS](https://tailscale.com/kb/1081/magicdns), split DNS** and accepted subnet routes; the proxies can be opened to your Wi-Fi.
 - **Blocked networks:** built-in ByeDPI, a control plane proxy, port 443 for the control connection, a start from the saved network map — [details](https://bropines.github.io/tailsocks/censorship/).
 
 **Files and services**
 
-- **Taildrop:** send from any app's Share menu, receive into a folder of your choice — [files](https://bropines.github.io/tailsocks/files/).
-- **Taildrive:** share folders, browse other devices' shares, download them in a queue — several files at once — and play films with seeking.
-- **Serve & Funnel** and Tailscale Services (`svc:`), with TLS certificate export.
+- **[Taildrop](https://tailscale.com/kb/1106/taildrop):** send from any app's Share menu, receive into a folder of your choice — [files](https://bropines.github.io/tailsocks/files/).
+- **[Taildrive](https://tailscale.com/kb/1369/taildrive):** share folders, browse other devices' shares, download them in a queue — several files at once — and play films with seeking.
+- **[Serve & Funnel](https://tailscale.com/kb/1242/tailscale-serve)** and Tailscale Services (`svc:`), with TLS certificate export.
 
 **Managing**
 
@@ -91,6 +95,40 @@ It tells you what is actually going on: whether the tailnet is connected, still 
 - **Settings search** in English and Russian, forgiving typos and the wrong keyboard layout.
 - **Material 3** themes and dynamic colour, two panes on tablets and foldables, widgets, a Quick Settings tile.
 - **Translated** on [Hosted Weblate](https://hosted.weblate.org/engage/tailsocks/).
+
+---
+
+<a name="proxy-examples"></a>
+
+## 🔀 Using TailSocks alongside another VPN
+
+Choose **Proxy** in TailSocks and connect to your tailnet. Copy the SOCKS5 address from **Settings → Local proxies** (default `127.0.0.1:48115`). Keep **one** of the apps below in Android’s VPN slot. Make sure its rules allow TailSocks to reach the network without sending its own traffic back to the proxy.
+
+Each example opens the same home NAS. Replace `nas.example.ts.net` and `100.101.2.3` with your device’s full MagicDNS name and Tailscale IP.
+
+**Test from Termux.** If your NAS serves HTTP on port `8080`, try this with your own hostname. The `socks5h` scheme asks the proxy to resolve the name.
+
+```sh
+curl --proxy socks5h://127.0.0.1:48115 http://nas.example.ts.net:8080/
+```
+
+### RethinkDNS · Choose by site
+
+Keep [RethinkDNS](https://www.rethinkdns.com/faq) running. In a browser that supports per-site proxy rules, send the NAS hostname to TailSocks over SOCKS5. Enable **proxy DNS** for that rule so TailSocks receives the hostname. Leave other sites on the browser’s default route.
+
+![The browser sends the NAS hostname to TailSocks over SOCKS5. Other sites use RethinkDNS.](docs/routing/rethinkdns-en.svg)
+
+### AdGuard · Choose by app
+
+Add TailSocks as an [outbound SOCKS5 proxy](https://adguard.com/kb/adguard-for-android/solving-problems/outbound-proxy/) in AdGuard. Select the app you use for the NAS and exclude TailSocks itself from AdGuard routing. This applies to the selected app’s other connections too. For access by IP, check [AdGuard’s excluded ranges and DNS settings](docs/ADGUARD.md).
+
+![AdGuard forwards the selected app through TailSocks to the NAS. Other apps keep AdGuard filtering without the proxy.](docs/routing/adguard-en.svg)
+
+### NekoBox · Choose by destination IP
+
+In [NekoBox](https://github.com/MatsuriDayo/NekoBoxForAndroid), add a SOCKS5 profile for TailSocks. Place a rule for `100.101.2.3/32` above broader rules and select that profile as its outbound. Use `100.64.0.0/10` only if you want to match the entire shared IPv4 range, which can include addresses outside your tailnet.
+
+![NekoBox routes one NAS IP through TailSocks. Other destinations follow the existing direct or proxy route.](docs/routing/nekobox-en.svg)
 
 ---
 

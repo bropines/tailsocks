@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="228" viewBox="0 0 880 228" role="img" aria-labelledby="title description">
+  <title id="title">RethinkDNS + TailSocks</title>
+  <desc id="description">The browser sends the NAS hostname to TailSocks. RethinkDNS handles normal browsing.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#10121f"/><stop offset=".58" stop-color="#151727"/><stop offset="1" stop-color="#271d42"/>
+    </linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#9291bd" opacity=".14"/></pattern>
+  </defs>
+  <rect width="880" height="228" rx="24" fill="url(#bg)"/>
+  <rect width="880" height="228" rx="24" fill="url(#dots)"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <rect x="22" y="27" width="172" height="174" rx="20" fill="#22263b" stroke="#424967"/>
+    <g transform="translate(86 57) scale(1)" fill="none" stroke="#c7cdff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="38" height="34" rx="6"/><path d="M3 15h38 M10 10h1m5 0h1M15 27h14m-5-5 5 5-5 5"/></g>
+    <text x="108" y="136" font-size="24" fill="#f6f7ff" font-weight="700">Browser</text>
+    <text x="108" y="163" font-size="17" fill="#c1c6dc" font-weight="400">Proxy rule</text>
+    <path d="M194 114h14q13 0 13-13V84q0-13 13-13h211m-9-8 9 8-9 8M657 71h66m-9-8 9 8-9 8" fill="none" stroke="#69e6c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M194 114h14q13 0 13 13v28q0 13 13 13h211m-9-8 9 8-9 8M657 168h66m-9-8 9 8-9 8" fill="none" stroke="#c3aeff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="194" cy="114" r="6" fill="#efefff" stroke="#22263b" stroke-width="3"/>
+    <text x="334" y="56" font-size="18" fill="#69e6c6" font-weight="700">nas.example.ts.net</text>
+    <text x="334" y="153" font-size="18" fill="#c3aeff" font-weight="700">Other sites</text>
+    <rect x="460" y="28" width="197" height="86" rx="17" fill="#123637" stroke="#32766b"/>
+    <g transform="translate(474 51) scale(0.86)" fill="none" stroke="#69e6c6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4h23v21q0 5-5 8L18 40a8 8 0 0 1-9-13l5-3V4ZM14 11h20M34 22a10 10 0 0 0-10 12M9 27l9 13"/></g>
+    <text x="576" y="67" font-size="22" fill="#f6f7ff" font-weight="700">TailSocks</text>
+    <text x="576" y="91" font-size="16" fill="#69e6c6" font-weight="700">SOCKS5</text>
+    <rect x="460" y="126" width="197" height="84" rx="17" fill="#2f2750" stroke="#63558c"/>
+    <text x="558" y="164" font-size="21" fill="#f6f7ff" font-weight="700">RethinkDNS</text>
+    <text x="558" y="188" font-size="16" fill="#c3aeff" font-weight="400">DNS + firewall</text>
+    <g transform="translate(778 26) scale(0.85)" fill="none" stroke="#69e6c6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="36" height="15" rx="4"/><rect x="4" y="25" width="36" height="15" rx="4"/><path d="M11 12h1m6 0h1m-8 21h1m6 0h1"/></g>
+    <text x="797" y="86" font-size="20" fill="#f6f7ff" font-weight="700">NAS</text>
+    <text x="797" y="107" font-size="16" fill="#c1c6dc" font-weight="400">MagicDNS</text>
+    <g transform="translate(778 138) scale(0.85)" fill="none" stroke="#c3aeff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36"/></g>
+    <text x="797" y="200" font-size="20" fill="#f6f7ff" font-weight="700">Internet</text>
+  </g>
+</svg>
