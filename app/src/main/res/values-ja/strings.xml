@@ -528,8 +528,7 @@
     <string name="settings_lan_endpoint_lan">Wi‑Fi / LAN</string>
     <string name="settings_lan_endpoint_tailnet">テールネット</string>
     <string name="settings_lan_endpoint_none">現在、このネットワーク上にアドレスがありません</string>
-    <string name="settings_lan_copied">コピーしました: %1$s</string>
-    <string name="settings_lan_access_no_auth_warning">SOCKS5 プロキシにはユーザー名もパスワードもありません。このネットワーク上の誰でも、テールネット経由で通信をルーティングできてしまいます。</string>
+    <string name="settings_lan_access_no_auth_warning">SOCKS5 認証が無効です。ユーザー名とパスワードの両方を設定してください。このネットワーク上の誰でも、テールネット経由で通信をルーティングできてしまいます。</string>
     <string name="settings_socks5_address_title">SOCKS5 アドレス</string>
     <string name="settings_socks5_username_title">SOCKS5 のユーザー名</string>
     <string name="settings_socks5_password_title">SOCKS5 のパスワード</string>

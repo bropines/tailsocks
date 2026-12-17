@@ -14,6 +14,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Security
 
 - Passwords are masked in settings. Credentials and links containing them are marked sensitive on the clipboard.
+- LAN access now warns when either the SOCKS5 username or password is missing.
 
 ## [6.9.0] - 2026-12-15
 

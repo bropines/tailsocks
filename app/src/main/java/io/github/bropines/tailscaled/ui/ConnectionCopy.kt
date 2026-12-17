@@ -45,7 +45,7 @@ internal fun sagerLink(endpoint: String, user: String, pass: String, account: St
 internal class CopyPart(val label: String, val value: String, val sensitive: Boolean = false, val link: Boolean = false)
 
 @Composable
-private fun CopyAction(
+internal fun CopyAction(
     part: CopyPart, scope: String, modifier: Modifier = Modifier,
     caption: String? = null, leading: ImageVector? = null,
 ) {
@@ -115,7 +115,7 @@ internal fun editedEndpoint(host: String, port: String): String? {
 }
 
 @Composable
-private fun EndpointField(
+internal fun EndpointField(
     scope: String, label: String, value: String, modifier: Modifier, edit: (() -> Unit)?
 ) {
     val action = stringResource(R.string.action_edit)
@@ -191,26 +191,8 @@ internal fun ConnectionCopy(
     val login = user.isNotBlank() && password.isNotBlank()
     Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         if (hosts.size > 1) {
-            ModeTileRow(Modifier.padding(bottom = 10.dp)) {
-                hosts.forEachIndexed { i, item ->
-                    val active = i == index
-                    val scheme = MaterialTheme.colorScheme
-                    Surface(
-                        selected = active,
-                        onClick = { selected = when { i == 0 -> 0; lan != null && i == 1 -> 1; else -> 2 } },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                        contentColor = if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant
-                    ) {
-                        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
-                            Icon(item.icon, null, Modifier.size(19.dp))
-                            Text(item.title, style = MaterialTheme.typography.labelLarge, maxLines = 1,
-                                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp))
-                        }
-                    }
-                }
+            ConnectionTabs(hosts, index) { i ->
+                selected = when { i == 0 -> 0; lan != null && i == 1 -> 1; else -> 2 }
             }
         }
         if (host == null) {
@@ -292,4 +274,30 @@ internal fun ConnectionCopy(
             }
         }
     )
+}
+
+
+@Composable
+internal fun <T> ConnectionTabs(hosts: List<ModeChoice<T>>, index: Int, onSelect: (Int) -> Unit) {
+    ModeTileRow(Modifier.padding(bottom = 10.dp)) {
+        hosts.forEachIndexed { i, item ->
+            val active = i == index
+            val scheme = MaterialTheme.colorScheme
+            Surface(
+                selected = active,
+                onClick = { onSelect(i) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                shape = MaterialTheme.shapes.medium,
+                color = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                contentColor = if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+            ) {
+                Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+                    Icon(item.icon, null, Modifier.size(19.dp))
+                    Text(item.title, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp))
+                }
+            }
+        }
+    }
 }

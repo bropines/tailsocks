@@ -564,8 +564,7 @@
     <string name="settings_lan_endpoint_lan">Wi‑Fi / 局域网</string>
     <string name="settings_lan_endpoint_tailnet">Tailnet</string>
     <string name="settings_lan_endpoint_none">当前网络下暂无地址</string>
-    <string name="settings_lan_copied">已复制：%1$s</string>
-    <string name="settings_lan_access_no_auth_warning">SOCKS5 代理没有用户名和密码。本网络中的任何人都可以经由你的 tailnet 转发流量。</string>
+    <string name="settings_lan_access_no_auth_warning">SOCKS5 身份验证已关闭。请同时设置用户名和密码。本网络中的任何人都可以经由你的 tailnet 转发流量。</string>
     <string name="settings_socks5_address_title">SOCKS5 地址</string>
     <string name="settings_socks5_username_title">SOCKS5 用户名</string>
     <string name="settings_socks5_password_title">SOCKS5 密码</string>

@@ -2,10 +2,8 @@ package io.github.bropines.tailscaled.ui
 
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.*
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -155,7 +153,7 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
         // Last in the section on purpose, with the tailnet's card after it: the
         // switches here that expose the listeners above to other devices.
         SettingsCard(title = stringResource(R.string.settings_sect_lan)) {
-            val socksHasAuth = socks5User.isNotEmpty() || socks5Pass.isNotEmpty()
+            val socksHasAuth = socks5User.isNotEmpty() && socks5Pass.isNotEmpty()
 
             SettingsSwitchItem(
                 title = stringResource(R.string.settings_lan_access_title),
@@ -184,7 +182,6 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                         .takeIf { it.isNotEmpty() }?.let { a -> NetAddr.port(a)?.let { "HTTP" to it } },
                     NetAddr.port(GlobalSettings.getDnsProxyBindAddr(context))?.let { "DNS" to it }
                 )
-                val copiedFmt = stringResource(R.string.settings_lan_copied)
                 // Where there is no clipboard to speak of — a television — an address is read off
                 // the screen and typed on another device: OK shows it large instead of copying it.
                 val copies = place(Feature.CLIPBOARD_ACTIONS) == Availability.OFFERED
@@ -199,15 +196,7 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                     ),
                     ports = ports,
                     copies = copies,
-                    onCopy = { text ->
-                        if (copies) {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("TailSocks", text))
-                            Toast.makeText(context, copiedFmt.format(text), Toast.LENGTH_SHORT).show()
-                        } else {
-                            shownEndpoint = text
-                        }
-                    }
+                    onShow = { shownEndpoint = it }
                 )
                 shownEndpoint?.let { text ->
                     ValueDialog(
