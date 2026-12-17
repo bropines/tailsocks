@@ -48,7 +48,7 @@ internal fun SettingsDnsPage(env: SettingsPageEnv, state: SettingsDnsState) {
                 val (lan, tailnet) = rememberProxyAddresses()
                 val lanEnabled = GlobalSettings.isLanAccessEnabled(context)
                 Text(addressTitle, style = MaterialTheme.typography.titleSmall)
-                ConnectionCopy("DNS", dnsProxy, lan = lan.takeIf { lanEnabled }, tailnet = tailnet.takeIf {
+                ConnectionCopy("DNS", dnsProxy, proxyTabs = true, lan = lan.takeIf { lanEnabled }, tailnet = tailnet.takeIf {
                     proxyReachable(TailnetReach.net(context), TailnetListener.DNS_PROXY, TailnetReach.opened(context), lanEnabled)
                 }, modifier = Modifier.settingAnchor(addressTitle),
                     onAddress = if (isRootModeActive) null else ({ dnsProxy = it; saveGlobalPref("dns_proxy", it) }))

@@ -163,7 +163,7 @@ private fun LoginRow(
 internal fun ConnectionCopy(
     scope: String, address: String, user: String = "", password: String = "",
     lan: String? = null, tailnet: String? = null, sagerAccount: String? = null,
-    webDav: Boolean = false, modifier: Modifier = Modifier,
+    webDav: Boolean = false, proxyTabs: Boolean = false, modifier: Modifier = Modifier,
     onAddress: ((String) -> Unit)? = null, onPort: ((String) -> Unit)? = null,
     onUser: ((String) -> Unit)? = null, onPassword: ((String) -> Unit)? = null,
 ) {
@@ -171,18 +171,17 @@ internal fun ConnectionCopy(
     val endpoint = localEndpoint(address) ?: return
     val port = NetAddr.port(endpoint)?.toString() ?: return
     val local = NetAddr.host(endpoint)
-    val hosts = listOfNotNull(
-        ModeChoice(local, stringResource(R.string.settings_sagernet_copy_local), Icons.Default.PhoneAndroid),
-        lan?.let { ModeChoice(it, "Wi-Fi", Icons.Default.Wifi) },
-        tailnet?.let { ModeChoice(it, stringResource(R.string.settings_lan_endpoint_tailnet), Icons.Default.Apps) }
-    )
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    val index = when (selected) {
-        0 -> 0
-        1 -> if (lan != null) 1 else -1
-        else -> if (tailnet != null) hosts.lastIndex else -1
+    // LAN and tailnet switches live below these cards. Keep their height stable
+    // even while addresses are loading or the selected listener is closed.
+    val hosts = buildList<ModeChoice<String?>> {
+        add(ModeChoice(local, stringResource(R.string.settings_sagernet_copy_local), Icons.Default.PhoneAndroid))
+        if (proxyTabs || lan != null) add(ModeChoice(lan, "Wi-Fi", Icons.Default.Wifi))
+        if (proxyTabs || tailnet != null) add(ModeChoice(tailnet, stringResource(R.string.settings_lan_endpoint_tailnet), Icons.Default.Apps))
     }
-    val host = hosts.getOrNull(index)?.value
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val index = selected.takeIf { hosts.getOrNull(it)?.value != null } ?: 0
+    if (selected != index) SideEffect { selected = index }
+    val host = hosts[index].value ?: local
     var editing by remember { mutableStateOf<Field?>(null) }
     val hostLabel = stringResource(R.string.admin_dev_action_ip)
     val portLabel = stringResource(R.string.settings_control_proxy_port)
@@ -190,20 +189,12 @@ internal fun ConnectionCopy(
     val secret = stringResource(R.string.copy_password)
     val login = user.isNotBlank() && password.isNotBlank()
     Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        if (hosts.size > 1) {
-            ConnectionTabs(hosts, index) { i ->
-                selected = when { i == 0 -> 0; lan != null && i == 1 -> 1; else -> 2 }
-            }
-        }
-        if (host == null) {
-            TextButton(onClick = { selected = 0 }) { Text(stringResource(R.string.copy_reset_local)) }
-            return@Column
-        }
-        val hostEdit: (() -> Unit)? = if (selected == 0 && onAddress != null) ({ editing = Field.HOST }) else null
+        if (hosts.size > 1) ConnectionTabs(hosts, index) { selected = it }
+        val hostEdit: (() -> Unit)? = if (index == 0 && onAddress != null) ({ editing = Field.HOST }) else null
         val portEdit: (() -> Unit)? = if (onPort != null || onAddress != null) ({ editing = Field.PORT }) else null
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = LocalDensity.current.fontScale
-            if (host.length > 15 || maxWidth.value < 305 * scale) {
+            if (local.length > 15 || host.length > 15 || maxWidth.value < 305 * scale) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), hostEdit)
                     EndpointField(scope, portLabel, port, Modifier.fillMaxWidth(), portEdit)
@@ -281,15 +272,20 @@ internal fun ConnectionCopy(
 internal fun <T> ConnectionTabs(hosts: List<ModeChoice<T>>, index: Int, onSelect: (Int) -> Unit) {
     ModeTileRow(Modifier.padding(bottom = 10.dp)) {
         hosts.forEachIndexed { i, item ->
+            val available = item.value != null
             val active = i == index
             val scheme = MaterialTheme.colorScheme
             Surface(
-                selected = active,
+                selected = active, enabled = available,
                 onClick = { onSelect(i) },
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 shape = MaterialTheme.shapes.medium,
                 color = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                contentColor = if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+                contentColor = when {
+                    active -> scheme.onPrimaryContainer
+                    available -> scheme.onSurfaceVariant
+                    else -> scheme.onSurface.copy(alpha = .38f)
+                }
             ) {
                 Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {

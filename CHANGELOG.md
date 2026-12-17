@@ -11,6 +11,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - Copy proxy addresses, ports, usernames and passwords separately for this device, Wi-Fi or the tailnet.
 - Copy service ports, Serve targets and addresses from Web UI settings and diagnostics.
 
+### Fixed
+
+- Local proxy tabs stay in place when LAN or tailnet access changes.
+
 ### Security
 
 - Passwords are masked in settings. Credentials and links containing them are marked sensitive on the clipboard.

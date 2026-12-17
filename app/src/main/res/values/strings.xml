@@ -1191,7 +1191,6 @@
     <string name="tunnel_proxy_listeners_desc">SOCKS5 on %1$s, the HTTP proxy, who can reach them</string>
     <string name="tunnel_proxy_note">Proxy mode has no settings of its own: apps reach the tailnet through the local proxies, set up on their page.</string>
     <string name="copy_destination">Copy for</string>
-    <string name="copy_reset_local">Use local address</string>
     <string name="copy_username">Username</string>
     <string name="copy_password">Password</string>
     <string name="copy_endpoint">Host and port</string>

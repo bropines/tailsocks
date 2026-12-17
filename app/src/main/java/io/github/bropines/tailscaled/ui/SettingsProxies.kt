@@ -50,7 +50,7 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
             if (Feature.CLIPBOARD_ACTIONS.offered() && localEndpoint(socks5) != null) {
                 ConnectionCopy(
                     "SOCKS5", socks5, socks5User, socks5Pass,
-                    lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.SOCKS5),
+                    proxyTabs = true, lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.SOCKS5),
                     sagerAccount = accountName, modifier = Modifier.settingAnchor(stringResource(R.string.settings_socks5_address_title)),
                     onAddress = { socks5 = it; saveGlobalPref("socks5", it) },
                     onUser = { socks5User = it; saveGlobalPref("socks5_user", it) },
@@ -136,7 +136,7 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                 if (Feature.CLIPBOARD_ACTIONS.offered() && localEndpoint(httpProxy) != null) {
                     ConnectionCopy(
                         "HTTP", httpProxy, if (useLogin) socks5User else "", if (useLogin) socks5Pass else "",
-                        lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.HTTP_PROXY),
+                        proxyTabs = true, lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.HTTP_PROXY),
                         modifier = Modifier.settingAnchor(addressTitle),
                         onAddress = { httpProxy = it; saveGlobalPref("httpproxy", it) }
                     )
