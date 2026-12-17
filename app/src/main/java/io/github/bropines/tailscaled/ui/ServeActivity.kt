@@ -1772,7 +1772,7 @@ private fun RuleCard(
             if (rule.kind == RuleKind.PROXY || rule.kind == RuleKind.TCP) {
                 val target = rule.target.trim()
                 val port = serveTargetPort(target, rule.kind == RuleKind.TCP)
-                if (target.isNotEmpty()) CopyGrid("Serve", listOfNotNull(
+                if (target.isNotEmpty()) CopyButtons("Serve", listOfNotNull(
                     CopyPart(stringResource(R.string.copy_target), target, sensitive = true),
                     port?.let { CopyPart(stringResource(R.string.copy_target_port), it.toString()) }
                 ))

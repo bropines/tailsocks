@@ -126,7 +126,7 @@ internal fun SettingsSharingPage(env: SettingsPageEnv, state: SettingsSharingSta
                     val links = rememberLinkOpener()
                     val url = remember(webUIAddr) { webUiBrowserUrl(webUIAddr) }
                     SettingsEditItem(
-                        stringResource(R.string.settings_web_address_title), webUIAddr, Icons.Default.Link,
+                        stringResource(R.string.settings_web_address_title), webUIAddr, Icons.Default.Link, pencil = true,
                         trailingAction = {
                             Row {
                                 if (url != null) CopyIcon("Web UI", url)

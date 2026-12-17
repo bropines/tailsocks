@@ -1195,7 +1195,8 @@
     <string name="copy_reset_local">Use local address</string>
     <string name="copy_username">Username</string>
     <string name="copy_password">Password</string>
-    <string name="copy_endpoint">Host:port</string>
+    <string name="copy_endpoint">Host and port</string>
+    <string name="copy_bad_host">Enter a valid host or IP address</string>
     <string name="copy_target">Target</string>
     <string name="copy_target_port">Target port</string>
 </resources>

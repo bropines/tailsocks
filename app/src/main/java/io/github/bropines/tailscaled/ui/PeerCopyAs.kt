@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Language
@@ -305,6 +306,7 @@ private fun peerCopyOptions(
             label = form.text,
             icon = icon,
             supporting = what,
+            trailing = Icons.Default.ContentCopy,
             monospace = true
         )
     }

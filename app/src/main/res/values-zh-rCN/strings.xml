@@ -1091,7 +1091,8 @@
     <string name="copy_reset_local">使用本地地址</string>
     <string name="copy_username">用户名</string>
     <string name="copy_password">密码</string>
-    <string name="copy_endpoint">主机:端口</string>
+    <string name="copy_endpoint">主机和端口</string>
+    <string name="copy_bad_host">请输入有效的主机名或 IP 地址</string>
     <string name="copy_target">目标</string>
     <string name="copy_target_port">目标端口</string>
 </resources>

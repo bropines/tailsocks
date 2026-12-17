@@ -1035,7 +1035,8 @@
     <string name="copy_reset_local">ローカルアドレスを使用</string>
     <string name="copy_username">ユーザー名</string>
     <string name="copy_password">パスワード</string>
-    <string name="copy_endpoint">ホスト:ポート</string>
+    <string name="copy_endpoint">ホストとポート</string>
+    <string name="copy_bad_host">有効なホスト名または IP アドレスを入力してください</string>
     <string name="copy_target">転送先</string>
     <string name="copy_target_port">転送先ポート</string>
 </resources>

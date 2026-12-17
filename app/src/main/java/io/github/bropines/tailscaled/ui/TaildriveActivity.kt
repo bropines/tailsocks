@@ -670,24 +670,26 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
                     })
                 }
 
-                Column(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                val lans = lanDemo?.lans ?: rememberLanAddresses()
+                val address = remember(drive, proxyPort, lans) { DriveLan.address(drive, proxyPort, lans) }
+                val savePort: (String) -> Unit = { port ->
+                    proxyPort = port
+                    prefs.edit().putString("taildrive_proxy_port", port).apply()
+                    triggerServiceSettingsUpdate(context)
+                }
+                if (clipboardOffered) {
+                    val local = DriveLan.address(drive, proxyPort, emptyList()).url.removePrefix("http://")
+                    ConnectionCopy("WebDAV", local, webDav = true, onPort = savePort,
+                        lan = lans.firstOrNull().takeIf { DriveAddresses.isWildcard(drive.bind) })
+                } else {
                     ProxySettingField(
-                        value = proxyPort,
-                        label = stringResource(R.string.taildrive_proxy_port),
-                        keyboardType = KeyboardType.Number,
+                        value = proxyPort, label = stringResource(R.string.taildrive_proxy_port),
+                        keyboardType = KeyboardType.Number, onCommit = savePort,
                         accept = { port ->
-                            val cleanPort = port.filter { it.isDigit() }
-                            val num = cleanPort.toIntOrNull()
-                            cleanPort.takeIf { it.length <= 5 && (num == null || num <= 65535) }
+                            val digits = port.filter { it.isDigit() }
+                            digits.takeIf { it.length <= 5 && (it.isEmpty() || it.toInt() <= 65535) }
                         }
-                    ) { port ->
-                        proxyPort = port
-                        prefs.edit().putString("taildrive_proxy_port", port).apply()
-                        triggerServiceSettingsUpdate(context)
-                    }
+                    )
                 }
 
                 // While the local network is let in the login cannot be switched off
@@ -708,6 +710,7 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
                         ProxySettingField(
                             value = drive.user,
                             label = stringResource(R.string.taildrive_username),
+                            trailingIcon = { CopyIcon(stringResource(R.string.copy_username), drive.user, true) },
                             required = drive.loginRequired
                         ) { user -> updateDrive { DriveLan.setUser(it, user) } }
 
@@ -718,14 +721,17 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
                             keyboardType = KeyboardType.Password,
                             visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
-                                IconButton(onClick = { showPassword = !showPassword }) {
-                                    Icon(
-                                        if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                        contentDescription = stringResource(
-                                            if (showPassword) R.string.taildrive_hide_password
-                                            else R.string.taildrive_show_password
+                                Row {
+                                    CopyIcon(stringResource(R.string.copy_password), drive.password, true)
+                                    IconButton(onClick = { showPassword = !showPassword }) {
+                                        Icon(
+                                            if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                            contentDescription = stringResource(
+                                                if (showPassword) R.string.taildrive_hide_password
+                                                else R.string.taildrive_show_password
+                                            )
                                         )
-                                    )
+                                    }
                                 }
                             }
                         ) { pass -> updateDrive { DriveLan.setPassword(it, pass) } }
@@ -752,14 +758,6 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
                     copyToClipboard(context, "WebDAV URL", url, context.getString(R.string.taildrive_copied_url),
                         sensitive = drive.hasLogin)
                     Unit
-                }
-                val lans = lanDemo?.lans ?: rememberLanAddresses()
-                val address = remember(drive, proxyPort, lans) { DriveLan.address(drive, proxyPort, lans) }
-                if (clipboardOffered) {
-                    val local = DriveLan.address(drive, proxyPort, emptyList()).url.removePrefix("http://")
-                    ConnectionCopy("WebDAV", local, if (drive.hasLogin) drive.user else "",
-                        if (drive.hasLogin) drive.password else "",
-                        lan = lans.firstOrNull().takeIf { DriveAddresses.isWildcard(drive.bind) }, webDav = true)
                 }
                 if (!clipboardOffered || lanState != DriveLanState.OFF) {
                     // The address as another device is given it: this device's own on the local

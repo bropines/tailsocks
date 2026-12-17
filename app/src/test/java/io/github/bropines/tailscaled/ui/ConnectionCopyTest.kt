@@ -16,6 +16,17 @@ class ConnectionCopyTest {
         }
     }
 
+    @Test fun editsKeepTheOtherPartAndAcceptIpv6WithOrWithoutBrackets() {
+        assertEquals("127.40.50.60:48115", editedEndpoint("127.40.50.60", "48115"))
+        assertEquals("[::1]:8080", editedEndpoint("::1", "8080"))
+        assertEquals("[::1]:8080", editedEndpoint("[::1]", "8080"))
+        assertEquals("0.0.0.0:53", editedEndpoint("0.0.0.0", "53"))
+        for (invalid in listOf("", "127.0.0.1:42", "user@localhost", "http://host", "host/")) {
+            assertNull(editedEndpoint(invalid, "1234"))
+        }
+        assertNull(editedEndpoint("localhost", "65536"))
+    }
+
     @Test fun encodesCredentialsExactlyOnceAndRequiresBothFields() {
         val endpoint = "[::1]:1080"
         assertEquals("socks5://a%20b%40:%23%25%3A%D0%AF@[::1]:1080#TAILSCALE%20%28A%29",

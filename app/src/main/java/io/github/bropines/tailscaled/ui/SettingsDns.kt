@@ -43,19 +43,21 @@ internal fun SettingsDnsPage(env: SettingsPageEnv, state: SettingsDnsState) {
         SettingsCard(title = stringResource(R.string.settings_sect_resolver)) {
             SettingsSwitchItem(stringResource(R.string.settings_magicdns_title), stringResource(R.string.settings_accept_dns_desc), Icons.Default.Dns, acceptDns) { acceptDns = it; saveGlobalPref("accept_dns", it) }
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-            SettingsEditItem(
-                title = stringResource(R.string.settings_dns_proxy_address_title),
-                value = dnsProxy,
-                icon = Icons.Default.Toll,
-                enabled = !isRootModeActive,
-                description = if (isRootModeActive) stringResource(R.string.settings_root_disabled_general_note) else ""
-            ) { dnsProxy = it; saveGlobalPref("dns_proxy", it) }
-
-            val (lan, tailnet) = rememberProxyAddresses()
-            val lanEnabled = GlobalSettings.isLanAccessEnabled(context)
-            ConnectionCopy("DNS", dnsProxy, lan = lan.takeIf { lanEnabled }, tailnet = tailnet.takeIf {
-                proxyReachable(TailnetReach.net(context), TailnetListener.DNS_PROXY, TailnetReach.opened(context), lanEnabled)
-            })
+            val addressTitle = stringResource(R.string.settings_dns_proxy_address_title)
+            if (Feature.CLIPBOARD_ACTIONS.offered() && localEndpoint(dnsProxy) != null) {
+                val (lan, tailnet) = rememberProxyAddresses()
+                val lanEnabled = GlobalSettings.isLanAccessEnabled(context)
+                Text(addressTitle, style = MaterialTheme.typography.titleSmall)
+                ConnectionCopy("DNS", dnsProxy, lan = lan.takeIf { lanEnabled }, tailnet = tailnet.takeIf {
+                    proxyReachable(TailnetReach.net(context), TailnetListener.DNS_PROXY, TailnetReach.opened(context), lanEnabled)
+                }, modifier = Modifier.settingAnchor(addressTitle),
+                    onAddress = if (isRootModeActive) null else ({ dnsProxy = it; saveGlobalPref("dns_proxy", it) }))
+                if (isRootModeActive) HelpText(stringResource(R.string.settings_root_disabled_general_note))
+            } else {
+                SettingsEditItem(stringResource(R.string.settings_dns_proxy_address_title), dnsProxy, Icons.Default.Toll, enabled = !isRootModeActive,
+                    description = if (isRootModeActive) stringResource(R.string.settings_root_disabled_general_note) else ""
+                ) { dnsProxy = it; saveGlobalPref("dns_proxy", it) }
+            }
 
             if (isRootModeActive && isRootTunActive) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))

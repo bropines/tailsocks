@@ -260,7 +260,7 @@ internal fun ControlProxyEditor(draft: ControlProxyDraft, active: Boolean, onApp
         }
         Spacer(Modifier.height(16.dp))
 
-        PageTextField(value = host, onValueChange = { host = it }, label = strSettingsControlProxyHost, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
+        PageTextField(value = host, onValueChange = { host = it }, label = strSettingsControlProxyHost, trailingIcon = { CopyIcon(strSettingsControlProxyHost, host.trim().removeSurrounding("[", "]")) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
         PageTextField(
             value = port,
             onValueChange = { newValue ->
@@ -273,33 +273,25 @@ internal fun ControlProxyEditor(draft: ControlProxyDraft, active: Boolean, onApp
                 }
             },
             label = strSettingsControlProxyPort,
+            trailingIcon = { CopyIcon(strSettingsControlProxyPort, effectivePort) },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
             placeholder = if (type == "SOCKS5") "1080" else "8080",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        PageTextField(value = user, onValueChange = { user = it }, label = strSettingsControlProxyUsername, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
+        PageTextField(value = user, onValueChange = { user = it }, label = strSettingsControlProxyUsername, trailingIcon = { CopyIcon(strSettingsControlProxyUsername, user, true) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
         PageTextField(value = pass, onValueChange = { pass = it }, label = strSettingsControlProxyPassword,
+            trailingIcon = { CopyIcon(strSettingsControlProxyPassword, pass, true) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
 
-        // The link is made to be pasted elsewhere: offered where there is a clipboard to speak of.
-        if (copiesLink && valid) ConnectionCopy(type, "${copyUriHost(host.trim())}:$effectivePort", user, pass)
-
-        if (copiesLink) OutlinedButton(
-            enabled = valid,
-            onClick = {
-                val uri = GlobalSettings.buildProxyUri(type, host.trim(), effectivePort, user, pass)
-                copyToClipboard(context, "Proxy URI", uri, context.getString(R.string.settings_proxy_copied),
-                    sensitive = user.isNotEmpty())
-            },
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium
-        ) {
-            Icon(Icons.Default.Share, null)
-            Spacer(Modifier.width(8.dp))
-            Text(strSettingsProxyCopyBtn)
+        if (copiesLink && valid) {
+            CopyButtons(type, listOf(
+                CopyPart(stringResource(R.string.copy_endpoint), "${host.trim()}:$effectivePort"),
+                CopyPart(strSettingsProxyCopyBtn, GlobalSettings.buildProxyUri(type, host.trim(), effectivePort, user, pass),
+                    sensitive = user.isNotEmpty(), link = true)
+            ))
         }
         if (host.isNotEmpty() && !valid) {
             Text(stringResource(R.string.control_proxy_invalid), color = MaterialTheme.colorScheme.error)
@@ -525,17 +517,11 @@ fun SettingsEditItem(
     note: String = "",
     trailingAction: (@Composable () -> Unit)? = null,
     secret: Boolean = false,
+    pencil: Boolean = false,
     onSave: (String) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
-    var text by remember { mutableStateOf(value) }
-    LaunchedEffect(showDialog) { if (showDialog) text = value }
-    val tv = isTv
     val notSet = stringResource(R.string.settings_not_set)
-    // A dialog/sheet opens its own window whose LocalContext ignores the app
-    // locale, so its strings are resolved through this parent context instead —
-    // see wrapContextWithLocale().
-    val ctx = LocalContext.current
     // What the row shows under its title: the description while there is no
     // value (or the row is locked), otherwise the value. A shown description
     // folds like every other explanation; a hidden one opens on a long press —
@@ -582,76 +568,97 @@ fun SettingsEditItem(
             leadingContent = { Icon(icon, null, tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)) },
             trailingContent = if (!enabled) { { Icon(Icons.Default.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(18.dp)) } } else trailingAction,
             colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
-        ) { Text(title, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)) }
+        ) {
+            if (pencil) PencilLabel(title, enabled)
+            else Text(title, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+        }
     }
-    if (showDialog) {
-        val problem = error?.invoke(text)
-        AppAlertDialog(
-            onDismissRequest = { showDialog = false },
-            title = { Text(title) },
-            text = {
-                Column {
-                    if (note.isNotEmpty()) {
-                        Text(note, style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(12.dp))
-                    }
-                    OutlinedTextField(
-                        value = text,
-                        visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation()
-                            else androidx.compose.ui.text.input.VisualTransformation.None,
-                        onValueChange = { text = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        maxLines = 1,
-                        shape = MaterialTheme.shapes.medium,
-                        label = { if (placeholder.isNotEmpty()) Text(ctx.getString(R.string.settings_field_example, placeholder)) },
-                        placeholder = { if (placeholder.isNotEmpty()) Text(placeholder) },
-                        isError = problem != null,
-                        supportingText = problem?.let { { Text(it) } },
-                        // A television's keyboard covers the buttons, and its own
-                        // confirm key is the one under the thumb: there it saves.
-                        keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done) else if (tv) KeyboardOptions(imeAction = ImeAction.Done) else KeyboardOptions.Default,
-                        keyboardActions = if (tv) KeyboardActions(onDone = { if (problem == null) { onSave(text); showDialog = false } }) else KeyboardActions.Default,
-                        trailingIcon = if (onAction != null && actionIcon != null) {
-                            { IconButton(onClick = { text = onAction() }) { Icon(actionIcon, ctx.getString(R.string.action_generate)) } }
-                        } else null
-                    )
-                    if (suggestions.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(ctx.getString(R.string.settings_suggested), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            suggestions.forEach { tag ->
-                                val cleanTag = if (tag.startsWith("tag:")) tag else "tag:$tag"
-                                val isSelected = text.split(",").map { it.trim() }.contains(cleanTag)
+    if (showDialog) SettingsValueDialog(
+        title, value, onDismiss = { showDialog = false }, onSave = onSave,
+        placeholder = placeholder, suggestions = suggestions, onAction = onAction,
+        actionIcon = actionIcon, error = error, note = note, secret = secret
+    )
+}
 
-                                FilterChip(
-                                    selected = isSelected,
-                                    onClick = {
-                                        val currentTags = text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
-                                        if (currentTags.contains(cleanTag)) {
-                                            currentTags.remove(cleanTag)
-                                        } else {
-                                            currentTags.add(cleanTag)
-                                        }
-                                        text = currentTags.joinToString(", ")
-                                    },
-                                    label = { Text(tag) }
-                                )
-                            }
+@Composable
+internal fun SettingsValueDialog(
+    title: String, value: String, onDismiss: () -> Unit, onSave: (String) -> Unit,
+    placeholder: String = "", suggestions: List<String> = emptyList(),
+    onAction: (() -> String)? = null,
+    actionIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    error: ((String) -> String?)? = null, note: String = "", secret: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    val ctx = LocalContext.current
+    val tv = isTv
+    var text by remember { mutableStateOf(value) }
+    val problem = error?.invoke(text)
+    AppAlertDialog(
+        onDismissRequest = { onDismiss() },
+        title = { Text(title) },
+        text = {
+            Column {
+                if (note.isNotEmpty()) {
+                    Text(note, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(12.dp))
+                }
+                OutlinedTextField(
+                    value = text,
+                    visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation()
+                        else androidx.compose.ui.text.input.VisualTransformation.None,
+                    onValueChange = { text = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    maxLines = 1,
+                    shape = MaterialTheme.shapes.medium,
+                    label = { if (placeholder.isNotEmpty()) Text(ctx.getString(R.string.settings_field_example, placeholder)) },
+                    placeholder = { if (placeholder.isNotEmpty()) Text(placeholder) },
+                    isError = problem != null,
+                    supportingText = problem?.let { { Text(it) } },
+                    // A television's keyboard covers the buttons, and its own
+                    // confirm key is the one under the thumb: there it saves.
+                    keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboardType,
+                        imeAction = if (tv || secret) ImeAction.Done else ImeAction.Default),
+                    keyboardActions = if (tv) KeyboardActions(onDone = { if (problem == null) { onSave(text); onDismiss() } }) else KeyboardActions.Default,
+                    trailingIcon = if (onAction != null && actionIcon != null) {
+                        { IconButton(onClick = { text = onAction() }) { Icon(actionIcon, ctx.getString(R.string.action_generate)) } }
+                    } else null
+                )
+                if (suggestions.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(ctx.getString(R.string.settings_suggested), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        suggestions.forEach { tag ->
+                            val cleanTag = if (tag.startsWith("tag:")) tag else "tag:$tag"
+                            val isSelected = text.split(",").map { it.trim() }.contains(cleanTag)
+
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    val currentTags = text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+                                    if (currentTags.contains(cleanTag)) {
+                                        currentTags.remove(cleanTag)
+                                    } else {
+                                        currentTags.add(cleanTag)
+                                    }
+                                    text = currentTags.joinToString(", ")
+                                },
+                                label = { Text(tag) }
+                            )
                         }
                     }
                 }
-            },
-            confirmButton = { Button(onClick = { onSave(text); showDialog = false }, enabled = problem == null) { Text(ctx.getString(R.string.action_save)) } },
-            dismissButton = { TextButton(onClick = { showDialog = false }) { Text(ctx.getString(R.string.action_cancel)) } }
-        )
-    }
+            }
+        },
+        confirmButton = { Button(onClick = { onSave(text); onDismiss() }, enabled = problem == null) { Text(ctx.getString(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = { onDismiss() }) { Text(ctx.getString(R.string.action_cancel)) } }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)

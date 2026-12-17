@@ -57,6 +57,7 @@ data class PickerOption<T>(
     /** This one label is machine text — an address, a command — in a list that is not all
      *  machine text; the sheet's own `monospace` sets the face for every row at once. */
     val monospace: Boolean = false,
+    val trailing: ImageVector? = null,
 )
 
 /**
@@ -232,6 +233,12 @@ private fun <T> PickerRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+            option.trailing?.let {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = .11f)),
+                    contentAlignment = Alignment.Center) {
+                    Icon(it, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
             if (isSelected) {

@@ -1035,7 +1035,8 @@
     <string name="copy_reset_local">로컬 주소 사용</string>
     <string name="copy_username">사용자 이름</string>
     <string name="copy_password">비밀번호</string>
-    <string name="copy_endpoint">호스트:포트</string>
+    <string name="copy_endpoint">호스트 및 포트</string>
+    <string name="copy_bad_host">올바른 호스트 또는 IP 주소를 입력하세요</string>
     <string name="copy_target">대상</string>
     <string name="copy_target_port">대상 포트</string>
 </resources>

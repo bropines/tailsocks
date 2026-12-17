@@ -1138,7 +1138,8 @@
     <string name="copy_reset_local">Вернуться к локальному адресу</string>
     <string name="copy_username">Логин</string>
     <string name="copy_password">Пароль</string>
-    <string name="copy_endpoint">Адрес:порт</string>
+    <string name="copy_endpoint">Адрес и порт</string>
+    <string name="copy_bad_host">Укажите корректное имя хоста или IP-адрес</string>
     <string name="copy_target">Цель</string>
     <string name="copy_target_port">Порт цели</string>
 </resources>

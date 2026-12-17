@@ -49,9 +49,20 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
             proxyReachable(TailnetReach.net(context), listener, tailnetOpen, lanAccessEnabled)
         }
         SettingsCard(title = stringResource(R.string.settings_sect_socks5)) {
-            SettingsEditItem(stringResource(R.string.settings_socks5_address_title), socks5, Icons.Default.Language, onAction = { generateRandomLoopbackAddress() }, actionIcon = Icons.Default.Casino) { socks5 = it; saveGlobalPref("socks5", it) }
-            SettingsEditItem(stringResource(R.string.settings_socks5_username_title), socks5User, Icons.Default.Person, onAction = { generateRandomString(8) }, actionIcon = Icons.Default.Casino) { socks5User = it; saveGlobalPref("socks5_user", it) }
-            SettingsEditItem(stringResource(R.string.settings_socks5_password_title), socks5Pass, Icons.Default.Password, secret = true, onAction = { generateRandomString(12) }, actionIcon = Icons.Default.Casino) { socks5Pass = it; saveGlobalPref("socks5_pass", it) }
+            if (Feature.CLIPBOARD_ACTIONS.offered() && localEndpoint(socks5) != null) {
+                ConnectionCopy(
+                    "SOCKS5", socks5, socks5User, socks5Pass,
+                    lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.SOCKS5),
+                    sagerAccount = accountName, modifier = Modifier.settingAnchor(stringResource(R.string.settings_socks5_address_title)),
+                    onAddress = { socks5 = it; saveGlobalPref("socks5", it) },
+                    onUser = { socks5User = it; saveGlobalPref("socks5_user", it) },
+                    onPassword = { socks5Pass = it; saveGlobalPref("socks5_pass", it) }
+                )
+            } else {
+                SettingsEditItem(stringResource(R.string.settings_socks5_address_title), socks5, Icons.Default.Language, onAction = { generateRandomLoopbackAddress() }, actionIcon = Icons.Default.Casino) { socks5 = it; saveGlobalPref("socks5", it) }
+                SettingsEditItem(stringResource(R.string.settings_socks5_username_title), socks5User, Icons.Default.Person, onAction = { generateRandomString(8) }, actionIcon = Icons.Default.Casino) { socks5User = it; saveGlobalPref("socks5_user", it) }
+                SettingsEditItem(stringResource(R.string.settings_socks5_password_title), socks5Pass, Icons.Default.Password, secret = true, onAction = { generateRandomString(12) }, actionIcon = Icons.Default.Casino) { socks5Pass = it; saveGlobalPref("socks5_pass", it) }
+            }
             // Authentication takes both fields or neither, in every part of the
             // app; one alone is ignored, and saying so here beats a proxy that
             // quietly accepts anyone while the user believes it is locked.
@@ -63,11 +74,6 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                     modifier = Modifier.padding(start = 16.dp, top = 4.dp)
                 )
             }
-            ConnectionCopy(
-                "SOCKS5", socks5, socks5User, socks5Pass,
-                lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.SOCKS5),
-                sagerAccount = accountName, modifier = Modifier.settingAnchor(stringResource(R.string.settings_sagernet_copy))
-            )
         }
 
         SettingsCardGap()
@@ -92,17 +98,6 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
 
             if (isHttpEnabled) {
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-                SettingsEditItem(
-                    title = stringResource(R.string.settings_http_address_title),
-                    value = httpProxy,
-                    icon = Icons.Default.Http,
-                    placeholder = "127.0.0.1:8080",
-                    onAction = { generateRandomLoopbackAddress() },
-                    actionIcon = Icons.Default.Casino
-                ) { 
-                    httpProxy = it
-                    saveGlobalPref("httpproxy", it) 
-                }
                 HelpText(
                     stringResource(R.string.settings_http_desc),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -139,10 +134,19 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                     )
                 }
                 val useLogin = httpAuth && socksLogin && authProblem == null
-                ConnectionCopy(
-                    "HTTP", httpProxy, if (useLogin) socks5User else "", if (useLogin) socks5Pass else "",
-                    lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.HTTP_PROXY)
-                )
+                val addressTitle = stringResource(R.string.settings_http_address_title)
+                if (Feature.CLIPBOARD_ACTIONS.offered() && localEndpoint(httpProxy) != null) {
+                    ConnectionCopy(
+                        "HTTP", httpProxy, if (useLogin) socks5User else "", if (useLogin) socks5Pass else "",
+                        lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.HTTP_PROXY),
+                        modifier = Modifier.settingAnchor(addressTitle),
+                        onAddress = { httpProxy = it; saveGlobalPref("httpproxy", it) }
+                    )
+                } else {
+                    SettingsEditItem(stringResource(R.string.settings_http_address_title), httpProxy, Icons.Default.Http, placeholder = "127.0.0.1:8080",
+                        onAction = { generateRandomLoopbackAddress() }, actionIcon = Icons.Default.Casino
+                    ) { httpProxy = it; saveGlobalPref("httpproxy", it) }
+                }
             }
         }
 
