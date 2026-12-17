@@ -13,7 +13,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ### Fixed
 
-- Local proxy tabs stay in place when LAN or tailnet access changes.
+- Proxy tabs and the LAN switch stay in place as network addresses expand or collapse.
 
 ### Security
 

@@ -523,8 +523,7 @@
     <string name="settings_sect_socks5">SOCKS5 プロキシ (内部)</string>
     <string name="settings_sect_lan">LAN アクセス</string>
     <string name="settings_lan_access_title">プロキシをローカルネットワークに公開</string>
-    <string name="settings_lan_access_desc">SOCKS5、HTTP プロキシ、ローカル DNS を 127.0.0.1 のみにバインドします。オンにすると、同じネットワークの他のデバイスからも利用できます。</string>
-    <string name="settings_lan_access_listening">すべてのインターフェースで待ち受けています。アドレスは以下のとおりです。</string>
+    <string name="settings_lan_access_desc">オンにすると、SOCKS5、HTTP プロキシ、ローカル DNS がすべてのネットワークインターフェースで待ち受けます。</string>
     <string name="settings_lan_endpoint_lan">Wi‑Fi / LAN</string>
     <string name="settings_lan_endpoint_tailnet">テールネット</string>
     <string name="settings_lan_endpoint_none">現在、このネットワーク上にアドレスがありません</string>

@@ -602,8 +602,7 @@
     <!-- LAN access -->
     <string name="settings_sect_lan">Доступ из локальной сети</string>
     <string name="settings_lan_access_title">Открыть прокси в локальную сеть</string>
-    <string name="settings_lan_access_desc">Сейчас SOCKS5, HTTP-прокси и локальный DNS слушают только 127.0.0.1. Включите, чтобы ими могли пользоваться другие устройства сети.</string>
-    <string name="settings_lan_access_listening">Слушает все интерфейсы.</string>
+    <string name="settings_lan_access_desc">При включении SOCKS5, HTTP-прокси и локальный DNS слушают все сетевые интерфейсы.</string>
     <string name="settings_lan_endpoint_lan">Wi‑Fi / LAN</string>
     <string name="settings_lan_endpoint_tailnet">Tailnet</string>
     <string name="settings_lan_endpoint_none">Сейчас нет адреса в этой сети</string>

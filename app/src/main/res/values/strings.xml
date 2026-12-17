@@ -642,8 +642,7 @@
     <!-- LAN access -->
     <string name="settings_sect_lan">LAN Access</string>
     <string name="settings_lan_access_title">Expose proxies to local network</string>
-    <string name="settings_lan_access_desc">Binds SOCKS5, HTTP proxy and local DNS to 127.0.0.1 only. Enable to let other devices on this network use them.</string>
-    <string name="settings_lan_access_listening">Listening on all interfaces — the addresses are below.</string>
+    <string name="settings_lan_access_desc">When enabled, SOCKS5, the HTTP proxy and local DNS listen on all network interfaces.</string>
     <string name="settings_lan_endpoint_lan">Wi‑Fi / LAN</string>
     <string name="settings_lan_endpoint_tailnet">Tailnet</string>
     <string name="settings_lan_endpoint_none">No address on this network right now</string>

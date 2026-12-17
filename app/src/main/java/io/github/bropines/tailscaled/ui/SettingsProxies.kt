@@ -4,6 +4,10 @@ import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.*
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -157,8 +161,7 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
 
             SettingsSwitchItem(
                 title = stringResource(R.string.settings_lan_access_title),
-                subtitle = if (lanAccessEnabled) stringResource(R.string.settings_lan_access_listening)
-                           else stringResource(R.string.settings_lan_access_desc),
+                subtitle = stringResource(R.string.settings_lan_access_desc),
                 icon = Icons.Default.Lan,
                 checked = lanAccessEnabled
             ) { enabled ->
@@ -172,66 +175,73 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                 }
             }
 
-            if (lanAccessEnabled) {
-                // What is actually bound: the stored fields keep the user's own
-                // value, the wildcard is applied on top of it. One block per
-                // network, every host and host:port a tap away.
-                val ports = listOfNotNull(
-                    NetAddr.port(GlobalSettings.getSocks5BindAddr(context))?.let { "SOCKS5" to it },
-                    GlobalSettings.getHttpProxyBindAddr(context)
-                        .takeIf { it.isNotEmpty() }?.let { a -> NetAddr.port(a)?.let { "HTTP" to it } },
-                    NetAddr.port(GlobalSettings.getDnsProxyBindAddr(context))?.let { "DNS" to it }
-                )
-                // Where there is no clipboard to speak of — a television — an address is read off
-                // the screen and typed on another device: OK shows it large instead of copying it.
-                val copies = place(Feature.CLIPBOARD_ACTIONS) == Availability.OFFERED
-                var shownEndpoint by remember { mutableStateOf<String?>(null) }
-                LanEndpoints(
-                    // The tailnet reaches these addresses only where Root Mode's interface carries
-                    // it; in userspace networking the card below opens them to it one by one.
-                    networks = listOfNotNull(
-                        stringResource(R.string.settings_lan_endpoint_lan) to lanIp,
-                        (stringResource(R.string.settings_lan_endpoint_tailnet) to tailnetIp)
-                            .takeIf { TailnetReach.net(context) == ExposureNet.INTERFACE }
-                    ),
-                    ports = ports,
-                    copies = copies,
-                    onShow = { shownEndpoint = it }
-                )
-                shownEndpoint?.let { text ->
-                    ValueDialog(
-                        title = stringResource(R.string.settings_lan_access_title),
-                        values = listOf(ShownValue(text, text, qr = false)),
-                        strings = rememberShownValueStrings(),
-                        onDismiss = { shownEndpoint = null }
+            // Keep the switch stationary and reveal the addresses and warning as one block.
+            AnimatedVisibility(
+                visible = lanAccessEnabled,
+                enter = expandVertically(tween(260), expandFrom = Alignment.Top),
+                exit = shrinkVertically(tween(260), shrinkTowards = Alignment.Top)
+            ) {
+                Column(Modifier.fillMaxWidth()) {
+                    // What is actually bound: the stored fields keep the user's own
+                    // value, the wildcard is applied on top of it. One block per
+                    // network, every host and host:port a tap away.
+                    val ports = listOfNotNull(
+                        NetAddr.port(GlobalSettings.getSocks5BindAddr(context))?.let { "SOCKS5" to it },
+                        GlobalSettings.getHttpProxyBindAddr(context)
+                            .takeIf { it.isNotEmpty() }?.let { a -> NetAddr.port(a)?.let { "HTTP" to it } },
+                        NetAddr.port(GlobalSettings.getDnsProxyBindAddr(context))?.let { "DNS" to it }
                     )
-                }
-            }
-
-            if (lanAccessEnabled && !socksHasAuth) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                            shape = MaterialTheme.shapes.small
+                    // Where there is no clipboard to speak of — a television — an address is read off
+                    // the screen and typed on another device: OK shows it large instead of copying it.
+                    val copies = place(Feature.CLIPBOARD_ACTIONS) == Availability.OFFERED
+                    var shownEndpoint by remember { mutableStateOf<String?>(null) }
+                    LanEndpoints(
+                        // The tailnet reaches these addresses only where Root Mode's interface carries
+                        // it; in userspace networking the card below opens them to it one by one.
+                        networks = listOfNotNull(
+                            stringResource(R.string.settings_lan_endpoint_lan) to lanIp,
+                            (stringResource(R.string.settings_lan_endpoint_tailnet) to tailnetIp)
+                                .takeIf { TailnetReach.net(context) == ExposureNet.INTERFACE }
+                        ),
+                        ports = ports,
+                        copies = copies,
+                        onShow = { shownEndpoint = it }
+                    )
+                    shownEndpoint?.let { text ->
+                        ValueDialog(
+                            title = stringResource(R.string.settings_lan_access_title),
+                            values = listOf(ShownValue(text, text, qr = false)),
+                            strings = rememberShownValueStrings(),
+                            onDismiss = { shownEndpoint = null }
                         )
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.settings_lan_access_no_auth_warning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
+                    }
+
+                    if (!socksHasAuth) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+                                    shape = MaterialTheme.shapes.small
+                                )
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.settings_lan_access_no_auth_warning),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
                 }
             }
         }

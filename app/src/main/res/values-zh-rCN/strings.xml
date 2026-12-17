@@ -559,8 +559,7 @@
     <string name="settings_sect_socks5">SOCKS5 代理（内置）</string>
     <string name="settings_sect_lan">局域网访问</string>
     <string name="settings_lan_access_title">向局域网开放代理</string>
-    <string name="settings_lan_access_desc">目前仅绑定 127.0.0.1。启用后，本网络中的其他设备也可使用 SOCKS5、HTTP 代理与本地 DNS。</string>
-    <string name="settings_lan_access_listening">正在监听所有网卡——地址如下。</string>
+    <string name="settings_lan_access_desc">启用后，SOCKS5、HTTP 代理和本地 DNS 将监听所有网络接口。</string>
     <string name="settings_lan_endpoint_lan">Wi‑Fi / 局域网</string>
     <string name="settings_lan_endpoint_tailnet">Tailnet</string>
     <string name="settings_lan_endpoint_none">当前网络下暂无地址</string>

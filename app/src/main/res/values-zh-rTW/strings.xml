@@ -523,8 +523,7 @@
     <string name="settings_sect_socks5">本地 SOCKS5 代理</string>
     <string name="settings_sect_lan">局域網存取</string>
     <string name="settings_lan_access_title">向區域網開放代理</string>
-    <string name="settings_lan_access_desc">目前僅繫結 127.0.0.1。啟用後，本網路中的其他裝置也可使用 SOCKS5、HTTP 代理與本地 DNS。</string>
-    <string name="settings_lan_access_listening">監聽所有介面 — 地址如下</string>
+    <string name="settings_lan_access_desc">啟用後，SOCKS5、HTTP 代理和本機 DNS 會在所有網路介面上監聽。</string>
     <string name="settings_lan_endpoint_lan">Wi‑Fi / LAN</string>
     <string name="settings_lan_endpoint_tailnet">Tailnet</string>
     <string name="settings_lan_endpoint_none">在此網路上暫無地址</string>

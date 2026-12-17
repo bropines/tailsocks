@@ -523,8 +523,7 @@
     <string name="settings_sect_socks5">SOCKS5 프록시 (내부)</string>
     <string name="settings_sect_lan">LAN 접근</string>
     <string name="settings_lan_access_title">프록시를 로컬 네트워크에 공개</string>
-    <string name="settings_lan_access_desc">SOCKS5, HTTP 프록시, 로컬 DNS를 127.0.0.1에만 바인딩합니다. 켜면 같은 네트워크의 다른 기기도 사용할 수 있습니다.</string>
-    <string name="settings_lan_access_listening">모든 인터페이스에서 수신 중입니다. 주소는 아래에 있습니다.</string>
+    <string name="settings_lan_access_desc">켜면 SOCKS5, HTTP 프록시, 로컬 DNS가 모든 네트워크 인터페이스에서 연결을 수신합니다.</string>
     <string name="settings_lan_endpoint_lan">Wi‑Fi / LAN</string>
     <string name="settings_lan_endpoint_tailnet">테일넷</string>
     <string name="settings_lan_endpoint_none">지금 이 네트워크에 주소가 없습니다</string>
