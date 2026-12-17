@@ -21,6 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.*
 import kotlinx.coroutines.delay
@@ -126,7 +128,9 @@ private fun EndpointField(
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 PencilLabel(label, edit != null)
-                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp),
+                    maxLines = if (value.length > 15) Int.MAX_VALUE else 1)
             }
             CopyAction(CopyPart(label, value), scope)
         }
@@ -202,7 +206,8 @@ internal fun ConnectionCopy(
                         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
                             Icon(item.icon, null, Modifier.size(19.dp))
-                            Text(item.title, style = MaterialTheme.typography.labelLarge)
+                            Text(item.title, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp))
                         }
                     }
                 }
@@ -216,7 +221,7 @@ internal fun ConnectionCopy(
         val portEdit: (() -> Unit)? = if (onPort != null || onAddress != null) ({ editing = Field.PORT }) else null
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = LocalDensity.current.fontScale
-            if (host.length > 15 || maxWidth.value < maxOf(305, 155 + host.length * 13) * scale) {
+            if (host.length > 15 || maxWidth.value < 305 * scale) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), hostEdit)
                     EndpointField(scope, portLabel, port, Modifier.fillMaxWidth(), portEdit)
