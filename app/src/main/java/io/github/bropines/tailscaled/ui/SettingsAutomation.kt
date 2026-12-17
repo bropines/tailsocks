@@ -5,8 +5,6 @@ import io.github.bropines.tailscaled.admin.AdminApiActivity
 import io.github.bropines.tailscaled.admin.profile.AdminProfiles
 import io.github.bropines.tailscaled.admin.profile.AuthType
 import io.github.bropines.tailscaled.core.*
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -107,8 +105,7 @@ internal fun SettingsAutomationPage(env: SettingsPageEnv) {
                     }
                     if (place(Feature.CLIPBOARD_ACTIONS) == Availability.OFFERED) OutlinedButton(
                         onClick = {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.settings_automation_copy_token), automationSecret))
+                            SensitiveClipboard.copy(context, context.getString(R.string.settings_automation_copy_token), automationSecret)
                             // Android 13+ shows its own "Copied" overlay; a Toast would double it.
                             if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
                                 Toast.makeText(context, context.getString(R.string.settings_automation_token_copied), Toast.LENGTH_SHORT).show()

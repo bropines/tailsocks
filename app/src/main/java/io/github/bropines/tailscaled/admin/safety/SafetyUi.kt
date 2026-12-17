@@ -66,7 +66,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.admin.secure.AdminWriteGate
-import io.github.bropines.tailscaled.admin.secure.SensitiveClipboard
+import io.github.bropines.tailscaled.ui.SensitiveClipboard
 import io.github.bropines.tailscaled.admin.secure.UnlockResult
 import io.github.bropines.tailscaled.admin.secure.findFragmentActivity
 import io.github.bropines.tailscaled.ui.HelpText

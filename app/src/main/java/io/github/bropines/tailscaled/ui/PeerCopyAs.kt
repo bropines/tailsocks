@@ -56,7 +56,7 @@ internal data class MagicDnsNames(val suffix: String?, val enabled: Boolean) {
     }
 }
 
-internal enum class PeerCopyKind { SHORT_NAME, FULL_NAME, IPV4, IPV6, SSH, TAILSCALE_SSH, WEB, PING, TAILSCALE_PING }
+internal enum class PeerCopyKind { SHORT_NAME, FULL_NAME, IPV4, IPV6, SSH, TAILSCALE_SSH, WEB, ENDPOINT, PORT, PING, TAILSCALE_PING }
 
 /** One ready-to-paste form of a peer. [text] is what goes on the clipboard and what the row
  *  shows: one string, so the row never shows something other than what a tap copies. */
@@ -257,6 +257,8 @@ internal fun rememberPeerFormNames(): (PeerCopyForm) -> Pair<String, ImageVector
     val ipv6 = stringResource(R.string.peer_copy_ipv6)
     val ssh = stringResource(R.string.peer_copy_ssh)
     val tailscaleSsh = stringResource(R.string.peer_copy_tailscale_ssh)
+    val endpoint = stringResource(R.string.copy_endpoint)
+    val port = stringResource(R.string.settings_control_proxy_port)
     val web = stringResource(R.string.peer_copy_web)
     // A format, filled in per row: several web rows share it.
     val webService = stringResource(R.string.peer_copy_web_service)
@@ -270,6 +272,8 @@ internal fun rememberPeerFormNames(): (PeerCopyForm) -> Pair<String, ImageVector
             PeerCopyKind.IPV6 -> ipv6 to Icons.Default.Lan
             PeerCopyKind.SSH -> ssh to Icons.Default.Terminal
             PeerCopyKind.TAILSCALE_SSH -> tailscaleSsh to Icons.Default.Terminal
+            PeerCopyKind.ENDPOINT -> endpoint to Icons.Default.Lan
+            PeerCopyKind.PORT -> port to Icons.Default.Lan
             PeerCopyKind.WEB -> (form.service?.let { webService.format(it) } ?: web) to Icons.Default.Language
             PeerCopyKind.PING -> ping to Icons.Default.NetworkPing
             PeerCopyKind.TAILSCALE_PING -> tailscalePing to Icons.Default.NetworkPing
@@ -285,7 +289,16 @@ private fun peerCopyOptions(
     onCopy: (PeerCopyForm, String) -> Unit
 ): List<PickerOption<() -> Unit>> {
     val nameOf = rememberPeerFormNames()
-    return forms.map { form ->
+    return forms.flatMap { form ->
+        if (form.kind != PeerCopyKind.WEB) listOf(form) else {
+            // The web form already brackets IPv6 and omits the scheme's default port.
+            val authority = form.text.substringAfter("://")
+            val explicit = authority.substringAfterLast(':', "").toIntOrNull()
+            val port = explicit ?: if (form.text.startsWith("https://")) 443 else 80
+            val endpoint = if (explicit == null) "$authority:$port" else authority
+            listOf(form, PeerCopyForm(PeerCopyKind.ENDPOINT, endpoint), PeerCopyForm(PeerCopyKind.PORT, port.toString()))
+        }
+    }.map { form ->
         val (what, icon) = nameOf(form)
         PickerOption(
             value = { onCopy(form, what) },

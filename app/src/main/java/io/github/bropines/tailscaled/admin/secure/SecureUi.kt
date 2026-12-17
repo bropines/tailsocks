@@ -1,12 +1,7 @@
 package io.github.bropines.tailscaled.admin.secure
 
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
 import android.content.Context
-import android.os.Build
-import android.os.PersistableBundle
 import android.view.WindowManager
 import io.github.bropines.tailscaled.ui.theme.findActivity
 import androidx.compose.foundation.text.KeyboardOptions
@@ -70,23 +65,6 @@ private object SecureWindowCount {
 
 /** The FragmentActivity behind a Compose LocalContext, through the locale wrappers; the unlock prompt needs it. */
 fun Context.findFragmentActivity(): FragmentActivity? = findActivity() as? FragmentActivity
-
-object SensitiveClipboard {
-    /**
-     * Copies [text] marked sensitive: Android 13+ then shows it masked in its copy preview, and
-     * keyboards with clipboard history are asked not to keep it. The extra is honoured from 13
-     * and harmless before.
-     */
-    fun copy(context: Context, label: String, text: String) {
-        val clip = ClipData.newPlainText(label, text)
-        clip.description.extras = PersistableBundle().apply {
-            val key = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ClipDescription.EXTRA_IS_SENSITIVE
-            else "android.content.extra.IS_SENSITIVE"
-            putBoolean(key, true)
-        }
-        (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
-    }
-}
 
 /**
  * A field for a secret: masked, no suggestions or autocorrect, with an eye to check what was

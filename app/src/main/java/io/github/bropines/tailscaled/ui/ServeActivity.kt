@@ -396,6 +396,18 @@ private fun rulesOf(config: ServeConfig): List<ServeRule> {
 }
 
 /** The proxy target as the daemon wants it: a URL, `http://` unless the user said otherwise. */
+internal fun serveTargetPort(target: String, tcp: Boolean): Int? {
+    target.toIntOrNull()?.let { return it.takeIf { n -> n in 1..65535 } }
+    val uri = runCatching { java.net.URI(if ("://" in target) target else "http://$target") }.getOrNull() ?: return null
+    if (uri.port != -1) return uri.port.takeIf { it in 1..65535 }
+    if (tcp || uri.host == null) return null
+    return when (uri.scheme) {
+        "https", "https+insecure" -> 443
+        "http" -> 80
+        else -> null
+    }
+}
+
 private fun proxyTarget(rule: ServeRule): String {
     val t = rule.target.trim()
     return when {
@@ -1756,6 +1768,14 @@ private fun RuleCard(
                         color = scheme.onSurfaceVariant
                     )
                 }
+            }
+            if (rule.kind == RuleKind.PROXY || rule.kind == RuleKind.TCP) {
+                val target = rule.target.trim()
+                val port = serveTargetPort(target, rule.kind == RuleKind.TCP)
+                if (target.isNotEmpty()) CopyGrid("Serve", listOfNotNull(
+                    CopyPart(stringResource(R.string.copy_target), target, sensitive = true),
+                    port?.let { CopyPart(stringResource(R.string.copy_target_port), it.toString()) }
+                ))
             }
             // Actions in the open, not behind an overflow menu: delete on the far
             // left, away from the everyday ones on the right.

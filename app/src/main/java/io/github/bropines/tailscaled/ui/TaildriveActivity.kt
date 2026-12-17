@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 import io.github.bropines.tailscaled.R
+import io.github.bropines.tailscaled.core.DriveAddresses
 import io.github.bropines.tailscaled.BuildConfig
 
 import io.github.bropines.tailscaled.admin.*
@@ -748,18 +749,23 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 val copyUrl = { url: String ->
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    val clip = android.content.ClipData.newPlainText("WebDAV URL", url)
-                    clipboard.setPrimaryClip(clip)
-                    Toast.makeText(context, context.getString(R.string.taildrive_copied_url), Toast.LENGTH_SHORT).show()
+                    copyToClipboard(context, "WebDAV URL", url, context.getString(R.string.taildrive_copied_url),
+                        sensitive = drive.hasLogin)
+                    Unit
+                }
+                val lans = lanDemo?.lans ?: rememberLanAddresses()
+                val address = remember(drive, proxyPort, lans) { DriveLan.address(drive, proxyPort, lans) }
+                if (clipboardOffered) {
+                    val local = DriveLan.address(drive, proxyPort, emptyList()).url.removePrefix("http://")
+                    ConnectionCopy("WebDAV", local, if (drive.hasLogin) drive.user else "",
+                        if (drive.hasLogin) drive.password else "",
+                        lan = lans.firstOrNull().takeIf { DriveAddresses.isWildcard(drive.bind) }, webDav = true)
                 }
                 if (!clipboardOffered || lanState != DriveLanState.OFF) {
                     // The address as another device is given it: this device's own on the local
                     // network — never the wildcard the proxy is bound to — readable, and as a code.
                     // A screen with no clipboard has nowhere to paste a copied address, so it has
                     // this card whatever the proxy listens on. See DriveAddressCard.
-                    val lans = lanDemo?.lans ?: rememberLanAddresses()
-                    val address = remember(drive, proxyPort, lans) { DriveLan.address(drive, proxyPort, lans) }
                     DriveAddressCard(
                         address,
                         revealLogin = showPassword,
@@ -770,13 +776,7 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
                     // Copyable URL Card. Built from the stored values, not the
                     // ones still being typed: it names what the proxy serves.
                     val hasCredentials = drive.hasLogin
-                    val formattedUrl = remember(drive, proxyPort) {
-                        if (hasCredentials) {
-                            "http://${drive.user}:${drive.password}@${drive.bind}:$proxyPort"
-                        } else {
-                            "http://${drive.bind}:$proxyPort"
-                        }
-                    }
+                    val formattedUrl = address.copyText
                     // The password field hides the password; printing it in the
                     // URL right under it would undo that. The copy stays whole.
                     val shownUrl = if (hasCredentials && !showPassword) {

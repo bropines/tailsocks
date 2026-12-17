@@ -2,7 +2,6 @@ package io.github.bropines.tailscaled.ui
 
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.*
-import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -17,10 +16,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import appctr.Appctr
-import java.net.URLEncoder
 
 /**
  * The Local proxies page's stored values, read once when Settings opens. [socks5] is read by
@@ -28,8 +28,7 @@ import java.net.URLEncoder
  * the page that changes it, and the Tunnel page is handed it.
  */
 @Stable
-internal class SettingsProxiesState(context: Context, private val accountName: String) {
-    private val appContext = context
+internal class SettingsProxiesState(context: Context, val accountName: String) {
     var socks5 by mutableStateOf(GlobalSettings.getString(context, "socks5", "127.0.0.1:48115"))
     var socks5User by mutableStateOf(GlobalSettings.getString(context, "socks5_user", ""))
     var socks5Pass by mutableStateOf(GlobalSettings.getString(context, "socks5_pass", ""))
@@ -38,36 +37,6 @@ internal class SettingsProxiesState(context: Context, private val accountName: S
     var lanAccessEnabled by mutableStateOf(GlobalSettings.isLanAccessEnabled(context))
     // The local proxies opened to the tailnet (Local proxies → Reachable from the tailnet).
     var tailnetOpen by mutableStateOf(TailnetReach.opened(context))
-
-    /**
-     * host: the address to publish in the link. Null means this device — the
-     * stored bind host, which with LAN access on has been widened to the
-     * wildcard and is published as the loopback alias the user typed. A link is
-     * meant to be used from somewhere else, so the caller picks the Wi-Fi or
-     * tailnet address when the listeners are open to them.
-     */
-    fun copySagerNetLink(host: String? = null) {
-        val context = appContext
-        try {
-            val encodedUser = URLEncoder.encode(socks5User, "UTF-8").replace("+", "%20")
-            val encodedPass = URLEncoder.encode(socks5Pass, "UTF-8").replace("+", "%20")
-            val label = URLEncoder.encode("TAILSCALE (${accountName})", "UTF-8")
-            val stored = GlobalSettings.getString(context, "socks5", GlobalSettings.DEFAULT_SOCKS5)
-            val port = NetAddr.port(stored) ?: ""
-            val localHost = NetAddr.host(stored).ifEmpty { NetAddr.LOOPBACK_V4 }.let { if (NetAddr.isWildcard(stored)) NetAddr.LOOPBACK_V4 else it }
-            val endpoint = "${host ?: localHost}:$port"
-            val link = if (encodedUser.isNotEmpty()) {
-                "socks5://$encodedUser:$encodedPass@$endpoint#$label"
-            } else {
-                "socks5://$endpoint#$label"
-            }
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("SagerNet SOCKS5", link))
-            Toast.makeText(context, context.getString(R.string.settings_sagernet_copied), Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            Toast.makeText(context, context.getString(R.string.settings_error_format, e.message), Toast.LENGTH_SHORT).show()
-        }
-    }
 }
 
 // C. Local proxies
@@ -75,24 +44,14 @@ internal class SettingsProxiesState(context: Context, private val accountName: S
 internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesState) {
     with(env) {
     with(state) {
-        // Where the listeners can be reached from outside this device: the Wi-Fi
-        // address (none on mobile data) and this node's tailnet address — in
-        // userspace mode the daemon's netstack hands connections to that address to
-        // local listeners (measured 2026-09-08 from another tailnet node). Read when
-        // this page opens, off the main thread, not on every open of Settings: the
-        // interfaces are enumerated, and the tailnet address comes from the bridge's
-        // bus snapshot rather than a full status with every peer decoded.
-        val lanIp by produceState<String?>(null) { value = withContext(Dispatchers.IO) { NetAddr.lanIpv4() } }
-        val tailnetIp by produceState<String?>(null) {
-            value = withContext(Dispatchers.IO) {
-                runCatching { Appctr.getSelfIPs() }.getOrDefault("")
-                    .split(',').map { it.trim() }.firstOrNull { it.isNotEmpty() && ':' !in it }
-            }
+        val (lanIp, tailnetIp) = rememberProxyAddresses()
+        fun reachable(listener: TailnetListener) = tailnetIp.takeIf {
+            proxyReachable(TailnetReach.net(context), listener, tailnetOpen, lanAccessEnabled)
         }
         SettingsCard(title = stringResource(R.string.settings_sect_socks5)) {
             SettingsEditItem(stringResource(R.string.settings_socks5_address_title), socks5, Icons.Default.Language, onAction = { generateRandomLoopbackAddress() }, actionIcon = Icons.Default.Casino) { socks5 = it; saveGlobalPref("socks5", it) }
             SettingsEditItem(stringResource(R.string.settings_socks5_username_title), socks5User, Icons.Default.Person, onAction = { generateRandomString(8) }, actionIcon = Icons.Default.Casino) { socks5User = it; saveGlobalPref("socks5_user", it) }
-            SettingsEditItem(stringResource(R.string.settings_socks5_password_title), socks5Pass, Icons.Default.Password, onAction = { generateRandomString(12) }, actionIcon = Icons.Default.Casino) { socks5Pass = it; saveGlobalPref("socks5_pass", it) }
+            SettingsEditItem(stringResource(R.string.settings_socks5_password_title), socks5Pass, Icons.Default.Password, secret = true, onAction = { generateRandomString(12) }, actionIcon = Icons.Default.Casino) { socks5Pass = it; saveGlobalPref("socks5_pass", it) }
             // Authentication takes both fields or neither, in every part of the
             // app; one alone is ignored, and saying so here beats a proxy that
             // quietly accepts anyone while the user believes it is locked.
@@ -104,46 +63,11 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                     modifier = Modifier.padding(start = 16.dp, top = 4.dp)
                 )
             }
-            // The link is made to be pasted elsewhere: offered where there is a clipboard to speak of.
-            val copies = place(Feature.CLIPBOARD_ACTIONS) == Availability.OFFERED
-            // The tailnet reaches the proxy where it is opened to it, or where Root Mode's interface
-            // carries the tailnet and it listens on every address; never under the native engine,
-            // whose VPN the app is outside of (core/Exposure.kt, ExposureNet).
-            val socksForTailnet = when (TailnetReach.net(context)) {
-                ExposureNet.NETSTACK -> TailnetListener.SOCKS5 in tailnetOpen
-                ExposureNet.VPN -> false
-                ExposureNet.INTERFACE -> lanAccessEnabled
-            }
-            if (copies) Spacer(Modifier.height(12.dp))
-            if (!copies) {
-                // Nothing to copy with.
-            } else if (!lanAccessEnabled && !socksForTailnet) {
-                OutlinedButton(onClick = { copySagerNetLink() }, modifier = Modifier.fillMaxWidth().settingAnchor(stringResource(R.string.settings_sagernet_copy)), shape = MaterialTheme.shapes.medium) {
-                    Icon(Icons.Default.Share, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_sagernet_copy))
-                }
-            } else {
-                // Open to the network: the link is for another device, so it
-                // carries the address that device can reach. Unknown ones are dim.
-                Text(
-                    stringResource(R.string.settings_sagernet_copy_for),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
-                )
-                Row(Modifier.fillMaxWidth().settingAnchor(stringResource(R.string.settings_sagernet_copy)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { copySagerNetLink() }, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)) {
-                        Text(stringResource(R.string.settings_sagernet_copy_local), maxLines = 1, style = MaterialTheme.typography.labelLarge)
-                    }
-                    OutlinedButton(onClick = { lanIp?.let { copySagerNetLink(it) } }, enabled = lanAccessEnabled && lanIp != null, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)) {
-                        Text(stringResource(R.string.settings_lan_endpoint_lan), maxLines = 1, style = MaterialTheme.typography.labelLarge)
-                    }
-                    OutlinedButton(onClick = { tailnetIp?.let { copySagerNetLink(it) } }, enabled = socksForTailnet && tailnetIp != null, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)) {
-                        Text(stringResource(R.string.settings_lan_endpoint_tailnet), maxLines = 1, style = MaterialTheme.typography.labelLarge)
-                    }
-                }
-            }
+            ConnectionCopy(
+                "SOCKS5", socks5, socks5User, socks5Pass,
+                lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.SOCKS5),
+                sagerAccount = accountName, modifier = Modifier.settingAnchor(stringResource(R.string.settings_sagernet_copy))
+            )
         }
 
         SettingsCardGap()
@@ -214,6 +138,11 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
                         modifier = Modifier.padding(start = 16.dp, top = 4.dp)
                     )
                 }
+                val useLogin = httpAuth && socksLogin && authProblem == null
+                ConnectionCopy(
+                    "HTTP", httpProxy, if (useLogin) socks5User else "", if (useLogin) socks5Pass else "",
+                    lan = lanIp.takeIf { lanAccessEnabled }, tailnet = reachable(TailnetListener.HTTP_PROXY)
+                )
             }
         }
 
@@ -332,4 +261,28 @@ internal fun SettingsProxiesPage(env: SettingsPageEnv, state: SettingsProxiesSta
         }
     }
     }
+}
+
+
+internal fun proxyReachable(net: ExposureNet, listener: TailnetListener, open: Set<TailnetListener>, lan: Boolean) =
+    when (net) {
+        ExposureNet.NETSTACK -> listener in open
+        ExposureNet.VPN -> false
+        ExposureNet.INTERFACE -> lan
+    }
+
+@Composable
+internal fun rememberProxyAddresses(): Pair<String?, String?> {
+    var addresses by remember { mutableStateOf<Pair<String?, String?>>(null to null) }
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(Unit) {
+        val job = scope.launch {
+            addresses = withContext(Dispatchers.IO) {
+                val ips = runCatching { Appctr.getSelfIPs() }.getOrDefault("")
+                NetAddr.lanIpv4() to ips.split(',').map { it.trim() }.firstOrNull { it.isNotEmpty() && ':' !in it }
+            }
+        }
+        onPauseOrDispose { job.cancel() }
+    }
+    return addresses
 }

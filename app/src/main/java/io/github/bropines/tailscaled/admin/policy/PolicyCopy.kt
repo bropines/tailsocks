@@ -35,7 +35,7 @@ import io.github.bropines.tailscaled.admin.console.ConsoleState
 import io.github.bropines.tailscaled.admin.console.ConsoleTab
 import io.github.bropines.tailscaled.admin.console.ConsoleText
 import io.github.bropines.tailscaled.admin.secure.AdminWriteGate
-import io.github.bropines.tailscaled.admin.secure.SensitiveClipboard
+import io.github.bropines.tailscaled.ui.SensitiveClipboard
 import io.github.bropines.tailscaled.admin.secure.UnlockFailure
 import io.github.bropines.tailscaled.admin.secure.UnlockResult
 import io.github.bropines.tailscaled.admin.secure.findFragmentActivity

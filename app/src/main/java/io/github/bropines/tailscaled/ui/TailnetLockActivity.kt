@@ -1,7 +1,5 @@
 package io.github.bropines.tailscaled.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
@@ -172,8 +170,7 @@ fun TailnetLockScreen(activity: FragmentActivity?, onBack: () -> Unit) {
         onRefresh = { tick++ },
         onCopy = { title, text ->
             if (copies) {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.tka_title), text))
+                SensitiveClipboard.copy(context, context.getString(R.string.tka_title), text)
                 Toast.makeText(context, context.getString(R.string.tka_copied), Toast.LENGTH_SHORT).show()
             } else {
                 shown = title to text

@@ -128,10 +128,13 @@ internal fun SettingsSharingPage(env: SettingsPageEnv, state: SettingsSharingSta
                     SettingsEditItem(
                         stringResource(R.string.settings_web_address_title), webUIAddr, Icons.Default.Link,
                         trailingAction = {
-                            IconButton(enabled = url != null, onClick = {
-                                if (url != null) links.open(url, context.getString(R.string.settings_web_address_title))
-                            }) {
-                                Icon(Icons.Default.OpenInBrowser, stringResource(R.string.settings_open_web_ui))
+                            Row {
+                                if (url != null) CopyIcon("Web UI", url)
+                                IconButton(enabled = url != null, onClick = {
+                                    if (url != null) links.open(url, context.getString(R.string.settings_web_address_title))
+                                }) {
+                                    Icon(Icons.Default.OpenInBrowser, stringResource(R.string.settings_open_web_ui))
+                                }
                             }
                         }
                     ) { webUIAddr = it; saveProfilePref("webui_addr", it) }

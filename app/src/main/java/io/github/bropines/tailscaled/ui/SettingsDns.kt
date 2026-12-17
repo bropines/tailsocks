@@ -51,6 +51,12 @@ internal fun SettingsDnsPage(env: SettingsPageEnv, state: SettingsDnsState) {
                 description = if (isRootModeActive) stringResource(R.string.settings_root_disabled_general_note) else ""
             ) { dnsProxy = it; saveGlobalPref("dns_proxy", it) }
 
+            val (lan, tailnet) = rememberProxyAddresses()
+            val lanEnabled = GlobalSettings.isLanAccessEnabled(context)
+            ConnectionCopy("DNS", dnsProxy, lan = lan.takeIf { lanEnabled }, tailnet = tailnet.takeIf {
+                proxyReachable(TailnetReach.net(context), TailnetListener.DNS_PROXY, TailnetReach.opened(context), lanEnabled)
+            })
+
             if (isRootModeActive && isRootTunActive) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 SettingsSwitchItem(

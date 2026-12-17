@@ -367,11 +367,12 @@ private fun LiveRows(s: Diagnostics.Live, onRecheck: (() -> Unit)?) {
                 }
             },
             onClick = if (s.socks5.isNotBlank()) onRecheck else null,
+            address = s.socks5,
             onClickLabel = stringResource(R.string.diag_live_recheck)
         )
         LiveRow(
             stringResource(R.string.diag_live_http),
-            if (s.http.isBlank()) Line(off, Tone.Quiet) else Line(s.http)
+            listOf(if (s.http.isBlank()) Line(off, Tone.Quiet) else Line(s.http)), address = s.http
         )
         LiveRow(
             stringResource(R.string.diag_live_tun),
@@ -411,6 +412,7 @@ private fun LiveRow(
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
     singleLine: Boolean = false,
+    address: String = "",
 ) {
     Row(
         modifier = Modifier
@@ -436,6 +438,7 @@ private fun LiveRow(
                 )
             }
         }
+        localEndpoint(address)?.let { CopyIcon(label, it) }
     }
 }
 

@@ -82,7 +82,7 @@ import io.github.bropines.tailscaled.admin.keys.LocaleSheet
 import io.github.bropines.tailscaled.admin.keys.SwitchRow
 import io.github.bropines.tailscaled.admin.keys.relativeText
 import io.github.bropines.tailscaled.admin.parseIso
-import io.github.bropines.tailscaled.admin.secure.SensitiveClipboard
+import io.github.bropines.tailscaled.ui.SensitiveClipboard
 import io.github.bropines.tailscaled.ui.HelpText
 
 /** An invite link is a bearer credential: copied marked sensitive, like a key. */

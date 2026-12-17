@@ -1134,4 +1134,11 @@
     <string name="tunnel_proxy_listeners_title">Локальные прокси</string>
     <string name="tunnel_proxy_listeners_desc">SOCKS5 на %1$s, HTTP-прокси и кому они доступны</string>
     <string name="tunnel_proxy_note">У режима прокси нет своих настроек: приложения выходят в tailnet через локальные прокси, они настраиваются на своей странице.</string>
+    <string name="copy_destination">Скопировать для</string>
+    <string name="copy_reset_local">Вернуться к локальному адресу</string>
+    <string name="copy_username">Логин</string>
+    <string name="copy_password">Пароль</string>
+    <string name="copy_endpoint">Адрес:порт</string>
+    <string name="copy_target">Цель</string>
+    <string name="copy_target_port">Порт цели</string>
 </resources>

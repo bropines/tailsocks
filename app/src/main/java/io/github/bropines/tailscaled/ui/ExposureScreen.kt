@@ -467,11 +467,16 @@ private fun ExposureRowItem(
                 }
             },
             trailingContent = {
-                if (switchable) {
-                    // The row is the switch: for a remote the switch is no stop of its own.
-                    Switch(checked = !pending, onCheckedChange = { if (!it) onTurnOff() }, enabled = !pending, modifier = Modifier.tvNoFocus())
-                } else {
-                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (row.on && row.item.local && row.item != ExposureItem.ROOT_CLI) {
+                        localEndpoint(row.address)?.let { CopyIcon(stringResource(itemTitle(row.item)), it) }
+                    }
+                    if (switchable) {
+                        // The row is the switch: for a remote the switch is no stop of its own.
+                        Switch(checked = !pending, onCheckedChange = { if (!it) onTurnOff() }, enabled = !pending, modifier = Modifier.tvNoFocus())
+                    } else {
+                        Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)

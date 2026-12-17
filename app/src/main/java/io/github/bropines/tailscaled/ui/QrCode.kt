@@ -2,7 +2,6 @@ package io.github.bropines.tailscaled.ui
 
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,7 +49,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -329,8 +326,6 @@ data class QrVariant(val label: String, val text: String, val help: String? = nu
 @Composable
 fun QrSheet(title: String, variants: List<QrVariant>, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val variant = variants[selected.coerceIn(0, variants.lastIndex)]
     // Resolved here, in the screen's composition: the sheet is a window of its
@@ -354,8 +349,7 @@ fun QrSheet(title: String, variants: List<QrVariant>, onDismiss: () -> Unit) {
             labels = labels,
             style = style,
             onCopy = {
-                clipboard.copyText(scope, variant.text)
-                Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                copyToClipboard(context, "QR", variant.text, copied, sensitive = true)
             },
             onShare = { shareText(context, variant.shareText ?: variant.text, labels.share) }
         )

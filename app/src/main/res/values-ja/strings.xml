@@ -1031,4 +1031,11 @@
     <string name="tunnel_proxy_listeners_title">ローカルプロキシ</string>
     <string name="tunnel_proxy_listeners_desc">%1$s の SOCKS5、HTTP プロキシ、アクセスできる相手</string>
     <string name="tunnel_proxy_note">プロキシモードに固有の設定はありません。アプリはローカルプロキシ経由で tailnet にアクセスし、プロキシは専用のページで設定します。</string>
+    <string name="copy_destination">コピー先</string>
+    <string name="copy_reset_local">ローカルアドレスを使用</string>
+    <string name="copy_username">ユーザー名</string>
+    <string name="copy_password">パスワード</string>
+    <string name="copy_endpoint">ホスト:ポート</string>
+    <string name="copy_target">転送先</string>
+    <string name="copy_target_port">転送先ポート</string>
 </resources>

@@ -28,10 +28,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -100,8 +98,6 @@ internal fun webLink(text: String): Uri? {
 @Composable
 fun ScanResultSheet(text: String, onDismiss: () -> Unit, help: String? = null) {
     val context = LocalContext.current
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
     val web = remember(text) { webLink(text) }
     // Resolved here, in the screen's composition: the sheet is a window of its
     // own and would take the system language (see wrapContextWithLocale).
@@ -118,8 +114,7 @@ fun ScanResultSheet(text: String, onDismiss: () -> Unit, help: String? = null) {
             text = text,
             labels = labels,
             onCopy = {
-                clipboard.copyText(scope, text)
-                Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                copyToClipboard(context, "QR", text, copied, sensitive = true)
             },
             onOpen = web?.let { uri ->
                 {

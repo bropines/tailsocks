@@ -148,6 +148,7 @@ private fun ByeDpiSettings(context: Context) {
                 color = color, style = MaterialTheme.typography.bodyMedium
             )
         }
+        if (status is ByeDpiStatus.Active) ConnectionCopy("ByeDPI", "${status.address.first}:${status.address.second}")
         Spacer(Modifier.height(12.dp))
         SettingsEditItem(
             title = stringResource(R.string.settings_byedpi_flags),

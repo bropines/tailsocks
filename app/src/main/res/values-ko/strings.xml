@@ -1031,4 +1031,11 @@
     <string name="tunnel_proxy_listeners_title">로컬 프록시</string>
     <string name="tunnel_proxy_listeners_desc">%1$s의 SOCKS5, HTTP 프록시, 접근할 수 있는 대상</string>
     <string name="tunnel_proxy_note">프록시 모드에는 자체 설정이 없습니다. 앱은 로컬 프록시를 통해 tailnet에 접속하며, 프록시는 해당 페이지에서 설정합니다.</string>
+    <string name="copy_destination">복사 대상</string>
+    <string name="copy_reset_local">로컬 주소 사용</string>
+    <string name="copy_username">사용자 이름</string>
+    <string name="copy_password">비밀번호</string>
+    <string name="copy_endpoint">호스트:포트</string>
+    <string name="copy_target">대상</string>
+    <string name="copy_target_port">대상 포트</string>
 </resources>

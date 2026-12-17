@@ -1,0 +1,3 @@
+Copy proxy addresses, ports, usernames and passwords separately for this device, Wi-Fi or the tailnet.
+Copy service ports, Serve targets and addresses from Web UI settings and diagnostics.
+Passwords are masked in settings. Credentials and links containing them are marked sensitive on the clipboard.

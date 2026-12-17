@@ -774,6 +774,8 @@ fun SlideBypassSetup() {
                             )
                             PageTextField(
                                 value = proxyPass,
+                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
                                 onValueChange = {
                                     proxyPass = it
                                     GlobalSettings.setCPField(context, "pass", it)

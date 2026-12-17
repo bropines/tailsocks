@@ -4,6 +4,17 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
+## [6.9.1] - 2026-12-17
+
+### Added
+
+- Copy proxy addresses, ports, usernames and passwords separately for this device, Wi-Fi or the tailnet.
+- Copy service ports, Serve targets and addresses from Web UI settings and diagnostics.
+
+### Security
+
+- Passwords are masked in settings. Credentials and links containing them are marked sensitive on the clipboard.
+
 ## [6.9.0] - 2026-12-15
 
 ### Added

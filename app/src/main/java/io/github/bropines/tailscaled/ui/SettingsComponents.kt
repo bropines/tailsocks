@@ -285,15 +285,14 @@ internal fun ControlProxyEditor(draft: ControlProxyDraft, active: Boolean, onApp
             modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
 
         // The link is made to be pasted elsewhere: offered where there is a clipboard to speak of.
-        if (copiesLink) Spacer(Modifier.height(12.dp))
+        if (copiesLink && valid) ConnectionCopy(type, "${copyUriHost(host.trim())}:$effectivePort", user, pass)
 
         if (copiesLink) OutlinedButton(
             enabled = valid,
             onClick = {
                 val uri = GlobalSettings.buildProxyUri(type, host.trim(), effectivePort, user, pass)
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("Proxy URI", uri))
-                Toast.makeText(context, context.getString(R.string.settings_proxy_copied), Toast.LENGTH_SHORT).show()
+                copyToClipboard(context, "Proxy URI", uri, context.getString(R.string.settings_proxy_copied),
+                    sensitive = user.isNotEmpty())
             },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium
@@ -525,6 +524,7 @@ fun SettingsEditItem(
     /** What to know before saving, always in full above the field. */
     note: String = "",
     trailingAction: (@Composable () -> Unit)? = null,
+    secret: Boolean = false,
     onSave: (String) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
@@ -541,7 +541,7 @@ fun SettingsEditItem(
     // folds like every other explanation; a hidden one opens on a long press —
     // and, for a remote, under the value once the remote has rested on the row.
     val showsDescription = description.isNotEmpty() && (!enabled || value.isEmpty())
-    val supporting = if (showsDescription) description else if (value.isEmpty()) placeholder.ifEmpty { notSet } else value
+    val supporting = if (showsDescription) description else if (value.isEmpty()) placeholder.ifEmpty { notSet } else if (secret) "••••••••" else value
     val help = remember(supporting) { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -597,6 +597,8 @@ fun SettingsEditItem(
                     }
                     OutlinedTextField(
                         value = text,
+                        visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation()
+                            else androidx.compose.ui.text.input.VisualTransformation.None,
                         onValueChange = { text = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -608,7 +610,7 @@ fun SettingsEditItem(
                         supportingText = problem?.let { { Text(it) } },
                         // A television's keyboard covers the buttons, and its own
                         // confirm key is the one under the thumb: there it saves.
-                        keyboardOptions = if (tv) KeyboardOptions(imeAction = ImeAction.Done) else KeyboardOptions.Default,
+                        keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done) else if (tv) KeyboardOptions(imeAction = ImeAction.Done) else KeyboardOptions.Default,
                         keyboardActions = if (tv) KeyboardActions(onDone = { if (problem == null) { onSave(text); showDialog = false } }) else KeyboardActions.Default,
                         trailingIcon = if (onAction != null && actionIcon != null) {
                             { IconButton(onClick = { text = onAction() }) { Icon(actionIcon, ctx.getString(R.string.action_generate)) } }
