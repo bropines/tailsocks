@@ -1,5 +1,8 @@
 package io.github.bropines.tailscaled.ui
 
+import io.github.bropines.tailscaled.core.loginErrorLine
+import io.github.bropines.tailscaled.core.loginProblem
+import io.github.bropines.tailscaled.core.LoginProblem
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -89,20 +92,11 @@ internal fun signInServer(url: String?): String? =
  */
 internal data class KeyRefusal(val reason: String)
 
-/** The part of the daemon's logged-out warning that names the error. */
-private const val LOGIN_ERROR_WAS = "The last login error was:"
-
-/**
- * Whether the node is signed out because of the key it was given: [hasKey] is that one is
- * stored for the account, and [warnings] the daemon's own. Null without a key — a sign-in
- * that was never tried with one has no refusal to report — and while the daemon has
- * named no error.
- */
+/** A saved key alone is no evidence that a network or HTTP error rejected it. */
 internal fun keyRefusal(warnings: List<HealthWarning>, hasKey: Boolean): KeyRefusal? {
     if (!hasKey) return null
-    val text = warnings.firstOrNull { LOGIN_ERROR_WAS in it.text }?.text ?: return null
-    val reason = text.substringAfter(LOGIN_ERROR_WAS).lineSequence().firstOrNull().orEmpty().trim().trimEnd('.').trim()
-    return KeyRefusal(reason)
+    val warning = warnings.firstOrNull { it.loginProblem() == LoginProblem.KEY } ?: return null
+    return warning.loginErrorLine()?.let { KeyRefusal(it) }
 }
 
 /**

@@ -1,6 +1,7 @@
 package io.github.bropines.tailscaled.ui
 
 import io.github.bropines.tailscaled.core.AppJson
+import io.github.bropines.tailscaled.core.LoginProblem
 import io.github.bropines.tailscaled.core.DaemonEventKind
 import io.github.bropines.tailscaled.models.HealthWarning
 import io.github.bropines.tailscaled.models.PeerData
@@ -34,6 +35,24 @@ class MainStatusLogicTest {
     ) = nextMainState(previous, alive, backend, since, now, wasLoggedIn, hasLoginUrl)
 
     @Test
+    fun unavailableBackendIsNotALogoutEvenOnFirstStart() {
+        for (backend in listOf("NoState", "Error", "")) {
+            assertEquals("CONNECTION_ISSUE", tick(backend = backend, since = t0 - 20_000, hasLoginUrl = true).state)
+        }
+    }
+
+    @Test
+    fun registrationFailureDoesNotOpenSignInWithoutALink() {
+        fun state(problem: LoginProblem, url: Boolean) =
+            nextMainState("ACTIVE", true, "NeedsLogin", t0 - 20_000, t0, false, url, problem).state
+        for (cause in listOf(LoginProblem.NETWORK, LoginProblem.HTTP_401)) {
+            assertEquals("CONNECTION_ISSUE", state(cause, false))
+            assertEquals("LOGGED_OUT", state(cause, true))
+        }
+        assertEquals("LOGGED_OUT", state(LoginProblem.KEY, false))
+    }
+
+    @Test
     fun `no daemon is STOPPED and resets the clock`() {
         assertEquals(MainTick("STOPPED", 0), tick(alive = false, since = t0 - 8_000))
         assertEquals(MainTick("STOPPED", 0), tick(previous = "LOGGED_OUT", alive = false, backend = "NeedsLogin", since = t0 - 20_000))
@@ -44,7 +63,7 @@ class MainStatusLogicTest {
         assertEquals(MainTick("ACTIVE", 0), tick(previous = "CONNECTION_ISSUE", backend = "Running", since = t0 - 12_000))
         assertEquals(MainTick("ACTIVE", 0), tick(previous = "STOPPED", backend = "Starting", since = t0 - 4_000))
         // A failed read of the backend is not "logged out" either.
-        assertEquals(MainTick("ACTIVE", 0), tick(backend = "Error"))
+        assertEquals(MainTick("ACTIVE", t0), tick(backend = "Error"))
     }
 
     @Test

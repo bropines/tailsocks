@@ -62,6 +62,7 @@ import kotlin.math.roundToInt
 
 @Serializable
 private data class NetcheckResponse(
+    @SerialName("PortMappingSkipped") val portMappingSkipped: String? = null,
     @SerialName("Report") val report: NetcheckReport? = null,
     @SerialName("DERPMeta") val derpMeta: Map<String, DerpMetaEntry>? = null,
     @SerialName("Error") val error: String? = null
@@ -81,6 +82,14 @@ private data class NetcheckReport(
     @SerialName("PreferredDERP") val preferredDerp: Int = 0,
     @SerialName("RegionLatency") val regionLatency: Map<String, Double?>? = null
 )
+
+/** Older bridges may have no reason. Never infer one from a different network after the test. */
+internal fun portMappingHint(reason: String?): Int? = when (reason) {
+    "no_gateway" -> R.string.netcheck_no_gateway
+    "non_private_gateway" -> R.string.netcheck_public_gateway
+    "no_matching_interface" -> R.string.netcheck_no_subnet
+    else -> null
+}
 
 /** Null when the check was skipped. An empty list means no service answered. */
 internal fun portMappingProtocols(upnp: Boolean?, pmp: Boolean?, pcp: Boolean?): List<String>? {
@@ -164,7 +173,8 @@ data class DiagnosticsReport(
     val totalPeers: Int,
     val onlinePeers: Int,
     /** The MTU of the link the packets leave by; null when it could not be read. */
-    val link: LinkMtuReading? = null
+    val link: LinkMtuReading? = null,
+    val portMappingHint: String? = null
 )
 
 data class DerpLatencyItem(
@@ -290,6 +300,7 @@ internal fun parseNetcheck(
     val ipv6 = netcheck.ipv6
     val mappingVaries = netcheck.mappingVaries
     val protocols = portMappingProtocols(netcheck.upnp, netcheck.pmp, netcheck.pcp)
+    val mappingHint = if (protocols == null) portMappingHint(netcheckResp.portMappingSkipped)?.let { context.getString(it) } else null
     val portMapping = when {
         protocols == null -> context.getString(R.string.netcheck_port_mapping_skipped)
         protocols.isEmpty() -> context.getString(R.string.netcheck_port_mapping_none)
@@ -321,6 +332,7 @@ internal fun parseNetcheck(
     healthOutput.append(context.getString(R.string.netcheck_ipv6, if (ipv6) "✅ Yes, $globalV6" else "❌ No"))
     healthOutput.append(context.getString(R.string.netcheck_nat_mapping, if (mappingVaries) "⚠️ Yes (Symmetric NAT)" else "✅ No"))
     healthOutput.appendLine(context.getString(R.string.netcheck_port_mapping, portMapping))
+    mappingHint?.let { healthOutput.appendLine(it) }
     // Said only when it is a problem, as on the screen; the diagnostics report has it always.
     if (link != null && link.verdict is MtuVerdict.TooSmall) {
         healthOutput.append(context.getString(R.string.netcheck_report_mtu_small, link.verdict.mtu, link.iface, link.verdict.needed))
@@ -355,6 +367,7 @@ internal fun parseNetcheck(
             mappingVaries = mappingVaries,
             portMapping = portMapping,
             portMappingDetected = !protocols.isNullOrEmpty(),
+            portMappingHint = mappingHint,
             preferredDerpId = preferredDerp,
             preferredDerpName = preferredDerpName,
             totalPeers = peerCount,
@@ -951,6 +964,7 @@ private fun NetcheckProtocolCard(report: DiagnosticsReport, modifier: Modifier =
                 failText = stringResource(R.string.netcheck_peers_online_none, report.totalPeers)
             )
 
+            report.portMappingHint?.let { HelpText(it, lines = 3) }
             // Only when the link is too small; a fine or unreadable MTU adds nothing here.
             (report.link?.verdict as? MtuVerdict.TooSmall)?.let { LinkMtuFinding(it) }
         }

@@ -48,3 +48,20 @@ func TestPortMappingSummary(t *testing.T) {
 		}
 	}
 }
+
+func TestPortMappingSkipReason(t *testing.T) {
+	for _, tc := range []struct {
+		gw    netip.Addr
+		found bool
+		want  string
+	}{
+		{netip.Addr{}, false, "no_gateway"},
+		{netip.MustParseAddr("203.0.113.1"), false, "non_private_gateway"},
+		{netip.MustParseAddr("192.168.10.1"), false, "no_matching_interface"},
+		{netip.MustParseAddr("192.168.10.1"), true, ""},
+	} {
+		if got := portMappingSkipReason(tc.gw, tc.found); got != tc.want {
+			t.Errorf("%v found=%v: %q, want %q", tc.gw, tc.found, got, tc.want)
+		}
+	}
+}

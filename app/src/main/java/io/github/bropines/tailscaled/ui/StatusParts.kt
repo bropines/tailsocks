@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import io.github.bropines.tailscaled.core.loginProblem
 import androidx.compose.animation.animateContentSize
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.foundation.layout.Arrangement
@@ -130,7 +131,7 @@ fun healthTitle(w: HealthWarning): String = when (w.code) {
     "network-status" -> stringResource(R.string.health_network_down)
     "no-udp4-bind" -> stringResource(R.string.health_udp_unavailable)
     "magicsock-receive-func-error" -> stringResource(R.string.health_network_error)
-    "login-state" -> stringResource(R.string.health_login)
+    "login-state" -> stringResource(w.loginProblem().title)
     "dns-forward-failing" -> stringResource(R.string.health_dns_unavailable)
     EXIT_GUARD_CODE -> stringResource(R.string.health_kill_switch)
     EXIT_GUARD_DNS_CODE -> stringResource(R.string.health_kill_switch_dns)
@@ -140,6 +141,7 @@ fun healthTitle(w: HealthWarning): String = when (w.code) {
 /** The folded line under a title: the daemon's own text, or ours where we know better. */
 @Composable
 fun healthText(w: HealthWarning, dnsHasFallback: Boolean): String = when (w.code) {
+    "login-state" -> stringResource(w.loginProblem().detail)
     "dns-forward-failing" -> stringResource(if (dnsHasFallback) R.string.health_dns_fallback_text else R.string.health_dns_down_text)
     EXIT_GUARD_CODE -> stringResource(R.string.health_kill_switch_text)
     EXIT_GUARD_DNS_CODE -> stringResource(R.string.health_kill_switch_dns_text)

@@ -365,6 +365,7 @@ androidx.compose.animation.AnimatedVisibility(visible = proxyState == "LOGGED_OU
             Spacer(modifier = Modifier.height(16.dp))
             LoggedOutCard(
                 loginUrl = loginUrl,
+                loginWarning = shownWarnings.firstOrNull { it.code == "login-state" },
                 onConfigureProxy = {
                     context.startActivity(Intent(context, SettingsActivity::class.java))
                 },
@@ -378,9 +379,16 @@ androidx.compose.animation.AnimatedVisibility(visible = proxyState == "LOGGED_OU
 
 androidx.compose.animation.AnimatedVisibility(visible = proxyState == "CONNECTION_ISSUE", enter = MainAppear, exit = MainDisappear) { Column {
             Spacer(modifier = Modifier.height(16.dp))
+            val unavailable = daemonBackend == "Error" || daemonBackend.isBlank()
+            val loginProblem = shownWarnings.firstOrNull { it.code == "login-state" }?.loginProblem()
+            val logs = (unavailable || loginProblem == LoginProblem.HTTP_401) && Feature.LOGS.offered()
             ConnectionIssueCard(
-                onConfigureProxy = {
-                    context.startActivity(Intent(context, SettingsActivity::class.java))
+                localStatusUnavailable = unavailable,
+                showLogs = logs,
+                onDiagnose = {
+                    val intent = if (logs) Intent(context, LogsActivity::class.java)
+                        else Intent(context, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_OPEN_SECTION, "bypass")
+                    context.startActivity(intent)
                 },
                 onStop = { requestStop() }
             )

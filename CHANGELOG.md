@@ -14,6 +14,8 @@ All notable changes to the TailSocks project will be documented in this file. Th
 ### Fixed
 
 - Proxy tabs and the LAN switch stay in place as network addresses expand or collapse.
+- Network check explains why port mapping was skipped.
+- Sign-in warnings distinguish HTTP 401 and connectivity problems from a rejected key.
 
 ### Security
 

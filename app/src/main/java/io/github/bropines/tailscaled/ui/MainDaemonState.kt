@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import io.github.bropines.tailscaled.core.loginProblem
 import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -354,6 +355,10 @@ internal fun MainDaemonEffects(
                             }
                         }
 
+                        loginUrl = if (isProcessAlive) withContext(Dispatchers.IO) {
+                            runCatching { appctr.Appctr.getLoginURL() }.getOrNull()?.takeIf { it.isNotBlank() }
+                        } else null
+
                         // Sync state if not explicitly in transition (nextMainState, MainStatusLogic.kt).
                         if (!isProcessing) {
                             val tick = nextMainState(
@@ -364,15 +369,13 @@ internal fun MainDaemonEffects(
                                 nowMs = now,
                                 wasLoggedIn = currentPrefs.getBoolean("was_logged_in", false),
                                 hasLoginUrl = !loginUrl.isNullOrBlank(),
+                                problem = allWarnings.firstOrNull { it.code == "login-state" }?.loginProblem(),
                             )
                             proxyState = tick.state
                             loggedOutSince = tick.loggedOutSinceMs
                         }
 
                         if (isProcessAlive) {
-                            val url = withContext(Dispatchers.IO) { try { appctr.Appctr.getLoginURL() } catch (e: Exception) { "" } }
-                            loginUrl = if (url.isNullOrBlank()) null else url
-
                             if (loginUrl != null) urlDetected = true
                             else if (urlDetected) {
                                 show410Warning = false

@@ -801,7 +801,7 @@
     <string name="settings_byedpi_ipv6_disabled">Только IPv4</string>
     <string name="settings_byedpi_ipv6_disabled_desc">Принудительно направлять трафик ByeDPI только через IPv4 для предотвращения сброса соединений на IPv6-адресах.</string>
     <string name="main_conn_issue_title">Проблема с подключением</string>
-    <string name="main_conn_issue_desc">Похоже, возникли проблемы с подключением к серверу. Если сервер координации заблокирован, настройте обход через собственный прокси или включите ByeByeDPI.</string>
+    <string name="main_conn_issue_desc">Подключение пока не подтверждено. Проверьте сеть и доступность сервера координации. Задержка сама по себе не означает, что нужно входить заново.</string>
     <string name="main_conn_issue_btn_proxy">Настроить прокси</string>
     <string name="main_logged_out_btn_stop_short">Остановить</string>
     <string name="onboarding_perm_notif_title">Разрешить Уведомления</string>
@@ -1089,7 +1089,7 @@
     <string name="health_network_down">Нет сети</string>
     <string name="health_udp_unavailable">UDP недоступен</string>
     <string name="health_network_error">Сетевая ошибка</string>
-    <string name="health_login">Нужен вход</string>
+    <string name="health_login">Проблема со входом</string>
     <string name="health_dns_unavailable">DNS Tailscale не отвечает</string>
     <string name="health_dns_fallback_text">Пока отвечают запасные серверы; само соединение работает.</string>
     <string name="health_dns_down_text">Пока он не ответит, сайты могут не открываться.</string>
@@ -1139,4 +1139,15 @@
     <string name="copy_bad_host">Укажите корректное имя хоста или IP-адрес</string>
     <string name="copy_target">Цель</string>
     <string name="copy_target_port">Порт цели</string>
+    <string name="main_local_status_error">TailSocks не может получить состояние локального демона. Проверьте журнал службы, прежде чем менять настройки входа.</string>
+    <string name="health_registration_401">Отказ при регистрации (HTTP 401)</string>
+    <string name="health_registration_401_detail">Сервер или прокси отклонил запрос. Если ошибка повторится, проверьте их журналы. Код 401 сам по себе не означает, что ключ истёк.</string>
+    <string name="health_registration_network">Нет связи с сервером координации</string>
+    <string name="health_registration_network_detail">Проверьте сеть, DNS и доступность сервера координации. Демон повторит попытку автоматически.</string>
+    <string name="health_registration_key">Ключ отклонён</string>
+    <string name="health_registration_key_detail">Проверьте ключ и срок его действия в консоли администратора.</string>
+    <string name="health_registration_unknown_detail">Вход не завершён. Подробности смотрите в журнале службы.</string>
+    <string name="netcheck_no_gateway">TailSocks не видит IPv4-шлюз. Такое возможно в мобильной сети или при активном VPN. Повторите проверку по Wi-Fi.</string>
+    <string name="netcheck_public_gateway">IPv4-шлюз вне частных диапазонов, в которых выполняется поиск роутера.</string>
+    <string name="netcheck_no_subnet">Не найден активный интерфейс с частным IPv4-адресом в подсети шлюза. Проверьте сеть и маршруты VPN.</string>
 </resources>

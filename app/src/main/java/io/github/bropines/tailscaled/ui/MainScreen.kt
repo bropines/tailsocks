@@ -470,7 +470,7 @@ fun MainScreen(
             // Signed in, but the tailnet requires an admin to approve new
             // devices — the notification already said so; the card said "Active".
             proxyState == "ACTIVE" && daemon.daemonBackend == "NeedsMachineAuth" -> "NEEDS_APPROVAL"
-            proxyState == "ACTIVE" && daemon.daemonBackend == "Starting" -> "CONNECTING"
+            proxyState == "ACTIVE" && daemon.daemonBackend in setOf("Starting", "NoState", "Error", "") -> "CONNECTING"
             proxyState == "ACTIVE" && warningsDegradeConnection(daemon.shownWarnings, flags.dnsHasFallback) -> "DEGRADED"
             else -> proxyState
         }

@@ -1419,7 +1419,7 @@ class TailscaledService : Service() {
             "network-status" -> R.string.health_network_down
             "no-udp4-bind" -> R.string.health_udp_unavailable
             "magicsock-receive-func-error" -> R.string.health_network_error
-            "login-state" -> R.string.health_login
+            "login-state" -> w.loginProblem().title
             EXIT_GUARD_CODE -> R.string.health_kill_switch
             else -> null
         }
@@ -3355,7 +3355,13 @@ internal fun liveStatusOf(backendState: String, warnings: List<HealthWarning>, n
         }
         else -> when {
             coordinatorRefusedOs(warnings) -> LiveStatus(CardState.OS_REFUSED)
-            backendState == "NeedsLogin" -> LiveStatus(CardState.NEEDS_LOGIN)
+            backendState == "NeedsLogin" -> {
+                val issue = warnings.firstOrNull { it.code == "login-state" }
+                when (issue?.loginProblem()) {
+                    LoginProblem.HTTP_401, LoginProblem.NETWORK -> LiveStatus(CardState.DEGRADED, issue)
+                    else -> LiveStatus(CardState.NEEDS_LOGIN)
+                }
+            }
             backendState == "NeedsMachineAuth" -> LiveStatus(CardState.AWAITING_APPROVAL)
             else -> LiveStatus(CardState.CONNECTING)
         }

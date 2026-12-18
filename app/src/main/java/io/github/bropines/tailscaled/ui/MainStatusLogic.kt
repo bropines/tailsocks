@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import io.github.bropines.tailscaled.core.LoginProblem
 import io.github.bropines.tailscaled.core.DaemonEventKind
 import io.github.bropines.tailscaled.models.HealthWarning
 import io.github.bropines.tailscaled.models.PeerData
@@ -56,17 +57,10 @@ internal data class MainTick(val state: String, val loggedOutSinceMs: Long)
  * start, stop or login is in flight (`isProcessing`): then the broadcasts own the state.
  *
  * - No daemon: STOPPED.
- * - A daemon with a backend that is anything but NeedsLogin/NoState: ACTIVE — the card's own
- *   warnings say the rest (Starting, health).
- * - NeedsLogin or NoState: a daemon between states says so for a moment on every start, so the
- *   card waits [MAIN_LOGGED_OUT_AFTER_MS] from the first read that saw it before believing it,
- *   keeping what it showed (STOPPED turns ACTIVE: the daemon is there). After that, a node that
- *   has been logged in before and is not being offered a login link is a CONNECTION_ISSUE — it
- *   lost its control server, not its login — and anything else is LOGGED_OUT. Reads come when
- *   events do, so the grace period is measured on the clock ([nowMs], monotonic and positive),
- *   not counted in reads; [mainWakeDelayMs] wakes the loop when it ends.
- *
- * [hasLoginUrl] is the link the previous read found: the loop reads the new one after this.
+ * - Give startup and local API failures a grace period. NoState and failed reads
+ *   are never proof of a logout. Only NeedsLogin can open the sign-in flow.
+ * - Use the login link and registration warning from this read. A working
+ *   profile without a new link may still be reconnecting.
  */
 internal fun nextMainState(
     previous: String,
@@ -76,13 +70,16 @@ internal fun nextMainState(
     nowMs: Long,
     wasLoggedIn: Boolean,
     hasLoginUrl: Boolean,
+    problem: LoginProblem? = null,
 ): MainTick {
     if (!alive) return MainTick("STOPPED", 0)
-    if (backend != "NeedsLogin" && backend != "NoState") return MainTick("ACTIVE", 0)
+    if (backend != "NeedsLogin" && backend != "NoState" && backend != "Error" && backend.isNotBlank()) return MainTick("ACTIVE", 0)
     val since = if (loggedOutSinceMs == 0L) nowMs else loggedOutSinceMs
     val state = when {
         nowMs - since < MAIN_LOGGED_OUT_AFTER_MS -> if (previous == "STOPPED") "ACTIVE" else previous
-        wasLoggedIn && !hasLoginUrl -> "CONNECTION_ISSUE"
+        backend != "NeedsLogin" -> "CONNECTION_ISSUE"
+        hasLoginUrl || problem == LoginProblem.KEY -> "LOGGED_OUT"
+        wasLoggedIn || problem == LoginProblem.NETWORK || problem == LoginProblem.HTTP_401 -> "CONNECTION_ISSUE"
         else -> "LOGGED_OUT"
     }
     return MainTick(state, since)

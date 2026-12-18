@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/netip"
 	"sort"
 	"strings"
 	"time"
@@ -24,8 +25,24 @@ type DERPInfo struct {
 }
 
 type NetcheckResponse struct {
-	Report   *netcheck.Report `json:"Report"`
-	DERPMeta map[int]DERPInfo `json:"DERPMeta"`
+	PortMappingSkipped string           `json:"PortMappingSkipped,omitempty"`
+	Report             *netcheck.Report `json:"Report"`
+	DERPMeta           map[int]DERPInfo `json:"DERPMeta"`
+}
+
+// A failed lookup can still return a gateway when no local subnet matches it.
+// Report only the reason, never the gateway address.
+func portMappingSkipReason(gateway netip.Addr, found bool) string {
+	switch {
+	case found:
+		return ""
+	case !gateway.IsValid():
+		return "no_gateway"
+	case !gateway.IsPrivate():
+		return "non_private_gateway"
+	default:
+		return "no_matching_interface"
+	}
 }
 
 // runNetcheck fetches the daemon's DERP map and measures against it in this
@@ -33,20 +50,20 @@ type NetcheckResponse struct {
 // needs a netlink RIB dump, which Android denies to non-root processes
 // ("route ip+net: netlinkrib: permission denied"), and the daemon has no
 // netcheck endpoint. A static monitor needs no such dump.
-func runNetcheck() (*tailcfg.DERPMap, *netcheck.Report, error) {
+func runNetcheck() (*tailcfg.DERPMap, *netcheck.Report, string, error) {
 	if !IsRunning() {
-		return nil, nil, errNotRunning
+		return nil, nil, "", errNotRunning
 	}
 
 	slog.Info("LocalAPI: [GET] /localapi/v0/derpmap (for netcheck)")
 	data, err := doLocalRequest("GET", "/localapi/v0/derpmap", nil)
 	if err != nil {
-		return nil, nil, fmt.Errorf("failed to get DERP map: %w", err)
+		return nil, nil, "", fmt.Errorf("failed to get DERP map: %w", err)
 	}
 
 	var dm tailcfg.DERPMap
 	if err := json.Unmarshal(data, &dm); err != nil {
-		return nil, nil, fmt.Errorf("failed to parse DERP map: %w", err)
+		return nil, nil, "", fmt.Errorf("failed to parse DERP map: %w", err)
 	}
 
 	nm := netmon.NewStatic()
@@ -59,7 +76,9 @@ func runNetcheck() (*tailcfg.DERPMap, *netcheck.Report, error) {
 
 	// GetReport treats a failed gateway lookup as three negative answers.
 	// Leave the probe unset instead when there is no suitable LAN gateway.
-	if _, _, ok := netmon.LikelyHomeRouterIP(); ok {
+	gateway, _, found := netmon.LikelyHomeRouterIP()
+	skipped := portMappingSkipReason(gateway, found)
+	if found {
 		bus := eventbus.New()
 		defer bus.Close()
 		pm := portmapper.NewClient(portmapper.Config{EventBus: bus, NetMon: nm, Logf: c.Logf, ManualProbe: true})
@@ -75,20 +94,20 @@ func runNetcheck() (*tailcfg.DERPMap, *netcheck.Report, error) {
 
 	report, err := c.GetReport(ctx, &dm, nil)
 	if err != nil {
-		return nil, nil, fmt.Errorf("netcheck failed: %w", err)
+		return nil, nil, "", fmt.Errorf("netcheck failed: %w", err)
 	}
 	if report == nil {
-		return nil, nil, errors.New("netcheck returned nil report")
+		return nil, nil, "", errors.New("netcheck returned nil report")
 	}
 
 	slog.Info("LocalAPI: Netcheck completed")
-	return &dm, report, nil
+	return &dm, report, skipped, nil
 }
 
 // GetNetcheckFromAPI runs a native network test using the DERP map from the
 // daemon and returns it as JSON for the Netcheck screen.
 func GetNetcheckFromAPI() string {
-	dm, report, err := runNetcheck()
+	dm, report, skipped, err := runNetcheck()
 	if err != nil {
 		b, _ := json.Marshal(map[string]string{"Error": err.Error()})
 		return string(b)
@@ -103,7 +122,7 @@ func GetNetcheckFromAPI() string {
 		}
 	}
 
-	res, err := json.Marshal(NetcheckResponse{Report: report, DERPMeta: derpMeta})
+	res, err := json.Marshal(NetcheckResponse{Report: report, DERPMeta: derpMeta, PortMappingSkipped: skipped})
 	if err != nil {
 		b, _ := json.Marshal(map[string]string{"Error": "JSON marshal failed: " + err.Error()})
 		return string(b)
@@ -114,7 +133,7 @@ func GetNetcheckFromAPI() string {
 // netcheckText is the same report in the layout `tailscale netcheck` prints,
 // for the Console; see runNetcheck for why the CLI itself cannot produce it.
 func netcheckText() string {
-	dm, r, err := runNetcheck()
+	dm, r, skipped, err := runNetcheck()
 	if err != nil {
 		return "Error: " + err.Error()
 	}
@@ -139,6 +158,9 @@ func netcheckText() string {
 	}
 	fmt.Fprintf(&sb, "\t* MappingVariesByDestIP: %v\n", r.MappingVariesByDestIP)
 	fmt.Fprintf(&sb, "\t* PortMapping: %v\n", portMappingSummary(r))
+	if skipped != "" {
+		fmt.Fprintf(&sb, "\t* PortMappingSkipped: %s\n", skipped)
+	}
 	if r.CaptivePortal != "" {
 		fmt.Fprintf(&sb, "\t* CaptivePortal: %v\n", r.CaptivePortal)
 	}

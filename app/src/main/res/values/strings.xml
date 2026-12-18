@@ -860,7 +860,7 @@
     <string name="onboarding_perm_battery_error">Could not open settings</string>
 
     <string name="main_conn_issue_title">Connection Problem</string>
-    <string name="main_conn_issue_desc">It seems there is a connection issue. If the coordination server is blocked, please configure a custom Proxy or enable ByeByeDPI.</string>
+    <string name="main_conn_issue_desc">The connection is not confirmed yet. Check the network and coordination server. A delay alone does not mean you need to sign in again.</string>
     <string name="main_conn_issue_btn_proxy">Configure Proxy</string>
     <string name="main_logged_out_btn_stop_short">Stop</string>
 
@@ -1146,7 +1146,7 @@
     <string name="health_network_down">No network</string>
     <string name="health_udp_unavailable">UDP unavailable</string>
     <string name="health_network_error">Network error</string>
-    <string name="health_login">Sign-in needed</string>
+    <string name="health_login">Sign-in issue</string>
     <string name="health_dns_unavailable">Tailscale DNS not answering</string>
     <string name="health_dns_fallback_text">Fallback servers answer meanwhile; the connection itself works.</string>
     <string name="health_dns_down_text">Sites may not open until it answers.</string>
@@ -1196,4 +1196,15 @@
     <string name="copy_bad_host">Enter a valid host or IP address</string>
     <string name="copy_target">Target</string>
     <string name="copy_target_port">Target port</string>
+    <string name="main_local_status_error">TailSocks cannot read the local daemon status. Check the service log before changing your sign-in settings.</string>
+    <string name="health_registration_401">Registration refused (HTTP 401)</string>
+    <string name="health_registration_401_detail">The server or a proxy refused the request. Check their logs if this repeats. HTTP 401 alone does not establish that the key expired.</string>
+    <string name="health_registration_network">Cannot reach the coordination server</string>
+    <string name="health_registration_network_detail">Check the network, DNS and access to the coordination server. The daemon retries automatically.</string>
+    <string name="health_registration_key">Key rejected</string>
+    <string name="health_registration_key_detail">Check the key and its validity in the admin console.</string>
+    <string name="health_registration_unknown_detail">Sign-in has not completed. Check the service log for the cause.</string>
+    <string name="netcheck_no_gateway">No IPv4 gateway was visible to TailSocks. This can happen on mobile data or with a VPN. Try again on Wi-Fi.</string>
+    <string name="netcheck_public_gateway">The IPv4 gateway is outside the private address ranges used for router discovery.</string>
+    <string name="netcheck_no_subnet">No active interface with a private IPv4 address matched the gateway subnet. Check the network or VPN routing.</string>
 </resources>

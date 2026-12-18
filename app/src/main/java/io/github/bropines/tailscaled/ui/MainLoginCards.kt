@@ -59,6 +59,7 @@ fun LoggedOutCard(
      * preview) reads the stored active account.
      */
     accountId: String? = null,
+    loginWarning: HealthWarning? = null,
 ) {
     val context = LocalContext.current
     val profileId = remember(accountId) { accountId ?: io.github.bropines.tailscaled.core.AccountManager.getActiveAccount(context).id }
@@ -108,7 +109,7 @@ fun LoggedOutCard(
             }
             
             Text(
-                text = stringResource(R.string.main_logged_out_desc),
+                text = stringResource(loginWarning?.loginProblem()?.detail ?: R.string.main_logged_out_desc),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Start,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -279,7 +280,9 @@ fun LoggedOutCard(
 
 @Composable
 fun ConnectionIssueCard(
-    onConfigureProxy: () -> Unit,
+    localStatusUnavailable: Boolean,
+    showLogs: Boolean,
+    onDiagnose: () -> Unit,
     onStop: () -> Unit
 ) {
     Card(
@@ -317,7 +320,7 @@ fun ConnectionIssueCard(
             }
             
             Text(
-                text = stringResource(R.string.main_conn_issue_desc),
+                text = stringResource(if (localStatusUnavailable) R.string.main_local_status_error else R.string.main_conn_issue_desc),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Start,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -329,7 +332,7 @@ fun ConnectionIssueCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = onConfigureProxy,
+                    onClick = onDiagnose,
                     modifier = Modifier.weight(1f).height(40.dp),
                     shape = MaterialTheme.shapes.medium,
                     contentPadding = PaddingValues(horizontal = 4.dp)
@@ -337,7 +340,7 @@ fun ConnectionIssueCard(
                     Icon(Icons.Default.Settings, null, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        text = stringResource(R.string.main_conn_issue_btn_proxy),
+                        text = stringResource(if (showLogs) R.string.logs_title else R.string.main_conn_issue_btn_proxy),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
