@@ -4,7 +4,7 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
-## [6.9.1] - 2026-12-17
+## [6.9.1] - 2026-12-19
 
 ### Added
 
