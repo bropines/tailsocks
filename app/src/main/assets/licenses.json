@@ -216,7 +216,7 @@
     },
     {
      "name": "github.com/creack/pty",
-     "version": "v1.1.24",
+     "version": "v1.1.25-0.20260601142114-9246436fffe8",
      "url": "https://pkg.go.dev/github.com/creack/pty",
      "license": "MIT",
      "texts": [
@@ -754,7 +754,7 @@
     },
     {
      "name": "tailscale.com",
-     "version": "v1.106.4",
+     "version": "v1.106.7",
      "url": "https://pkg.go.dev/tailscale.com",
      "license": "BSD-3-Clause",
      "texts": [

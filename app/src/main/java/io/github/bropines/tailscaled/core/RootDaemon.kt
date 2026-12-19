@@ -220,9 +220,8 @@ internal object RootDaemon {
             if (spec.exitGuardCgnat) env.append("export TS_EXIT_GUARD_CGNAT=${shQuote("1")}\n")
             if (spec.exitGuardAllow.isNotEmpty()) env.append("export TS_EXIT_GUARD_ALLOW=${shQuote(spec.exitGuardAllow)}\n")
         }
-        if (spec.controlTlsOnly) {
-            env.append("export ${ControlPort.ENV}=${shQuote("true")}\n")
-        }
+        val controlPortEnv = if (spec.controlTlsOnly) ControlPort.ENV else ControlPort.HTTP_FIRST_ENV
+        env.append("export ${controlPortEnv}=${shQuote("true")}\n")
 
         // Single-quoted: the control proxy URL carries a user-supplied
         // password, and this file is read by the boot script as root, so

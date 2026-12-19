@@ -23,7 +23,7 @@
   <tr>
     <td align="center"><a href="https://github.com/bropines/tailsocks/releases/latest"><img src="https://img.shields.io/github/v/release/bropines/tailsocks?style=for-the-badge&logo=github&logoColor=white&label=&color=2ea44f" alt="Release" /></a></td>
     <td align="center"><a href="https://github.com/bropines/tailsocks/releases"><img src="https://img.shields.io/github/downloads/bropines/tailsocks/total?style=for-the-badge&logo=android&logoColor=white&label=&color=3ddc84" alt="Downloads" /></a></td>
-    <td align="center"><a href="https://github.com/tailscale/tailscale/releases/tag/v1.106.4"><img src="https://img.shields.io/badge/v1.106.4-blue?style=for-the-badge&logo=tailscale&logoColor=white" alt="Tailscale core" /></a></td>
+    <td align="center"><a href="https://github.com/tailscale/tailscale/releases/tag/v1.106.7"><img src="https://img.shields.io/badge/v1.106.7-blue?style=for-the-badge&logo=tailscale&logoColor=white" alt="Tailscale core" /></a></td>
     <td align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/BSD_3--Clause-orange?style=for-the-badge" alt="License" /></a></td>
     <td align="center"><a href="https://hosted.weblate.org/engage/tailsocks/"><img src="https://img.shields.io/weblate/progress/tailsocks?server=https%3A%2F%2Fhosted.weblate.org&style=for-the-badge&logo=weblate&logoColor=white&label=" alt="Translated" /></a></td>
   </tr>
@@ -115,6 +115,8 @@ curl --proxy socks5h://127.0.0.1:48115 http://nas.example.ts.net:8080/
 ### RethinkDNS · Choose by site
 
 Keep [RethinkDNS](https://www.rethinkdns.com/faq) running. In a browser that supports per-site proxy rules, send the NAS hostname to TailSocks over SOCKS5. Enable **proxy DNS** for that rule so TailSocks receives the hostname. Leave other sites on the browser’s default route.
+
+If RethinkDNS also routes traffic through a VPN, choose **Exclude** for **TailSocks** to let it use the underlying network directly. This also takes TailSocks outside RethinkDNS’s DNS and firewall rules. **Bypass DNS & Firewall** can still send traffic through the VPN, so [Netcheck may show the VPN’s NAT and port mapping](https://github.com/bropines/tailsocks/discussions/23#discussioncomment-20528794). Keep the browser in RethinkDNS.
 
 ![The browser sends the NAS hostname to TailSocks over SOCKS5. Other sites use RethinkDNS.](docs/routing/rethinkdns-en.svg)
 

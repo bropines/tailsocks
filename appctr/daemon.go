@@ -133,19 +133,6 @@ func netmapCacheEnv(off bool) []string {
 	return []string{"TS_USE_CACHED_NETMAP=false"}
 }
 
-// controlPortEnv is the daemon's environment for the control connection:
-// TS_FORCE_NOISE_443 unless the user asked for upstream's port 80 first.
-//
-// By default tailscaled upgrades a plain port 80 connection for its control
-// channel and stays on it once the Noise handshake passes; port 443 is only
-// the fallback for a dial that fails (control/controlhttp/client.go). Some
-// networks let that handshake through and then drop the stream without a
-// reset after a kilobyte or two: the node registers, the map poll is never
-// answered ("lite map update error after 2m0s"), and the app hangs in
-// "connecting". With the knob the dialer goes straight to TLS. A control
-// server given as http:// is still dialed over HTTP first (patch 35). The
-// switch back is for the opposite network, where TLS to the control server is
-// what breaks.
 // httpProxyAuthEnv: unset, the daemon's HTTP proxy asks for the SOCKS5
 // credentials (patch 41); the app's switch is off by default.
 func httpProxyAuthEnv(on bool) []string {
@@ -155,9 +142,11 @@ func httpProxyAuthEnv(on bool) []string {
 	return []string{"TS_HTTP_PROXY_AUTH=0"}
 }
 
+// Tailscale 1.106.5+ prefers HTTPS even without TS_FORCE_NOISE_443.
+// Request the alternative order explicitly, keeping both TLS fallbacks.
 func controlPortEnv(port80First bool) []string {
 	if port80First {
-		return nil
+		return []string{"TS_PREFER_NOISE_HTTP=true"}
 	}
 	return []string{"TS_FORCE_NOISE_443=true"}
 }

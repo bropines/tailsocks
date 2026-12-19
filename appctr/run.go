@@ -105,7 +105,7 @@ type StartOptions struct {
 	// mistake in it the daemon does not start; see ExitGuardAllowProblem.
 	ExitGuardAllow string
 	// ControlPort80 lets the control connection try the plain port 80 upgrade
-	// first, as upstream does. The zero value sends it straight to TLS on port
+	// first when requested. The zero value sends it straight to TLS on port
 	// 443 (TS_FORCE_NOISE_443, see controlPortEnv).
 	ControlPort80 bool
 	// ClientPrefs carries the node switches Settings owns beyond the fields

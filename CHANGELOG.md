@@ -11,6 +11,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 - Copy proxy addresses, ports, usernames and passwords separately for this device, Wi-Fi or the tailnet.
 - Copy service ports, Serve targets and addresses from Web UI settings and diagnostics.
 
+### Changed
+
+- Updated the Tailscale core to 1.106.7. The port 443 setting and HTTP-first Headscale connections are preserved.
+
 ### Fixed
 
 - Proxy tabs and the LAN switch stay in place as network addresses expand or collapse.

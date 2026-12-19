@@ -40,7 +40,7 @@ cd appctr && bash build.sh && cd ..
 ```
 
 `appctr/build.sh` builds the core in the `appctr/tailscale_src` submodule
-(Tailscale `v1.106.4` with our commits, see §3), cross-compiles the PIE binary for `arm64-v8a`,
+(Tailscale `v1.106.7` with our commits, see §3), cross-compiles the PIE binary for `arm64-v8a`,
 `armeabi-v7a`, `x86` and `x86_64` into `app/src/main/jniLibs/`, and builds
 `appctr/tmp/appctr.aar`.
 

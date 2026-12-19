@@ -23,7 +23,7 @@
   <tr>
     <td align="center"><a href="https://github.com/bropines/tailsocks/releases/latest"><img src="https://img.shields.io/github/v/release/bropines/tailsocks?style=for-the-badge&logo=github&logoColor=white&label=&color=2ea44f" alt="Релиз" /></a></td>
     <td align="center"><a href="https://github.com/bropines/tailsocks/releases"><img src="https://img.shields.io/github/downloads/bropines/tailsocks/total?style=for-the-badge&logo=android&logoColor=white&label=&color=3ddc84" alt="Загрузки" /></a></td>
-    <td align="center"><a href="https://github.com/tailscale/tailscale/releases/tag/v1.106.4"><img src="https://img.shields.io/badge/v1.106.4-blue?style=for-the-badge&logo=tailscale&logoColor=white" alt="Ядро Tailscale" /></a></td>
+    <td align="center"><a href="https://github.com/tailscale/tailscale/releases/tag/v1.106.7"><img src="https://img.shields.io/badge/v1.106.7-blue?style=for-the-badge&logo=tailscale&logoColor=white" alt="Ядро Tailscale" /></a></td>
     <td align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/BSD_3--Clause-orange?style=for-the-badge" alt="Лицензия" /></a></td>
     <td align="center"><a href="https://hosted.weblate.org/engage/tailsocks/"><img src="https://img.shields.io/weblate/progress/tailsocks?server=https%3A%2F%2Fhosted.weblate.org&style=for-the-badge&logo=weblate&logoColor=white&label=" alt="Перевод" /></a></td>
   </tr>
@@ -115,6 +115,8 @@ curl --proxy socks5h://127.0.0.1:48115 http://nas.example.ts.net:8080/
 ### RethinkDNS · Выбор по сайту
 
 Оставьте [RethinkDNS](https://www.rethinkdns.com/faq) включённым. В браузере с поддержкой правил прокси для отдельных сайтов направьте запросы к NAS через SOCKS5 в TailSocks. Включите **разрешение имён через прокси**, чтобы TailSocks получил само имя. Для остальных сайтов оставьте стандартный маршрут браузера.
+
+Если RethinkDNS направляет трафик через VPN, выберите **Exclude** для **TailSocks**, чтобы приложение выходило в сеть напрямую. Правила DNS и файрвола RethinkDNS для него тоже перестанут действовать. В режиме **Bypass DNS & Firewall** трафик может по-прежнему идти через VPN. Тогда [проверка сети покажет NAT и проброс портов со стороны VPN](https://github.com/bropines/tailsocks/discussions/23#discussioncomment-20528794). Браузер оставьте в RethinkDNS.
 
 ![Браузер передаёт имя NAS в TailSocks через SOCKS5. Трафик остальных сайтов проходит через RethinkDNS.](docs/routing/rethinkdns-ru.svg)
 

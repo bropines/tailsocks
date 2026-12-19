@@ -40,7 +40,7 @@ cd appctr && bash build.sh && cd ..
 ```
 
 `appctr/build.sh` собирает ядро из подмодуля `appctr/tailscale_src` (Tailscale
-`v1.106.4` с нашими коммитами, см. §3), кросс-компилирует PIE-бинарник под `arm64-v8a`,
+`v1.106.7` с нашими коммитами, см. §3), кросс-компилирует PIE-бинарник под `arm64-v8a`,
 `armeabi-v7a`, `x86` и `x86_64` в `app/src/main/jniLibs/` и собирает
 `appctr/tmp/appctr.aar`.
 

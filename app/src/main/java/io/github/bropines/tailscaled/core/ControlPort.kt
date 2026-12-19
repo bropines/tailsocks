@@ -5,9 +5,7 @@ import android.content.Context
 /**
  * Which port the daemon's control connection uses.
  *
- * tailscaled opens its control channel (Noise, "ts2021") by upgrading a plain
- * port 80 connection and stays on it once the handshake passes; port 443 is
- * only the fallback for a dial that fails (control/controlhttp/client.go).
+ * Since 1.106.5 upstream prefers HTTPS even when HTTP is allowed.
  * Some networks let that handshake through and then drop the stream without a
  * reset after a kilobyte or two — measured on two Russian ISPs in 2026-10: the
  * node registered in 0.2 s, the map poll was never answered, and the app sat
@@ -18,11 +16,12 @@ import android.content.Context
  * On (the default) the daemon gets upstream's `TS_FORCE_NOISE_443` and goes
  * straight to TLS. A control server given as `http://` is dialed over HTTP
  * first either way (patch 35), so a plain-http Headscale works by name and by
- * its tailnet address too. Off is upstream's own order, for the opposite
+ * its tailnet address too. Off requests HTTP first, for the opposite
  * network where TLS to the control server is what breaks. The daemon reads the variable at start, so a change restarts it;
  * Root Mode carries it in the env file.
  */
 object ControlPort {
+    const val HTTP_FIRST_ENV = "TS_PREFER_NOISE_HTTP"
     const val KEY = "control_tls_only"
     const val ENV = "TS_FORCE_NOISE_443"
 
