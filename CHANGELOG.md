@@ -4,6 +4,14 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ## [Unreleased]
 
+### Added
+
+- Choose a backup network check every 10, 30 or 60 minutes in Background settings.
+
+### Fixed
+
+- Android now reports gateway changes even when the interface and IP address stay the same.
+
 ## [6.9.1] - 2026-12-19
 
 ### Added

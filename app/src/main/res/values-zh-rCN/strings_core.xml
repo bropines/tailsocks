@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="netmon_interval_title">备用网络检查</string>
+    <string name="netmon_interval_desc">Android 会立即通知网络变化。为防止遗漏通知，守护进程会按此间隔检查网络接口。下次启动守护进程时生效。</string>
     <!-- Settings → Censorship bypass: the daemon's saved network map (tailscaled 1.104+). -->
     <string name="core_netmap_cache_section">不依赖服务器启动</string>
     <string name="core_netmap_cache_help">守护进程可以把最近一次网络映射保存在设备上，启动时先据此连接你的设备，无需等待协调服务器应答 — 这样即使服务器被封锁或响应缓慢，tailnet 也能建立。服务器通过 cache-network-maps 节点属性为每台设备启用此项；tailnet 策略可用 disable-cache-network-maps 撤销。在服务器应答之前，设备只知道已保存的映射：新增或移除的设备、变更的访问规则以及在线状态，都要等到那时才能同步。</string>

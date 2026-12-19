@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="netmon_interval_title">네트워크 보조 확인</string>
+    <string name="netmon_interval_desc">Android가 네트워크 변경을 즉시 알립니다. 알림 누락에 대비해 데몬이 이 간격으로 인터페이스를 확인합니다. 다음에 데몬을 시작할 때 적용됩니다.</string>
     <string name="core_netmap_cache_section">서버 없이 시작</string>
     <string name="core_netmap_cache_help">기기가 마지막 네트워크 맵을 저장해 두고, 조정 서버가 응답하기 전에도 시작 시 그 맵으로 기기에 연결할 수 있습니다. 서버가 차단되었거나 느려도 테일넷이 연결됩니다. 서버는 기기별로 cache-network-maps 노드 속성으로 이를 켜며, 테일넷 정책은 disable-cache-network-maps로 이를 막을 수 있습니다. 서버가 응답하기 전까지 기기는 저장된 맵만 알고 있으므로, 새로 추가되거나 삭제된 기기, 바뀐 접근 규칙, 온라인 상태는 그때에야 반영됩니다.</string>
     <string name="core_netmap_cache_title">저장된 네트워크 맵으로 시작</string>

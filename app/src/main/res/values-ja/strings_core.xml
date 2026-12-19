@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="netmon_interval_title">ネットワークの予備チェック</string>
+    <string name="netmon_interval_desc">Android はネットワークの変更をすぐに通知します。通知の取りこぼしに備えて、デーモンはこの間隔でインターフェースを確認します。次回の起動時に反映されます。</string>
     <string name="core_netmap_cache_section">サーバーなしで起動</string>
     <string name="core_netmap_cache_help">デーモンは、最後に受け取ったネットワークマップを端末に保存しておき、コーディネーションサーバーが応答する前の起動時に、そのマップを使ってデバイスに接続できます。サーバーがブロックされている場合や遅い場合でも、テイルネットを起動できます。サーバーはこれをデバイスごとに cache-network-maps ノード属性でオンにします。テイルネットのポリシーは disable-cache-network-maps によってこれを取り消せます。サーバーが応答するまで、保存されたマップがわかるのはそれだけです。新しいデバイス、削除されたデバイス、変更されたアクセスルール、オンラインの状態は、サーバーが応答して初めて反映されます。</string>
     <string name="core_netmap_cache_title">保存されたネットワークマップから起動</string>

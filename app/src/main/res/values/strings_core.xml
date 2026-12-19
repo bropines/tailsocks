@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="netmon_interval_title">Backup network check</string>
+    <string name="netmon_interval_desc">Android reports network changes immediately. If it misses one, the daemon checks interfaces at this interval. Takes effect the next time the daemon starts.</string>
     <!-- Settings → Censorship bypass: the daemon's saved network map (tailscaled 1.104+). -->
     <string name="core_netmap_cache_section">Start without the server</string>
     <string name="core_netmap_cache_help">The daemon can keep the last network map on the device and connect to your devices from it at start, before the coordination server answers — so the tailnet comes up even when the server is blocked or slow. The server turns this on per device with the cache-network-maps node attribute; a tailnet policy can withhold it with disable-cache-network-maps. Until the server answers, the saved map is all the device knows: new or removed devices, changed access rules and who is online catch up only then.</string>

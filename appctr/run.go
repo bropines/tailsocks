@@ -108,6 +108,9 @@ type StartOptions struct {
 	// first when requested. The zero value sends it straight to TLS on port
 	// 443 (TS_FORCE_NOISE_443, see controlPortEnv).
 	ControlPort80 bool
+
+	// NetmonPollMinutes controls the Android daemon's fallback timer.
+	NetmonPollMinutes int32
 	// ClientPrefs carries the node switches Settings owns beyond the fields
 	// above — shields up, LAN access through an exit node, posture reporting,
 	// the peer relay, the app connector — as a JSON object of ipn.MaskedPrefs

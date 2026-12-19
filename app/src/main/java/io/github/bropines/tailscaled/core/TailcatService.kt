@@ -204,12 +204,10 @@ class TailcatService : Service() {
     private val pending = AtomicInteger()
     /**
      * Network reports, one after another: a burst of callbacks used to start a thread each, and
-     * two of them could hand the bridge their snapshots in the wrong order. Also the only
-     * reader and writer of [lastNetwork].
+     * two of them could hand the bridge their snapshots in the wrong order.
      */
     private val networkReports = Executors.newSingleThreadExecutor { Thread(it, "tailcat-network") }
     private lateinit var connectivity: ConnectivityManager
-    private var lastNetwork = ""
 
     /** Guards [inForeground] and [shownCard]: the worker, the main thread and the bridge's listener all draw. */
     private val notificationLock = Any()
@@ -348,13 +346,7 @@ class TailcatService : Service() {
         runCatching {
             networkReports.execute {
                 runCatching {
-                    Appctr.setDefaultGateway(NetworkSnapshot.defaultGateway(connectivity))
-                    Appctr.setDefaultRouteInterface(NetworkSnapshot.defaultRouteInterface(connectivity))
-                    val json = NetworkSnapshot.interfacesJson()
-                    if (json != lastNetwork) {
-                        lastNetwork = json
-                        Appctr.injectNetworkState(json)
-                    }
+                    NetworkSnapshot.publish(connectivity)
                 }.onFailure { Log.w(TAG, "network state not reported: ${it.message}") }
             }
         }   // A callback after onDestroy finds the executor shut down: nothing left to tell.

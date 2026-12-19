@@ -109,6 +109,7 @@
     <string name="search_kw_root_daemon_info">套接字路徑, 記錄檔案, 服務指令碼路徑, 守護程序狀態, 檢查路由, ip rule, iptables, 路徑</string>
     <string name="search_kw_logs">記錄, 記錄, logcat, 匯出記錄, 分享記錄, 錯誤</string>
     <string name="search_kw_console">終端, 命令, cli, tailscale status, tailscale ping, shell</string>
+    <string name="search_kw_netmon_interval">netmon, 輪詢, 間隔, 閘道, 路由器</string>
     <string name="search_kw_netcheck">netcheck, 網路檢查, derp, 延遲, ping, nat 型別, udp, 中繼區域, 連通性</string>
     <string name="search_kw_show_onboarding">歡迎, 教程, 設定嚮導, 介紹, 首次啟動</string>
     <string name="search_kw_remote_management">遠端控制, 從其他裝置管理, 配對, 配對碼, 用手機控制電視, 完全控制, 網路訪問檔案</string>

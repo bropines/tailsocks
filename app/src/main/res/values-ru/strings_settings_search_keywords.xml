@@ -140,6 +140,7 @@
     <string name="search_kw_root_daemon_info">путь к сокету, файл журнала, путь скрипта, состояние демона, проверить маршрутизацию, ip rule, iptables, пути</string>
     <string name="search_kw_logs">лог, журнал, logcat, выгрузить логи, отправить логи, ошибки</string>
     <string name="search_kw_console">терминал, команда, cli, tailscale status, tailscale ping, командная строка</string>
+    <string name="search_kw_netmon_interval">netmon, опрос, интервал, шлюз, роутер</string>
     <string name="search_kw_netcheck">netcheck, derp, задержка, пинг, тип nat, udp, регион реле, связность</string>
     <string name="search_kw_show_onboarding">онбординг, приветствие, обучение, мастер настройки, первый запуск, знакомство</string>
 

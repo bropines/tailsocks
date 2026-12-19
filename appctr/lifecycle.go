@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -75,14 +76,18 @@ func startLocked(opt *StartOptions, intent uint64) {
 		_ = os.Remove(opt.SocketPath)
 	}
 
-	guardEnv := exitGuardEnv(opt)
+	daemonEnv := append(netmapCacheEnv(opt.NetmapCacheOff), controlPortEnv(opt.ControlPort80)...)
+	daemonEnv = append(daemonEnv, dnsRescueEnv(opt.DnsRescueOff)...)
+	daemonEnv = append(daemonEnv, httpProxyAuthEnv(opt.HttpProxyAuth)...)
+	daemonEnv = append(daemonEnv, exitGuardEnv(opt)...)
+	daemonEnv = append(daemonEnv, "TS_ANDROID_NETMON_MINUTES="+strconv.Itoa(int(opt.NetmonPollMinutes)))
 	go func() {
 		err := tailscaledCmd(pc, generation, opt.DnsFallbacks, opt.Socks5Server, opt.HttpProxy, opt.Socks5User, opt.Socks5Pass, opt.TaildropDir, opt.ControlProxy, hostinfoReport{
 			honest:      opt.HonestHostinfo,
 			osVersion:   opt.OsVersion,
 			deviceModel: opt.DeviceModel,
 			pkg:         opt.InstallSource,
-		}, append(append(append(append(netmapCacheEnv(opt.NetmapCacheOff), controlPortEnv(opt.ControlPort80)...), dnsRescueEnv(opt.DnsRescueOff)...), httpProxyAuthEnv(opt.HttpProxyAuth)...), guardEnv...))
+		}, daemonEnv)
 		if errors.Is(err, errLaunchSuperseded) {
 			// A Stop() or another Start() retired this run before its process
 			// existed; there is nothing to tear down and nothing to report.

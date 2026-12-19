@@ -109,6 +109,7 @@
     <string name="search_kw_root_daemon_info">소켓 경로, 로그 파일, 서비스 스크립트 경로, 데몬 상태, 라우팅 확인, ip 규칙, iptables, 경로</string>
     <string name="search_kw_logs">로그, 저널, logcat, 로그 내보내기, 로그 공유, 오류</string>
     <string name="search_kw_console">터미널, 명령, cli, tailscale status, tailscale ping, 셸</string>
+    <string name="search_kw_netmon_interval">netmon, 폴링, 간격, 게이트웨이, 라우터</string>
     <string name="search_kw_netcheck">netcheck, derp, 지연 시간, 핑, nat 유형, udp, 릴레이 지역, 연결성</string>
     <string name="search_kw_show_onboarding">환영, 튜토리얼, 설정 마법사, 소개, 첫 실행</string>
     <string name="search_kw_remote_management">원격 제어, 다른 기기에서 관리, 페어링, 휴대폰에서 tv 제어, 전체 제어, 파일에 대한 네트워크 접근</string>

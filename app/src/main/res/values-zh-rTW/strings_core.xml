@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="netmon_interval_title">備用網路檢查</string>
+    <string name="netmon_interval_desc">Android 會立即通知網路變更。為避免遺漏通知，背景程式會依此間隔檢查網路介面。下次啟動背景程式時生效。</string>
     <string name="core_netmap_cache_section">不依賴伺服器啟動</string>
     <string name="core_netmap_cache_help">守護程式可以把最近一次網路對映儲存在裝置上，啟動時先據此連線你的裝置，無需等待協調伺服器應答 — 這樣即使伺服器被封鎖或響應緩慢，tailnet 也能建立。伺服器透過 cache-network-maps 節點屬性為每臺裝置啟用此項；tailnet 策略可用 disable-cache-network-maps 撤銷。在伺服器應答之前，裝置只知道已儲存的對映：新增或移除的裝置、變更的訪問規則以及線上狀態，都要等到那時才能同步。</string>
     <string name="core_netmap_cache_title">從已儲存的網路對映啟動</string>

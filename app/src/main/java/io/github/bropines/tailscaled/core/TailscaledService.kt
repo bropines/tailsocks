@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
+import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
@@ -1630,11 +1631,16 @@ class TailscaledService : Service() {
 
     private lateinit var connectivityManager: ConnectivityManager
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        // Read, compared and written from a fresh Thread per network event
-        // (injectIfNeeded), so the dedup check races across concurrent events.
-        // @Volatile at least makes each event's write visible to the next.
-        @Volatile private var lastStateJson = ""
-        @Volatile private var lastRoute: String? = null
+        private val reports = java.util.concurrent.Executors.newSingleThreadExecutor {
+            Thread(it, "tailsocks-network")
+        }
+        private var lastRootReport: NetworkSnapshot.Report? = null
+
+        fun close() { reports.shutdown() }
+
+        override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
+            if (network == connectivityManager.activeNetwork) injectIfNeeded()
+        }
 
         override fun onAvailable(network: Network) {
             Log.d(TAG, "Network Available")
@@ -1694,50 +1700,32 @@ class TailscaledService : Service() {
             scheduleRootRoutingReapply("the default network went away")
         }
 
-        /**
-         * The active network's interface, as the platform names it; null if it could not be read.
-         * Its gateway goes along, for the daemon's port mapper (see NetworkSnapshot.defaultGateway).
-         */
-        @Synchronized fun reportDefaultRoute(): String? = runCatching {
-            Appctr.setDefaultGateway(NetworkSnapshot.defaultGateway(connectivityManager))
-            NetworkSnapshot.defaultRouteInterface(connectivityManager).also { Appctr.setDefaultRouteInterface(it) }
-        }.getOrNull()
+        fun reportDefaultRoute() {
+            runCatching { NetworkSnapshot.reportRoute(connectivityManager) }
+                .onFailure { Log.w(TAG, "Cannot read the default route", it) }
+        }
 
         private fun injectIfNeeded() {
-            Thread {
-                try {
-                    // Which interface carries the default route. The daemon has
-                    // no way to learn this — netmon's Android backend takes it
-                    // from the app — and without it every change it sees counts
-                    // as minor, so it never rebinds its sockets or re-runs a
-                    // netcheck. Report it before the interface list: the daemon
-                    // is woken by the list and reads the name on the way in.
-                    val route = reportDefaultRoute()
-                    // The interface list is only worth gathering for a daemon
-                    // that exists; the route name above is recorded either way,
-                    // and is handed to the next daemon when it starts.
-                    if (!Appctr.isRunning()) return@Thread
-                    val json = NetworkSnapshot.interfacesJson()
-                    val moved = json != lastStateJson || route != lastRoute
-                    lastRoute = route
-                    if (json != lastStateJson) {
-                        lastStateJson = json
-                        Appctr.injectNetworkState(json)
-                        Log.d(TAG, "Network state changed and injected")
+            try {
+                reports.execute {
+                    if (teardownStarted) return@execute
+                    try {
+                        val report = NetworkSnapshot.publish(connectivityManager)
+                        // The bridge signals its child. Root needs a separate signal
+                        // even if Tailcat published this snapshot first.
+                        if (GlobalSettings.isRootModeEnabled(this@TailscaledService) && report != lastRootReport) {
+                            val socket = java.io.File(filesDir, "tailscaled.sock").absolutePath
+                            val woken = RootUtils.wakeRootDaemon(socket)
+                            if (woken) lastRootReport = report
+                            NetTrace.note(this@TailscaledService, "Network update on ${report.route.name}, root daemon woken=$woken")
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Network update failed", e)
                     }
-                    // The bridge's signal reaches only a daemon it launched.
-                    // Root Mode's runs as root, so it is woken through su — or
-                    // a lost-and-regained mobile network left it on dead relays
-                    // until restarted, with every DNS query of the phone
-                    // redirected into that dead tunnel.
-                    if (moved && GlobalSettings.isRootModeEnabled(this@TailscaledService)) {
-                        val socket = java.io.File(filesDir, "tailscaled.sock").absolutePath
-                        val woken = RootUtils.wakeRootDaemon(socket)
-                        Log.i(TAG, "Network moved; root daemon ${if (woken) "woken" else "not found to wake"}")
-                        NetTrace.note(this@TailscaledService, "network moved to ${route ?: "?"}; root daemon ${if (woken) "woken" else "not found to wake"}")
-                    }
-                } catch (e: Exception) { Log.e(TAG, "Inject failed: ${e.message}") }
-            }.start()
+                }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                // A callback already in flight when the service was destroyed.
+            }
         }
     }
 
@@ -2493,6 +2481,7 @@ class TailscaledService : Service() {
                 if (stale()) return
                 Appctr.setExternalSocketPath("")
                 if (stale()) return
+                networkCallback.reportDefaultRoute()
                 Appctr.start(options)
             }
             if (stale()) return
@@ -2666,6 +2655,7 @@ class TailscaledService : Service() {
             exitGuardDNS = ExitKillSwitch.isDirectDnsAllowed(this@TailscaledService)
             exitGuardAllow = ExitKillSwitch.allowedNetworks(this@TailscaledService)
             // Read by the daemon at start (TS_FORCE_NOISE_443); see ControlPort.
+            netmonPollMinutes = GlobalSettings.netmonMinutes(this@TailscaledService)
             controlPort80 = !ControlPort.isTlsOnly(this@TailscaledService)
             // Remote management, off unless switched on on this device; the bridge gets
             // the app's half of it along with the switch (RemoteManage).
@@ -3279,6 +3269,7 @@ class TailscaledService : Service() {
             lastStartedIpv6Disabled = null
         }
         try { connectivityManager.unregisterNetworkCallback(networkCallback) } catch (e: Exception) {}
+        networkCallback.close()
         try { connectivityManager.unregisterNetworkCallback(vpnNetworkCallback) } catch (e: Exception) {}
         vpnCallbackRegistered = false
         runCatching { interfaceWatch?.stopWatching() }

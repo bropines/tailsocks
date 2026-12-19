@@ -121,6 +121,7 @@
     <string name="search_kw_root_daemon_info">ソケットのパス, ログファイル, サービススクリプトのパス, デーモンの状態, ルーティングの確認, ip rule, iptables, パス</string>
     <string name="search_kw_logs">ログ, ジャーナル, logcat, ログを書き出す, ログを共有, エラー</string>
     <string name="search_kw_console">ターミナル, コマンド, CLI, tailscale status, tailscale ping, シェル</string>
+    <string name="search_kw_netmon_interval">netmon, ポーリング, 間隔, ゲートウェイ, ルーター</string>
     <string name="search_kw_netcheck">netcheck, DERP, 遅延, Ping, NAT の種類, UDP, リレーの地域, 接続性</string>
     <string name="search_kw_show_onboarding">ようこそ, チュートリアル, セットアップ, はじめに, 初回起動</string>
 

@@ -174,6 +174,7 @@ internal object RootDaemon {
         // learn on Android: the app keeps this file current and wakes the daemon
         // ([wakeRootDaemon]). Without it every network change looked minor, so a
         // daemon that lost mobile data never rebound and stayed on dead relays.
+        env.append("export TS_ANDROID_NETMON_MINUTES=${shQuote(GlobalSettings.netmonMinutes(context).toString())}\n")
         env.append("export TS_NETROUTE_FILE=${shQuote(File(context.filesDir, "netroute").absolutePath)}\n")
         // The daemon has no VpnService to protect its sockets, so it sets
         // Android's protect bit itself unless the user wants the opposite:

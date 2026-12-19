@@ -146,6 +146,7 @@
     <string name="search_kw_root_daemon_info">套接字路径, 日志文件, 服务脚本路径, 守护进程状态, 检查路由, ip rule, iptables, 路径</string>
     <string name="search_kw_logs">日志, 记录, logcat, 导出日志, 分享日志, 错误</string>
     <string name="search_kw_console">终端, 命令, cli, tailscale status, tailscale ping, shell</string>
+    <string name="search_kw_netmon_interval">netmon, 轮询, 间隔, 网关, 路由器</string>
     <string name="search_kw_netcheck">netcheck, 网络检查, derp, 延迟, ping, nat 类型, udp, 中继区域, 连通性</string>
     <string name="search_kw_show_onboarding">欢迎, 教程, 设置向导, 介绍, 首次启动</string>
 

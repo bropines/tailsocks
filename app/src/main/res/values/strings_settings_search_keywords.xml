@@ -146,6 +146,7 @@
     <string name="search_kw_root_daemon_info">socket path, log file, service script path, daemon status, check routing, ip rule, iptables, paths</string>
     <string name="search_kw_logs">log, journal, logcat, export logs, share logs, errors</string>
     <string name="search_kw_console">terminal, command, cli, tailscale status, tailscale ping, shell</string>
+    <string name="search_kw_netmon_interval">netmon, fallback, polling, interval, gateway, router</string>
     <string name="search_kw_netcheck">netcheck, derp, latency, ping, nat type, udp, relay region, connectivity</string>
     <string name="search_kw_show_onboarding">welcome, tutorial, setup wizard, intro, first start</string>
 

@@ -322,6 +322,7 @@ object SettingsCatalog {
         row("auto_reconnect", SettingsPage.BACKGROUND, R.string.settings_auto_reconnect_title, R.string.settings_auto_reconnect_desc, R.string.search_kw_auto_reconnect, service)
         row("auto_reconnect_attempts", SettingsPage.BACKGROUND, R.string.settings_auto_reconnect_attempts_title, R.string.search_sum_auto_reconnect_attempts, R.string.search_kw_auto_reconnect_attempts, service, needs = Need.AUTO_RECONNECT)
         row("watchdog", SettingsPage.BACKGROUND, R.string.settings_watchdog_title, R.string.settings_watchdog_desc, R.string.search_kw_watchdog, service)
+        row("netmon_interval", SettingsPage.BACKGROUND, R.string.netmon_interval_title, R.string.netmon_interval_desc, R.string.search_kw_netmon_interval, service)
         row("keep_awake", SettingsPage.BACKGROUND, R.string.settings_keep_awake_title, R.string.settings_force_bg_desc, R.string.search_kw_keep_awake, service)
 
         // ─── Backup & restore ────────────────────────────────────────────────────────────

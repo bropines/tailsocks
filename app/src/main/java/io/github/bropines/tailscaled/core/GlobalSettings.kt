@@ -645,6 +645,16 @@ object GlobalSettings {
     }
     val PING_COUNTS = listOf(1, 3, 5, 10, 20)
 
+    val NETMON_INTERVALS = listOf(10, 30, 60)
+
+    fun netmonMinutes(context: Context): Int =
+        getPrefs(context).getInt("netmon_poll_minutes", 10).takeIf { it in NETMON_INTERVALS } ?: 10
+
+    fun setNetmonMinutes(context: Context, minutes: Int) {
+        require(minutes in NETMON_INTERVALS)
+        getPrefs(context).edit().putInt("netmon_poll_minutes", minutes).apply()
+    }
+
     /** The pause between two of those round trips, and between those of a held ping. */
     fun getPingIntervalMs(context: Context): Int =
         getPrefs(context).getInt("ping_interval_ms", PING_INTERVALS_MS[2]).takeIf { it in PING_INTERVALS_MS } ?: PING_INTERVALS_MS[2]

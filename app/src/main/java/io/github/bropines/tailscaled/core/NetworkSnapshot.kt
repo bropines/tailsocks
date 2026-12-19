@@ -1,6 +1,7 @@
 package io.github.bropines.tailscaled.core
 
 import android.net.ConnectivityManager
+import appctr.Appctr
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
@@ -46,19 +47,33 @@ object NetworkSnapshot {
         }.toString()
     }
 
-    /** The interface of the active network, as the platform names it, or "". */
-    fun defaultRouteInterface(cm: ConnectivityManager): String =
-        runCatching { cm.getLinkProperties(cm.activeNetwork)?.interfaceName }.getOrNull().orEmpty()
+    // Read the interface and gateway from one LinkProperties object. Both
+    // services share the same bridge, so serialize the entire read and publish.
+    @Synchronized
+    fun reportRoute(cm: ConnectivityManager): Route {
+        val network = cm.activeNetwork
+        val link = network?.let { cm.getLinkProperties(it) }
+        val gateway = link?.routes?.firstOrNull {
+            it.isDefaultRoute && it.gateway is java.net.Inet4Address && it.gateway?.isAnyLocalAddress == false
+        }?.gateway?.hostAddress.orEmpty()
+        val route = Route(network?.networkHandle, link?.interfaceName.orEmpty(), gateway)
+        Appctr.setDefaultGateway(route.gateway)
+        Appctr.setDefaultRouteInterface(route.name)
+        return route
+    }
 
-    /**
-     * The IPv4 gateway of the active network's default route, or "". netmon's
-     * port mapper looks for the router there (UPnP, NAT-PMP, PCP); it cannot
-     * read it from the kernel, because Android keeps the default route in a
-     * table per network and the main table netmon reads has none.
-     */
-    fun defaultGateway(cm: ConnectivityManager): String = runCatching {
-        cm.getLinkProperties(cm.activeNetwork)?.routes
-            ?.firstOrNull { it.isDefaultRoute && it.gateway is java.net.Inet4Address && !it.gateway!!.isAnyLocalAddress }
-            ?.gateway?.hostAddress
-    }.getOrNull().orEmpty()
+    data class Route(val network: Long?, val name: String, val gateway: String)
+    data class Report(val route: Route, val interfaces: String)
+
+    private var published: Report? = null
+
+    @Synchronized
+    fun publish(cm: ConnectivityManager): Report {
+        val report = Report(reportRoute(cm), interfacesJson())
+        if (report != published) {
+            Appctr.injectNetworkState(report.interfaces)
+            published = report
+        }
+        return report
+    }
 }

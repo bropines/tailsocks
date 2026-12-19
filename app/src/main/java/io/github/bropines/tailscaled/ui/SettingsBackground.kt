@@ -25,6 +25,7 @@ internal class SettingsBackgroundState(context: Context) {
     var autoReconnect by mutableStateOf(GlobalSettings.isAutoReconnectEnabled(context))
     var autoReconnectAttempts by mutableStateOf(GlobalSettings.getAutoReconnectAttempts(context).toString())
     var serviceWatchdog by mutableStateOf(GlobalSettings.isServiceWatchdogEnabled(context))
+    var netmonMinutes by mutableIntStateOf(GlobalSettings.netmonMinutes(context))
     var sleepMode by mutableStateOf(SleepMode.of(context))
 }
 
@@ -120,6 +121,20 @@ internal fun SettingsBackgroundPage(env: SettingsPageEnv, state: SettingsBackgro
                     }
                 ),
                 onSelect = { SleepMode.set(context, it); sleepMode = it },
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+            ModeTiles(
+                title = stringResource(R.string.netmon_interval_title),
+                choices = GlobalSettings.NETMON_INTERVALS.map { minutes ->
+                    ModeChoice(minutes, stringResource(R.string.remote_dur_minutes, minutes), when (minutes) {
+                        10 -> Icons.Default.Timer
+                        30 -> Icons.Default.Schedule
+                        else -> Icons.Default.HourglassEmpty
+                    })
+                },
+                selected = netmonMinutes,
+                description = stringResource(R.string.netmon_interval_desc),
+                onSelect = { GlobalSettings.setNetmonMinutes(context, it); netmonMinutes = it },
             )
         }
     }
