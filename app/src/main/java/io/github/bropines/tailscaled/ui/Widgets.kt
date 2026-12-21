@@ -72,6 +72,7 @@ import kotlinx.coroutines.withContext
 // else: no daemon, preference or resource lookup happens inside a composition, because a
 // Glance session recomposes on every update. WidgetUpdates builds and stores the models.
 
+private val paramExitAccount = ActionParameters.Key<String>("exit_account_id")
 val paramExitNodeId = ActionParameters.Key<String>("exit_node_id")
 val paramExitNodeIp = ActionParameters.Key<String>("exit_node_ip")
 val paramExitNodeName = ActionParameters.Key<String>("exit_node_name")
@@ -476,13 +477,13 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
                         detail = null,
                         selected = !model.active,
                         dimmed = false,
-                        onClick = selectAction("", "", "")
+                        onClick = selectAction(model.accountId, "", "", "")
                     )
                 }
                 if (model.bestLabel.isNotEmpty()) {
                     item(ID_BEST) {
                         ExitRowView("★  ${model.bestLabel}", null, selected = false, dimmed = false,
-                            onClick = actionRunCallback<SelectBestExitNodeActionCallback>())
+                            onClick = actionRunCallback<SelectBestExitNodeActionCallback>(actionParametersOf(paramExitAccount to model.accountId)))
                     }
                 }
                 items(model.rows, itemId = { ID_NODES + it.id.hashCode() }) { row ->
@@ -491,7 +492,7 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
                         detail = if (row.online == false) "${row.ip} · ${model.offlineLabel}" else row.ip,
                         selected = row.selected,
                         dimmed = row.online == false,
-                        onClick = selectAction(row.id, row.ip, row.name)
+                        onClick = selectAction(model.accountId, row.id, row.ip, row.name)
                     )
                 }
                 if (model.rows.isEmpty()) {
@@ -508,9 +509,9 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
         }
     }
 
-    private fun selectAction(id: String, ip: String, name: String): Action =
+    private fun selectAction(accountId: String, id: String, ip: String, name: String): Action =
         actionRunCallback<SelectExitNodeActionCallback>(
-            actionParametersOf(paramExitNodeId to id, paramExitNodeIp to ip, paramExitNodeName to name)
+            actionParametersOf(paramExitAccount to accountId, paramExitNodeId to id, paramExitNodeIp to ip, paramExitNodeName to name)
         )
 
     /** One row: a rounded tile, its name and, for a node, its address under it. */
@@ -609,14 +610,15 @@ class SelectExitNodeActionCallback : ActionCallback {
         val ip = parameters[paramExitNodeIp].orEmpty()
         val name = parameters[paramExitNodeName].orEmpty().ifEmpty { ip }
 
-        val result = withContext(Dispatchers.IO) { ExitNodeApply.select(app, id, ip) }
+        val accountId = parameters[paramExitAccount].orEmpty()
+        val result = withContext(Dispatchers.IO) { ExitNodeApply.select(app, id, ip, accountId = accountId) }
         val res = TailscaledService.localized(app)
         val message = when (result) {
             ExitNodeApply.Result.Applied ->
                 if (ip.isEmpty()) res.getString(R.string.widget_toast_exit_disabled)
                 else res.getString(R.string.widget_toast_exit_routing_format, name)
             ExitNodeApply.Result.Incomplete -> {
-                // Only a row drawn by an older build can say this: draw the list again.
+                // The account changed before repaint or this is a row from an older build.
                 WidgetUpdates.refresh(app, live = WidgetUpdates.Live.NOW)
                 res.getString(R.string.widget_toast_exit_unknown)
             }
@@ -636,7 +638,10 @@ class SelectBestExitNodeActionCallback : ActionCallback {
         when (val best = withContext(Dispatchers.IO) { ExitNodeSuggestion.fetch() }) {
             is ExitNodeSuggestion.Outcome.Suggested -> SelectExitNodeActionCallback().onAction(
                 context, glanceId,
-                actionParametersOf(paramExitNodeId to best.id, paramExitNodeIp to best.ip, paramExitNodeName to best.name)
+                actionParametersOf(
+                    paramExitAccount to parameters[paramExitAccount].orEmpty(),
+                    paramExitNodeId to best.id, paramExitNodeIp to best.ip, paramExitNodeName to best.name
+                )
             )
             is ExitNodeSuggestion.Outcome.Unavailable ->
                 toast(TailscaledService.localized(context).getString(bestExitNodeReasonRes(best.reason)), context.applicationContext)

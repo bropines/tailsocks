@@ -337,6 +337,7 @@ class TailscaledService : Service() {
 
     /** What the root daemon this service started or adopted runs with; null outside Root Mode. */
     @Volatile private var runningRootSpec: RootUtils.RootDaemonSpec? = null
+    @Volatile private var profileEngine: NetworkProfileEngine? = null
 
     /** The refresh tick's last backend state and the last card read's warnings, for [NetTrace]'s snapshots (dev builds). */
     @Volatile private var traceBackend = ""
@@ -538,6 +539,12 @@ class TailscaledService : Service() {
         // it — and again after a relaunch the service did not start itself (a switch
         // between proxy and TUN mode), whose teardown stopped the file server.
         val daemonRun = if (isRunning) runCatching { Appctr.getDaemonStartTime() }.getOrDefault(TaildriveRun.NONE) else TaildriveRun.NONE
+        profileEngine?.let { engine ->
+            fun current() = !teardownStarted && !waitingForNetwork && commands.current(ticket) && profileEngine === engine
+            engine.tick(isRunning && backendState == "Running" && current(), ::current) { apply ->
+                commands.submit(ticket) { if (current()) apply() }
+            }
+        }
         if (TaildriveRun.due(isRunning, backendState, taildriveAppliedForRun, daemonRun)) {
             taildriveAppliedForRun = daemonRun
             applyTaildrive(this@TailscaledService)
@@ -2373,6 +2380,8 @@ class TailscaledService : Service() {
                 }
                 return
             }
+            ProfileEgress.clear()
+            var adoptedRoot = false
             applicationContext.sendBroadcast(Intent("STARTING").setPackage(packageName))
             if (GlobalSettings.isRootModeEnabled(this@TailscaledService)) {
                 // Rules recorded as installed at a start are a previous run's: the
@@ -2414,6 +2423,7 @@ class TailscaledService : Service() {
                     // What it was really started with is not known; taken to be
                     // this, so that only a change made from here on restarts it.
                     runningRootSpec = spec
+                    adoptedRoot = true
                     Appctr.attachExternal(options)
                 } else {
                     // GIVE_UP: a daemon that never answered, socket or not —
@@ -2485,6 +2495,11 @@ class TailscaledService : Service() {
                 Appctr.start(options)
             }
             if (stale()) return
+            // Bind to the actual launch, not to whichever account the UI points
+            // at when the tick runs. A profile switch retires this engine.
+            val profileId = java.io.File(options.statePath).name
+            ProfileEgress.bind(profileId, options.socks5Server, options.socks5User, options.socks5Pass, adoptedRoot)
+            profileEngine = NetworkProfileEngine(this, profileId)
             // Not "connected" yet: the daemon has only been launched. The card
             // follows it on a thread of its own, so a slow LocalAPI answer
             // cannot hold up the rest of the start.
@@ -2869,6 +2884,8 @@ class TailscaledService : Service() {
 
     /** Blocking teardown of the daemon and everything attached to it. */
     private fun shutdownDaemon() = ownTeardown {
+        profileEngine = null
+        ProfileEgress.clear()
         try { Appctr.stopDriveServer() } catch (e: Exception) {}
         try { Appctr.stopDriveProxy() } catch (e: Exception) {}
 
@@ -3236,6 +3253,8 @@ class TailscaledService : Service() {
     }
 
     override fun onDestroy() {
+        profileEngine = null
+        ProfileEgress.clear()
         lifecycleGeneration.incrementAndGet()
         commands.invalidate()
         cancelRefreshTick()

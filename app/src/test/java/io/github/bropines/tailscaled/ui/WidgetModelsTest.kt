@@ -174,8 +174,10 @@ class WidgetModelsTest {
     @Test
     fun modelsSurviveTheirStore() {
         assertEquals(service(), decodeServiceModel(encodeModel(service())))
-        val exit = ExitWidgetModel(title = "Exit node", subtitle = "Not active", rows = exitRows(listOf(a, b), emptyMap(), "", ""))
+        val exit = ExitWidgetModel(accountId = "first", title = "Exit node", subtitle = "Not active", rows = exitRows(listOf(a, b), emptyMap(), "", ""))
         assertEquals(exit, decodeExitModel(encodeModel(exit)))
+        // Even identical rows need fresh actions when the account changes.
+        assertTrue(encodeModel(exit) != encodeModel(exit.copy(accountId = "second")))
     }
 
     @Test

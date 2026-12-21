@@ -148,6 +148,8 @@ object ExitNodeGuard {
     @Volatile private var offlineSince = 0L
     /** The node the offline warning was posted for, so one outage is one notification. */
     @Volatile private var warnedFor = ""
+    // A failover can change the selected node without ever passing through None.
+    private var observedId = ""
     /** The node the "going direct" notification is up for. */
     @Volatile private var pausedShownFor = ""
     /** The profile all of the above is about; another one starts from nothing. */
@@ -180,10 +182,16 @@ object ExitNodeGuard {
             judged = false
             dismiss(app)
         }
-        val prefs = profilePrefs(app)
+        val prefs = AccountManager.profilePrefs(app, profile)
         val before = synchronized(lock) {
             val selectedId = prefs.getString("exit_node_id", "").orEmpty()
             val pausedId = prefs.getString(KEY_PAUSED_ID, "").orEmpty()
+            if (selectedId != observedId) {
+                observedId = selectedId
+                judged = false
+                offlineSince = 0L
+                if (warnedFor.isNotEmpty()) dismiss(app)
+            }
             val w = watch(selectedId, pausedId, judged, offlineSince != 0L, warnedFor.isNotEmpty() && warnedFor == selectedId)
             if (w == Watch.IDLE) {
                 if (warnedFor.isNotEmpty() || pausedShownFor.isNotEmpty()) dismiss(app)
@@ -209,6 +217,9 @@ object ExitNodeGuard {
             // Read again: a button may have changed the choice while the status was fetched.
             val selectedId = prefs.getString("exit_node_id", "").orEmpty()
             val pausedId = prefs.getString(KEY_PAUSED_ID, "").orEmpty()
+            if (profile != AccountManager.activeId(app) || selectedId != observedId) {
+                return Look(Watch.UNJUDGED, true, 0)
+            }
             if (!judgeable) {
                 // An unanswered status says nothing and changes nothing: the outage's
                 // clock runs on and the watch stays where it was. A server out of touch
@@ -244,13 +255,18 @@ object ExitNodeGuard {
                     Appctr.logAndroid("WARN", "CORE", "Exit node $name is offline — this device has no internet until it returns or another one is chosen")
                     warnedFor = selectedId
                     // Asked for in Settings: the tap was given in advance.
-                    if (ExitKillSwitch.autoDirect(app)) pause(app) else postOffline(app, name)
+                    // An opted-in profile may be confirming a backup. Never
+                    // clear its selected exit automatically, even during a total
+                    // outage. A deliberate notification action still wins.
+                    if (ExitKillSwitch.autoDirect(app) && !NetworkProfileStore.read(app, profile).enabled) {
+                        pause(app, profile, ExitNodeApply.Pause(selectedId, ip, name), current)
+                    } else postOffline(app, name, selectedId)
                 }
                 Step.STAY_PAUSED -> if (pausedShownFor != pausedId) {
                     pausedShownFor = pausedId
-                    postPaused(app, prefs.getString(KEY_PAUSED_NAME, "").orEmpty())
+                    postPaused(app, prefs.getString(KEY_PAUSED_NAME, "").orEmpty(), pausedId)
                 }
-                Step.RESTORE -> restore(app, prefs, pausedId, peer)
+                Step.RESTORE -> restore(app, profile, prefs, pausedId, peer, current)
             }
             // Where it stands now: a warning, a pause or a restore may have moved it.
             val nowSelected = prefs.getString("exit_node_id", "").orEmpty()
@@ -271,47 +287,35 @@ object ExitNodeGuard {
         dismiss(context.applicationContext)
     }
 
-    /** "Go direct until it's back": the exit node comes off and is remembered. */
-    internal fun pause(context: Context): Unit = synchronized(lock) {
-        val app = context.applicationContext
-        val prefs = profilePrefs(app)
-        val id = prefs.getString("exit_node_id", "").orEmpty()
-        val ip = prefs.getString("exit_node_ip", "").orEmpty()
-        if (!ExitNodeApply.isSelectable(id, ip) || id.isEmpty()) {
-            dismiss(app)
-            return@synchronized
-        }
-        val name = runCatching {
-            val peers = DaemonStatus.readOrNull()?.peers
-            displayName(peers?.values?.firstOrNull { it.id == id }, ip)
-        }.getOrDefault(ip)
-        ExitNodeApply.select(app, "", "")
-        // After the select, which ends any pause: this one is the new one.
-        prefs.edit {
-            putString(KEY_PAUSED_ID, id)
-            putString(KEY_PAUSED_IP, ip)
-            putString(KEY_PAUSED_NAME, name)
+    internal fun canChangePause(
+        account: String, active: String, expected: String, selected: String, paused: String,
+        restoring: Boolean, manual: Boolean, profilesEnabled: Boolean, autoDirect: Boolean,
+    ): Boolean {
+        if (account != active || expected.isEmpty()) return false
+        if (restoring) return !profilesEnabled && paused == expected && selected.isEmpty()
+        return selected == expected && paused.isEmpty() && (manual || (autoDirect && !profilesEnabled))
+    }
+
+    /** The name is from the status we already checked. Never re-read it while holding the guard lock. */
+    private fun pause(
+        app: Context, profile: String, node: ExitNodeApply.Pause,
+        current: () -> Boolean, manual: Boolean = false,
+    ) {
+        val result = ExitNodeApply.changePause(app, profile, node, restoring = false, current, manual) ?: return
+        if (result != ExitNodeApply.Result.Applied) {
+            Log.w(TAG, "Failed to pause exit")
+            // WARN was already consumed. If the automatic fallback failed,
+            // keep the ordinary offline warning and its manual actions available.
+            if (!manual && current() && AccountManager.activeId(app) == profile &&
+                AccountManager.profilePrefs(app, profile).getString("exit_node_id", null) == node.id
+            ) postOffline(app, node.name, node.id)
+            return
         }
         offlineSince = 0L
         warnedFor = ""
-        pausedShownFor = id
-        Appctr.logAndroid("INFO", "CORE", "Exit node $name is offline: going direct until it is back, as asked")
-        postPaused(app, name)
-    }
-
-    /** "Turn off exit node": a plain None, and the warning goes. */
-    internal fun turnOff(context: Context) = synchronized(lock) {
-        val app = context.applicationContext
-        ExitNodeApply.select(app, "", "")
-        offlineSince = 0L
-        dismiss(app)
-    }
-
-    /** "Don't restore": the device stays direct and the node is no longer waited for. */
-    internal fun forget(context: Context) = synchronized(lock) {
-        val app = context.applicationContext
-        profilePrefs(app).edit { clearPause() }
-        dismiss(app)
+        pausedShownFor = node.id
+        Appctr.logAndroid("INFO", "CORE", "Exit node ${node.name} is offline: going direct until it is back, as asked")
+        postPaused(app, node.name, node.id)
     }
 
     /** Removes a pause as part of someone else's edit; see [ExitNodeApply.select]. */
@@ -321,11 +325,15 @@ object ExitNodeGuard {
         remove(KEY_PAUSED_NAME)
     }
 
-    private fun restore(app: Context, prefs: SharedPreferences, id: String, peer: PeerData?) {
+    private fun restore(
+        app: Context, profile: String, prefs: SharedPreferences, id: String, peer: PeerData?, current: () -> Boolean,
+    ) {
         val ip = prefs.getString(KEY_PAUSED_IP, "").orEmpty()
         val name = displayName(peer, prefs.getString(KEY_PAUSED_NAME, "").orEmpty().ifEmpty { ip })
         // Asked first: a refusal leaves the pause standing, and the next look tries again.
-        when (val result = ExitNodeApply.select(app, id, ip, pushFirst = true)) {
+        val node = ExitNodeApply.Pause(id, ip, name)
+        when (val result = ExitNodeApply.changePause(app, profile, node, restoring = true, current)) {
+            null -> return
             ExitNodeApply.Result.Applied -> {
                 pausedShownFor = ""
                 Log.i(TAG, "Exit node $name is back online; selected again")
@@ -334,7 +342,6 @@ object ExitNodeGuard {
             }
             ExitNodeApply.Result.Incomplete -> {
                 // A pause without its address cannot be put back; do not wait for ever.
-                prefs.edit { clearPause() }
                 dismiss(app)
             }
             is ExitNodeApply.Result.Refused ->
@@ -348,7 +355,7 @@ object ExitNodeGuard {
         runCatching { NotificationManagerCompat.from(app).cancel(NOTIF_ID) }
     }
 
-    private fun postOffline(app: Context, name: String) {
+    private fun postOffline(app: Context, name: String, id: String) {
         val res = TailscaledService.localized(app)
         val text = res.getString(R.string.exitguard_offline_text, name)
         post(app) {
@@ -356,12 +363,12 @@ object ExitNodeGuard {
             setContentText(text)
             setStyle(NotificationCompat.BigTextStyle().bigText(text))
             setPriority(NotificationCompat.PRIORITY_HIGH)
-            addAction(0, res.getString(R.string.exitguard_action_direct), action(app, ACTION_DIRECT))
-            addAction(0, res.getString(R.string.exitguard_action_off), action(app, ACTION_OFF))
+            addAction(0, res.getString(R.string.exitguard_action_direct), action(app, ACTION_DIRECT, id, name))
+            addAction(0, res.getString(R.string.exitguard_action_off), action(app, ACTION_OFF, id))
         }
     }
 
-    private fun postPaused(app: Context, name: String) {
+    private fun postPaused(app: Context, name: String, id: String) {
         val res = TailscaledService.localized(app)
         val text = res.getString(R.string.exitguard_paused_text, name)
         post(app) {
@@ -372,7 +379,7 @@ object ExitNodeGuard {
             setSilent(true)
             // A state, not an event: while it stands, the node will come back by itself.
             setOngoing(true)
-            addAction(0, res.getString(R.string.exitguard_action_forget), action(app, ACTION_FORGET))
+            addAction(0, res.getString(R.string.exitguard_action_forget), action(app, ACTION_FORGET, id))
         }
     }
 
@@ -416,15 +423,44 @@ object ExitNodeGuard {
         }
     }
 
-    private fun action(app: Context, action: String): PendingIntent =
+    // Buttons belong to the exit shown, including while a profile is
+    // switching to another one or a second account is taking over.
+    internal fun act(app: Context, intent: Intent): Unit = synchronized(lock) {
+        synchronized(ExitNodeApply) {
+            val profile = intent.getStringExtra("account") ?: return
+            if (profile != AccountManager.activeId(app)) return
+            val key = if (intent.action == ACTION_FORGET) KEY_PAUSED_ID else "exit_node_id"
+            val prefs = AccountManager.profilePrefs(app, profile)
+            val id = prefs.getString(key, null)
+            if (id.isNullOrEmpty() || id != intent.getStringExtra("exit")) return
+            when (intent.action) {
+                ACTION_DIRECT -> {
+                    val ip = prefs.getString("exit_node_ip", "").orEmpty()
+                    val node = ExitNodeApply.Pause(id, ip, intent.getStringExtra("name") ?: ip)
+                    pause(app, profile, node, { true }, manual = true)
+                }
+                ACTION_OFF -> {
+                    ExitNodeApply.select(app, "", "", accountId = profile)
+                    offlineSince = 0L
+                    dismiss(app)
+                }
+                ACTION_FORGET -> {
+                    synchronized(NetworkProfileStore) { prefs.edit { clearPause() } }
+                    dismiss(app)
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    private fun action(app: Context, action: String, id: String, name: String? = null): PendingIntent =
         PendingIntent.getBroadcast(
-            app, action.hashCode(),
-            Intent(app, ExitNodeGuardReceiver::class.java).setAction(action),
+            app, listOf(action, watchedProfile, id).hashCode(),
+            Intent(app, ExitNodeGuardReceiver::class.java).setAction(action)
+                .putExtra("account", watchedProfile).putExtra("exit", id).putExtra("name", name),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    private fun profilePrefs(context: Context) =
-        context.getSharedPreferences("appctr_${AccountManager.getActiveAccount(context).id}", Context.MODE_PRIVATE)
 }
 
 /** The notification's buttons. Each one talks to the daemon, so the work leaves the main thread. */
@@ -433,11 +469,7 @@ class ExitNodeGuardReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             try {
-                when (intent.action) {
-                    ExitNodeGuard.ACTION_DIRECT -> ExitNodeGuard.pause(context)
-                    ExitNodeGuard.ACTION_OFF -> ExitNodeGuard.turnOff(context)
-                    ExitNodeGuard.ACTION_FORGET -> ExitNodeGuard.forget(context)
-                }
+                ExitNodeGuard.act(context.applicationContext, intent)
             } catch (e: Exception) {
                 Log.w("ExitNodeGuard", "${intent.action} failed: ${e.message}")
             } finally {

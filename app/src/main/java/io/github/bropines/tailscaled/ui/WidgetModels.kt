@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 // instance only when the string changed. The functions here are pure, for the unit tests.
 
 /** Bumped whenever a model's shape changes: a model stored by another build is then rebuilt, not misread. */
-internal const val WIDGET_SCHEMA = 2
+internal const val WIDGET_SCHEMA = 3
 
 /** How long a tapped Start/Stop shows as Starting…/Stopping… while the service has not caught up. */
 internal const val PENDING_TOGGLE_MS = 15_000L
@@ -186,6 +186,8 @@ data class ServiceWidgetModel(
 @Serializable
 data class ExitWidgetModel(
     val schema: Int = WIDGET_SCHEMA,
+    /** A stale tap must never disable automation or change the exit on another account. */
+    val accountId: String = "",
     val title: String = "",
     /** "Exit: <name>" or "Not active". */
     val subtitle: String = "",

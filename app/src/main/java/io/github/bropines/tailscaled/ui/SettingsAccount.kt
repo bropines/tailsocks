@@ -35,8 +35,6 @@ internal class SettingsAccountState(context: Context, profilePrefs: SharedPrefer
     var acceptRoutes by mutableStateOf(GlobalSettings.getBoolean(context, "accept_routes", false))
     var authKey by mutableStateOf(profilePrefs.getString("authkey", "") ?: "")
     var hostname by mutableStateOf(profilePrefs.getString("hostname", "") ?: "")
-    var exitNodeIp by mutableStateOf(profilePrefs.getString("exit_node_ip", "") ?: "")
-    var exitNodeId by mutableStateOf(profilePrefs.getString("exit_node_id", "") ?: "")
     var advertiseTags by mutableStateOf(profilePrefs.getString("advertise_tags", "") ?: "")
     var advertiseRoutes by mutableStateOf(profilePrefs.getString("advertise_routes", "") ?: "")
     var advertiseExitNode by mutableStateOf(profilePrefs.getBoolean("advertise_exit_node", false))
@@ -182,13 +180,10 @@ internal fun SettingsAccountPage(env: SettingsPageEnv, state: SettingsAccountSta
                 hostname = clean
                 saveProfilePref("hostname", clean)
             }
-             @Suppress("UNCHECKED_CAST")
-             SettingsExitNodeItem(stringResource(R.string.settings_exit_node_title), exitNodeId, exitNodeIp, Icons.AutoMirrored.Filled.Input) { id, ip ->
-                 exitNodeId = id
-                exitNodeIp = ip
-                saveProfilePref("exit_node_ip", ip, triggerService = false)
-                saveProfilePref("exit_node_id", id, triggerService = false)
-            }
+            SettingsExitNodeItem(
+                stringResource(R.string.settings_exit_node_title), activeAccount.id,
+                profilePrefs, Icons.AutoMirrored.Filled.Input, scope
+            )
             ExitNodeLanRow(nodeSwitches, saveNodeSwitch)
             ExitNodeLossRows()
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))

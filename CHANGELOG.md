@@ -2,10 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
-## [Unreleased]
+## [6.10.0] - 2026-12-21
 
 ### Added
 
+- Set up network profiles per account in Background settings. Rank trusted exit nodes, choose whether to switch back and see why a route changed in the decision journal. Automatic selection starts off.
+- Use Test exit node to check TLS connectivity to 1.1.1.1 through the local SOCKS5 proxy on demand. The result appears in the same row.
 - Choose a backup network check every 10, 30 or 60 minutes in Background settings.
 
 ### Fixed

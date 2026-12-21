@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.GppGood
 import androidx.compose.material.icons.filled.Lan
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.ExitKillSwitch
 import io.github.bropines.tailscaled.core.GlobalSettings
+import io.github.bropines.tailscaled.core.AccountManager
+import io.github.bropines.tailscaled.core.NetworkProfileStore
 import io.github.bropines.tailscaled.core.ProxyState
 import io.github.bropines.tailscaled.core.TailscaledService
 
@@ -126,14 +129,21 @@ internal fun ExitNodeLossRows(preview: ExitNodeLossSettings? = null) {
             }
         }
     }
+    val revision by NetworkProfileStore.changes.collectAsState()
+    val automatic = remember(context, preview, revision) {
+        preview == null && NetworkProfileStore.read(context, AccountManager.activeId(context)).enabled
+    }
     SettingsSwitchItem(
         title = stringResource(R.string.settings_exit_guard_auto_title),
-        subtitle = stringResource(if (on) R.string.settings_exit_guard_auto_off_desc else R.string.settings_exit_guard_auto_desc),
+        subtitle = when {
+            on -> stringResource(R.string.settings_exit_guard_auto_off_desc)
+            automatic -> stringResource(R.string.np_direct_disabled, stringResource(R.string.settings_cat_background), stringResource(R.string.np_title))
+            else -> stringResource(R.string.settings_exit_guard_auto_desc)
+        },
         icon = Icons.Default.AltRoute,
-        // What is in force, not what is stored: the kill switch overrules it, and
-        // the stored choice is back once that is off.
-        checked = ExitKillSwitch.autoDirect(autoDirect, on),
-        enabled = !on
+        // Keep the stored choice while either guard suppresses it.
+        checked = ExitKillSwitch.autoDirect(autoDirect, on) && !automatic,
+        enabled = !on && !automatic
     ) {
         GlobalSettings.setExitNodeAutoDirect(context, it)
         autoDirect = it

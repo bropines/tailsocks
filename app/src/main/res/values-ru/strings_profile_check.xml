@@ -1,0 +1,11 @@
+<resources>
+    <string name="profile_check_title">Проверить выходной узел</string>
+    <string name="profile_check_hint">TLS до Cloudflare (1.1.1.1) через локальный SOCKS5</string>
+    <string name="profile_check_running">Проверяем соединение с 1.1.1.1…</string>
+    <string name="profile_check_unavailable">Выберите выходной узел и включите SOCKS5</string>
+    <string name="profile_check_changed">Соединение изменилось. Повторите проверку.</string>
+    <string name="profile_check_ok">TLS-соединение с 1.1.1.1 установлено</string>
+    <string name="profile_check_socks_failed">Не удалось установить соединение через SOCKS5</string>
+    <string name="profile_check_failed">Не удалось подключиться к 1.1.1.1 по TLS</string>
+    <string name="profile_check_root">Перезапустите root-демон из TailSocks для проверки</string>
+</resources>

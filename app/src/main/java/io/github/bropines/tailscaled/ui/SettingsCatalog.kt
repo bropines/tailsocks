@@ -324,6 +324,9 @@ object SettingsCatalog {
         row("watchdog", SettingsPage.BACKGROUND, R.string.settings_watchdog_title, R.string.settings_watchdog_desc, R.string.search_kw_watchdog, service)
         row("netmon_interval", SettingsPage.BACKGROUND, R.string.netmon_interval_title, R.string.netmon_interval_desc, R.string.search_kw_netmon_interval, service)
         row("keep_awake", SettingsPage.BACKGROUND, R.string.settings_keep_awake_title, R.string.settings_force_bg_desc, R.string.search_kw_keep_awake, service)
+        row("network_profiles", SettingsPage.BACKGROUND, R.string.np_enable, R.string.np_desc, R.string.search_kw_network_profiles, R.string.np_title)
+        row("profile_check", SettingsPage.BACKGROUND, R.string.profile_check_title, R.string.profile_check_hint, R.string.search_kw_profile_check, R.string.np_title)
+        row("profile_journal", SettingsPage.BACKGROUND, R.string.np_journal, R.string.np_journal_desc, R.string.search_kw_profile_journal, R.string.np_title)
 
         // ─── Backup & restore ────────────────────────────────────────────────────────────
         val files = R.string.settings_sect_backup_files

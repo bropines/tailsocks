@@ -59,6 +59,14 @@ class SettingsSearchQueriesTest {
     )
 
     @Test
+    fun profilesAndTheirDecisionHistoryHaveSeparateSearchTargets() = assertFinds(
+        2,
+        "SSID" to "network_profiles", "сетевые профили" to "network_profiles",
+        "failover" to "network_profiles", "резервный узел" to "network_profiles",
+        "decision history" to "profile_journal", "журнал решений" to "profile_journal",
+    )
+
+    @Test
     fun theNamesPeopleUseInsteadOfOurs() = assertFinds(
         1,
         "vpn" to "mode_vpn", "впн" to "mode_vpn",

@@ -220,6 +220,7 @@ object WidgetUpdates {
 
         if (exitIds.isNotEmpty()) {
             val base = ExitWidgetModel(
+                accountId = account.id,
                 title = res.getString(R.string.widget_exit_node_title),
                 subtitle = exitLabel.ifEmpty { res.getString(R.string.widget_exit_node_inactive) },
                 active = exitIp.isNotEmpty(),

@@ -130,6 +130,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
     var loaded by remember { mutableStateOf(demoStatus != null) }
     var selfPeer by remember { mutableStateOf<PeerData?>(demoStatus?.self) }
     var peersList by remember { mutableStateOf(demoStatus?.let(::listablePeers) ?: emptyList()) }
+    var peersAccount by remember { mutableStateOf<String?>(null) }
     // Saveable, with the tab and the field's place: a rotation keeps what is being looked for.
     // A query nobody can see or clear would only hide rows, so a television starts without one.
     var searchQuery by rememberSaveable { mutableStateOf(if (searchAllowed) initialQuery else "") }
@@ -225,7 +226,9 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
         peerForFileDrop = null
     }
 
-    fun applyPeerStatus(status: StatusResponse, listedPeers: List<PeerData>) {
+    fun applyPeerStatus(accountId: String, status: StatusResponse, listedPeers: List<PeerData>) {
+        if (peersAccount != accountId) peerVersions = emptyMap()
+        peersAccount = accountId
         selfPeer = status.self
         peersList = listedPeers
         magicDns = MagicDnsNames.of(status)
@@ -234,6 +237,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
     fun loadPeers() {
         if (isRefreshing) return
         manualStatusRequest++
+        val accountId = AccountManager.activeId(context)
         isRefreshing = true
         errorMsg = null
         
@@ -269,19 +273,27 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                     is DaemonStatus.Read.Failed -> throw Exception(context.getString(R.string.peers_status_failed, read.error))
                 }
                 val loadedPeers = listablePeers(status)
-                withContext(Dispatchers.Main) {
-                    applyPeerStatus(status, loadedPeers)
+                val accepted = withContext(Dispatchers.Main) {
+                    isRefreshing = false
+                    if (AccountManager.activeId(context) != accountId) {
+                        loadPeers()
+                        return@withContext false
+                    }
+                    applyPeerStatus(accountId, status, loadedPeers)
                     daemonStopped = false
                     loaded = true
-                    isRefreshing = false
+                    true
                 }
+                if (!accepted) return@launch
                 // After the list is up, not before: the first answer is an Admin API round
                 // trip (or nothing at all, when no token is configured), and the list must
                 // not wait on it. One call for the whole list — the source reads its settings
                 // once, fetches the device list once and answers every node from memory — so a
                 // refresh a minute later costs no network at all.
                 val versions = PeerVersionSource.versionsFor(context, listOfNotNull(status.self) + loadedPeers)
-                withContext(Dispatchers.Main) { peerVersions = versions }
+                withContext(Dispatchers.Main) {
+                    if (peersAccount == accountId) peerVersions = versions
+                }
             } catch (e: CancellationException) {
                 // The screen left during the wait above: nothing to show, and nobody to show it to.
                 throw e
@@ -341,12 +353,13 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
         refreshPeerPathsDuringPing(isPinging = { activePingRuns > 0 }) {
             if (isRefreshing || daemonStopped) return@refreshPeerPathsDuringPing
             val request = manualStatusRequest
+            val accountId = AccountManager.activeId(context)
             val snapshot = withContext(Dispatchers.IO) {
                 DaemonStatus.readOrNull()?.let { it to listablePeers(it) }
             }
             // A manual refresh takes precedence over a status read that was already in flight.
-            if (snapshot != null && request == manualStatusRequest) {
-                applyPeerStatus(snapshot.first, snapshot.second)
+            if (snapshot != null && request == manualStatusRequest && AccountManager.activeId(context) == accountId) {
+                applyPeerStatus(accountId, snapshot.first, snapshot.second)
             }
         }
     }
@@ -392,10 +405,16 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
         PeerSwipe.EXIT_NODE -> {
             val id = p.id
             val ip = p.tailscaleIPs?.firstOrNull()
-            if (p.exitNodeOption != true || p.exitNode == true || id.isNullOrEmpty() || ip == null) null
+            // Capture the owner with this row. An account switch can precede its next refresh.
+            val accountId = peersAccount
+            if (accountId == null || p.exitNodeOption != true || p.exitNode == true || id.isNullOrEmpty() || ip == null) null
             else SwipeAction(swipeExitNode, Icons.Default.VpnKey) {
+                if (accountId != AccountManager.activeId(context)) {
+                    loadPeers()
+                    return@SwipeAction
+                }
                 coroutineScope.launch(Dispatchers.IO) {
-                    val result = ExitNodeApply.select(context, id, ip)
+                    val result = ExitNodeApply.select(context, id, ip, accountId = accountId)
                     withContext(Dispatchers.Main) {
                         if (result is ExitNodeApply.Result.Refused) {
                             Toast.makeText(context, context.getString(R.string.settings_local_api_error_format, result.message), Toast.LENGTH_SHORT).show()

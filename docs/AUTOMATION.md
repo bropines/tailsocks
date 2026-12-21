@@ -4,6 +4,18 @@ TailSocks supports comprehensive background automation via **Android Broadcast I
 
 On Android 16+ the same operations are also exposed to on-device assistants through **AppFunctions** (see [Gemini / AppFunctions](#-gemini--appfunctions-android-16) below).
 
+## Network profiles
+
+Open **Network profiles** in Background settings. Add a profile, choose the network type, select trusted exit nodes in order of preference and enable automatic selection for this account. External automation can stay off.
+
+A pinned profile takes precedence on every network. Otherwise an exact Wi-Fi name wins, followed by the connection type, then any network. The first match at each level wins. Android requires precise location access to read Wi-Fi names and may hide the name in the background. Broader rules then apply. Different access points can share a name, so a match cannot establish trust.
+
+After at least 20 seconds offline, TailSocks checks a replacement over the tailnet. Optional automatic return requires a higher-priority node to stay online for at least one minute. The service evaluates these conditions during regular status refreshes, so switching can take longer.
+
+If nothing matches or all candidates are unavailable, the current selection stays in place. Automatic selection suspends automatic fallback to a direct connection. Before the first exit is selected, direct traffic is possible even with Exit Kill Switch enabled. Select an exit before enabling automatic selection if you need that protection. Choosing an exit manually, including None, turns automatic selection off.
+
+The journal keeps up to 50 decisions per account. The ordinary settings export excludes profiles and journal entries. The encrypted full backup includes both. **Test exit node** makes a separate TLS connection through local SOCKS5 to Cloudflare (1.1.1.1) only on request. The test leaves routing unchanged. A failure can also mean the destination itself is blocked.
+
 ---
 
 ## 🔒 Security & Token Protection

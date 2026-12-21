@@ -1,0 +1,3 @@
+Set up network profiles per account, rank trusted exit nodes and choose when to switch back. Automatic selection is off by default.
+Test TLS through local SOCKS5 in settings. Proxy errors are shown separately.
+TailSocks detects gateway changes even when your IP stays the same. You can extend the fallback network check interval to 30 or 60 minutes.

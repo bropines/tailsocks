@@ -31,8 +31,7 @@ import kotlinx.coroutines.withContext
 /**
  * What the main screen holds about the exit node. [exitNodeIp] and [exitNodePausedName] are
  * the active profile's, so a new holder comes with every account switch
- * ([rememberMainExitNode]); the sheet's flag and its list outlive the switch, as they did when
- * they were the screen's own.
+ * ([rememberMainExitNode]). The picker and its peer list belong to the same account.
  */
 @Stable
 internal class MainExitNodeState(
@@ -41,6 +40,7 @@ internal class MainExitNodeState(
     showExitNodeSheet: MutableState<Boolean>,
     exitNodes: MutableState<List<PeerData>>,
     isExitNodesLoading: MutableState<Boolean>,
+    private val accountId: String,
     private val context: Context,
     private val scope: CoroutineScope,
 ) {
@@ -85,9 +85,8 @@ internal class MainExitNodeState(
         // The confirm haptic: choosing where all traffic goes is the one
         // selection on this screen whose effect is not visible at once.
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-        exitNodeIp = ip
         scope.launch(Dispatchers.IO) {
-            val result = ExitNodeApply.select(context, id, ip)
+            val result = ExitNodeApply.select(context, id, ip, accountId = accountId)
             if (result is ExitNodeApply.Result.Refused) withContext(Dispatchers.Main) {
                 Toast.makeText(context, context.getString(R.string.settings_local_api_error_format, result.message), Toast.LENGTH_SHORT).show()
             }
@@ -106,11 +105,11 @@ internal fun rememberMainExitNode(accountId: String, prefs: SharedPreferences, d
     val exitNodePausedName = remember(accountId) {
         mutableStateOf(if (demo != null) "" else prefs.getString(ExitNodeGuard.KEY_PAUSED_NAME, "").orEmpty())
     }
-    val showExitNodeSheet = rememberSaveable { mutableStateOf(false) }
-    val exitNodes = remember { mutableStateOf<List<PeerData>>(emptyList()) }
-    val isExitNodesLoading = remember { mutableStateOf(false) }
+    val showExitNodeSheet = rememberSaveable(accountId) { mutableStateOf(false) }
+    val exitNodes = remember(accountId) { mutableStateOf<List<PeerData>>(emptyList()) }
+    val isExitNodesLoading = remember(accountId) { mutableStateOf(false) }
     return remember(exitNodeIp, exitNodePausedName) {
-        MainExitNodeState(exitNodeIp, exitNodePausedName, showExitNodeSheet, exitNodes, isExitNodesLoading, context, scope)
+        MainExitNodeState(exitNodeIp, exitNodePausedName, showExitNodeSheet, exitNodes, isExitNodesLoading, accountId, context, scope)
     }
 }
 

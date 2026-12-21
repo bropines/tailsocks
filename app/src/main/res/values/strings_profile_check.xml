@@ -1,0 +1,11 @@
+<resources>
+    <string name="profile_check_title">Test exit node</string>
+    <string name="profile_check_hint">TLS to Cloudflare (1.1.1.1) through local SOCKS5</string>
+    <string name="profile_check_running">Testing connection to 1.1.1.1…</string>
+    <string name="profile_check_unavailable">Select an exit node and enable SOCKS5</string>
+    <string name="profile_check_changed">Connection changed. Tap to retry.</string>
+    <string name="profile_check_ok">TLS connection to 1.1.1.1 established</string>
+    <string name="profile_check_socks_failed">Could not connect through SOCKS5</string>
+    <string name="profile_check_failed">Could not connect to 1.1.1.1 over TLS</string>
+    <string name="profile_check_root">Restart the root daemon from TailSocks to run the test</string>
+</resources>

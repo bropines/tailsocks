@@ -102,7 +102,7 @@ internal class SettingsBackupFlow(
                     val backupObj = kotlinx.serialization.json.buildJsonObject {
                         put("manifest", AppJson.encodeToJsonElement(BackupFormat.current(context)))
                         put("account", AppJson.encodeToJsonElement(activeAccount))
-                        put("settings", BackupRestore.prefsToJson(profilePrefs.all))
+                        put("settings", BackupRestore.prefsToJson(profilePrefs.all - NetworkProfileStore.KEY - NetworkProfileStore.JOURNAL))
                         // The app-wide settings (proxies, DPI bypass, TUN, Root
                         // Mode, recovery, appearance) used to survive only in the
                         // encrypted full backup. Secrets and device-bound entries
@@ -155,6 +155,7 @@ internal class SettingsBackupFlow(
                         if (settings != null) {
                             val editor = profilePrefs.edit()
                             settings.forEach { (k, element) ->
+                                if (k == NetworkProfileStore.KEY || k == NetworkProfileStore.JOURNAL) return@forEach
                                 val prim = element as? JsonPrimitive ?: return@forEach
                                 when {
                                     // A quoted value is a string even if it reads like a

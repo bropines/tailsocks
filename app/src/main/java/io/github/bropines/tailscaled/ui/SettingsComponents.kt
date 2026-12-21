@@ -8,6 +8,7 @@ import io.github.bropines.tailscaled.models.*
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.serialization.decodeFromString
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -663,13 +665,25 @@ internal fun SettingsValueDialog(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SettingsExitNodeItem(
+internal fun SettingsExitNodeItem(
     title: String,
-    currentId: String,
-    currentIp: String,
+    accountId: String,
+    prefs: SharedPreferences,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    onSave: (String, String) -> Unit
+    screenScope: CoroutineScope,
 ) {
+    // All writers, including profile failover, commit the pair in one edit.
+    fun current() = prefs.getString("exit_node_id", "").orEmpty() to prefs.getString("exit_node_ip", "").orEmpty()
+    var choice by remember(prefs) { mutableStateOf(current()) }
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "exit_node_id" || key == "exit_node_ip" || key == null) choice = current()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        choice = current()
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val (currentId, currentIp) = choice
     var showDialog by remember { mutableStateOf(false) }
     var exitNodes by remember { mutableStateOf<List<PeerData>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
@@ -679,10 +693,9 @@ fun SettingsExitNodeItem(
     fun applyExitNode(id: String, ip: String) {
         // A peer listed without its StableID: selecting it would clear the exit node.
         if (!ExitNodeApply.isSelectable(id, ip)) return
-        onSave(id, ip)
-        scope.launch(Dispatchers.IO) {
-            // The choice is saved regardless; it goes live only when the daemon is up.
-            val result = ExitNodeApply.select(context, id, ip)
+        // The picker can close before IO starts. Only ExitNodeApply writes the selection.
+        screenScope.launch(Dispatchers.IO) {
+            val result = ExitNodeApply.select(context, id, ip, accountId = accountId)
             if (result is ExitNodeApply.Result.Refused) {
                 withContext(Dispatchers.Main) {
                     android.widget.Toast.makeText(context, context.getString(R.string.settings_local_api_error_format, result.message), android.widget.Toast.LENGTH_SHORT).show()

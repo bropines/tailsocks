@@ -137,6 +137,8 @@ internal fun SettingsBackgroundPage(env: SettingsPageEnv, state: SettingsBackgro
                 onSelect = { GlobalSettings.setNetmonMinutes(context, it); netmonMinutes = it },
             )
         }
+        SettingsCardGap()
+        NetworkProfilesCard(env)
     }
     }
 }
