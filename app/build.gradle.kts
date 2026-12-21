@@ -1,5 +1,6 @@
 import io.github.bropines.tailscaled.release.ReleaseVersion
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -462,8 +463,10 @@ val verifyReleaseNativeMethods by tasks.registering {
 // a stale bridge; a debug build warns.
 val verifyGoBridgeFresh by tasks.registering {
     group = "verification"
-    description = "Fails a release if appctr/tmp/appctr.aar is older than appctr/*.go or built from another core commit"
+    description = "Checks Go bridge freshness and native libraries for the requested ABIs"
     val appctrDir = layout.projectDirectory.dir("../appctr")
+    val jniDir = layout.projectDirectory.dir("src/main/jniLibs")
+    val requiredAbis = builtAbis.toList()
     // Keyed on the task graph, not on the text of the command. Reading
     // startParameter.taskNames only saw what the user typed, so `./gradlew build`
     // and Android Studio's Run button — which resolve to release tasks by other
@@ -471,9 +474,30 @@ val verifyGoBridgeFresh by tasks.registering {
     val releaseInGraph = objects.property(Boolean::class.java).convention(false)
     gradle.taskGraph.whenReady { releaseInGraph.set(allTasks.any { t -> t.name.contains("Release", ignoreCase = true) }) }
     doLast {
-        val aar = appctrDir.file("tmp/appctr.aar").asFile
-        if (!aar.exists()) {
-            logger.warn("-> Go bridge check: appctr/tmp/appctr.aar missing, falling back to appctr/appctr.aar")
+        val primary = appctrDir.file("tmp/appctr.aar").asFile
+        val aar = if (primary.exists()) primary else appctrDir.file("appctr.aar").asFile
+        // A single-ABI gomobile build can otherwise produce apparently valid
+        // split APKs with a daemon but no JNI bridge for the other ABIs.
+        val missing = buildList {
+            if (!aar.isFile) add("appctr.aar")
+            else ZipFile(aar).use { zip ->
+                for (abi in requiredAbis) {
+                    val path = "jni/$abi/libgojni.so"
+                    if ((zip.getEntry(path)?.size ?: 0L) <= 0L) add(path)
+                }
+            }
+            for (abi in requiredAbis) {
+                if (jniDir.file("$abi/libtailscale.so").asFile.length() == 0L) add("$abi/libtailscale.so")
+            }
+        }
+        if (missing.isNotEmpty()) {
+            val msg = "Missing Go libraries: ${missing.joinToString()}. " +
+                "Run appctr/build.sh with TS_ABIS='${requiredAbis.joinToString(" ")}'."
+            if (releaseInGraph.get()) throw GradleException(msg) else logger.warn("-> WARNING: $msg")
+            return@doLast
+        }
+        if (aar != primary) {
+            logger.warn("-> Go bridge check: using appctr/appctr.aar without a core stamp")
             return@doLast
         }
         // Tests are not in the APK; a new one must not fail a release.
