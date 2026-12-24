@@ -1,0 +1,1 @@
+Fixed creating auth keys without tags on Headscale from the Admin Console's Keys tab: you can now pick an owner, and a single user is selected automatically.

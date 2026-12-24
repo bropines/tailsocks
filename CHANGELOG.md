@@ -2,6 +2,12 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [6.10.1] - 2026-12-24
+
+### Fixed
+
+- In the Admin Console's Keys tab, creating an auth key without tags on Headscale now lets you choose its owner (and automatically selects the user when there is only one). The confirmation screen also names the selected owner. Thanks to @yura0148 ([#36](https://github.com/bropines/tailsocks/issues/36)).
+
 ## [6.10.0] - 2026-12-21
 
 ### Added
