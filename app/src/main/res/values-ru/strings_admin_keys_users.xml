@@ -72,6 +72,11 @@
     <string name="admin_k_tags_none">В tagOwners политики нет ни одного тега.</string>
     <string name="admin_k_tags_other">Другие теги</string>
     <string name="admin_k_tags_bad">Не тег: %1$s</string>
+    <string name="admin_k_owner_required">Владелец (обязателен без тегов)</string>
+    <string name="admin_k_owner_help">Без тега устройства, подключённые по этому ключу, будут принадлежать выбранному пользователю.</string>
+    <string name="admin_k_owner_loading">Загружаю пользователей…</string>
+    <string name="admin_k_owner_unreadable">Не удалось загрузить пользователей. Выберите тег выше или повторите попытку. %1$s</string>
+    <string name="admin_k_owner_none">Пользователи не найдены. Сначала создайте пользователя или выберите тег выше.</string>
     <string name="admin_k_create_client_help">Ключ для скриптов и интеграций: с ограниченными правами, принадлежит tailnet, не истекает. Давайте ему только нужные права.</string>
     <string name="admin_k_scopes">Права</string>
     <string name="admin_k_scope_off">Нет</string>
@@ -101,6 +106,7 @@
     <string name="admin_k_create_auth_effect">С ним устройства входят в tailnet: %1$s; истекает через %2$s.</string>
     <string name="admin_k_warn_reusable_preauth">Многоразовый и без одобрения: кто угодно с этим ключом добавит сколько угодно устройств без проверки, пока ключ не истечёт.</string>
     <string name="admin_k_warn_untagged">Без тега добавленные им устройства принадлежат создателю ключа.</string>
+    <string name="admin_k_warn_untagged_owner">Без тега добавленные им устройства принадлежат пользователю %1$s.</string>
     <string name="admin_k_change_client_create">Создать OAuth-клиент</string>
     <string name="admin_k_change_client_create_effect">Новый ключ с правами ниже. Его секрет покажется один раз.</string>
     <string name="admin_k_warn_client_writes">Сможет менять: %1$s.</string>

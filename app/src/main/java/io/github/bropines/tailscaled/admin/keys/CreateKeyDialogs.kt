@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -19,9 +22,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
@@ -31,13 +36,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.admin.api.AdminArea
+import io.github.bropines.tailscaled.admin.api.ApiUser
 import io.github.bropines.tailscaled.admin.api.AuthKeyRequest
 import io.github.bropines.tailscaled.admin.api.OAuthClientRequest
 import io.github.bropines.tailscaled.core.SlidingSegmentedChips
@@ -137,6 +145,57 @@ private fun TagPicker(
     }
 }
 
+@Composable
+private fun OwnerPicker(
+    users: List<ApiUser>,
+    loading: Boolean,
+    problem: String?,
+    selectedUserId: String?,
+    tagged: Boolean,
+    onSelect: (String) -> Unit,
+    onRetry: (() -> Unit)?,
+) {
+    val ctx = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(ctx.getString(R.string.admin_k_owner_required), style = MaterialTheme.typography.titleSmall)
+        if (tagged) {
+            HelpText(ctx.getString(R.string.admin_hs_key_tagged_owner))
+            return@Column
+        }
+        HelpText(ctx.getString(R.string.admin_k_owner_help))
+        when {
+            loading && users.isEmpty() -> Text(
+                ctx.getString(R.string.admin_k_owner_loading),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline,
+            )
+            problem != null && users.isEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                HelpText(ctx.getString(R.string.admin_k_owner_unreadable, problem), color = MaterialTheme.colorScheme.error)
+                if (onRetry != null) {
+                    TextButton(onClick = onRetry) { Text(ctx.getString(R.string.action_retry)) }
+                }
+            }
+            users.isEmpty() -> HelpText(ctx.getString(R.string.admin_k_owner_none))
+            else -> Column(Modifier.selectableGroup()) {
+                users.forEach { user ->
+                    val label = user.loginName.ifBlank { user.name }
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .selectable(selected = selectedUserId == user.id, role = Role.RadioButton) { onSelect(user.id) }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selectedUserId == user.id, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * What the new-auth-key form holds, hoisted so the dialog's button can read it and a preview
  * can fill it; saved across rotation by [Saver].
@@ -151,6 +210,7 @@ class AuthKeyForm(
     customDays: String = "",
     picked: List<String> = emptyList(),
     typed: String = "",
+    userId: String? = null,
 ) {
     var desc by mutableStateOf(desc)
     var reusable by mutableStateOf(reusable)
@@ -160,25 +220,46 @@ class AuthKeyForm(
     var customDays by mutableStateOf(customDays)
     var picked by mutableStateOf(picked)
     var typed by mutableStateOf(typed)
+    var userId by mutableStateOf(userId)
 
     val seconds: Long? get() = KeyRules.expirySeconds(preset, customDays)
     val tags: List<String> get() = (picked + KeyRules.typedTags(typed).first).distinct()
 
-    /** [scoped]: an OAuth client's keys must carry a tag. */
-    fun request(scoped: Boolean): AuthKeyRequest? {
+    /** Keeps [userId] aligned with [users]: auto-picks the sole user and clears stale ids. */
+    fun syncOwner(users: List<ApiUser>) {
+        if (users.isEmpty()) return
+        val current = userId
+        if (current == null) {
+            users.singleOrNull()?.let { userId = it.id }
+        } else if (users.none { it.id == current }) {
+            userId = users.singleOrNull()?.id
+        }
+    }
+
+    /**
+     * [scoped]: an OAuth client's keys must carry a tag.
+     * [needsOwner]: backends like Headscale require an owner user when no tags are set.
+     */
+    fun request(scoped: Boolean, needsOwner: Boolean = false, users: List<ApiUser> = emptyList()): AuthKeyRequest? {
         val s = seconds ?: return null
         if (KeyRules.descriptionProblem(desc) != null) return null
         if (KeyRules.typedTags(typed).second.isNotEmpty() || (scoped && tags.isEmpty())) return null
-        return AuthKeyRequest(desc.trim(), s, reusable, ephemeral, preauth, tags)
+        val owner = if (needsOwner && tags.isEmpty()) {
+            val id = userId?.takeIf { it.isNotBlank() } ?: return null
+            if (users.isNotEmpty() && users.none { it.id == id }) return null
+            id
+        } else null
+        return AuthKeyRequest(desc.trim(), s, reusable, ephemeral, preauth, tags, user = owner)
     }
 
     companion object {
         val Saver: Saver<AuthKeyForm, Any> = listSaver(
-            save = { listOf(it.desc, it.reusable, it.ephemeral, it.preauth, it.preset.name, it.customDays, it.picked.joinToString(SEP), it.typed) },
+            save = { listOf(it.desc, it.reusable, it.ephemeral, it.preauth, it.preset.name, it.customDays, it.picked.joinToString(SEP), it.typed, it.userId.orEmpty()) },
             restore = { v ->
                 AuthKeyForm(
                     v[0] as String, v[1] as Boolean, v[2] as Boolean, v[3] as Boolean,
                     ExpiryPreset.valueOf(v[4] as String), v[5] as String, (v[6] as String).items(), v[7] as String,
+                    (v.getOrNull(8) as? String)?.takeIf { it.isNotBlank() },
                 )
             },
         )
@@ -190,7 +271,9 @@ class AuthKeyForm(
  * from the policy's tagOwners as chips (typed by hand when the policy cannot be read); the
  * expiry from presets or a number of days; the description checked against the API's rules
  * before anything is sent. With an OAuth client as the console's credential the key must
- * carry a tag the client may hand out, and the client's own tags start picked.
+ * carry a tag the client may hand out, and the client's own tags start picked. On backends
+ * advertising [io.github.bropines.tailscaled.admin.api.BackendFeature.AUTH_KEY_OWNER], an
+ * untagged key must pick an owner user.
  */
 @Composable
 fun CreateAuthKeyDialog(
@@ -199,12 +282,22 @@ fun CreateAuthKeyDialog(
     tagsProblem: String?,
     credentialTags: List<String>,
     scoped: Boolean,
+    users: List<ApiUser> = emptyList(),
+    usersLoading: Boolean = false,
+    usersProblem: String? = null,
+    needsOwner: Boolean = false,
+    onRetryUsers: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     onCreate: (AuthKeyRequest, expiry: String) -> Unit,
 ) {
     val ctx = LocalContext.current
-    val form = rememberSaveable(saver = AuthKeyForm.Saver) { AuthKeyForm(picked = credentialTags) }
-    val request = form.request(scoped)
+    val form = rememberSaveable(saver = AuthKeyForm.Saver) {
+        AuthKeyForm(picked = credentialTags, userId = if (needsOwner) users.singleOrNull()?.id else null)
+    }
+    LaunchedEffect(needsOwner, users) {
+        if (needsOwner) form.syncOwner(users)
+    }
+    val request = form.request(scoped, needsOwner = needsOwner, users = users)
     LocaleDialog(
         onDismiss = onDismiss,
         title = ctx.getString(R.string.admin_k_create_auth_title),
@@ -216,14 +309,38 @@ fun CreateAuthKeyDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(ctx.getString(R.string.action_cancel)) } },
     ) {
-        AuthKeyFields(form, tags, tagsLoading, tagsProblem, credentialTags, scoped)
+        AuthKeyFields(
+            form = form,
+            tags = tags,
+            tagsLoading = tagsLoading,
+            tagsProblem = tagsProblem,
+            credentialTags = credentialTags,
+            scoped = scoped,
+            users = users,
+            usersLoading = usersLoading,
+            usersProblem = usersProblem,
+            needsOwner = needsOwner,
+            onRetryUsers = onRetryUsers,
+        )
     }
 }
 
 /** The new-auth-key form's fields, apart so a preview can draw them without a dialog window. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AuthKeyFields(form: AuthKeyForm, tags: List<String>, tagsLoading: Boolean, tagsProblem: String?, credentialTags: List<String>, scoped: Boolean) {
+fun AuthKeyFields(
+    form: AuthKeyForm,
+    tags: List<String>,
+    tagsLoading: Boolean,
+    tagsProblem: String?,
+    credentialTags: List<String>,
+    scoped: Boolean,
+    users: List<ApiUser> = emptyList(),
+    usersLoading: Boolean = false,
+    usersProblem: String? = null,
+    needsOwner: Boolean = false,
+    onRetryUsers: (() -> Unit)? = null,
+) {
     val ctx = LocalContext.current
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         DescriptionField(form.desc, required = false) { form.desc = it }
@@ -269,6 +386,17 @@ fun AuthKeyFields(form: AuthKeyForm, tags: List<String>, tagsLoading: Boolean, t
             else ctx.getString(R.string.admin_k_tags_help),
             required = scoped,
         )
+        if (needsOwner) {
+            OwnerPicker(
+                users = users,
+                loading = usersLoading,
+                problem = usersProblem,
+                selectedUserId = form.userId,
+                tagged = form.tags.isNotEmpty(),
+                onSelect = { form.userId = it },
+                onRetry = onRetryUsers,
+            )
+        }
     }
 }
 

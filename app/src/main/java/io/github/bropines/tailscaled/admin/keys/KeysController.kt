@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.admin.api.ApiKey
 import io.github.bropines.tailscaled.admin.api.AuthKeyRequest
+import io.github.bropines.tailscaled.admin.api.BackendFeature
 import io.github.bropines.tailscaled.admin.api.OAuthClientRequest
 import io.github.bropines.tailscaled.admin.console.AdminConsoleViewModel
 import io.github.bropines.tailscaled.admin.console.attemptLoad
@@ -21,6 +22,13 @@ class KeysController internal constructor(private val vm: AdminConsoleViewModel)
     fun refresh(force: Boolean) {
         vm.refreshKeys(force)
         loadTagOwners(force)
+        loadUsers(force)
+    }
+
+    /** Loads users for the key owner picker when the backend requires one for untagged keys. */
+    fun loadUsers(force: Boolean = false) {
+        if (vm.state.value.caps?.has(BackendFeature.AUTH_KEY_OWNER) != true) return
+        vm.refreshUsers(force)
     }
 
     /**
@@ -55,7 +63,8 @@ class KeysController internal constructor(private val vm: AdminConsoleViewModel)
     fun createAuthKey(request: AuthKeyRequest, expiry: String) {
         val t = vm.text
         var created: ApiKey? = null
-        vm.propose(KeyChanges.createAuthKey(t, request, expiry) { created = it }, after = {
+        val owner = request.user?.let { id -> vm.state.value.users.value?.firstOrNull { it.id == id }?.loginName }
+        vm.propose(KeyChanges.createAuthKey(t, request, expiry, owner = owner) { created = it }, after = {
             created?.key?.takeIf { it.isNotBlank() }?.let { secret ->
                 vm.update {
                     it.copy(

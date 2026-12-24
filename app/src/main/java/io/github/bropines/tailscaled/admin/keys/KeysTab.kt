@@ -121,10 +121,15 @@ fun KeysTab(state: ConsoleState, vm: AdminConsoleViewModel?, now: Long = remembe
     }
 
     val what = creating
-    LaunchedEffect(what) { if (what != null) vm?.keysTab?.loadTagOwners() }
+    val needsOwner = caps?.has(BackendFeature.AUTH_KEY_OWNER) == true
+    LaunchedEffect(what, needsOwner) {
+        if (what != null) vm?.keysTab?.loadTagOwners()
+        if (what == CreateWhat.AUTH_KEY && needsOwner) vm?.keysTab?.loadUsers()
+    }
     val scoped = caps?.credential == CredentialKind.OAUTH_CLIENT
     val owners = state.tagOwners.value.orEmpty()
     val tagsProblem = state.tagOwners.error?.let { ConsoleText.error(ctx, it) }
+    val usersProblem = state.users.error?.let { ConsoleText.error(ctx, it) }
     when (what) {
         CreateWhat.AUTH_KEY -> CreateAuthKeyDialog(
             tags = TagOwners.assignable(owners, caps?.credentialTags.orEmpty(), scoped),
@@ -132,6 +137,11 @@ fun KeysTab(state: ConsoleState, vm: AdminConsoleViewModel?, now: Long = remembe
             tagsProblem = tagsProblem,
             credentialTags = if (scoped) caps?.credentialTags.orEmpty() else emptyList(),
             scoped = scoped,
+            users = state.users.value.orEmpty(),
+            usersLoading = state.users.loading,
+            usersProblem = usersProblem,
+            needsOwner = needsOwner,
+            onRetryUsers = { vm?.keysTab?.loadUsers(force = true) },
             onDismiss = { creating = null },
             onCreate = { request, expiry ->
                 creating = null

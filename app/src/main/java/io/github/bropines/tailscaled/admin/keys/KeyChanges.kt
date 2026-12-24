@@ -24,18 +24,25 @@ import io.github.bropines.tailscaled.admin.safety.TargetType
  */
 object KeyChanges {
 
-    /** [expiry] is the chosen lifetime in words ("7 days"), for the summary. */
-    fun createAuthKey(ctx: Context, request: AuthKeyRequest, expiry: String, onCreated: (ApiKey) -> Unit): PlannedChange {
+    /** [expiry] is the chosen lifetime in words ("7 days"), for the summary. [owner] names the chosen user when the backend requires one. */
+    fun createAuthKey(ctx: Context, request: AuthKeyRequest, expiry: String, owner: String? = null, onCreated: (ApiKey) -> Unit): PlannedChange {
         var created: ApiKey? = null
+        val ownerLabel = if (request.tags.isEmpty()) owner?.takeIf { it.isNotBlank() } ?: request.user?.takeIf { it.isNotBlank() } else null
         val traits = buildList {
             add(ctx.getString(if (request.reusable) R.string.admin2_key_reusable else R.string.admin_k_single_use))
             if (request.ephemeral) add(ctx.getString(R.string.admin_k_ephemeral))
             if (request.preauthorized) add(ctx.getString(R.string.admin_k_preauthorized))
+            if (ownerLabel != null) add(ownerLabel)
             addAll(request.tags)
         }
         val warnings = buildList {
             if (request.reusable && request.preauthorized) add(ctx.getString(R.string.admin_k_warn_reusable_preauth))
-            if (request.tags.isEmpty()) add(ctx.getString(R.string.admin_k_warn_untagged))
+            if (request.tags.isEmpty()) {
+                add(
+                    if (ownerLabel != null) ctx.getString(R.string.admin_k_warn_untagged_owner, ownerLabel)
+                    else ctx.getString(R.string.admin_k_warn_untagged)
+                )
+            }
         }
         return PlannedChange(
             change = AdminChange(

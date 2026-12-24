@@ -283,7 +283,7 @@ class AdminConsoleViewModel(app: Application) : AndroidViewModel(app) {
             ConsoleTab.DNS -> loadOne(force, { it.dns }, { s, v -> s.copy(dns = v) }) { it.dnsConfiguration() }
             ConsoleTab.POLICY -> policy.load(force)
             ConsoleTab.USERS -> {
-                loadList(force, { it.users }, { s, v -> s.copy(users = v) }) { it.listUsers(UserListType.ALL) }
+                refreshUsers(force)
                 usersTab.loadInvites(force)
             }
             ConsoleTab.KEYS -> keysTab.refresh(force)
@@ -305,10 +305,13 @@ class AdminConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 headscale.refresh(force)
                 // The server tab shows the phone's change log too.
                 reloadLocalLog()
-                loadList(force, { it.users }, { s, v -> s.copy(users = v) }) { it.listUsers(UserListType.ALL) }
+                refreshUsers(force)
             }
         }
     }
+
+    fun refreshUsers(force: Boolean = false) =
+        loadList(force, { it.users }, { s, v -> s.copy(users = v) }) { it.listUsers(UserListType.ALL) }
 
     fun refreshKeys(force: Boolean = true) =
         loadList(force, { it.keys }, { s, v -> s.copy(keys = v) }) { it.listKeys() }

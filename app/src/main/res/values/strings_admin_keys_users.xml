@@ -66,6 +66,11 @@
     <string name="admin_k_tags_none">The policy defines no tags in tagOwners.</string>
     <string name="admin_k_tags_other">Other tags</string>
     <string name="admin_k_tags_bad">Not a tag: %1$s</string>
+    <string name="admin_k_owner_required">Owner (required without tags)</string>
+    <string name="admin_k_owner_help">Without a tag, devices that join with this key belong to the chosen user.</string>
+    <string name="admin_k_owner_loading">Loading users…</string>
+    <string name="admin_k_owner_unreadable">Could not load users. Pick a tag above or retry. %1$s</string>
+    <string name="admin_k_owner_none">No users found. Create a user first or pick a tag above.</string>
     <string name="admin_k_create_client_help">A credential for scripts and integrations: scoped, owned by the tailnet, never expires. Give it only the scopes it needs.</string>
     <string name="admin_k_scopes">Scopes</string>
     <string name="admin_k_scope_off">Off</string>
@@ -96,6 +101,7 @@
     <string name="admin_k_create_auth_effect">Devices join the tailnet with it: %1$s; it expires in %2$s.</string>
     <string name="admin_k_warn_reusable_preauth">Reusable and pre-approved: anyone holding it can add any number of devices, unreviewed, until it expires.</string>
     <string name="admin_k_warn_untagged">Without a tag, the devices it adds belong to the key\'s creator.</string>
+    <string name="admin_k_warn_untagged_owner">Without a tag, the devices it adds belong to %1$s.</string>
     <string name="admin_k_change_client_create">Create an OAuth client</string>
     <string name="admin_k_change_client_create_effect">A new credential with the scopes below. Its secret is shown once.</string>
     <string name="admin_k_warn_client_writes">It may change: %1$s.</string>
