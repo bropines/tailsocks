@@ -103,6 +103,7 @@ Since TailSocks runs in userspace, resolving a `.ts.net` IP is not enough—AdGu
 *   In AdGuard, go to **Settings** -> **Proxy**.
 *   Add a **SOCKS5 Proxy**: `127.0.0.1:48115` (the default; or your configured port).
 *   Enable it for all traffic or use AdGuard's "Proxy applications" rules.
+*   *Note on "Route UDP through SOCKS5":* Due to a bug in AdGuard's DnsLibs ([AdguardTeam/DnsLibs#288](https://github.com/AdguardTeam/DnsLibs/issues/288)), enabling **Route UDP through SOCKS5** can break DNS resolution when AdGuard announces the proxy's own loopback address instead of its own. If DNS stops resolving, turn **Route UDP through SOCKS5** off and configure `127.0.0.1:1053` as AdGuard's DNS server.
 
 #### Option B: Chain via Exclave/Rules (Advanced)
 If you use a setup like `AdGuard -> Exclave -> TailSocks`, ensure you have a specific routing rule:
