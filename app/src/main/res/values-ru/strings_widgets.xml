@@ -4,9 +4,15 @@
     <string name="widget_name_service">Переключатель TailSocks</string>
     <string name="widget_name_exit">Выходной узел TailSocks</string>
     <string name="widget_name_proxy">Прокси TailSocks</string>
+    <string name="widget_name_pulse">Пульс сети TailSocks</string>
+    <string name="widget_name_accounts">Аккаунты TailSocks</string>
+    <string name="widget_name_pinned_peers">Закреплённые узлы TailSocks</string>
     <string name="widget_desc_service">Запуск и остановка TailSocks, состояние подключения</string>
     <string name="widget_desc_exit">Выбор выходного узла или работа без него</string>
-    <string name="widget_desc_proxy">Просмотр и копирование IP, порта или адреса SOCKS5-прокси</string>
+    <string name="widget_desc_proxy">Просмотр и копирование IP, порта, ссылки или QR-кода SOCKS5-прокси</string>
+    <string name="widget_desc_pulse">Онлайн-узлы, домашний ретранслятор и ваш IPv4 в tailnet</string>
+    <string name="widget_desc_accounts">Просмотр и переключение сохранённых аккаунтов TailSocks</string>
+    <string name="widget_desc_pinned_peers">Закрепите устройства tailnet и копируйте их IPv4 нажатием</string>
 
     <!-- The switch -->
     <string name="widget_service_start">Запустить</string>
@@ -61,4 +67,32 @@
     <string name="widget_proxy_config_options_section">Параметры</string>
     <string name="widget_proxy_config_show_toggle">Показывать кнопку питания</string>
     <string name="widget_proxy_config_show_toggle_desc">Отображать компактную кнопку запуска/остановки на виджете.</string>
+    <string name="widget_proxy_copy_link">Скопировать ссылку SagerNet</string>
+    <string name="widget_proxy_show_qr">Показать QR-код</string>
+    <string name="widget_proxy_link_copied">Ссылка SagerNet скопирована</string>
+
+    <!-- The mesh-pulse widget -->
+    <string name="widget_pulse_title">Tailnet</string>
+    <string name="widget_pulse_peers_format">%1$d/%2$d в сети</string>
+    <string name="widget_pulse_relay_format">DERP %1$s</string>
+
+    <!-- The account-switcher widget -->
+    <string name="widget_accounts_title">Аккаунты</string>
+    <string name="widget_accounts_stop_to_switch">Остановите для смены</string>
+    <string name="widget_accounts_switched_format">Аккаунт: %1$s</string>
+    <string name="widget_accounts_running_toast">Остановите TailSocks в приложении перед сменой аккаунта</string>
+
+    <!-- The pinned-peers widget -->
+    <string name="widget_pinned_peers_title">Узлы</string>
+    <string name="widget_pinned_peers_auto">Узлы в сети</string>
+    <string name="widget_pinned_peers_count_format">Закреплено: %1$d</string>
+    <string name="widget_pinned_peers_empty">Нет доступных узлов</string>
+    <string name="widget_pinned_peers_copy_ip">Скопировать IPv4 узла</string>
+
+    <!-- The pinned-peers widget's configuration (long press → Reconfigure) -->
+    <string name="widget_pinned_config_title">Закреплённые узлы</string>
+    <string name="widget_pinned_config_help">Отметьте узлы, которые будут показаны в виджете, и расставьте их стрелками. Если не отмечен ни один, виджет автоматически покажет узлы в сети.</string>
+    <string name="widget_pinned_config_selected">В этом виджете</string>
+    <string name="widget_pinned_config_others">Другие узлы</string>
+    <string name="widget_pinned_config_all">Узлы tailnet</string>
 </resources>

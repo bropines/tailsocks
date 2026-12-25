@@ -380,6 +380,52 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_proxy" />
         </receiver>
+
+        <activity android:configChanges="locale|layoutDirection"
+            android:name=".ui.ProxyQrActivity"
+            android:label="@string/proxy_qr_title"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Tailscaled.Transparent" />
+
+        <receiver android:name=".ui.MeshPulseWidgetReceiver" android:exported="false" android:label="@string/widget_name_pulse">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_pulse" />
+        </receiver>
+
+        <receiver android:name=".ui.AccountSwitcherWidgetReceiver" android:exported="false" android:label="@string/widget_name_accounts">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_accounts" />
+        </receiver>
+
+        <activity android:configChanges="locale|layoutDirection"
+            android:name=".ui.PinnedPeersWidgetConfigActivity"
+            android:label="@string/widget_pinned_config_title"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".ui.PinnedPeersWidgetReceiver" android:exported="false" android:label="@string/widget_name_pinned_peers">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_pinned_peers" />
+        </receiver>
         <!-- AppLocalesMetadataHolderService for backward-compatible app-specific language settings -->
         <!-- Jetpack AppFunctions Service (Gemini On-Device AI Integration) -->
         <!-- BIND_APP_FUNCTION_SERVICE exists from API 36. Below it the platform

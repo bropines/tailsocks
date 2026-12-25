@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 // instance only when the string changed. The functions here are pure, for the unit tests.
 
 /** Bumped whenever a model's shape changes: a model stored by another build is then rebuilt, not misread. */
-internal const val WIDGET_SCHEMA = 3
+internal const val WIDGET_SCHEMA = 4
 
 /** How long a tapped Start/Stop shows as Starting…/Stopping… while the service has not caught up. */
 internal const val PENDING_TOGGLE_MS = 15_000L
@@ -295,6 +295,8 @@ data class ProxyWidgetModel(
     val copyIpLabel: String = "",
     val copyPortLabel: String = "",
     val copyAllLabel: String = "",
+    val copyLinkLabel: String = "",
+    val qrLabel: String = "",
     val refreshLabel: String = "",
     val showToggle: Boolean = false,
     val on: Boolean = false,
@@ -305,12 +307,116 @@ data class ProxyWidgetModel(
     val night: Boolean? = null,
 )
 
+/** Builds the SagerNet SOCKS5 share link without persisting credentials in widget state. */
+internal fun buildProxySagerLink(endpoint: String, user: String, pass: String, account: String): String =
+    sagerLink(endpoint, user, pass, account)
+
+/** The mesh-pulse widget, everything it draws. */
+@Serializable
+data class PulseWidgetModel(
+    val schema: Int = WIDGET_SCHEMA,
+    val on: Boolean = false,
+    val status: WidgetStatus = WidgetStatus.STOPPED,
+    val statusText: String = "",
+    val title: String = "Tailnet",
+    val online: Int = 0,
+    val total: Int = 0,
+    val peersText: String = "",
+    val relay: String = "",
+    val relayLabel: String = "",
+    val tailnetIp: String = "",
+    val refreshLabel: String = "",
+    val copyLabel: String = "",
+    val locale: String = "",
+    val night: Boolean? = null,
+)
+
+/** One saved profile row on [AccountSwitcherWidget]. */
+@Serializable
+data class AccountRow(val id: String, val name: String, val active: Boolean)
+
+/** The account-switcher widget, everything it draws. */
+@Serializable
+data class AccountsWidgetModel(
+    val schema: Int = WIDGET_SCHEMA,
+    val title: String = "Accounts",
+    val running: Boolean = false,
+    val statusHint: String = "",
+    val refreshLabel: String = "",
+    val accounts: List<AccountRow> = emptyList(),
+    val locale: String = "",
+    val night: Boolean? = null,
+)
+
+/** Maximum rows stored in [PinnedPeersWidgetModel]; the widget scrolls through them. */
+internal const val PINNED_PEERS_MAX = 20
+
+/** One peer row on [PinnedPeersWidget]. */
+@Serializable
+data class PinnedPeerRow(val id: String, val name: String, val ip: String, val online: Boolean)
+
+/** One pinned-peers widget's own choice (its configuration screen). */
+@Serializable
+data class PinnedPeersWidgetConfig(val pinnedIds: List<String> = emptyList())
+
+/** Short display name for a peer row: hostname, else first DNS label, else IP. */
+internal fun peerShortName(hostName: String?, dnsName: String?, ip: String): String {
+    val host = hostName?.trim().orEmpty()
+    if (host.isNotEmpty()) return host
+    val dns = dnsName?.trim()?.trimEnd('.').orEmpty()
+    if (dns.isNotEmpty()) return dns.substringBefore('.')
+    return ip
+}
+
+/**
+ * Selects rows for [PinnedPeersWidget].
+ * - With [pinnedIds]: keeps pinned peers in the user's chosen order (skipping missing ones).
+ * - Without [pinnedIds]: shows top online peers first, then offline, sorted by name then IP.
+ */
+internal fun pinnedPeerRows(
+    candidates: List<PinnedPeerRow>,
+    pinnedIds: List<String>,
+    limit: Int = PINNED_PEERS_MAX,
+): List<PinnedPeerRow> {
+    val valid = candidates.filter { it.id.isNotEmpty() && it.ip.isNotEmpty() }.distinctBy { it.id }
+    if (pinnedIds.isNotEmpty()) {
+        val byId = valid.associateBy { it.id }
+        return pinnedIds.distinct().mapNotNull { byId[it] }.take(limit)
+    }
+    return valid.sortedWith(
+        compareByDescending<PinnedPeerRow> { it.online }
+            .thenBy { it.name.lowercase() }
+            .thenBy { it.ip }
+    ).take(limit)
+}
+
+/** The pinned-peers widget, everything it draws. */
+@Serializable
+data class PinnedPeersWidgetModel(
+    val schema: Int = WIDGET_SCHEMA,
+    val title: String = "Pinned peers",
+    val subtitle: String = "",
+    val emptyText: String = "",
+    val refreshLabel: String = "",
+    val copyLabel: String = "",
+    val offlineLabel: String = "",
+    val rows: List<PinnedPeerRow> = emptyList(),
+    val pinnedIds: List<String> = emptyList(),
+    val locale: String = "",
+    val night: Boolean? = null,
+)
+
 internal fun encodeModel(model: ServiceWidgetModel): String = AppJson.encodeToString(ServiceWidgetModel.serializer(), model)
 internal fun encodeModel(model: ExitWidgetModel): String = AppJson.encodeToString(ExitWidgetModel.serializer(), model)
 internal fun encodeModel(model: ProxyWidgetModel): String = AppJson.encodeToString(ProxyWidgetModel.serializer(), model)
+internal fun encodeModel(model: PulseWidgetModel): String = AppJson.encodeToString(PulseWidgetModel.serializer(), model)
+internal fun encodeModel(model: AccountsWidgetModel): String = AppJson.encodeToString(AccountsWidgetModel.serializer(), model)
+internal fun encodeModel(model: PinnedPeersWidgetModel): String = AppJson.encodeToString(PinnedPeersWidgetModel.serializer(), model)
 
 internal fun encodeConfig(config: ExitWidgetConfig): String = AppJson.encodeToString(ExitWidgetConfig.serializer(), config)
 internal fun encodeProxyConfig(config: ProxyWidgetConfig): String = AppJson.encodeToString(ProxyWidgetConfig.serializer(), config)
+internal fun encodePinnedPeersConfig(config: PinnedPeersWidgetConfig): String =
+    AppJson.encodeToString(PinnedPeersWidgetConfig.serializer(), config)
 
 /** A stored configuration; the default (every node, with Best) when there is none. */
 internal fun decodeConfig(encoded: String?): ExitWidgetConfig =
@@ -319,6 +425,10 @@ internal fun decodeConfig(encoded: String?): ExitWidgetConfig =
 /** A stored proxy widget configuration; the default (Local, no power toggle) when there is none. */
 internal fun decodeProxyConfig(encoded: String?): ProxyWidgetConfig =
     encoded?.let { runCatching { AppJson.decodeFromString(ProxyWidgetConfig.serializer(), it) }.getOrNull() } ?: ProxyWidgetConfig()
+
+/** A stored pinned-peers widget configuration; the default (top online peers) when there is none. */
+internal fun decodePinnedPeersConfig(encoded: String?): PinnedPeersWidgetConfig =
+    encoded?.let { runCatching { AppJson.decodeFromString(PinnedPeersWidgetConfig.serializer(), it) }.getOrNull() } ?: PinnedPeersWidgetConfig()
 
 /** The stored service model, or null when there is none or another build stored it. */
 internal fun decodeServiceModel(encoded: String?): ServiceWidgetModel? =
@@ -333,4 +443,19 @@ internal fun decodeExitModel(encoded: String?): ExitWidgetModel? =
 /** The stored proxy-info model, or null when there is none or another build stored it. */
 internal fun decodeProxyModel(encoded: String?): ProxyWidgetModel? =
     encoded?.let { runCatching { AppJson.decodeFromString(ProxyWidgetModel.serializer(), it) }.getOrNull() }
+        ?.takeIf { it.schema == WIDGET_SCHEMA }
+
+/** The stored mesh-pulse model, or null when there is none or another build stored it. */
+internal fun decodePulseModel(encoded: String?): PulseWidgetModel? =
+    encoded?.let { runCatching { AppJson.decodeFromString(PulseWidgetModel.serializer(), it) }.getOrNull() }
+        ?.takeIf { it.schema == WIDGET_SCHEMA }
+
+/** The stored account-switcher model, or null when there is none or another build stored it. */
+internal fun decodeAccountsModel(encoded: String?): AccountsWidgetModel? =
+    encoded?.let { runCatching { AppJson.decodeFromString(AccountsWidgetModel.serializer(), it) }.getOrNull() }
+        ?.takeIf { it.schema == WIDGET_SCHEMA }
+
+/** The stored pinned-peers model, or null when there is none or another build stored it. */
+internal fun decodePinnedPeersModel(encoded: String?): PinnedPeersWidgetModel? =
+    encoded?.let { runCatching { AppJson.decodeFromString(PinnedPeersWidgetModel.serializer(), it) }.getOrNull() }
         ?.takeIf { it.schema == WIDGET_SCHEMA }

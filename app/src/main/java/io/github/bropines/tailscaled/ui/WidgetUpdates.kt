@@ -81,6 +81,8 @@ object WidgetUpdates {
      * for nothing. Dropped when the daemon is gone, where nobody's state is known.
      */
     private var lastOnline: Map<String, Boolean> = emptyMap()
+    private var lastPulseSummary: ConnectionSummary? = null
+    private var lastPeers: List<PinnedPeerRow> = emptyList()
 
     /** Asks for a pass soon; a pass already waiting absorbs this one. [force] repaints every instance. */
     fun request(context: Context, force: Boolean = false) {
@@ -153,7 +155,12 @@ object WidgetUpdates {
         val serviceIds = manager.getGlanceIds(ServiceToggleWidget::class.java)
         val exitIds = manager.getGlanceIds(ExitNodeToggleWidget::class.java)
         val proxyIds = manager.getGlanceIds(ProxyInfoWidget::class.java)
-        if (serviceIds.isEmpty() && exitIds.isEmpty() && proxyIds.isEmpty()) return
+        val pulseIds = manager.getGlanceIds(MeshPulseWidget::class.java)
+        val accountIds = manager.getGlanceIds(AccountSwitcherWidget::class.java)
+        val pinnedIds = manager.getGlanceIds(PinnedPeersWidget::class.java)
+        if (serviceIds.isEmpty() && exitIds.isEmpty() && proxyIds.isEmpty() &&
+            pulseIds.isEmpty() && accountIds.isEmpty() && pinnedIds.isEmpty()
+        ) return
 
         val now = System.currentTimeMillis()
         val interactive = (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
@@ -172,19 +179,28 @@ object WidgetUpdates {
         val pending = nextPending(stored, running, now)
         if (pending != stored) storePending(context, pending)
 
-        // The daemon's exit-node list: for the exit-node widget when due, and for the service
-        // widget's label when the cache does not know the selected node's name.
+        // The daemon's exit-node/peer list: when due for exit/pulse/pinned widgets, and for the
+        // service widget's label when the cache does not know the selected node's name.
         val cached = ExitNodeCache.read(prefs)
         val nameUnknown = exitId.isNotEmpty() && cached.none { it.id == exitId }
+        val wantPeers = exitIds.isNotEmpty() || pulseIds.isNotEmpty() || pinnedIds.isNotEmpty()
         val wantLive = attached && live != Live.NEVER && (
-            (exitIds.isNotEmpty() && (live == Live.NOW || forced || now - lastLiveAt >= LIVE_LIST_MS)) ||
+            (wantPeers && (live == Live.NOW || forced || now - lastLiveAt >= LIVE_LIST_MS)) ||
                 (serviceIds.isNotEmpty() && nameUnknown)
             )
         val status = if (wantLive) readStatus() else null
         if (wantLive) lastLiveAt = now
         val liveNodes = status?.let { liveExitNodes(it) }
         liveNodes?.let { ExitNodeCache.replace(prefs, it) }
-        if (status != null) lastOnline = onlineById(status) else if (!attached) lastOnline = emptyMap()
+        if (status != null) {
+            lastOnline = onlineById(status)
+            lastPulseSummary = summarize(status, exitIp)
+            lastPeers = toPinnedPeerRows(status)
+        } else if (!attached) {
+            lastOnline = emptyMap()
+            lastPulseSummary = null
+            lastPeers = emptyList()
+        }
         val online = lastOnline
         val options = exitNodeOptions(
             liveNodes, cached,
@@ -199,7 +215,7 @@ object WidgetUpdates {
         else null
         val exitLabel = if (exitIp.isNotEmpty()) res.getString(R.string.widget_exit_node_format, exitName) else ""
 
-        val needStatus = serviceIds.isNotEmpty() || proxyIds.isNotEmpty()
+        val needStatus = serviceIds.isNotEmpty() || proxyIds.isNotEmpty() || pulseIds.isNotEmpty()
         val card = if (needStatus) TailscaledService.shownCardState() else null
         val backend = if (needStatus && card == null && attached) runCatching { Appctr.getBackendState() }.getOrDefault("") else ""
         val widgetStatus = if (needStatus) widgetStatus(running, pending, card, backend) else WidgetStatus.STOPPED
@@ -288,6 +304,8 @@ object WidgetUpdates {
                     copyIpLabel = res.getString(R.string.widget_proxy_copy_ip),
                     copyPortLabel = res.getString(R.string.widget_proxy_copy_port),
                     copyAllLabel = res.getString(R.string.widget_proxy_copy_all),
+                    copyLinkLabel = res.getString(R.string.widget_proxy_copy_link),
+                    qrLabel = res.getString(R.string.widget_proxy_show_qr),
                     refreshLabel = res.getString(R.string.widget_refresh),
                     showToggle = config.showToggle,
                     on = on,
@@ -296,6 +314,79 @@ object WidgetUpdates {
                     toggleLabel = toggleLabel,
                     locale = locale,
                     night = night,
+                )
+                publish(context, manager, widget, id, encodeModel(model), forced)
+            }
+        }
+
+        if (pulseIds.isNotEmpty()) {
+            val summary = lastPulseSummary
+            val onlineCount = summary?.online ?: 0
+            val totalCount = summary?.total ?: 0
+            val relay = summary?.homeRelay.orEmpty()
+            val model = PulseWidgetModel(
+                on = on,
+                status = widgetStatus,
+                statusText = res.getString(statusRes(widgetStatus)),
+                title = res.getString(R.string.widget_pulse_title),
+                online = onlineCount,
+                total = totalCount,
+                peersText = if (summary != null) res.getString(R.string.widget_pulse_peers_format, onlineCount, totalCount) else "",
+                relay = relay,
+                relayLabel = if (relay.isNotEmpty()) res.getString(R.string.widget_pulse_relay_format, relay) else "",
+                tailnetIp = tailnetIp.ifEmpty { summary?.deviceIp.orEmpty() },
+                refreshLabel = res.getString(R.string.widget_refresh),
+                copyLabel = res.getString(R.string.widget_copy_ip),
+                locale = locale,
+                night = night,
+            )
+            val encoded = encodeModel(model)
+            val widget = MeshPulseWidget()
+            pulseIds.forEach { publish(context, manager, widget, it, encoded, forced) }
+        }
+
+        if (accountIds.isNotEmpty()) {
+            val accounts = AccountManager.getAccounts(context).map {
+                AccountRow(id = it.id, name = it.name, active = it.id == account.id)
+            }
+            val model = AccountsWidgetModel(
+                title = res.getString(R.string.widget_accounts_title),
+                running = running,
+                statusHint = if (running) res.getString(R.string.widget_accounts_stop_to_switch) else "",
+                refreshLabel = res.getString(R.string.widget_refresh),
+                accounts = accounts,
+                locale = locale,
+                night = night,
+            )
+            val encoded = encodeModel(model)
+            val widget = AccountSwitcherWidget()
+            accountIds.forEach { publish(context, manager, widget, it, encoded, forced) }
+        }
+
+        if (pinnedIds.isNotEmpty()) {
+            val allPeers = lastPeers
+            val base = PinnedPeersWidgetModel(
+                title = res.getString(R.string.widget_pinned_peers_title),
+                emptyText = res.getString(R.string.widget_pinned_peers_empty),
+                refreshLabel = res.getString(R.string.widget_refresh),
+                copyLabel = res.getString(R.string.widget_pinned_peers_copy_ip),
+                offlineLabel = res.getString(R.string.widget_offline),
+                locale = locale,
+                night = night,
+            )
+            val widget = PinnedPeersWidget()
+            pinnedIds.forEach { id ->
+                val config = readPinnedPeersConfig(context, id)
+                val peerRows = pinnedPeerRows(allPeers, config.pinnedIds)
+                val subtitle = if (config.pinnedIds.isEmpty()) {
+                    res.getString(R.string.widget_pinned_peers_auto)
+                } else {
+                    res.getString(R.string.widget_pinned_peers_count_format, peerRows.size)
+                }
+                val model = base.copy(
+                    subtitle = subtitle,
+                    rows = peerRows,
+                    pinnedIds = config.pinnedIds,
                 )
                 publish(context, manager, widget, id, encodeModel(model), forced)
             }
@@ -336,6 +427,9 @@ object WidgetUpdates {
     private suspend fun readProxyConfig(context: Context, id: GlanceId): ProxyWidgetConfig =
         decodeProxyConfig(runCatching { getAppWidgetState(context, WidgetStateDef, id)[WidgetStateKeys.CONFIG] }.getOrNull())
 
+    private suspend fun readPinnedPeersConfig(context: Context, id: GlanceId): PinnedPeersWidgetConfig =
+        decodePinnedPeersConfig(runCatching { getAppWidgetState(context, WidgetStateDef, id)[WidgetStateKeys.CONFIG] }.getOrNull())
+
     /** Stores an exit-node widget's configuration and repaints it with the choice. */
     internal suspend fun saveConfig(context: Context, appWidgetId: Int, config: ExitWidgetConfig) {
         val app = context.applicationContext
@@ -355,6 +449,43 @@ object WidgetUpdates {
         }
         refresh(app)
     }
+
+    /** Stores a pinned-peers widget's configuration and repaints it with the choice. */
+    internal suspend fun savePinnedPeersConfig(context: Context, appWidgetId: Int, config: PinnedPeersWidgetConfig) {
+        val app = context.applicationContext
+        val id = GlanceAppWidgetManager(app).getGlanceIdBy(appWidgetId)
+        updateAppWidgetState(app, WidgetStateDef, id) { prefs: Preferences ->
+            prefs.toMutablePreferences().apply { this[WidgetStateKeys.CONFIG] = encodePinnedPeersConfig(config) }
+        }
+        refresh(app)
+    }
+
+    /**
+     * The peers a pinned-peers configuration screen offers: read from the daemon when
+     * attached, otherwise the last snapshot seen in this process. Blocking.
+     */
+    internal fun peerChoices(context: Context): List<PinnedPeerRow> {
+        val attached = Appctr.isRunning()
+        val status = if (attached) readStatus() else null
+        if (status != null) {
+            lastPeers = toPinnedPeerRows(status)
+        } else if (!attached) {
+            lastPeers = emptyList()
+        }
+        return pinnedPeerRows(lastPeers, emptyList(), limit = Int.MAX_VALUE)
+    }
+
+    /** A pinned-peers widget's configuration, for its configuration screen. */
+    internal suspend fun loadPinnedPeersConfig(context: Context, appWidgetId: Int): PinnedPeersWidgetConfig =
+        readPinnedPeersConfig(context.applicationContext, GlanceAppWidgetManager(context.applicationContext).getGlanceIdBy(appWidgetId))
+
+    private fun toPinnedPeerRows(status: StatusResponse): List<PinnedPeerRow> =
+        listablePeers(status).mapNotNull { peer ->
+            val id = peer.id?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val ip = peer.tailscaleIPs?.firstOrNull { it.isNotBlank() && ':' !in it } ?: return@mapNotNull null
+            val name = peerShortName(peer.hostName, peer.dnsName, ip)
+            PinnedPeerRow(id = id, name = name, ip = ip, online = peer.online == true)
+        }
 
     /**
      * The exit nodes a configuration screen offers, from the source the widget lists:

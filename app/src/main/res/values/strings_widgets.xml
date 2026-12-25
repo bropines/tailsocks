@@ -5,9 +5,15 @@
     <string name="widget_name_service">TailSocks switch</string>
     <string name="widget_name_exit">TailSocks exit node</string>
     <string name="widget_name_proxy">TailSocks proxy info</string>
+    <string name="widget_name_pulse">TailSocks mesh pulse</string>
+    <string name="widget_name_accounts">TailSocks accounts</string>
+    <string name="widget_name_pinned_peers">TailSocks pinned peers</string>
     <string name="widget_desc_service">Start or stop TailSocks and see how it is connected</string>
     <string name="widget_desc_exit">Choose the exit node, or go without one</string>
-    <string name="widget_desc_proxy">View and copy the SOCKS5 proxy IP, port, or address</string>
+    <string name="widget_desc_proxy">View and copy the SOCKS5 proxy IP, port, link, or QR code</string>
+    <string name="widget_desc_pulse">Monitor online peers, home relay, and your tailnet IPv4</string>
+    <string name="widget_desc_accounts">View and switch between saved TailSocks accounts</string>
+    <string name="widget_desc_pinned_peers">Pin tailnet devices and tap to copy their IPv4 address</string>
 
     <!-- The switch -->
     <string name="widget_service_start">Start</string>
@@ -62,4 +68,32 @@
     <string name="widget_proxy_config_options_section">Options</string>
     <string name="widget_proxy_config_show_toggle">Show power toggle</string>
     <string name="widget_proxy_config_show_toggle_desc">Display a compact Start/Stop button on the widget.</string>
+    <string name="widget_proxy_copy_link">Copy SagerNet link</string>
+    <string name="widget_proxy_show_qr">Show QR code</string>
+    <string name="widget_proxy_link_copied">Copied SagerNet link</string>
+
+    <!-- The mesh-pulse widget -->
+    <string name="widget_pulse_title">Tailnet</string>
+    <string name="widget_pulse_peers_format">%1$d/%2$d online</string>
+    <string name="widget_pulse_relay_format">DERP %1$s</string>
+
+    <!-- The account-switcher widget -->
+    <string name="widget_accounts_title">Accounts</string>
+    <string name="widget_accounts_stop_to_switch">Stop tunnel to switch</string>
+    <string name="widget_accounts_switched_format">Switched to %1$s</string>
+    <string name="widget_accounts_running_toast">Stop TailSocks in the app before switching accounts</string>
+
+    <!-- The pinned-peers widget -->
+    <string name="widget_pinned_peers_title">Pinned peers</string>
+    <string name="widget_pinned_peers_auto">Top online peers</string>
+    <string name="widget_pinned_peers_count_format">%1$d pinned</string>
+    <string name="widget_pinned_peers_empty">No peers available</string>
+    <string name="widget_pinned_peers_copy_ip">Copy peer IPv4</string>
+
+    <!-- The pinned-peers widget's configuration (long press → Reconfigure) -->
+    <string name="widget_pinned_config_title">Pinned peers</string>
+    <string name="widget_pinned_config_help">Tick the peers this widget shows and order them with the arrows. With none ticked, it shows the top online peers automatically.</string>
+    <string name="widget_pinned_config_selected">Pinned in this widget</string>
+    <string name="widget_pinned_config_others">Other peers</string>
+    <string name="widget_pinned_config_all">Tailnet peers</string>
 </resources>

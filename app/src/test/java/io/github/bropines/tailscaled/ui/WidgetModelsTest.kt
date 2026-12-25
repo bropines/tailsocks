@@ -283,4 +283,113 @@ class WidgetModelsTest {
         assertTrue(ok.available)
         assertEquals("100.64.0.5:48115", ok.hostPort)
     }
+
+    @Test
+    fun buildProxySagerLinkEncodesCredentialsAndAccount() {
+        val noAuth = buildProxySagerLink("127.0.0.1:48115", "", "", "Home")
+        assertEquals("socks5://127.0.0.1:48115#TAILSCALE%20%28Home%29", noAuth)
+
+        val withAuth = buildProxySagerLink("192.168.1.10:1080", "u:1", "p@ss word", "Work Profile")
+        assertEquals("socks5://u%3A1:p%40ss%20word@192.168.1.10:1080#TAILSCALE%20%28Work%20Profile%29", withAuth)
+    }
+
+    // --- Mesh pulse widget ---
+
+    @Test
+    fun pulseModelRoundTripAndSchemaCheck() {
+        val model = PulseWidgetModel(
+            on = true,
+            status = WidgetStatus.CONNECTED,
+            statusText = "Connected",
+            title = "Tailnet",
+            online = 3,
+            total = 5,
+            peersText = "3/5 online",
+            relay = "fra",
+            relayLabel = "DERP fra",
+            tailnetIp = "100.64.0.10",
+            refreshLabel = "Refresh",
+            copyLabel = "Copy",
+            locale = "en",
+        )
+        assertEquals(model, decodePulseModel(encodeModel(model)))
+        assertNotEquals(encodeModel(model), encodeModel(model.copy(online = 4, peersText = "4/5 online")))
+        assertNull(decodePulseModel(null))
+        assertNull(decodePulseModel("bad json"))
+        assertNull(decodePulseModel(encodeModel(model.copy(schema = WIDGET_SCHEMA + 1))))
+    }
+
+    // --- Account switcher widget ---
+
+    @Test
+    fun accountsModelRoundTripAndSchemaCheck() {
+        val model = AccountsWidgetModel(
+            title = "Accounts",
+            running = true,
+            statusHint = "Stop tunnel to switch",
+            refreshLabel = "Refresh",
+            accounts = listOf(
+                AccountRow("first", "Default", active = true),
+                AccountRow("second", "Work", active = false),
+            ),
+            locale = "en",
+        )
+        assertEquals(model, decodeAccountsModel(encodeModel(model)))
+        assertNotEquals(encodeModel(model), encodeModel(model.copy(running = false, statusHint = "")))
+        assertNull(decodeAccountsModel(null))
+        assertNull(decodeAccountsModel("bad json"))
+        assertNull(decodeAccountsModel(encodeModel(model.copy(schema = 0))))
+    }
+
+    // --- Pinned peers widget ---
+
+    @Test
+    fun pinnedPeersConfigRoundTripAndDefaults() {
+        assertEquals(PinnedPeersWidgetConfig(), decodePinnedPeersConfig(null))
+        assertEquals(PinnedPeersWidgetConfig(), decodePinnedPeersConfig("bad json"))
+        val cfg = PinnedPeersWidgetConfig(listOf("p2", "p1"))
+        assertEquals(cfg, decodePinnedPeersConfig(encodePinnedPeersConfig(cfg)))
+    }
+
+    @Test
+    fun pinnedPeerRowsRespectsPinnedOrderOrTopOnline() {
+        val p1 = PinnedPeerRow("p1", "alpha", "100.64.0.1", online = false)
+        val p2 = PinnedPeerRow("p2", "Bravo", "100.64.0.2", online = true)
+        val p3 = PinnedPeerRow("p3", "charlie", "100.64.0.3", online = true)
+        val bad = PinnedPeerRow("", "ghost", "100.64.0.9", online = true)
+
+        // Auto mode (no pinnedIds): online first, then case-insensitive name, skipping invalid IDs.
+        val auto = pinnedPeerRows(listOf(p1, p3, bad, p2, p2), emptyList())
+        assertEquals(listOf("p2", "p3", "p1"), auto.map { it.id })
+
+        // Pinned mode: exact user order, skipping missing IDs.
+        val pinned = pinnedPeerRows(listOf(p1, p2, p3), listOf("p1", "missing", "p3", "p1"))
+        assertEquals(listOf("p1", "p3"), pinned.map { it.id })
+    }
+
+    @Test
+    fun peerShortNameFallsBackCleanly() {
+        assertEquals("nas", peerShortName("nas", "nas.tailnet.ts.net.", "100.64.0.2"))
+        assertEquals("laptop", peerShortName("  ", "laptop.tailnet.ts.net.", "100.64.0.3"))
+        assertEquals("100.64.0.4", peerShortName("", "", "100.64.0.4"))
+    }
+
+    @Test
+    fun pinnedPeersModelRoundTripAndSchemaCheck() {
+        val model = PinnedPeersWidgetModel(
+            title = "Pinned peers",
+            subtitle = "Top online peers",
+            emptyText = "No peers available",
+            refreshLabel = "Refresh",
+            copyLabel = "Copy peer IPv4",
+            offlineLabel = "offline",
+            rows = listOf(PinnedPeerRow("p1", "home-nas", "100.64.0.2", online = true)),
+            pinnedIds = listOf("p1"),
+            locale = "en",
+        )
+        assertEquals(model, decodePinnedPeersModel(encodeModel(model)))
+        assertNull(decodePinnedPeersModel(null))
+        assertNull(decodePinnedPeersModel("bad json"))
+        assertNull(decodePinnedPeersModel(encodeModel(model.copy(schema = WIDGET_SCHEMA + 1))))
+    }
 }
