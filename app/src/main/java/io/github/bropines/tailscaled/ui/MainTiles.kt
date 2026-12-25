@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SettingsEthernet
 import androidx.compose.material.icons.filled.SettingsRemote
@@ -60,6 +61,8 @@ internal fun MainItem.spec(tv: Boolean = false): MainItemSpec = when (this) {
     MainItem.SPEED_GRAPH -> MainItemSpec(R.string.main_block_speed_graph, R.string.main_block_speed_graph_desc, Icons.AutoMirrored.Filled.ShowChart)
     MainItem.TIMELINE -> MainItemSpec(R.string.main_block_timeline, R.string.main_block_timeline_desc, Icons.Default.Timeline)
     MainItem.PROXY -> MainItemSpec(R.string.main_block_proxy, R.string.main_block_proxy_desc, Icons.Default.Lan)
+    MainItem.DNS_PROXY -> MainItemSpec(R.string.main_block_dns_proxy, R.string.main_block_dns_proxy_desc, Icons.Default.Dns)
+    MainItem.EXPOSURE -> MainItemSpec(R.string.main_block_exposure, R.string.main_block_exposure_desc, Icons.Default.Security)
 
     // Icons say what is behind them: a terminal, devices, a DNS record, a network check.
     MainItem.CONSOLE -> MainItemSpec(R.string.menu_console, R.string.tile_console_desc, Icons.Default.Terminal)

@@ -39,6 +39,17 @@
     <string name="main_block_timeline_desc">Когда связь была, восстанавливалась или ждала сеть за последние часы</string>
     <string name="main_block_proxy">Адрес прокси</string>
     <string name="main_block_proxy_desc">IP, порт и адрес SOCKS5 с быстрым копированием</string>
+    <string name="main_block_dns_proxy">DNS-прокси</string>
+    <string name="main_block_dns_proxy_desc">Адрес локального DNS-прокси и имя MagicDNS с быстрым копированием</string>
+    <string name="main_dns_proxy_copy_cd">Скопировать адрес DNS-прокси</string>
+    <string name="main_dns_proxy_copied">Скопировано: %1$s</string>
+    <string name="main_block_exposure">Доступность</string>
+    <string name="main_block_exposure_desc">Показывает, какие слушатели открыты за пределами loopback</string>
+    <string name="main_exposure_lan">LAN</string>
+    <string name="main_exposure_tailnet">Tailnet</string>
+    <string name="main_exposure_http">HTTP</string>
+    <string name="main_exposure_dns">DNS</string>
+    <string name="main_exposure_local_only">Только локально</string>
     <string name="main_block_tailnet_map_desc">Живая карта: это устройство, его узлы и как до каждого идёт связь</string>
     <string name="tile_console_desc">Команды tailscale</string>
     <string name="tile_peers_desc">Устройства вашего tailnet</string>

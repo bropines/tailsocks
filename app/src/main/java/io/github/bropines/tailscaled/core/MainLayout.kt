@@ -38,6 +38,10 @@ enum class MainItem(
     TIMELINE("connection_timeline", Group.BLOCK),
     /** Optional quick-copy card for the local SOCKS5 proxy address (added via editor palette only). */
     PROXY("proxy_address", Group.BLOCK),
+    /** Optional compact card for the local DNS proxy and node MagicDNS name (added via editor palette only). */
+    DNS_PROXY("dns_proxy", Group.BLOCK),
+    /** Optional compact security surface strip showing exposed listeners (added via editor palette only). */
+    EXPOSURE("exposure", Group.BLOCK),
 
     CONSOLE("tile_console", Group.SCREEN, Feature.CONSOLE),
     PEERS("tile_peers", Group.SCREEN),

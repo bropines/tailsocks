@@ -39,6 +39,17 @@
     <string name="main_block_timeline_desc">When the connection was up, recovering or waiting, over the last hours</string>
     <string name="main_block_proxy">Proxy address</string>
     <string name="main_block_proxy_desc">SOCKS5 IP, port and endpoint with quick copy</string>
+    <string name="main_block_dns_proxy">DNS proxy</string>
+    <string name="main_block_dns_proxy_desc">Local DNS proxy address and MagicDNS name with quick copy</string>
+    <string name="main_dns_proxy_copy_cd">Copy DNS proxy address</string>
+    <string name="main_dns_proxy_copied">Copied %1$s</string>
+    <string name="main_block_exposure">Exposure</string>
+    <string name="main_block_exposure_desc">Shows which listeners are open beyond loopback right now</string>
+    <string name="main_exposure_lan">LAN</string>
+    <string name="main_exposure_tailnet">Tailnet</string>
+    <string name="main_exposure_http">HTTP</string>
+    <string name="main_exposure_dns">DNS</string>
+    <string name="main_exposure_local_only">Local only</string>
     <string name="main_block_tailnet_map_desc">The live map: this device, its peers and how each one is reached</string>
     <string name="tile_console_desc">Run tailscale commands</string>
     <string name="tile_peers_desc">The devices of your tailnet</string>

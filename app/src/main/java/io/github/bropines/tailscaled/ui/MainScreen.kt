@@ -633,6 +633,8 @@ fun MainScreen(
                 }
                 MainItem.TIMELINE -> ConnectionTimelineCard(Modifier.fillMaxWidth())
                 MainItem.PROXY -> ProxyAddressCard(Modifier.fillMaxWidth())
+                MainItem.DNS_PROXY -> DnsProxyCard(Modifier.fillMaxWidth())
+                MainItem.EXPOSURE -> ExposureStripCard(Modifier.fillMaxWidth())
                 MainItem.MANAGED -> ManagedPills(managed)
                 else -> Unit
             }
