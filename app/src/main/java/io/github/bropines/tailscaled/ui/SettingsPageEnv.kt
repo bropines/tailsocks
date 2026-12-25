@@ -39,6 +39,9 @@ internal class SettingsPageEnv(
             is Boolean -> GlobalSettings.setBoolean(context, key, value)
         }
         context.startService(Intent(context, TailscaledService::class.java).apply { action = "APPLY_SETTINGS" })
+        if (key == "socks5" || key == "lan_access_enabled") {
+            WidgetUpdates.request(context)
+        }
     }
 
     fun saveProfilePref(key: String, value: Any?, triggerService: Boolean = true) {

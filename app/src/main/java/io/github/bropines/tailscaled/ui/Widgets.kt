@@ -77,6 +77,10 @@ val paramExitNodeId = ActionParameters.Key<String>("exit_node_id")
 val paramExitNodeIp = ActionParameters.Key<String>("exit_node_ip")
 val paramExitNodeName = ActionParameters.Key<String>("exit_node_name")
 val paramTailnetIp = ActionParameters.Key<String>("tailnet_ip")
+val paramCopyValue = ActionParameters.Key<String>("copy_value")
+val paramCopyLabel = ActionParameters.Key<String>("copy_label")
+val paramCopyMode = ActionParameters.Key<String>("copy_mode")
+val paramCopyPart = ActionParameters.Key<String>("copy_part")
 
 /** The widget's card: the launcher's background and corner radius on Android 12+, a rounded shape of ours below. */
 @Composable
@@ -107,6 +111,15 @@ private fun toneFill(tone: WidgetTone): Pair<ColorProvider, ColorProvider> = whe
     WidgetTone.WARN -> GlanceTheme.colors.errorContainer to GlanceTheme.colors.onErrorContainer
 }
 
+/** A compact rounded chip modifier matching the widgets' card style across API levels. */
+@Composable
+private fun chipSurface(fill: ColorProvider): GlanceModifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        GlanceModifier.background(fill).cornerRadius(8.dp)
+    } else {
+        GlanceModifier.background(ImageProvider(R.drawable.widget_row_bg), colorFilter = ColorFilter.tint(fill))
+    }
+
 @Composable
 private fun LoadingContent() {
     Box(modifier = widgetSurface(), contentAlignment = Alignment.Center) {
@@ -132,8 +145,8 @@ private fun IconAction(icon: Int, label: String, onClick: Action, tint: ColorPro
 
 /** The power toggle as a disc, coloured by the connection's tone. */
 @Composable
-private fun RoundToggle(model: ServiceWidgetModel, diameter: Int) {
-    val (fill, glyph) = toneFill(model.status.tone)
+private fun RoundToggle(tone: WidgetTone, contentDescription: String, diameter: Int) {
+    val (fill, glyph) = toneFill(tone)
     Box(
         modifier = GlanceModifier
             .size(diameter.dp)
@@ -143,12 +156,16 @@ private fun RoundToggle(model: ServiceWidgetModel, diameter: Int) {
     ) {
         Image(
             provider = ImageProvider(R.drawable.ic_widget_power),
-            contentDescription = "${model.statusText}. ${model.toggleLabel}",
+            contentDescription = contentDescription,
             modifier = GlanceModifier.size((diameter / 2).dp),
             colorFilter = ColorFilter.tint(glyph)
         )
     }
 }
+
+@Composable
+private fun RoundToggle(model: ServiceWidgetModel, diameter: Int) =
+    RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter)
 
 /** A stored model, read once outside the composition: none means the widget asks for one. */
 private suspend fun requestModelIfMissing(context: Context, id: GlanceId, decode: (String?) -> Any?) {
@@ -567,6 +584,265 @@ class ExitNodeToggleWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 // ----------------------------------------------------------------
+// Proxy info: compact 2×1, 4×1 bar, and taller 4×2 card
+// ----------------------------------------------------------------
+class ProxyInfoWidget : GlanceAppWidget() {
+
+    companion object {
+        private val COMPACT = DpSize(110.dp, 40.dp)
+        private val BAR = DpSize(180.dp, 40.dp)
+        private val TALL = DpSize(180.dp, 100.dp)
+    }
+
+    override val stateDefinition = WidgetStateDef
+    override val sizeMode = SizeMode.Responsive(setOf(COMPACT, BAR, TALL))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        requestModelIfMissing(context, id, ::decodeProxyModel)
+        provideContent {
+            val encoded = currentState(WidgetStateKeys.MODEL)
+            val model = remember(encoded) { decodeProxyModel(encoded) }
+            GlanceTheme {
+                if (model == null) LoadingContent() else ProxyContent(model)
+            }
+        }
+    }
+
+    @Composable
+    private fun ProxyContent(model: ProxyWidgetModel) {
+        val size = LocalSize.current
+        when {
+            size.height >= TALL.height -> ProxyTall(model)
+            size.width >= BAR.width -> ProxyBar(model)
+            else -> ProxyCompact(model)
+        }
+    }
+
+    @Composable
+    private fun ModeBadge(text: String) {
+        Text(
+            text = text,
+            style = TextStyle(
+                color = GlanceTheme.colors.onSecondaryContainer,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            maxLines = 1,
+            modifier = chipSurface(GlanceTheme.colors.secondaryContainer)
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+        )
+    }
+
+    @Composable
+    private fun CopyChip(label: String, value: String, mode: ProxyWidgetMode, part: String, enabled: Boolean) {
+        val fill = if (enabled) GlanceTheme.colors.secondaryContainer else GlanceTheme.colors.surfaceVariant
+        val ink = if (enabled) GlanceTheme.colors.onSecondaryContainer else GlanceTheme.colors.outline
+        val base = chipSurface(fill).padding(horizontal = 8.dp, vertical = 4.dp)
+        val mod = if (enabled) {
+            base.clickable(
+                actionRunCallback<CopyTextActionCallback>(
+                    actionParametersOf(
+                        paramCopyValue to value,
+                        paramCopyLabel to label,
+                        paramCopyMode to mode.name,
+                        paramCopyPart to part
+                    )
+                )
+            )
+        } else {
+            base
+        }
+        Text(
+            text = label,
+            style = TextStyle(color = ink, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+            maxLines = 1,
+            modifier = mod
+        )
+    }
+
+    /** 2×1 compact: badge, address or muted error, and copy IP:Port + refresh. */
+    @Composable
+    private fun ProxyCompact(model: ProxyWidgetModel) {
+        Row(
+            modifier = widgetSurface()
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .clickable(actionStartActivity<MainActivity>()),
+            verticalAlignment = Alignment.Vertical.CenterVertically
+        ) {
+            Column(modifier = GlanceModifier.defaultWeight()) {
+                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    Text(
+                        text = model.title,
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                        maxLines = 1
+                    )
+                    Spacer(GlanceModifier.width(4.dp))
+                    ModeBadge(model.modeBadge)
+                }
+                Text(
+                    text = if (model.available) model.hostPort else model.emptyText,
+                    style = TextStyle(
+                        color = if (model.available) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.outline,
+                        fontSize = 11.sp,
+                        fontFamily = if (model.available) FontFamily.Monospace else null
+                    ),
+                    maxLines = 1
+                )
+            }
+            if (model.showToggle) {
+                Spacer(GlanceModifier.width(4.dp))
+                RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 30)
+            } else if (model.available) {
+                Spacer(GlanceModifier.width(4.dp))
+                IconAction(
+                    R.drawable.ic_widget_copy,
+                    model.copyAllLabel,
+                    actionRunCallback<CopyTextActionCallback>(
+                        actionParametersOf(
+                            paramCopyValue to model.hostPort,
+                            paramCopyLabel to model.copyAllLabel,
+                            paramCopyMode to model.mode.name,
+                            paramCopyPart to "all"
+                        )
+                    ),
+                    GlanceTheme.colors.primary
+                )
+            } else {
+                IconAction(
+                    R.drawable.ic_widget_refresh,
+                    model.refreshLabel,
+                    actionRunCallback<RefreshAllActionCallback>(),
+                    GlanceTheme.colors.onSurfaceVariant
+                )
+            }
+        }
+    }
+
+    /** 4×1 bar: title + badge + IP:Port on the left, copy chips + refresh (+ optional toggle) on the right. */
+    @Composable
+    private fun ProxyBar(model: ProxyWidgetModel) {
+        Row(
+            modifier = widgetSurface()
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .clickable(actionStartActivity<MainActivity>()),
+            verticalAlignment = Alignment.Vertical.CenterVertically
+        ) {
+            Column(modifier = GlanceModifier.defaultWeight()) {
+                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    Text(
+                        text = model.title,
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                        maxLines = 1
+                    )
+                    Spacer(GlanceModifier.width(6.dp))
+                    ModeBadge(model.modeBadge)
+                }
+                Text(
+                    text = if (model.available) model.hostPort else model.emptyText,
+                    style = TextStyle(
+                        color = if (model.available) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.outline,
+                        fontSize = 12.sp,
+                        fontFamily = if (model.available) FontFamily.Monospace else null
+                    ),
+                    maxLines = 1
+                )
+            }
+            Spacer(GlanceModifier.width(6.dp))
+            if (model.available) {
+                CopyChip(model.copyIpLabel, model.ip, model.mode, "ip", enabled = true)
+                Spacer(GlanceModifier.width(4.dp))
+                CopyChip(model.copyPortLabel, model.port, model.mode, "port", enabled = true)
+                Spacer(GlanceModifier.width(4.dp))
+                CopyChip(model.copyAllLabel, model.hostPort, model.mode, "all", enabled = true)
+            }
+            IconAction(
+                R.drawable.ic_widget_refresh,
+                model.refreshLabel,
+                actionRunCallback<RefreshAllActionCallback>(),
+                GlanceTheme.colors.onSurfaceVariant
+            )
+            if (model.showToggle) {
+                Spacer(GlanceModifier.width(2.dp))
+                RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 32)
+            }
+        }
+    }
+
+    /** Taller card: header with badge + refresh (+ optional toggle), prominent address, full copy chip row. */
+    @Composable
+    private fun ProxyTall(model: ProxyWidgetModel) {
+        Column(
+            modifier = widgetSurface()
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .clickable(actionStartActivity<MainActivity>())
+        ) {
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+                Row(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    Text(
+                        text = model.title,
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                        maxLines = 1
+                    )
+                    Spacer(GlanceModifier.width(6.dp))
+                    ModeBadge(model.modeBadge)
+                }
+                IconAction(
+                    R.drawable.ic_widget_refresh,
+                    model.refreshLabel,
+                    actionRunCallback<RefreshAllActionCallback>(),
+                    GlanceTheme.colors.onSurfaceVariant
+                )
+                if (model.showToggle) {
+                    Spacer(GlanceModifier.width(4.dp))
+                    RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 34)
+                }
+            }
+            Spacer(GlanceModifier.defaultWeight())
+            Text(
+                text = if (model.available) model.hostPort else model.emptyText,
+                style = TextStyle(
+                    color = if (model.available) GlanceTheme.colors.onSurface else GlanceTheme.colors.outline,
+                    fontSize = if (model.available) 16.sp else 13.sp,
+                    fontWeight = if (model.available) FontWeight.Medium else FontWeight.Normal,
+                    fontFamily = if (model.available) FontFamily.Monospace else null
+                ),
+                maxLines = 2
+            )
+            if (model.showToggle) {
+                Row(
+                    modifier = GlanceModifier.padding(top = 2.dp),
+                    verticalAlignment = Alignment.Vertical.CenterVertically
+                ) {
+                    Text(text = "●", style = TextStyle(color = toneColor(model.status.tone), fontSize = 9.sp))
+                    Spacer(GlanceModifier.width(4.dp))
+                    Text(
+                        text = model.statusText,
+                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
+                        maxLines = 1
+                    )
+                }
+            }
+            Spacer(GlanceModifier.defaultWeight())
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+                CopyChip(model.copyIpLabel, model.ip, model.mode, "ip", enabled = model.available)
+                Spacer(GlanceModifier.width(6.dp))
+                CopyChip(model.copyPortLabel, model.port, model.mode, "port", enabled = model.available)
+                Spacer(GlanceModifier.width(6.dp))
+                CopyChip(model.copyAllLabel, model.hostPort, model.mode, "all", enabled = model.available)
+            }
+        }
+    }
+}
+
+/** See [ServiceToggleWidgetReceiver]. */
+class ProxyInfoWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = ProxyInfoWidget()
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) =
+        WidgetUpdates.repaintFromSystem(this, context)
+}
+
+// ----------------------------------------------------------------
 // Action callbacks
 // ----------------------------------------------------------------
 
@@ -660,6 +936,55 @@ class CopyTailnetIpActionCallback : ActionCallback {
             app.getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText(res.getString(R.string.widget_copy_ip), ip))
             Toast.makeText(app, res.getString(R.string.copied_to_clipboard, ip), Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
+/**
+ * Generalized copy action for widget chips (IP, Port, IP:Port).
+ * When copying a LAN/Wi-Fi address, re-checks [io.github.bropines.tailscaled.core.NetAddr.lanIpv4]
+ * so a stale IP after a network switch is never copied silently.
+ */
+class CopyTextActionCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val rawValue = parameters[paramCopyValue].orEmpty()
+        if (rawValue.isEmpty()) return
+        val label = parameters[paramCopyLabel].orEmpty()
+        val mode = parameters[paramCopyMode]
+        val part = parameters[paramCopyPart]
+        val app = context.applicationContext
+        val res = TailscaledService.localized(app)
+
+        var valueToCopy = rawValue
+        var changedToast: String? = null
+        if (mode == ProxyWidgetMode.LAN.name && (part == "ip" || part == "all")) {
+            val freshLan = withContext(Dispatchers.IO) { io.github.bropines.tailscaled.core.NetAddr.lanIpv4() }
+            if (freshLan.isNullOrBlank()) {
+                WidgetUpdates.request(app)
+                toast(res.getString(R.string.widget_proxy_unavailable_no_lan_ip), app)
+                return
+            }
+            val expectedIp = if (part == "all") io.github.bropines.tailscaled.core.NetAddr.host(rawValue) else rawValue
+            if (freshLan != expectedIp) {
+                valueToCopy = if (part == "all") {
+                    val port = io.github.bropines.tailscaled.core.NetAddr.port(rawValue)
+                    if (port != null) "$freshLan:$port" else freshLan
+                } else {
+                    freshLan
+                }
+                changedToast = res.getString(R.string.widget_proxy_lan_changed_toast, valueToCopy)
+                WidgetUpdates.request(app)
+            }
+        }
+
+        withContext(Dispatchers.Main) {
+            app.getSystemService(ClipboardManager::class.java)
+                ?.setPrimaryClip(ClipData.newPlainText(label, valueToCopy))
+            Toast.makeText(
+                app,
+                changedToast ?: res.getString(R.string.copied_to_clipboard, valueToCopy),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 }

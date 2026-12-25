@@ -206,14 +206,119 @@ data class ExitWidgetModel(
     val night: Boolean? = null,
 )
 
+/** A widget's display mode for [ProxyInfoWidget]: loopback, LAN/Wi-Fi, or Tailnet IP. */
+@Serializable
+enum class ProxyWidgetMode { LOCAL, LAN, TAILNET }
+
+/**
+ * One proxy-info widget's own choice (its configuration screen): which address
+ * mode it displays and whether it shows a compact power toggle.
+ */
+@Serializable
+data class ProxyWidgetConfig(
+    val mode: ProxyWidgetMode = ProxyWidgetMode.LOCAL,
+    val showToggle: Boolean = false,
+)
+
+/** Why a proxy endpoint cannot be shown/copied right now. */
+enum class ProxyUnavailableReason {
+    DISABLED,
+    LAN_DISABLED,
+    NO_LAN_IP,
+    NO_TAILNET_IP,
+    TAILNET_DISABLED,
+}
+
+/** Resolved SOCKS5 endpoint for a given [ProxyWidgetMode]. */
+data class ProxyEndpoint(
+    val ip: String = "",
+    val port: String = "",
+    val hostPort: String = "",
+    val available: Boolean = false,
+    val reason: ProxyUnavailableReason? = null,
+)
+
+/**
+ * Resolves the SOCKS5 proxy address to display and copy for [mode].
+ * Pure helper so the unit tests can verify every branch without Android services.
+ */
+internal fun resolveProxyEndpoint(
+    mode: ProxyWidgetMode,
+    configuredSocks5: String,
+    lanAccessEnabled: Boolean,
+    lanIp: String?,
+    tailnetIp: String,
+    tailnetReachable: Boolean = false,
+): ProxyEndpoint {
+    val trimmed = configuredSocks5.trim()
+    val portNum = if (trimmed.isEmpty()) null else io.github.bropines.tailscaled.core.NetAddr.port(trimmed)
+    if (portNum == null || portNum !in 1..65535) {
+        return ProxyEndpoint(reason = ProxyUnavailableReason.DISABLED)
+    }
+    val port = portNum.toString()
+    return when (mode) {
+        ProxyWidgetMode.LOCAL -> {
+            val ip = io.github.bropines.tailscaled.core.NetAddr.dialableHost(trimmed)
+            ProxyEndpoint(ip = ip, port = port, hostPort = "$ip:$port", available = true)
+        }
+        ProxyWidgetMode.LAN -> when {
+            !lanAccessEnabled -> ProxyEndpoint(port = port, reason = ProxyUnavailableReason.LAN_DISABLED)
+            lanIp.isNullOrBlank() -> ProxyEndpoint(port = port, reason = ProxyUnavailableReason.NO_LAN_IP)
+            else -> {
+                val ip = lanIp.trim()
+                ProxyEndpoint(ip = ip, port = port, hostPort = "$ip:$port", available = true)
+            }
+        }
+        ProxyWidgetMode.TAILNET -> when {
+            tailnetIp.isBlank() -> ProxyEndpoint(port = port, reason = ProxyUnavailableReason.NO_TAILNET_IP)
+            !tailnetReachable -> ProxyEndpoint(port = port, reason = ProxyUnavailableReason.TAILNET_DISABLED)
+            else -> {
+                val ip = tailnetIp.trim()
+                ProxyEndpoint(ip = ip, port = port, hostPort = "$ip:$port", available = true)
+            }
+        }
+    }
+}
+
+/** The proxy-info widget, everything it draws. */
+@Serializable
+data class ProxyWidgetModel(
+    val schema: Int = WIDGET_SCHEMA,
+    val mode: ProxyWidgetMode = ProxyWidgetMode.LOCAL,
+    val modeBadge: String = "",
+    val title: String = "SOCKS5",
+    val ip: String = "",
+    val port: String = "",
+    val hostPort: String = "",
+    val available: Boolean = false,
+    val emptyText: String = "",
+    val copyIpLabel: String = "",
+    val copyPortLabel: String = "",
+    val copyAllLabel: String = "",
+    val refreshLabel: String = "",
+    val showToggle: Boolean = false,
+    val on: Boolean = false,
+    val status: WidgetStatus = WidgetStatus.STOPPED,
+    val statusText: String = "",
+    val toggleLabel: String = "",
+    val locale: String = "",
+    val night: Boolean? = null,
+)
+
 internal fun encodeModel(model: ServiceWidgetModel): String = AppJson.encodeToString(ServiceWidgetModel.serializer(), model)
 internal fun encodeModel(model: ExitWidgetModel): String = AppJson.encodeToString(ExitWidgetModel.serializer(), model)
+internal fun encodeModel(model: ProxyWidgetModel): String = AppJson.encodeToString(ProxyWidgetModel.serializer(), model)
 
 internal fun encodeConfig(config: ExitWidgetConfig): String = AppJson.encodeToString(ExitWidgetConfig.serializer(), config)
+internal fun encodeProxyConfig(config: ProxyWidgetConfig): String = AppJson.encodeToString(ProxyWidgetConfig.serializer(), config)
 
 /** A stored configuration; the default (every node, with Best) when there is none. */
 internal fun decodeConfig(encoded: String?): ExitWidgetConfig =
     encoded?.let { runCatching { AppJson.decodeFromString(ExitWidgetConfig.serializer(), it) }.getOrNull() } ?: ExitWidgetConfig()
+
+/** A stored proxy widget configuration; the default (Local, no power toggle) when there is none. */
+internal fun decodeProxyConfig(encoded: String?): ProxyWidgetConfig =
+    encoded?.let { runCatching { AppJson.decodeFromString(ProxyWidgetConfig.serializer(), it) }.getOrNull() } ?: ProxyWidgetConfig()
 
 /** The stored service model, or null when there is none or another build stored it. */
 internal fun decodeServiceModel(encoded: String?): ServiceWidgetModel? =
@@ -223,4 +328,9 @@ internal fun decodeServiceModel(encoded: String?): ServiceWidgetModel? =
 /** The stored exit-node model, or null when there is none or another build stored it. */
 internal fun decodeExitModel(encoded: String?): ExitWidgetModel? =
     encoded?.let { runCatching { AppJson.decodeFromString(ExitWidgetModel.serializer(), it) }.getOrNull() }
+        ?.takeIf { it.schema == WIDGET_SCHEMA }
+
+/** The stored proxy-info model, or null when there is none or another build stored it. */
+internal fun decodeProxyModel(encoded: String?): ProxyWidgetModel? =
+    encoded?.let { runCatching { AppJson.decodeFromString(ProxyWidgetModel.serializer(), it) }.getOrNull() }
         ?.takeIf { it.schema == WIDGET_SCHEMA }

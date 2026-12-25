@@ -186,5 +186,101 @@ class WidgetModelsTest {
         assertNull(decodeServiceModel("not json"))
         assertNull(decodeServiceModel(encodeModel(service().copy(schema = WIDGET_SCHEMA + 1))))
         assertNull(decodeExitModel(encodeModel(ExitWidgetModel(schema = 0))))
+        assertNull(decodeProxyModel(encodeModel(ProxyWidgetModel(schema = WIDGET_SCHEMA + 1))))
+    }
+
+    // --- Proxy info widget ---
+
+    private fun proxyModel(
+        mode: ProxyWidgetMode = ProxyWidgetMode.LOCAL,
+        hostPort: String = "127.0.0.1:48115",
+        available: Boolean = true,
+        showToggle: Boolean = false,
+    ) = ProxyWidgetModel(
+        mode = mode,
+        modeBadge = mode.name,
+        title = "SOCKS5",
+        ip = hostPort.substringBefore(':'),
+        port = hostPort.substringAfter(':', ""),
+        hostPort = hostPort,
+        available = available,
+        showToggle = showToggle,
+        copyIpLabel = "IP",
+        copyPortLabel = "Port",
+        copyAllLabel = "IP:Port",
+        refreshLabel = "Refresh",
+        locale = "en"
+    )
+
+    @Test
+    fun proxyConfigSurvivesRoundTripAndDefaultsSafely() {
+        assertEquals(ProxyWidgetConfig(), decodeProxyConfig(null))
+        assertEquals(ProxyWidgetConfig(), decodeProxyConfig("not json"))
+        val custom = ProxyWidgetConfig(mode = ProxyWidgetMode.LAN, showToggle = true)
+        assertEquals(custom, decodeProxyConfig(encodeProxyConfig(custom)))
+    }
+
+    @Test
+    fun proxyModelSurvivesRoundTripAndFingerprintTracksChanges() {
+        val local = proxyModel()
+        assertEquals(local, decodeProxyModel(encodeModel(local)))
+        assertEquals(encodeModel(local), encodeModel(proxyModel()))
+        assertNotEquals(encodeModel(local), encodeModel(proxyModel(mode = ProxyWidgetMode.LAN, hostPort = "192.168.1.10:48115")))
+        assertNotEquals(encodeModel(local), encodeModel(proxyModel(showToggle = true)))
+        assertNull(decodeProxyModel(null))
+        assertNull(decodeProxyModel("bad json"))
+    }
+
+    @Test
+    fun resolveProxyLocalCollapsesWildcardToLoopback() {
+        val ep = resolveProxyEndpoint(
+            mode = ProxyWidgetMode.LOCAL,
+            configuredSocks5 = "0.0.0.0:1080",
+            lanAccessEnabled = true,
+            lanIp = "192.168.1.20",
+            tailnetIp = "100.64.0.5",
+            tailnetReachable = true
+        )
+        assertTrue(ep.available)
+        assertEquals("127.0.0.1", ep.ip)
+        assertEquals("1080", ep.port)
+        assertEquals("127.0.0.1:1080", ep.hostPort)
+        assertNull(ep.reason)
+    }
+
+    @Test
+    fun resolveProxyLanRequiresEnabledAndIp() {
+        val disabled = resolveProxyEndpoint(ProxyWidgetMode.LAN, "127.0.0.1:48115", false, "192.168.1.20", "")
+        assertFalse(disabled.available)
+        assertEquals(ProxyUnavailableReason.LAN_DISABLED, disabled.reason)
+
+        val noIp = resolveProxyEndpoint(ProxyWidgetMode.LAN, "127.0.0.1:48115", true, null, "")
+        assertFalse(noIp.available)
+        assertEquals(ProxyUnavailableReason.NO_LAN_IP, noIp.reason)
+
+        val ok = resolveProxyEndpoint(ProxyWidgetMode.LAN, "127.0.0.1:48115", true, "192.168.1.20", "")
+        assertTrue(ok.available)
+        assertEquals("192.168.1.20", ok.ip)
+        assertEquals("48115", ok.port)
+        assertEquals("192.168.1.20:48115", ok.hostPort)
+    }
+
+    @Test
+    fun resolveProxyTailnetAndDisabledSocks() {
+        val off = resolveProxyEndpoint(ProxyWidgetMode.LOCAL, "", false, null, "")
+        assertFalse(off.available)
+        assertEquals(ProxyUnavailableReason.DISABLED, off.reason)
+
+        val noTailnet = resolveProxyEndpoint(ProxyWidgetMode.TAILNET, "127.0.0.1:48115", false, null, "", tailnetReachable = true)
+        assertFalse(noTailnet.available)
+        assertEquals(ProxyUnavailableReason.NO_TAILNET_IP, noTailnet.reason)
+
+        val blocked = resolveProxyEndpoint(ProxyWidgetMode.TAILNET, "127.0.0.1:48115", false, null, "100.64.0.5", tailnetReachable = false)
+        assertFalse(blocked.available)
+        assertEquals(ProxyUnavailableReason.TAILNET_DISABLED, blocked.reason)
+
+        val ok = resolveProxyEndpoint(ProxyWidgetMode.TAILNET, "127.0.0.1:48115", false, null, "100.64.0.5", tailnetReachable = true)
+        assertTrue(ok.available)
+        assertEquals("100.64.0.5:48115", ok.hostPort)
     }
 }

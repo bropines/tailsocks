@@ -3,8 +3,10 @@
     <!-- The widget picker -->
     <string name="widget_name_service">Переключатель TailSocks</string>
     <string name="widget_name_exit">Выходной узел TailSocks</string>
+    <string name="widget_name_proxy">Прокси TailSocks</string>
     <string name="widget_desc_service">Запуск и остановка TailSocks, состояние подключения</string>
     <string name="widget_desc_exit">Выбор выходного узла или работа без него</string>
+    <string name="widget_desc_proxy">Просмотр и копирование IP, порта или адреса SOCKS5-прокси</string>
 
     <!-- The switch -->
     <string name="widget_service_start">Запустить</string>
@@ -33,4 +35,30 @@
     <string name="widget_offline">не в сети</string>
     <string name="widget_config_move_up">Выше</string>
     <string name="widget_config_move_down">Ниже</string>
+
+    <!-- The proxy-info widget -->
+    <string name="widget_proxy_title">SOCKS5</string>
+    <string name="widget_proxy_mode_local">Local</string>
+    <string name="widget_proxy_mode_local_desc">Локальный адрес для приложений на этом устройстве</string>
+    <string name="widget_proxy_mode_lan">Wi-Fi</string>
+    <string name="widget_proxy_mode_lan_desc">IP в локальной сети для других устройств в той же Wi-Fi/LAN</string>
+    <string name="widget_proxy_mode_tailnet">Tailnet</string>
+    <string name="widget_proxy_mode_tailnet_desc">IPv4-адрес Tailscale для узлов в вашем tailnet</string>
+    <string name="widget_proxy_copy_ip">IP</string>
+    <string name="widget_proxy_copy_port">Порт</string>
+    <string name="widget_proxy_copy_all">IP:Порт</string>
+    <string name="widget_proxy_unavailable_disabled">SOCKS5-прокси отключён</string>
+    <string name="widget_proxy_unavailable_lan_disabled">Включите доступ из LAN в настройках</string>
+    <string name="widget_proxy_unavailable_no_lan_ip">Нет IP-адреса Wi-Fi/LAN</string>
+    <string name="widget_proxy_unavailable_no_tailnet_ip">Нет подключения к tailnet</string>
+    <string name="widget_proxy_unavailable_tailnet_disabled">Доступ к прокси из tailnet отключён</string>
+    <string name="widget_proxy_lan_changed_toast">IP Wi-Fi изменился — скопировано %1$s</string>
+
+    <!-- The proxy-info widget's configuration (long press → Reconfigure) -->
+    <string name="widget_proxy_config_title">Настройки виджета прокси</string>
+    <string name="widget_proxy_config_help">Выберите, какой адрес SOCKS5 показывать в этом виджете, и нужна ли компактная кнопка питания.</string>
+    <string name="widget_proxy_config_mode_section">Режим адреса</string>
+    <string name="widget_proxy_config_options_section">Параметры</string>
+    <string name="widget_proxy_config_show_toggle">Показывать кнопку питания</string>
+    <string name="widget_proxy_config_show_toggle_desc">Отображать компактную кнопку запуска/остановки на виджете.</string>
 </resources>

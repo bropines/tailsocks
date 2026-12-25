@@ -4,8 +4,10 @@
     <!-- The widget picker -->
     <string name="widget_name_service">TailSocks switch</string>
     <string name="widget_name_exit">TailSocks exit node</string>
+    <string name="widget_name_proxy">TailSocks proxy info</string>
     <string name="widget_desc_service">Start or stop TailSocks and see how it is connected</string>
     <string name="widget_desc_exit">Choose the exit node, or go without one</string>
+    <string name="widget_desc_proxy">View and copy the SOCKS5 proxy IP, port, or address</string>
 
     <!-- The switch -->
     <string name="widget_service_start">Start</string>
@@ -34,4 +36,30 @@
     <string name="widget_offline">offline</string>
     <string name="widget_config_move_up">Move up</string>
     <string name="widget_config_move_down">Move down</string>
+
+    <!-- The proxy-info widget -->
+    <string name="widget_proxy_title">SOCKS5</string>
+    <string name="widget_proxy_mode_local">Local</string>
+    <string name="widget_proxy_mode_local_desc">Loopback address for apps on this device</string>
+    <string name="widget_proxy_mode_lan">Wi-Fi</string>
+    <string name="widget_proxy_mode_lan_desc">Local network IP for other devices on the same Wi-Fi/LAN</string>
+    <string name="widget_proxy_mode_tailnet">Tailnet</string>
+    <string name="widget_proxy_mode_tailnet_desc">Tailscale IPv4 address for peers on your tailnet</string>
+    <string name="widget_proxy_copy_ip">IP</string>
+    <string name="widget_proxy_copy_port">Port</string>
+    <string name="widget_proxy_copy_all">IP:Port</string>
+    <string name="widget_proxy_unavailable_disabled">SOCKS5 proxy is disabled</string>
+    <string name="widget_proxy_unavailable_lan_disabled">Enable LAN access in settings</string>
+    <string name="widget_proxy_unavailable_no_lan_ip">No Wi-Fi/LAN IP available</string>
+    <string name="widget_proxy_unavailable_no_tailnet_ip">Not connected to tailnet</string>
+    <string name="widget_proxy_unavailable_tailnet_disabled">Tailnet proxy access is disabled</string>
+    <string name="widget_proxy_lan_changed_toast">Wi-Fi IP changed — copied %1$s</string>
+
+    <!-- The proxy-info widget's configuration (long press → Reconfigure) -->
+    <string name="widget_proxy_config_title">Proxy widget settings</string>
+    <string name="widget_proxy_config_help">Choose which SOCKS5 address this widget shows and whether to include a compact power toggle.</string>
+    <string name="widget_proxy_config_mode_section">Address mode</string>
+    <string name="widget_proxy_config_options_section">Options</string>
+    <string name="widget_proxy_config_show_toggle">Show power toggle</string>
+    <string name="widget_proxy_config_show_toggle_desc">Display a compact Start/Stop button on the widget.</string>
 </resources>

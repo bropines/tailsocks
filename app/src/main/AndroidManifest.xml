@@ -361,6 +361,25 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_exit_node" />
         </receiver>
+
+        <activity android:configChanges="locale|layoutDirection"
+            android:name=".ui.ProxyWidgetConfigActivity"
+            android:label="@string/widget_proxy_config_title"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".ui.ProxyInfoWidgetReceiver" android:exported="false" android:label="@string/widget_name_proxy">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_proxy" />
+        </receiver>
         <!-- AppLocalesMetadataHolderService for backward-compatible app-specific language settings -->
         <!-- Jetpack AppFunctions Service (Gemini On-Device AI Integration) -->
         <!-- BIND_APP_FUNCTION_SERVICE exists from API 36. Below it the platform

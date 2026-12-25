@@ -19,7 +19,11 @@ import io.github.bropines.tailscaled.core.AccountManager
 import io.github.bropines.tailscaled.core.AppJson
 import io.github.bropines.tailscaled.core.DaemonStatus
 import io.github.bropines.tailscaled.core.ExitNodeCache
+import io.github.bropines.tailscaled.core.GlobalSettings
+import io.github.bropines.tailscaled.core.NetAddr
 import io.github.bropines.tailscaled.core.ProxyState
+import io.github.bropines.tailscaled.core.TailnetListener
+import io.github.bropines.tailscaled.core.TailnetReach
 import io.github.bropines.tailscaled.core.TailscaledService
 import io.github.bropines.tailscaled.core.liveExitNodes
 import io.github.bropines.tailscaled.models.StatusResponse
@@ -148,7 +152,8 @@ object WidgetUpdates {
         val manager = GlanceAppWidgetManager(context)
         val serviceIds = manager.getGlanceIds(ServiceToggleWidget::class.java)
         val exitIds = manager.getGlanceIds(ExitNodeToggleWidget::class.java)
-        if (serviceIds.isEmpty() && exitIds.isEmpty()) return
+        val proxyIds = manager.getGlanceIds(ProxyInfoWidget::class.java)
+        if (serviceIds.isEmpty() && exitIds.isEmpty() && proxyIds.isEmpty()) return
 
         val now = System.currentTimeMillis()
         val interactive = (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
@@ -194,19 +199,22 @@ object WidgetUpdates {
         else null
         val exitLabel = if (exitIp.isNotEmpty()) res.getString(R.string.widget_exit_node_format, exitName) else ""
 
+        val needStatus = serviceIds.isNotEmpty() || proxyIds.isNotEmpty()
+        val card = if (needStatus) TailscaledService.shownCardState() else null
+        val backend = if (needStatus && card == null && attached) runCatching { Appctr.getBackendState() }.getOrDefault("") else ""
+        val widgetStatus = if (needStatus) widgetStatus(running, pending, card, backend) else WidgetStatus.STOPPED
+        val on = pending?.target ?: running
+        val tailnetIp = if (needStatus && running && attached && widgetStatus == WidgetStatus.CONNECTED)
+            firstIpv4(runCatching { Appctr.getSelfIPs() }.getOrDefault("")) else ""
+
         if (serviceIds.isNotEmpty()) {
-            val card = TailscaledService.shownCardState()
-            val backend = if (card == null && attached) runCatching { Appctr.getBackendState() }.getOrDefault("") else ""
-            val widgetStatus = widgetStatus(running, pending, card, backend)
-            val on = pending?.target ?: running
             val model = ServiceWidgetModel(
                 on = on,
                 status = widgetStatus,
                 statusText = res.getString(statusRes(widgetStatus)),
                 profile = account.name,
                 exitLabel = exitLabel,
-                tailnetIp = if (running && attached && widgetStatus == WidgetStatus.CONNECTED)
-                    firstIpv4(runCatching { Appctr.getSelfIPs() }.getOrDefault("")) else "",
+                tailnetIp = tailnetIp,
                 toggleLabel = res.getString(if (on) R.string.widget_service_stop else R.string.widget_service_start),
                 refreshLabel = res.getString(R.string.widget_refresh),
                 copyLabel = res.getString(R.string.widget_copy_ip),
@@ -244,6 +252,54 @@ object WidgetUpdates {
                 publish(context, manager, widget, id, encodeModel(model), forced)
             }
         }
+
+        if (proxyIds.isNotEmpty()) {
+            val socks5 = GlobalSettings.getString(context, "socks5", GlobalSettings.DEFAULT_SOCKS5)
+            val lanEnabled = GlobalSettings.isLanAccessEnabled(context)
+            val lanIp = NetAddr.lanIpv4()
+            val tailnetReachable = proxyReachable(
+                TailnetReach.net(context),
+                TailnetListener.SOCKS5,
+                TailnetReach.opened(context),
+                lanEnabled
+            )
+            val statusText = res.getString(statusRes(widgetStatus))
+            val toggleLabel = res.getString(if (on) R.string.widget_service_stop else R.string.widget_service_start)
+            val widget = ProxyInfoWidget()
+            proxyIds.forEach { id ->
+                val config = readProxyConfig(context, id)
+                val endpoint = resolveProxyEndpoint(
+                    mode = config.mode,
+                    configuredSocks5 = socks5,
+                    lanAccessEnabled = lanEnabled,
+                    lanIp = lanIp,
+                    tailnetIp = tailnetIp,
+                    tailnetReachable = tailnetReachable,
+                )
+                val model = ProxyWidgetModel(
+                    mode = config.mode,
+                    modeBadge = res.getString(proxyModeRes(config.mode)),
+                    title = res.getString(R.string.widget_proxy_title),
+                    ip = endpoint.ip,
+                    port = endpoint.port,
+                    hostPort = endpoint.hostPort,
+                    available = endpoint.available,
+                    emptyText = endpoint.reason?.let { res.getString(proxyUnavailableRes(it)) }.orEmpty(),
+                    copyIpLabel = res.getString(R.string.widget_proxy_copy_ip),
+                    copyPortLabel = res.getString(R.string.widget_proxy_copy_port),
+                    copyAllLabel = res.getString(R.string.widget_proxy_copy_all),
+                    refreshLabel = res.getString(R.string.widget_refresh),
+                    showToggle = config.showToggle,
+                    on = on,
+                    status = widgetStatus,
+                    statusText = statusText,
+                    toggleLabel = toggleLabel,
+                    locale = locale,
+                    night = night,
+                )
+                publish(context, manager, widget, id, encodeModel(model), forced)
+            }
+        }
     }
 
     /**
@@ -277,12 +333,25 @@ object WidgetUpdates {
     private suspend fun readConfig(context: Context, id: GlanceId): ExitWidgetConfig =
         decodeConfig(runCatching { getAppWidgetState(context, WidgetStateDef, id)[WidgetStateKeys.CONFIG] }.getOrNull())
 
+    private suspend fun readProxyConfig(context: Context, id: GlanceId): ProxyWidgetConfig =
+        decodeProxyConfig(runCatching { getAppWidgetState(context, WidgetStateDef, id)[WidgetStateKeys.CONFIG] }.getOrNull())
+
     /** Stores an exit-node widget's configuration and repaints it with the choice. */
     internal suspend fun saveConfig(context: Context, appWidgetId: Int, config: ExitWidgetConfig) {
         val app = context.applicationContext
         val id = GlanceAppWidgetManager(app).getGlanceIdBy(appWidgetId)
         updateAppWidgetState(app, WidgetStateDef, id) { prefs: Preferences ->
             prefs.toMutablePreferences().apply { this[WidgetStateKeys.CONFIG] = encodeConfig(config) }
+        }
+        refresh(app)
+    }
+
+    /** Stores a proxy-info widget's configuration and repaints it with the choice. */
+    internal suspend fun saveProxyConfig(context: Context, appWidgetId: Int, config: ProxyWidgetConfig) {
+        val app = context.applicationContext
+        val id = GlanceAppWidgetManager(app).getGlanceIdBy(appWidgetId)
+        updateAppWidgetState(app, WidgetStateDef, id) { prefs: Preferences ->
+            prefs.toMutablePreferences().apply { this[WidgetStateKeys.CONFIG] = encodeProxyConfig(config) }
         }
         refresh(app)
     }
@@ -310,6 +379,24 @@ object WidgetUpdates {
     /** An exit-node widget's configuration, for its configuration screen. */
     internal suspend fun loadConfig(context: Context, appWidgetId: Int): ExitWidgetConfig =
         readConfig(context.applicationContext, GlanceAppWidgetManager(context.applicationContext).getGlanceIdBy(appWidgetId))
+
+    /** A proxy-info widget's configuration, for its configuration screen. */
+    internal suspend fun loadProxyConfig(context: Context, appWidgetId: Int): ProxyWidgetConfig =
+        readProxyConfig(context.applicationContext, GlanceAppWidgetManager(context.applicationContext).getGlanceIdBy(appWidgetId))
+
+    private fun proxyModeRes(mode: ProxyWidgetMode): Int = when (mode) {
+        ProxyWidgetMode.LOCAL -> R.string.widget_proxy_mode_local
+        ProxyWidgetMode.LAN -> R.string.widget_proxy_mode_lan
+        ProxyWidgetMode.TAILNET -> R.string.widget_proxy_mode_tailnet
+    }
+
+    private fun proxyUnavailableRes(reason: ProxyUnavailableReason): Int = when (reason) {
+        ProxyUnavailableReason.DISABLED -> R.string.widget_proxy_unavailable_disabled
+        ProxyUnavailableReason.LAN_DISABLED -> R.string.widget_proxy_unavailable_lan_disabled
+        ProxyUnavailableReason.NO_LAN_IP -> R.string.widget_proxy_unavailable_no_lan_ip
+        ProxyUnavailableReason.NO_TAILNET_IP -> R.string.widget_proxy_unavailable_no_tailnet_ip
+        ProxyUnavailableReason.TAILNET_DISABLED -> R.string.widget_proxy_unavailable_tailnet_disabled
+    }
 
     /** Which peers are online, by StableID; empty without a status. */
     private fun onlineById(status: StatusResponse?): Map<String, Boolean> =
