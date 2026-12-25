@@ -344,13 +344,29 @@ private fun ProxyQrAction(
     account: String,
     local: Boolean,
     lanHost: String?,
+    compact: Boolean = false,
 ) {
     var open by remember(endpoint, user, password, account) { mutableStateOf(false) }
     val qrTitle = stringResource(R.string.proxy_qr_title)
-    TextButton(onClick = { open = true }) {
-        Icon(Icons.Default.QrCode, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text(qrTitle)
+    if (compact) {
+        val scheme = MaterialTheme.colorScheme
+        Surface(
+            modifier = Modifier.semantics { contentDescription = qrTitle },
+            onClick = { open = true },
+            shape = CircleShape,
+            color = scheme.primary.copy(alpha = 0.11f),
+            contentColor = scheme.primary,
+        ) {
+            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.QrCode, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        }
+    } else {
+        TextButton(onClick = { open = true }) {
+            Icon(Icons.Default.QrCode, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(qrTitle)
+        }
     }
     if (!open) return
     val hasCredentials = user.isNotBlank() && password.isNotBlank()
@@ -418,11 +434,17 @@ private fun ProxyQrAction(
 internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var socks5 by remember { mutableStateOf(GlobalSettings.getString(context, "socks5", "127.0.0.1:48115")) }
+    var user by remember { mutableStateOf(GlobalSettings.getString(context, "socks5_user", "")) }
+    var password by remember { mutableStateOf(GlobalSettings.getString(context, "socks5_pass", "")) }
+    var account by remember { mutableStateOf(AccountManager.getActiveAccount(context).name) }
     var lanEnabled by remember { mutableStateOf(GlobalSettings.isLanAccessEnabled(context)) }
     var tailnetOpen by remember { mutableStateOf(TailnetReach.opened(context)) }
     var tailnetNet by remember { mutableStateOf(TailnetReach.net(context)) }
     LifecycleResumeEffect(Unit) {
         socks5 = GlobalSettings.getString(context, "socks5", "127.0.0.1:48115")
+        user = GlobalSettings.getString(context, "socks5_user", "")
+        password = GlobalSettings.getString(context, "socks5_pass", "")
+        account = AccountManager.getActiveAccount(context).name
         lanEnabled = GlobalSettings.isLanAccessEnabled(context)
         tailnetOpen = TailnetReach.opened(context)
         tailnetNet = TailnetReach.net(context)
@@ -480,10 +502,34 @@ internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
                 }
             }
             if (Feature.CLIPBOARD_ACTIONS.offered()) {
-                CopyButtons(
-                    scope,
-                    listOf(CopyPart(target, target, lanHost = lanHost)),
-                )
+                val hasCredentials = user.isNotBlank() && password.isNotBlank()
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    CopyAction(
+                        part = CopyPart(target, target, lanHost = lanHost),
+                        scope = scope,
+                        modifier = Modifier.weight(1f),
+                        caption = target,
+                    )
+                    CopyAction(
+                        part = CopyPart("SagerNet", sagerLink(target, user, password, account), sensitive = hasCredentials, link = true, lanHost = lanHost),
+                        scope = scope,
+                        leading = Icons.Default.Link,
+                    )
+                    ProxyQrAction(
+                        endpoint = target,
+                        user = user,
+                        password = password,
+                        account = account,
+                        local = index == 0,
+                        lanHost = lanHost,
+                        compact = true,
+                    )
+                }
             }
         }
     }
