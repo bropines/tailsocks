@@ -1194,6 +1194,12 @@
     <string name="copy_password">Password</string>
     <string name="copy_endpoint">Host and port</string>
     <string name="copy_bad_host">Enter a valid host or IP address</string>
+    <string name="proxy_lan_changed">The LAN address changed. Check your connection before sharing.</string>
+    <string name="proxy_qr_title">SOCKS5 QR code</string>
+    <string name="proxy_qr_local">This address works only on this device. To connect another device, enable sharing and select Wi-Fi.</string>
+    <string name="proxy_qr_credentials">The code includes your username and password. Anyone who scans it can read both.</string>
+    <string name="proxy_qr_show">Show code</string>
+    <string name="proxy_qr_too_long">The proxy link is too long to fit in a QR code.</string>
     <string name="copy_target">Target</string>
     <string name="copy_target_port">Target port</string>
     <string name="main_local_status_error">TailSocks cannot read the local daemon status. Check the service log before changing your sign-in settings.</string>

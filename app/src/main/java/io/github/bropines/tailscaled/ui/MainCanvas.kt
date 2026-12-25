@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -339,8 +340,11 @@ internal fun MainCanvas(
                         state.pointer = down.position
                         state.pending = null
                         state.dragging = item
+                        // From here on the canvas reads the finger before the cell under it does
+                        // and takes every change: the press that picked a cell up — or opened the
+                        // editor — never ends as a tap on what it was held on.
                         while (true) {
-                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
                             if (!change.pressed) {
                                 change.consume()
                                 break
@@ -518,6 +522,7 @@ private fun CanvasCell(
                         customActions = listOfNotNull(
                             CustomAccessibilityAction(earlier) { onStep(-1); true },
                             CustomAccessibilityAction(later) { onStep(+1); true },
+                            CustomAccessibilityAction(sizeLabel) { onSetWide(!placed.wide); true }.takeIf { item.resizable },
                             CustomAccessibilityAction(removeLabel) { onRemove(); true }.takeIf { item.removable },
                         )
                     }

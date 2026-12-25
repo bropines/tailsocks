@@ -23,9 +23,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal fun copyUriHost(host: String): String =
     if (':' in host && !host.startsWith("[")) "[$host]" else host
@@ -42,7 +49,30 @@ internal fun sagerLink(endpoint: String, user: String, pass: String, account: St
     return "socks5://$auth$endpoint#${GlobalSettings.pctEncodeUserInfo("TAILSCALE ($account)")}"
 }
 
-internal class CopyPart(val label: String, val value: String, val sensitive: Boolean = false, val link: Boolean = false)
+// QrCodeImage falls back to printing its input on overflow. Keep secrets
+// within the QR version 40-M byte capacity, or return no payload at all.
+internal fun proxyQrPayload(endpoint: String, user: String, password: String, account: String): String? =
+    sagerLink(endpoint, user, password, account).takeIf { it.toByteArray().size <= 2331 }
+
+internal class CopyPart(
+    val label: String,
+    val value: String,
+    val sensitive: Boolean = false,
+    val link: Boolean = false,
+    val lanHost: String? = null,
+)
+
+/** Only the local (or tailnet) tab can be copied without consulting the current LAN. */
+internal fun canShareAddress(expected: String?, current: String?): Boolean =
+    expected == null || (expected.isNotBlank() && expected == current)
+
+private suspend fun checkLanAddress(context: android.content.Context, expected: String?): Boolean {
+    if (expected == null) return true
+    val current = withContext(Dispatchers.IO) { NetAddr.lanIpv4() }
+    if (canShareAddress(expected, current)) return true
+    android.widget.Toast.makeText(context, R.string.proxy_lan_changed, android.widget.Toast.LENGTH_SHORT).show()
+    return false
+}
 
 @Composable
 internal fun CopyAction(
@@ -53,10 +83,13 @@ internal fun CopyAction(
     var tick by remember(part.label, part.value) { mutableIntStateOf(0) }
     if (tick != 0) LaunchedEffect(tick) { delay(1200); tick = 0 }
     val description = listOf(stringResource(R.string.action_copy), scope, part.label).filter { it.isNotBlank() }.joinToString(" ")
-    val copy = {
-        if (copyToClipboard(context, part.label, part.value,
-                context.getString(R.string.copied_to_clipboard, part.label), sensitive = part.sensitive)) tick++
-        Unit
+    val copyScope = rememberCoroutineScope()
+    val copy: () -> Unit = {
+        copyScope.launch {
+            if (!checkLanAddress(context, part.lanHost)) return@launch
+            if (copyToClipboard(context, part.label, part.value,
+                    context.getString(R.string.copied_to_clipboard, part.label), sensitive = part.sensitive)) tick++
+        }
     }
     val icon = if (tick == 0) leading ?: Icons.Default.ContentCopy else Icons.Default.Check
     val scheme = MaterialTheme.colorScheme
@@ -116,15 +149,17 @@ internal fun editedEndpoint(host: String, port: String): String? {
 
 @Composable
 internal fun EndpointField(
-    scope: String, label: String, value: String, modifier: Modifier, edit: (() -> Unit)?
+    scope: String, label: String, value: String, modifier: Modifier, edit: (() -> Unit)?,
+    lanHost: String? = null,
 ) {
     val action = stringResource(R.string.action_edit)
+    val canCopy = Feature.CLIPBOARD_ACTIONS.offered()
     Surface(
         modifier = modifier, shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .3f)
     ) {
         Row(Modifier.then(if (edit != null) Modifier.clickable(onClickLabel = action, role = Role.Button, onClick = edit) else Modifier)
-            .padding(start = 12.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
+            .padding(start = 12.dp, end = if (canCopy) 4.dp else 12.dp, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 PencilLabel(label, edit != null)
@@ -132,7 +167,7 @@ internal fun EndpointField(
                     autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp),
                     maxLines = if (value.length > 15) Int.MAX_VALUE else 1)
             }
-            CopyAction(CopyPart(label, value), scope)
+            if (canCopy) CopyAction(CopyPart(label, value, lanHost = lanHost), scope)
         }
     }
 }
@@ -182,6 +217,7 @@ internal fun ConnectionCopy(
     val index = selected.takeIf { hosts.getOrNull(it)?.value != null } ?: 0
     if (selected != index) SideEffect { selected = index }
     val host = hosts[index].value ?: local
+    val lanHost = host.takeIf { hosts[index].icon == Icons.Default.Wifi }
     var editing by remember { mutableStateOf<Field?>(null) }
     val hostLabel = stringResource(R.string.admin_dev_action_ip)
     val portLabel = stringResource(R.string.settings_control_proxy_port)
@@ -196,12 +232,12 @@ internal fun ConnectionCopy(
             val scale = LocalDensity.current.fontScale
             if (local.length > 15 || host.length > 15 || maxWidth.value < 305 * scale) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), hostEdit)
+                    EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), hostEdit, lanHost)
                     EndpointField(scope, portLabel, port, Modifier.fillMaxWidth(), portEdit)
                 }
             } else {
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EndpointField(scope, hostLabel, host, Modifier.weight(1.44f).fillMaxHeight(), hostEdit)
+                    EndpointField(scope, hostLabel, host, Modifier.weight(1.44f).fillMaxHeight(), hostEdit, lanHost)
                     EndpointField(scope, portLabel, port, Modifier.weight(1f).fillMaxHeight(), portEdit)
                 }
             }
@@ -222,10 +258,11 @@ internal fun ConnectionCopy(
         }
         val target = "${copyUriHost(host)}:$port"
         CopyButtons(scope, listOfNotNull(
-            CopyPart(stringResource(R.string.copy_endpoint), target),
-            sagerAccount?.let { CopyPart("SagerNet", sagerLink(target, user, password, it), login, link = true) },
+            CopyPart(stringResource(R.string.copy_endpoint), target, lanHost = lanHost),
+            sagerAccount?.let { CopyPart("SagerNet", sagerLink(target, user, password, it), login, link = true, lanHost = lanHost) },
             if (webDav) CopyPart("URL", "http://$target", link = true) else null
         ), if (sagerAccount != null) Modifier.settingAnchor(stringResource(R.string.settings_sagernet_copy)) else Modifier)
+        if (sagerAccount != null) ProxyQrAction(target, user, password, sagerAccount, local = index == 0, lanHost = lanHost)
     }
     val field = editing ?: return
     val badHost = stringResource(R.string.copy_bad_host)
@@ -293,6 +330,160 @@ internal fun <T> ConnectionTabs(hosts: List<ModeChoice<T>>, index: Int, onSelect
                     Text(item.title, style = MaterialTheme.typography.labelLarge, maxLines = 1,
                         autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp))
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProxyQrAction(
+    endpoint: String,
+    user: String,
+    password: String,
+    account: String,
+    local: Boolean,
+    lanHost: String?,
+) {
+    var open by remember(endpoint, user, password, account) { mutableStateOf(false) }
+    val qrTitle = stringResource(R.string.proxy_qr_title)
+    TextButton(onClick = { open = true }) {
+        Icon(Icons.Default.QrCode, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text(qrTitle)
+    }
+    if (!open) return
+    val hasCredentials = user.isNotBlank() && password.isNotBlank()
+    var revealed by remember { mutableStateOf(!hasCredentials) }
+    // A hotspot can change without a default-network callback. Check again
+    // before rendering, including after the separate credential confirmation.
+    var verified by remember(endpoint, revealed, lanHost) { mutableStateOf(lanHost == null) }
+    val context = LocalContext.current
+    LaunchedEffect(endpoint, revealed, lanHost) {
+        if (lanHost != null) {
+            if (checkLanAddress(context, lanHost)) verified = true
+            else open = false
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { open = false }
+    // Resolve labels outside the sheet for locale safety (wrapContextWithLocale).
+    val localNote = stringResource(R.string.proxy_qr_local)
+    val credsNote = stringResource(R.string.proxy_qr_credentials)
+    val tooLong = stringResource(R.string.proxy_qr_too_long)
+    val closeLabel = stringResource(R.string.action_close)
+    val showLabel = stringResource(R.string.proxy_qr_show)
+    AppModalSheet(
+        onDismissRequest = { open = false },
+        properties = ModalBottomSheetProperties(securePolicy = SecureFlagPolicy.SecureOn),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
+            Text(qrTitle, style = MaterialTheme.typography.titleLarge)
+            Text(endpoint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(12.dp))
+            if (local) {
+                Text(localNote, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
+            }
+            if (hasCredentials) {
+                Text(credsNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.height(8.dp))
+            }
+            if (revealed && verified) {
+                val link = proxyQrPayload(endpoint, user, password, account)
+                if (link != null) {
+                    QrCodeImage(
+                        text = link,
+                        modifier = Modifier.fillMaxWidth(.85f).align(Alignment.CenterHorizontally),
+                        contentDescription = qrTitle,
+                        tooLong = tooLong,
+                    )
+                } else {
+                    Text(tooLong, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                TextButton(onClick = { open = false }) { Text(closeLabel) }
+                if (!revealed) Button(onClick = { revealed = true }) { Text(showLabel) }
+            }
+        }
+    }
+}
+
+/**
+ * Optional compact main-screen block ([MainItem.PROXY]) showing the live SOCKS5 proxy address
+ * with Local / Wi-Fi / Tailnet tabs and quick copy buttons for IP, Port, and IP:Port.
+ */
+@Composable
+internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var socks5 by remember { mutableStateOf(GlobalSettings.getString(context, "socks5", "127.0.0.1:48115")) }
+    var lanEnabled by remember { mutableStateOf(GlobalSettings.isLanAccessEnabled(context)) }
+    var tailnetOpen by remember { mutableStateOf(TailnetReach.opened(context)) }
+    var tailnetNet by remember { mutableStateOf(TailnetReach.net(context)) }
+    LifecycleResumeEffect(Unit) {
+        socks5 = GlobalSettings.getString(context, "socks5", "127.0.0.1:48115")
+        lanEnabled = GlobalSettings.isLanAccessEnabled(context)
+        tailnetOpen = TailnetReach.opened(context)
+        tailnetNet = TailnetReach.net(context)
+        onPauseOrDispose { }
+    }
+    val (lanIp, tailnetIp) = rememberProxyAddresses()
+    val endpoint = localEndpoint(socks5) ?: return
+    val port = NetAddr.port(endpoint)?.toString() ?: return
+    val local = NetAddr.host(endpoint)
+    val lan = lanIp.takeIf { lanEnabled }
+    val tailnet = tailnetIp.takeIf { proxyReachable(tailnetNet, TailnetListener.SOCKS5, tailnetOpen, lanEnabled) }
+
+    val hosts = buildList<ModeChoice<String?>> {
+        add(ModeChoice(local, stringResource(R.string.settings_sagernet_copy_local), Icons.Default.PhoneAndroid))
+        if (lan != null) add(ModeChoice(lan, "Wi-Fi", Icons.Default.Wifi))
+        if (tailnet != null) add(ModeChoice(tailnet, stringResource(R.string.settings_lan_endpoint_tailnet), Icons.Default.Apps))
+    }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val index = selected.takeIf { hosts.getOrNull(it)?.value != null } ?: 0
+    if (selected != index) SideEffect { selected = index }
+    val host = hosts[index].value ?: local
+    val lanHost = host.takeIf { hosts[index].icon == Icons.Default.Wifi }
+    val target = "${copyUriHost(host)}:$port"
+    val hostLabel = stringResource(R.string.admin_dev_action_ip)
+    val portLabel = stringResource(R.string.settings_control_proxy_port)
+    val scope = "SOCKS5"
+
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Default.Lan, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.main_block_proxy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            }
+            if (hosts.size > 1) ConnectionTabs(hosts, index) { selected = it }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val scale = LocalDensity.current.fontScale
+                if (host.length > 15 || maxWidth.value < 290 * scale) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), edit = null, lanHost = lanHost)
+                        EndpointField(scope, portLabel, port, Modifier.fillMaxWidth(), edit = null)
+                    }
+                } else {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        EndpointField(scope, hostLabel, host, Modifier.weight(1.44f).fillMaxHeight(), edit = null, lanHost = lanHost)
+                        EndpointField(scope, portLabel, port, Modifier.weight(1f).fillMaxHeight(), edit = null)
+                    }
+                }
+            }
+            if (Feature.CLIPBOARD_ACTIONS.offered()) {
+                CopyButtons(
+                    scope,
+                    listOf(CopyPart(target, target, lanHost = lanHost)),
+                )
             }
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Lan
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Pets
@@ -58,6 +59,7 @@ internal fun MainItem.spec(tv: Boolean = false): MainItemSpec = when (this) {
     MainItem.MANAGED -> MainItemSpec(R.string.main_block_managed, R.string.main_block_managed_desc, Icons.Default.SettingsRemote)
     MainItem.SPEED_GRAPH -> MainItemSpec(R.string.main_block_speed_graph, R.string.main_block_speed_graph_desc, Icons.AutoMirrored.Filled.ShowChart)
     MainItem.TIMELINE -> MainItemSpec(R.string.main_block_timeline, R.string.main_block_timeline_desc, Icons.Default.Timeline)
+    MainItem.PROXY -> MainItemSpec(R.string.main_block_proxy, R.string.main_block_proxy_desc, Icons.Default.Lan)
 
     // Icons say what is behind them: a terminal, devices, a DNS record, a network check.
     MainItem.CONSOLE -> MainItemSpec(R.string.menu_console, R.string.tile_console_desc, Icons.Default.Terminal)

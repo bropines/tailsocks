@@ -38,6 +38,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.text.input.ImeAction
@@ -594,9 +598,12 @@ internal fun SettingsValueDialog(
     val ctx = LocalContext.current
     val tv = isTv
     var text by remember { mutableStateOf(value) }
+    var visible by remember(title, value) { mutableStateOf(!secret) }
+    if (secret) LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { visible = false }
     val problem = error?.invoke(text)
     AppAlertDialog(
         onDismissRequest = { onDismiss() },
+        properties = if (secret) DialogProperties(securePolicy = SecureFlagPolicy.SecureOn) else DialogProperties(),
         title = { Text(title) },
         text = {
             Column {
@@ -606,7 +613,7 @@ internal fun SettingsValueDialog(
                 }
                 OutlinedTextField(
                     value = text,
-                    visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation()
+                    visualTransformation = if (secret && !visible) androidx.compose.ui.text.input.PasswordVisualTransformation()
                         else androidx.compose.ui.text.input.VisualTransformation.None,
                     onValueChange = { text = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -622,8 +629,19 @@ internal fun SettingsValueDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboardType,
                         imeAction = if (tv || secret) ImeAction.Done else ImeAction.Default),
                     keyboardActions = if (tv) KeyboardActions(onDone = { if (problem == null) { onSave(text); onDismiss() } }) else KeyboardActions.Default,
-                    trailingIcon = if (onAction != null && actionIcon != null) {
-                        { IconButton(onClick = { text = onAction() }) { Icon(actionIcon, ctx.getString(R.string.action_generate)) } }
+                    trailingIcon = if (secret || (onAction != null && actionIcon != null)) {
+                        {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (secret) {
+                                    IconButton(onClick = { visible = !visible }) {
+                                        Icon(if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility, null)
+                                    }
+                                }
+                                if (onAction != null && actionIcon != null) {
+                                    IconButton(onClick = { text = onAction() }) { Icon(actionIcon, ctx.getString(R.string.action_generate)) }
+                                }
+                            }
+                        }
                     } else null
                 )
                 if (suggestions.isNotEmpty()) {

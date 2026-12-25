@@ -36,6 +36,8 @@ enum class MainItem(
     MANAGED("managed_devices", Group.BLOCK),
     SPEED_GRAPH("speed_graph", Group.BLOCK),
     TIMELINE("connection_timeline", Group.BLOCK),
+    /** Optional quick-copy card for the local SOCKS5 proxy address (added via editor palette only). */
+    PROXY("proxy_address", Group.BLOCK),
 
     CONSOLE("tile_console", Group.SCREEN, Feature.CONSOLE),
     PEERS("tile_peers", Group.SCREEN),

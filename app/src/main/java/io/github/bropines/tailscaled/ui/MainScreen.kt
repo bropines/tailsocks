@@ -632,6 +632,7 @@ fun MainScreen(
                     act { context.startActivity(Intent(context, TailnetMapActivity::class.java)) }
                 }
                 MainItem.TIMELINE -> ConnectionTimelineCard(Modifier.fillMaxWidth())
+                MainItem.PROXY -> ProxyAddressCard(Modifier.fillMaxWidth())
                 MainItem.MANAGED -> ManagedPills(managed)
                 else -> Unit
             }

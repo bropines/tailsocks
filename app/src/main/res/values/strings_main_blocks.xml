@@ -37,6 +37,8 @@
     <string name="main_block_speed_graph_desc">Download and upload over the last minute, and who is using it</string>
     <string name="main_block_timeline">Connection timeline</string>
     <string name="main_block_timeline_desc">When the connection was up, recovering or waiting, over the last hours</string>
+    <string name="main_block_proxy">Proxy address</string>
+    <string name="main_block_proxy_desc">SOCKS5 IP, port and endpoint with quick copy</string>
     <string name="main_block_tailnet_map_desc">The live map: this device, its peers and how each one is reached</string>
     <string name="tile_console_desc">Run tailscale commands</string>
     <string name="tile_peers_desc">The devices of your tailnet</string>

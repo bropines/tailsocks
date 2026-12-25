@@ -1137,6 +1137,12 @@
     <string name="copy_password">Пароль</string>
     <string name="copy_endpoint">Адрес и порт</string>
     <string name="copy_bad_host">Укажите корректное имя хоста или IP-адрес</string>
+    <string name="proxy_lan_changed">Адрес в локальной сети изменился. Проверьте подключение перед отправкой.</string>
+    <string name="proxy_qr_title">QR-код SOCKS5</string>
+    <string name="proxy_qr_local">Этот адрес работает только на этом устройстве. Для подключения другого устройства включите общий доступ и выберите Wi-Fi.</string>
+    <string name="proxy_qr_credentials">В коде есть логин и пароль. Их увидит любой, кто отсканирует код.</string>
+    <string name="proxy_qr_show">Показать код</string>
+    <string name="proxy_qr_too_long">Ссылка на прокси слишком длинная для QR-кода.</string>
     <string name="copy_target">Цель</string>
     <string name="copy_target_port">Порт цели</string>
     <string name="main_local_status_error">TailSocks не может получить состояние локального демона. Проверьте журнал службы, прежде чем менять настройки входа.</string>
