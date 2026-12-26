@@ -12,17 +12,21 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -318,33 +322,35 @@ internal fun SpacerBlock(
             heightDp.coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
         }
 
-        Surface(
-            onClick = onCycleHeight,
+        Box(
             modifier = modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .height(shownHeightDp.dp.coerceAtLeast(48.dp)),
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (dragging) 0.85f else 0.6f),
-            border = BorderStroke(
-                width = if (dragging) 1.5.dp else 1.dp,
-                color = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-            ),
+                .height(shownHeightDp.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.main_block_spacer_label, shownHeightDp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.Center).padding(bottom = 10.dp),
-                )
-                Box(
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (dragging) 0.85f else 0.45f),
+                border = BorderStroke(
+                    width = if (dragging) 1.5.dp else 1.dp,
+                    color = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                ),
+            ) {}
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .requiredHeight(28.dp)
+                    .padding(start = 6.dp, end = 36.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (dragging) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = if (dragging) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(22.dp)
+                        .size(width = 40.dp, height = 26.dp)
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -352,6 +358,7 @@ internal fun SpacerBlock(
                                 dragStartDp = currentHeightDp.toFloat()
                                 dragDeltaPx = 0f
                                 dragging = true
+                                var moved = false
                                 var lastSent = currentHeightDp
                                 while (true) {
                                     val event = awaitPointerEvent()
@@ -362,6 +369,7 @@ internal fun SpacerBlock(
                                     }
                                     val dy = change.position.y - change.previousPosition.y
                                     dragDeltaPx += dy
+                                    if (kotlin.math.abs(dragDeltaPx) > viewConfiguration.touchSlop) moved = true
                                     change.consume()
                                     val next = (dragStartDp + dragDeltaPx / density.density)
                                         .roundToInt()
@@ -372,19 +380,31 @@ internal fun SpacerBlock(
                                     }
                                 }
                                 dragging = false
+                                if (!moved) onCycleHeight()
                             }
                         },
-                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .width(36.dp)
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(
-                                if (dragging) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-                            )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.UnfoldMore, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                }
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                ) {
+                    Icon(
+                        Icons.Default.DragHandle,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(R.string.main_block_spacer_label, shownHeightDp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

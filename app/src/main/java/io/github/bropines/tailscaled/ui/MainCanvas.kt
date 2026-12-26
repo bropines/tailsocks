@@ -184,13 +184,13 @@ private class MainCanvasState {
     }
 
     /**
-     * Whether [point] is on the bottom resize handle of a spacer block, [handleHeightPx] tall.
-     * Pressing there drags the handle instead of dragging the spacer cell itself.
+     * Whether [point] is on the start-edge resize handle of a spacer block, [handleWidthPx] wide.
+     * Pressing there resizes the spacer; pressing anywhere else moves it like any other block.
      */
-    fun onSpacerHandle(item: MainItem, point: Offset, handleHeightPx: Int): Boolean {
+    fun onSpacerHandle(item: MainItem, point: Offset, handleWidthPx: Int, rtl: Boolean): Boolean {
         if (!item.isSpacer) return false
         val slot = slots[item] ?: return false
-        return point.y >= slot.bottom - handleHeightPx
+        return if (rtl) point.x >= slot.right - handleWidthPx else point.x <= slot.left + handleWidthPx
     }
 
     /**
@@ -335,7 +335,7 @@ internal fun MainCanvas(
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val item = state.itemAt(down.position) ?: return@awaitEachGesture
                         if (currentEditing && state.onBadge(item, down.position, EditBadgeTarget.roundToPx(), layoutRtl)) return@awaitEachGesture
-                        if (currentEditing && state.onSpacerHandle(item, down.position, 24.dp.roundToPx())) return@awaitEachGesture
+                        if (currentEditing && state.onSpacerHandle(item, down.position, 52.dp.roundToPx(), layoutRtl)) return@awaitEachGesture
                         // Arranging, a short rest is enough — a swipe that scrolls the page has
                         // moved by then; before that it is the system's long press.
                         val hold = if (currentEditing) EDIT_HOLD_MS else viewConfiguration.longPressTimeoutMillis
