@@ -370,7 +370,7 @@ private fun ProxyQrAction(
     }
     if (!open) return
     val hasCredentials = user.isNotBlank() && password.isNotBlank()
-    var revealed by remember { mutableStateOf(!hasCredentials) }
+    var revealed by remember(open, hasCredentials) { mutableStateOf(!hasCredentials) }
     // A hotspot can change without a default-network callback. Check again
     // before rendering, including after the separate credential confirmation.
     var verified by remember(endpoint, revealed, lanHost) { mutableStateOf(lanHost == null) }

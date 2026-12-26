@@ -189,7 +189,7 @@ object WidgetUpdates {
                 (serviceIds.isNotEmpty() && nameUnknown)
             )
         val status = if (wantLive) readStatus() else null
-        if (wantLive) lastLiveAt = now
+        if (wantLive && status != null) lastLiveAt = now
         val liveNodes = status?.let { liveExitNodes(it) }
         liveNodes?.let { ExitNodeCache.replace(prefs, it) }
         if (status != null) {

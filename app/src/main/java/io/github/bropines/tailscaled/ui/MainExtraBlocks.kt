@@ -154,24 +154,31 @@ internal fun ExposureStripCard(modifier: Modifier = Modifier) {
     var lanEnabled by remember { mutableStateOf(GlobalSettings.isLanAccessEnabled(context)) }
     var socksHasAuth by remember {
         mutableStateOf(
-            GlobalSettings.getString(context, "socks5_user", "").isNotEmpty() &&
-                GlobalSettings.getString(context, "socks5_pass", "").isNotEmpty()
+            GlobalSettings.getString(context, "socks5_user", "").isNotBlank() &&
+                GlobalSettings.getString(context, "socks5_pass", "").isNotBlank()
         )
     }
     var tailnetOpen by remember { mutableStateOf(TailnetReach.opened(context).isNotEmpty()) }
-    var httpEnabled by remember { mutableStateOf(GlobalSettings.getHttpProxyBindAddr(context).isNotBlank()) }
+    var httpExposed by remember {
+        mutableStateOf(
+            GlobalSettings.getHttpProxyBindAddr(context).isNotBlank() &&
+                (GlobalSettings.isLanAccessEnabled(context) || TailnetReach.opened(context).isNotEmpty())
+        )
+    }
 
     LifecycleResumeEffect(Unit) {
-        lanEnabled = GlobalSettings.isLanAccessEnabled(context)
-        socksHasAuth = GlobalSettings.getString(context, "socks5_user", "").isNotEmpty() &&
-            GlobalSettings.getString(context, "socks5_pass", "").isNotEmpty()
-        tailnetOpen = TailnetReach.opened(context).isNotEmpty()
-        httpEnabled = GlobalSettings.getHttpProxyBindAddr(context).isNotBlank()
+        val lan = GlobalSettings.isLanAccessEnabled(context)
+        val tailnet = TailnetReach.opened(context).isNotEmpty()
+        lanEnabled = lan
+        socksHasAuth = GlobalSettings.getString(context, "socks5_user", "").isNotBlank() &&
+            GlobalSettings.getString(context, "socks5_pass", "").isNotBlank()
+        tailnetOpen = tailnet
+        httpExposed = GlobalSettings.getHttpProxyBindAddr(context).isNotBlank() && (lan || tailnet)
         onPauseOrDispose { }
     }
 
     val lanUnauthenticated = lanEnabled && !socksHasAuth
-    val anythingExposed = lanEnabled || tailnetOpen || httpEnabled
+    val anythingExposed = lanEnabled || tailnetOpen || httpExposed
 
     Card(
         onClick = {
@@ -222,7 +229,7 @@ internal fun ExposureStripCard(modifier: Modifier = Modifier) {
                             content = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
-                    if (httpEnabled) {
+                    if (httpExposed) {
                         ExposurePill(
                             label = stringResource(R.string.main_exposure_http),
                             container = MaterialTheme.colorScheme.tertiaryContainer,

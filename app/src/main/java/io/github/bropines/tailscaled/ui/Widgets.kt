@@ -1455,6 +1455,11 @@ class CopySagerLinkActionCallback : ActionCallback {
         var endpoint = rawEndpoint
         var changedToast: String? = null
         if (mode == ProxyWidgetMode.LAN.name) {
+            if (!GlobalSettings.isLanAccessEnabled(app)) {
+                WidgetUpdates.request(app)
+                toast(res.getString(R.string.widget_proxy_unavailable_lan_disabled), app)
+                return
+            }
             val freshLan = withContext(Dispatchers.IO) { NetAddr.lanIpv4() }
             if (freshLan.isNullOrBlank()) {
                 WidgetUpdates.request(app)
