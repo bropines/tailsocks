@@ -214,6 +214,7 @@ object WidgetUpdates {
             (res.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         else null
         val exitLabel = if (exitIp.isNotEmpty()) res.getString(R.string.widget_exit_node_format, exitName) else ""
+        val scalePct = GlobalSettings.getWidgetScalePct(context)
 
         val needStatus = serviceIds.isNotEmpty() || proxyIds.isNotEmpty() || pulseIds.isNotEmpty()
         val card = if (needStatus) TailscaledService.shownCardState() else null
@@ -236,6 +237,7 @@ object WidgetUpdates {
                 copyLabel = res.getString(R.string.widget_copy_ip),
                 locale = locale,
                 night = night,
+                scalePct = scalePct,
             )
             val encoded = encodeModel(model)
             val widget = ServiceToggleWidget()
@@ -254,6 +256,7 @@ object WidgetUpdates {
                 offlineLabel = res.getString(R.string.widget_offline),
                 locale = locale,
                 night = night,
+                scalePct = scalePct,
             )
             val bestLabel = if (rows.isNotEmpty()) res.getString(R.string.exit_best_title) else ""
             val widget = ExitNodeToggleWidget()
@@ -314,6 +317,7 @@ object WidgetUpdates {
                     toggleLabel = toggleLabel,
                     locale = locale,
                     night = night,
+                    scalePct = scalePct,
                 )
                 publish(context, manager, widget, id, encodeModel(model), forced)
             }
@@ -339,6 +343,7 @@ object WidgetUpdates {
                 copyLabel = res.getString(R.string.widget_copy_ip),
                 locale = locale,
                 night = night,
+                scalePct = scalePct,
             )
             val encoded = encodeModel(model)
             val widget = MeshPulseWidget()
@@ -357,6 +362,7 @@ object WidgetUpdates {
                 accounts = accounts,
                 locale = locale,
                 night = night,
+                scalePct = scalePct,
             )
             val encoded = encodeModel(model)
             val widget = AccountSwitcherWidget()
@@ -373,6 +379,7 @@ object WidgetUpdates {
                 offlineLabel = res.getString(R.string.widget_offline),
                 locale = locale,
                 night = night,
+                scalePct = scalePct,
             )
             val widget = PinnedPeersWidget()
             pinnedIds.forEach { id ->

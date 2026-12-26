@@ -608,6 +608,7 @@
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_title">Interface Theme</string>
     <string name="settings_ui_scale_title">Interface scale</string>
     <string name="settings_ui_scale_desc">The whole app — text, buttons and spacing — larger or smaller than the system\'s display size. 100% follows the system.</string>
@@ -621,6 +622,11 @@
     <string name="settings_preset_monochrome">Monochrome</string>
     <string name="settings_preset_tokionight">TokioNight</string>
     <string name="settings_palette_title">Color Palette</string>
+    <string name="settings_palette_dynamic">Wallpaper</string>
+    <string name="settings_widgets_title">Home-screen widgets</string>
+    <string name="settings_widgets_desc">Adjust text, icon and padding size for all TailSocks home-screen widgets</string>
+    <string name="settings_widgets_scale_value">Scale · %1$d%%</string>
+    <string name="settings_widgets_preview_profile">Home</string>
     <string name="settings_dynamic_color_title">Dynamic Colors</string>
     <string name="settings_dynamic_color_desc">Use Material You system colors</string>
     <string name="settings_amoled_black_title">AMOLED Black</string>

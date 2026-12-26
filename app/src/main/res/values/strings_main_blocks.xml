@@ -51,9 +51,10 @@
     <string name="main_exposure_dns">DNS</string>
     <string name="main_exposure_local_only">Local only</string>
     <string name="main_block_spacer">Spacer</string>
-    <string name="main_block_spacer_desc">Empty vertical space between blocks; tap in edit mode to change height</string>
+    <string name="main_block_spacer_desc">Empty vertical space between blocks; drag handle or tap in edit mode to resize</string>
     <string name="main_block_spacer_label">Spacer · %1$d dp</string>
     <string name="main_layout_gap">Gap</string>
+    <string name="main_layout_gap_value">Gap · %1$d dp</string>
     <string name="main_block_tailnet_map_desc">The live map: this device, its peers and how each one is reached</string>
     <string name="tile_console_desc">Run tailscale commands</string>
     <string name="tile_peers_desc">The devices of your tailnet</string>

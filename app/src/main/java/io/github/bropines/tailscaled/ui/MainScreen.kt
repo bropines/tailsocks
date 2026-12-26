@@ -218,11 +218,15 @@ fun MainScreen(
     val editing = layoutState.editing
     var blockGapDp by remember { mutableStateOf(GlobalSettings.getMainBlockGap(context)) }
     var spacerHeightDp by remember { mutableStateOf(GlobalSettings.getMainSpacerHeight(context)) }
+    fun setSpacerHeight(dp: Int) {
+        val clamped = dp.coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
+        spacerHeightDp = clamped
+        GlobalSettings.setMainSpacerHeight(context, clamped)
+    }
     fun cycleSpacerHeight() {
         val steps = GlobalSettings.MAIN_SPACER_HEIGHTS
-        val next = steps[(steps.indexOf(spacerHeightDp) + 1) % steps.size]
-        spacerHeightDp = next
-        GlobalSettings.setMainSpacerHeight(context, next)
+        val next = steps.firstOrNull { it > spacerHeightDp } ?: steps.first()
+        setSpacerHeight(next)
     }
     fun updateBlockGap(dp: Int) {
         blockGapDp = dp
@@ -655,6 +659,7 @@ fun MainScreen(
                     heightDp = spacerHeightDp,
                     editing = editing,
                     onCycleHeight = ::cycleSpacerHeight,
+                    onSetHeight = ::setSpacerHeight,
                 )
                 MainItem.MANAGED -> ManagedPills(managed)
                 else -> Unit

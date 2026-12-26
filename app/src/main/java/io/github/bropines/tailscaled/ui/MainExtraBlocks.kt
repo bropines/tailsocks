@@ -2,6 +2,9 @@ package io.github.bropines.tailscaled.ui
 
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -29,20 +33,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.Feature
@@ -278,7 +288,9 @@ private fun ExposurePill(
 
 /**
  * Optional empty vertical spacer block ([io.github.bropines.tailscaled.core.MainItem.SPACER]).
- * Invisible in normal use; while editing shows a subtle pill that cycles its height on tap.
+ * Invisible in normal use; while editing shows a pill with a draggable bottom handle to resize
+ * smoothly between [GlobalSettings.MAIN_SPACER_MIN] and [GlobalSettings.MAIN_SPACER_MAX] dp,
+ * while still cycling presets when tapped.
  */
 @Composable
 internal fun SpacerBlock(
@@ -286,28 +298,95 @@ internal fun SpacerBlock(
     editing: Boolean,
     onCycleHeight: () -> Unit,
     modifier: Modifier = Modifier,
+    onSetHeight: (Int) -> Unit = {},
 ) {
     if (!editing) {
         Spacer(modifier.fillMaxWidth().height(heightDp.dp))
     } else {
+        val density = LocalDensity.current
+        var dragging by remember { mutableStateOf(false) }
+        var dragStartDp by remember { mutableFloatStateOf(heightDp.toFloat()) }
+        var dragDeltaPx by remember { mutableFloatStateOf(0f) }
+        val currentHeightDp by rememberUpdatedState(heightDp)
+        val currentOnSetHeight by rememberUpdatedState(onSetHeight)
+
+        val shownHeightDp = if (dragging) {
+            (dragStartDp + with(density) { dragDeltaPx.toDp().value })
+                .roundToInt()
+                .coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
+        } else {
+            heightDp.coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
+        }
+
         Surface(
             onClick = onCycleHeight,
             modifier = modifier
                 .fillMaxWidth()
-                .heightIn(min = 36.dp)
-                .height(heightDp.dp.coerceAtLeast(36.dp)),
+                .heightIn(min = 48.dp)
+                .height(shownHeightDp.dp.coerceAtLeast(48.dp)),
             shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (dragging) 0.85f else 0.6f),
+            border = BorderStroke(
+                width = if (dragging) 1.5.dp else 1.dp,
+                color = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+            ),
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth()) {
                 Text(
-                    text = stringResource(R.string.main_block_spacer_label, heightDp),
+                    text = stringResource(R.string.main_block_spacer_label, shownHeightDp),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).padding(bottom = 10.dp),
                 )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(22.dp)
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                down.consume()
+                                dragStartDp = currentHeightDp.toFloat()
+                                dragDeltaPx = 0f
+                                dragging = true
+                                var lastSent = currentHeightDp
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) {
+                                        change.consume()
+                                        break
+                                    }
+                                    val dy = change.position.y - down.position.y
+                                    dragDeltaPx += dy
+                                    change.consume()
+                                    val next = (dragStartDp + dragDeltaPx / density.density)
+                                        .roundToInt()
+                                        .coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
+                                    if (next != lastSent) {
+                                        lastSent = next
+                                        currentOnSetHeight(next)
+                                    }
+                                }
+                                dragging = false
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(36.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(
+                                if (dragging) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                            )
+                    )
+                }
             }
         }
     }

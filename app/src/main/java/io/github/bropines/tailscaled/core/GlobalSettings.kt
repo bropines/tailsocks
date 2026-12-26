@@ -693,20 +693,36 @@ object GlobalSettings {
 
     /** Spacing in dp between blocks/tiles on the main screen. */
     const val KEY_MAIN_BLOCK_GAP = "main_block_gap"
+    const val MAIN_BLOCK_GAP_MIN = 0
+    const val MAIN_BLOCK_GAP_MAX = 24
     val MAIN_BLOCK_GAPS = listOf(0, 4, 8, 12, 16, 20, 24)
     fun getMainBlockGap(context: Context): Int =
-        getPrefs(context).getInt(KEY_MAIN_BLOCK_GAP, 16).takeIf { it in MAIN_BLOCK_GAPS } ?: 16
+        getPrefs(context).getInt(KEY_MAIN_BLOCK_GAP, 16).coerceIn(MAIN_BLOCK_GAP_MIN, MAIN_BLOCK_GAP_MAX)
     fun setMainBlockGap(context: Context, dp: Int) {
-        if (dp in MAIN_BLOCK_GAPS) getPrefs(context).edit().putInt(KEY_MAIN_BLOCK_GAP, dp).apply()
+        getPrefs(context).edit().putInt(KEY_MAIN_BLOCK_GAP, dp.coerceIn(MAIN_BLOCK_GAP_MIN, MAIN_BLOCK_GAP_MAX)).apply()
     }
 
     /** Height in dp of the optional spacer block on the main screen. */
     const val KEY_MAIN_SPACER_HEIGHT = "main_spacer_height"
-    val MAIN_SPACER_HEIGHTS = listOf(8, 16, 24, 40, 64)
+    const val MAIN_SPACER_MIN = 8
+    const val MAIN_SPACER_MAX = 120
+    val MAIN_SPACER_HEIGHTS = listOf(8, 16, 24, 40, 64, 96, 120)
     fun getMainSpacerHeight(context: Context): Int =
-        getPrefs(context).getInt(KEY_MAIN_SPACER_HEIGHT, 24).takeIf { it in MAIN_SPACER_HEIGHTS } ?: 24
+        getPrefs(context).getInt(KEY_MAIN_SPACER_HEIGHT, 24).coerceIn(MAIN_SPACER_MIN, MAIN_SPACER_MAX)
     fun setMainSpacerHeight(context: Context, dp: Int) {
-        if (dp in MAIN_SPACER_HEIGHTS) getPrefs(context).edit().putInt(KEY_MAIN_SPACER_HEIGHT, dp).apply()
+        getPrefs(context).edit().putInt(KEY_MAIN_SPACER_HEIGHT, dp.coerceIn(MAIN_SPACER_MIN, MAIN_SPACER_MAX)).apply()
+    }
+
+    /** Home-screen launcher widget scale in percent (80..125, default 100). */
+    const val KEY_WIDGET_SCALE_PCT = "widget_scale_pct"
+    const val WIDGET_SCALE_MIN = 80
+    const val WIDGET_SCALE_MAX = 125
+    const val WIDGET_SCALE_STEP = 5
+    fun getWidgetScalePct(context: Context): Int =
+        getPrefs(context).getInt(KEY_WIDGET_SCALE_PCT, 100).coerceIn(WIDGET_SCALE_MIN, WIDGET_SCALE_MAX)
+    fun setWidgetScalePct(context: Context, pct: Int) {
+        getPrefs(context).edit().putInt(KEY_WIDGET_SCALE_PCT, pct.coerceIn(WIDGET_SCALE_MIN, WIDGET_SCALE_MAX)).apply()
+        WidgetUpdates.request(context, force = true)
     }
     /**
      * Ask GitHub for a newer release on launch; see UPDATE_CHECK_DEFAULT. Never

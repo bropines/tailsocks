@@ -57,95 +57,31 @@ internal class SettingsThemeChoice(
 
 @Composable
 private fun ThemeTiles(theme: SettingsThemeChoice) {
-    with(theme) {
-        val themeOptions = listOf(
-            Triple("system", Icons.Default.Settings, stringResource(R.string.settings_theme_system)),
-            Triple("light", Icons.Default.LightMode, stringResource(R.string.settings_theme_light)),
-            Triple("dark", Icons.Default.DarkMode, stringResource(R.string.settings_theme_dark))
+    Column(Modifier.padding(bottom = 8.dp).settingAnchor(stringResource(R.string.settings_theme_title), outset = 6.dp)) {
+        Text(
+            stringResource(R.string.settings_theme_title),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val selectedThemeIdx = themeOptions.indexOfFirst { it.first == currentTheme }.coerceAtLeast(0)
-        Column(Modifier.padding(bottom = 8.dp).settingAnchor(stringResource(R.string.settings_theme_title), outset = 6.dp)) {
-            Text(stringResource(R.string.settings_theme_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            ModeTileRow {
-                themeOptions.forEachIndexed { index, (value, icon, title) ->
-                    ModeTile(
-                        title = title,
-                        icon = icon,
-                        active = index == selectedThemeIdx,
-                        nested = true,
-                        modifier = Modifier.weight(1f),
-                        onClick = { if (index != selectedThemeIdx) onThemeChange(value) }
-                    )
-                }
-            }
-        }
+        Spacer(Modifier.height(8.dp))
+        ThemeModePreviewRow(theme)
     }
 }
 
-// Theme preset selector (Color Circles)
+// Theme preset selector (VKX-style mini-UI accent cards)
 @Composable
 private fun ThemePalette(theme: SettingsThemeChoice) {
-    with(theme) {
-        val tv = isTv
-        if (!currentDynamicColor || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
-            Spacer(Modifier.height(12.dp))
-            val presets = listOf(
-                PresetItem("default", Color(0xFF6750A4), stringResource(R.string.settings_preset_default)),
-                PresetItem("lavender", Color(0xFF704E9B), stringResource(R.string.settings_preset_lavender)),
-                PresetItem("emerald", Color(0xFF006B54), stringResource(R.string.settings_preset_emerald)),
-                PresetItem("sapphire", Color(0xFF005FAF), stringResource(R.string.settings_preset_sapphire)),
-                PresetItem("amber", Color(0xFF825500), stringResource(R.string.settings_preset_amber)),
-                PresetItem("monochrome", Color(0xFF1D2023), stringResource(R.string.settings_preset_monochrome)),
-                PresetItem("tokionight", Color(0xFF7AA2F7), stringResource(R.string.settings_preset_tokionight))
-            )
-            Column(Modifier.settingAnchor(stringResource(R.string.settings_palette_title), outset = 6.dp)) {
-                Text(stringResource(R.string.settings_palette_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    presets.forEach { item ->
-                        val isSelected = currentPreset == item.id
-                        val source = remember { MutableInteractionSource() }
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                // A television rings the circle the remote is on, and clips Material's
-                                // own square ring to it; a handheld's chain is the one it always was.
-                                .tvFocusRing(source, CircleShape)
-                                .then(if (tv) Modifier.clip(CircleShape) else Modifier)
-                                .background(item.color, shape = CircleShape)
-                                // A radio button to TalkBack, named: a swatch alone said nothing,
-                                // and which one is chosen showed in colour only.
-                                .selectable(
-                                    selected = isSelected,
-                                    interactionSource = source,
-                                    indication = LocalIndication.current,
-                                    role = Role.RadioButton
-                                ) { onPresetChange(item.id) }
-                                .semantics { contentDescription = item.name }
-                                .border(
-                                    width = if (isSelected) 3.dp else 1.dp,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                    shape = CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    Spacer(Modifier.height(12.dp))
+    Column(Modifier.settingAnchor(stringResource(R.string.settings_palette_title), outset = 6.dp)) {
+        Text(
+            stringResource(R.string.settings_palette_title),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        AccentPalettePreviewRow(theme)
     }
 }
 
@@ -439,6 +375,9 @@ internal fun SettingsAppearancePage(env: SettingsPageEnv, theme: SettingsThemeCh
                 secondHalf()
             }
         }
+        // Home-screen widget scaling with live preview
+        SettingsCardGap()
+        WidgetScaleCard()
         // Swipes and the back preview are touch gestures: a television has neither.
         if (place(Feature.TOUCH_GESTURES_HINTS) == Availability.OFFERED) {
             SettingsCardGap()

@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 // instance only when the string changed. The functions here are pure, for the unit tests.
 
 /** Bumped whenever a model's shape changes: a model stored by another build is then rebuilt, not misread. */
-internal const val WIDGET_SCHEMA = 4
+internal const val WIDGET_SCHEMA = 5
 
 /** How long a tapped Start/Stop shows as Starting…/Stopping… while the service has not caught up. */
 internal const val PENDING_TOGGLE_MS = 15_000L
@@ -180,6 +180,7 @@ data class ServiceWidgetModel(
     val locale: String = "",
     /** Below Android 12 the colours are resolved here, not by the launcher: the night mode is part of the picture. */
     val night: Boolean? = null,
+    val scalePct: Int = 100,
 )
 
 /** The exit-node widget, everything it draws. */
@@ -204,6 +205,7 @@ data class ExitWidgetModel(
     val favourites: List<String> = emptyList(),
     val locale: String = "",
     val night: Boolean? = null,
+    val scalePct: Int = 100,
 )
 
 /** A widget's display mode for [ProxyInfoWidget]: loopback, LAN/Wi-Fi, or Tailnet IP. */
@@ -305,6 +307,7 @@ data class ProxyWidgetModel(
     val toggleLabel: String = "",
     val locale: String = "",
     val night: Boolean? = null,
+    val scalePct: Int = 100,
 )
 
 /** Builds the SagerNet SOCKS5 share link without persisting credentials in widget state. */
@@ -329,6 +332,7 @@ data class PulseWidgetModel(
     val copyLabel: String = "",
     val locale: String = "",
     val night: Boolean? = null,
+    val scalePct: Int = 100,
 )
 
 /** One saved profile row on [AccountSwitcherWidget]. */
@@ -346,6 +350,7 @@ data class AccountsWidgetModel(
     val accounts: List<AccountRow> = emptyList(),
     val locale: String = "",
     val night: Boolean? = null,
+    val scalePct: Int = 100,
 )
 
 /** Maximum rows stored in [PinnedPeersWidgetModel]; the widget scrolls through them. */
@@ -404,6 +409,7 @@ data class PinnedPeersWidgetModel(
     val pinnedIds: List<String> = emptyList(),
     val locale: String = "",
     val night: Boolean? = null,
+    val scalePct: Int = 100,
 )
 
 internal fun encodeModel(model: ServiceWidgetModel): String = AppJson.encodeToString(ServiceWidgetModel.serializer(), model)

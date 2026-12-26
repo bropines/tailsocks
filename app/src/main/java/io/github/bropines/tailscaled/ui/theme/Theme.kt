@@ -240,6 +240,16 @@ fun ColorScheme.toAmoled(): ColorScheme {
     )
 }
 
+internal fun presetColorScheme(preset: String, isDark: Boolean): ColorScheme = when (preset) {
+    "lavender" -> if (isDark) LavenderDark else LavenderLight
+    "emerald" -> if (isDark) EmeraldDark else EmeraldLight
+    "sapphire" -> if (isDark) SapphireDark else SapphireLight
+    "amber" -> if (isDark) AmberDark else AmberLight
+    "monochrome" -> if (isDark) MonochromeDark else MonochromeLight
+    "tokionight" -> if (isDark) TokioNightDark else TokioNightLight
+    else -> if (isDark) DefaultDark else DefaultLight
+}
+
 @Composable
 fun TailSocksTheme(
     appTheme: String? = null,
@@ -299,18 +309,7 @@ fun TailSocksTheme(
         actualDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        else -> {
-            // Apply chosen preset
-            when (actualPreset) {
-                "lavender" -> if (isDark) LavenderDark else LavenderLight
-                "emerald" -> if (isDark) EmeraldDark else EmeraldLight
-                "sapphire" -> if (isDark) SapphireDark else SapphireLight
-                "amber" -> if (isDark) AmberDark else AmberLight
-                "monochrome" -> if (isDark) MonochromeDark else MonochromeLight
-                "tokionight" -> if (isDark) TokioNightDark else TokioNightLight
-                else -> if (isDark) DefaultDark else DefaultLight
-            }
-        }
+        else -> presetColorScheme(actualPreset, isDark)
     }
 
     // Apply Amoled pure black adjustments if enabled and dark mode is active

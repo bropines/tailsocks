@@ -570,6 +570,7 @@
     <string name="settings_theme_system">Системная</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_theme_title">Тема оформления</string>
     <string name="settings_ui_scale_title">Масштаб интерфейса</string>
     <string name="settings_ui_scale_desc">Всё приложение — текст, кнопки и отступы — крупнее или мельче системного размера экрана. 100% — как в системе.</string>
@@ -583,6 +584,11 @@
     <string name="settings_preset_monochrome">Монохром</string>
     <string name="settings_preset_tokionight">Tokyo Night</string>
     <string name="settings_palette_title">Цветовая палитра</string>
+    <string name="settings_palette_dynamic">Обои</string>
+    <string name="settings_widgets_title">Виджеты на рабочем столе</string>
+    <string name="settings_widgets_desc">Настройте размер текста, иконок и отступов для всех виджетов TailSocks</string>
+    <string name="settings_widgets_scale_value">Масштаб · %1$d%%</string>
+    <string name="settings_widgets_preview_profile">Дом</string>
     <string name="settings_dynamic_color_title">Динамические цвета</string>
     <string name="settings_dynamic_color_desc">Использовать системные цвета Material You</string>
     <string name="settings_amoled_black_title">AMOLED чёрный</string>

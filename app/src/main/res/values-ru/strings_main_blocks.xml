@@ -51,9 +51,10 @@
     <string name="main_exposure_dns">DNS</string>
     <string name="main_exposure_local_only">Только локально</string>
     <string name="main_block_spacer">Отступ</string>
-    <string name="main_block_spacer_desc">Пустое место между блоками; нажмите в режиме редактирования, чтобы изменить высоту</string>
+    <string name="main_block_spacer_desc">Пустое место между блоками; потяните за край или нажмите в режиме редактирования</string>
     <string name="main_block_spacer_label">Отступ · %1$d dp</string>
     <string name="main_layout_gap">Зазор</string>
+    <string name="main_layout_gap_value">Зазор · %1$d dp</string>
     <string name="main_block_tailnet_map_desc">Живая карта: это устройство, его узлы и как до каждого идёт связь</string>
     <string name="tile_console_desc">Команды tailscale</string>
     <string name="tile_peers_desc">Устройства вашего tailnet</string>

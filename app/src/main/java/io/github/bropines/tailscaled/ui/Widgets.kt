@@ -133,17 +133,20 @@ private fun LoadingContent() {
     }
 }
 
+private fun widgetScale(scalePct: Int): Float =
+    scalePct.coerceIn(GlobalSettings.WIDGET_SCALE_MIN, GlobalSettings.WIDGET_SCALE_MAX) / 100f
+
 /** A small icon button: the refresh in a header. */
 @Composable
-private fun IconAction(icon: Int, label: String, onClick: Action, tint: ColorProvider) {
+private fun IconAction(icon: Int, label: String, onClick: Action, tint: ColorProvider, scale: Float = 1f) {
     Box(
-        modifier = GlanceModifier.size(32.dp).clickable(onClick),
+        modifier = GlanceModifier.size((32f * scale).dp).clickable(onClick),
         contentAlignment = Alignment.Center
     ) {
         Image(
             provider = ImageProvider(icon),
             contentDescription = label,
-            modifier = GlanceModifier.size(20.dp),
+            modifier = GlanceModifier.size((20f * scale).dp),
             colorFilter = ColorFilter.tint(tint)
         )
     }
@@ -151,11 +154,12 @@ private fun IconAction(icon: Int, label: String, onClick: Action, tint: ColorPro
 
 /** The power toggle as a disc, coloured by the connection's tone. */
 @Composable
-private fun RoundToggle(tone: WidgetTone, contentDescription: String, diameter: Int) {
+private fun RoundToggle(tone: WidgetTone, contentDescription: String, diameter: Int, scale: Float = 1f) {
     val (fill, glyph) = toneFill(tone)
+    val d = diameter * scale
     Box(
         modifier = GlanceModifier
-            .size(diameter.dp)
+            .size(d.dp)
             .background(ImageProvider(R.drawable.widget_circle), colorFilter = ColorFilter.tint(fill))
             .clickable(actionRunCallback<ToggleServiceActionCallback>()),
         contentAlignment = Alignment.Center
@@ -163,7 +167,7 @@ private fun RoundToggle(tone: WidgetTone, contentDescription: String, diameter: 
         Image(
             provider = ImageProvider(R.drawable.ic_widget_power),
             contentDescription = contentDescription,
-            modifier = GlanceModifier.size((diameter / 2).dp),
+            modifier = GlanceModifier.size((d / 2f).dp),
             colorFilter = ColorFilter.tint(glyph)
         )
     }
@@ -171,7 +175,7 @@ private fun RoundToggle(tone: WidgetTone, contentDescription: String, diameter: 
 
 @Composable
 private fun RoundToggle(model: ServiceWidgetModel, diameter: Int) =
-    RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter)
+    RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter, widgetScale(model.scalePct))
 
 /** A stored model, read once outside the composition: none means the widget asks for one. */
 private suspend fun requestModelIfMissing(context: Context, id: GlanceId, decode: (String?) -> Any?) {
@@ -239,9 +243,10 @@ class ServiceToggleWidget : GlanceAppWidget() {
 
     @Composable
     private fun ServiceBar(model: ServiceWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Row(
             modifier = widgetSurface()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = (12f * s).dp, vertical = (6f * s).dp)
                 .clickable(actionStartActivity<MainActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
@@ -249,11 +254,11 @@ class ServiceToggleWidget : GlanceAppWidget() {
                 StatusLine(model, 14)
                 Text(
                     text = model.profile,
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
+                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (12f * s).sp),
                     maxLines = 1
                 )
             }
-            Spacer(GlanceModifier.width(8.dp))
+            Spacer(GlanceModifier.width((8f * s).dp))
             RoundToggle(model, diameter = 36)
         }
     }
@@ -261,15 +266,16 @@ class ServiceToggleWidget : GlanceAppWidget() {
     /** A small card: the state, the profile, with room the details, and the button. */
     @Composable
     private fun ServiceCard(model: ServiceWidgetModel, details: Boolean) {
+        val s = widgetScale(model.scalePct)
         Column(
             modifier = widgetSurface()
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .padding(horizontal = (14f * s).dp, vertical = (12f * s).dp)
                 .clickable(actionStartActivity<MainActivity>())
         ) {
             StatusLine(model, 18)
             Text(
                 text = model.profile,
-                style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = GlanceTheme.colors.primary, fontSize = (13f * s).sp, fontWeight = FontWeight.Medium),
                 maxLines = 1
             )
             if (details && (model.exitLabel.isNotEmpty() || model.tailnetIp.isNotEmpty())) {
@@ -287,9 +293,10 @@ class ServiceToggleWidget : GlanceAppWidget() {
      */
     @Composable
     private fun ServiceTall(model: ServiceWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Column(
             modifier = widgetSurface()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(horizontal = (16f * s).dp, vertical = (14f * s).dp)
                 .clickable(actionStartActivity<MainActivity>())
         ) {
             BrandRow(model)
@@ -297,7 +304,7 @@ class ServiceToggleWidget : GlanceAppWidget() {
             StatusLine(model, 22)
             Text(
                 text = model.profile,
-                style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = GlanceTheme.colors.primary, fontSize = (14f * s).sp, fontWeight = FontWeight.Medium),
                 maxLines = 1
             )
             if (model.exitLabel.isNotEmpty() || model.tailnetIp.isNotEmpty()) {
@@ -312,9 +319,10 @@ class ServiceToggleWidget : GlanceAppWidget() {
     /** A wide card: the same story on the left, the round toggle large on the right. */
     @Composable
     private fun ServiceWide(model: ServiceWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Row(
             modifier = widgetSurface()
-                .padding(horizontal = 18.dp, vertical = 16.dp)
+                .padding(horizontal = (18f * s).dp, vertical = (16f * s).dp)
                 .clickable(actionStartActivity<MainActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
@@ -324,13 +332,13 @@ class ServiceToggleWidget : GlanceAppWidget() {
                 StatusLine(model, 24)
                 Text(
                     text = model.profile,
-                    style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 15.sp, fontWeight = FontWeight.Medium),
+                    style = TextStyle(color = GlanceTheme.colors.primary, fontSize = (15f * s).sp, fontWeight = FontWeight.Medium),
                     maxLines = 1
                 )
                 Spacer(GlanceModifier.defaultWeight())
                 Details(model)
             }
-            Spacer(GlanceModifier.width(16.dp))
+            Spacer(GlanceModifier.width((16f * s).dp))
             RoundToggle(model, diameter = 72)
         }
     }
@@ -338,16 +346,18 @@ class ServiceToggleWidget : GlanceAppWidget() {
     /** "TailSocks" and the refresh button, quiet, above the state. */
     @Composable
     private fun BrandRow(model: ServiceWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
             Text(
                 text = "TailSocks",
-                style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (13f * s).sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight()
             )
             IconAction(
                 R.drawable.ic_widget_refresh, model.refreshLabel,
-                actionRunCallback<RefreshAllActionCallback>(), GlanceTheme.colors.onSurfaceVariant
+                actionRunCallback<RefreshAllActionCallback>(), GlanceTheme.colors.onSurfaceVariant,
+                scale = s
             )
         }
     }
@@ -355,31 +365,32 @@ class ServiceToggleWidget : GlanceAppWidget() {
     /** The exit node and the tailnet address (tap to copy), when there are any. */
     @Composable
     private fun Details(model: ServiceWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Column {
             if (model.exitLabel.isNotEmpty()) {
                 Text(
                     text = model.exitLabel,
-                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp),
+                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (14f * s).sp),
                     maxLines = 1
                 )
             }
             if (model.tailnetIp.isNotEmpty()) {
                 Row(
-                    modifier = GlanceModifier.padding(top = 2.dp).clickable(
+                    modifier = GlanceModifier.padding(top = (2f * s).dp).clickable(
                         actionRunCallback<CopyTailnetIpActionCallback>(actionParametersOf(paramTailnetIp to model.tailnetIp))
                     ),
                     verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
                     Text(
                         text = model.tailnetIp,
-                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 14.sp, fontFamily = FontFamily.Monospace),
+                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (14f * s).sp, fontFamily = FontFamily.Monospace),
                         maxLines = 1
                     )
-                    Spacer(GlanceModifier.width(6.dp))
+                    Spacer(GlanceModifier.width((6f * s).dp))
                     Image(
                         provider = ImageProvider(R.drawable.ic_widget_copy),
                         contentDescription = model.copyLabel,
-                        modifier = GlanceModifier.size(16.dp),
+                        modifier = GlanceModifier.size((16f * s).dp),
                         colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurfaceVariant)
                     )
                 }
@@ -389,6 +400,7 @@ class ServiceToggleWidget : GlanceAppWidget() {
 
     @Composable
     private fun ToggleButton(model: ServiceWidgetModel, height: Int) {
+        val s = widgetScale(model.scalePct)
         Button(
             text = model.toggleLabel,
             onClick = actionRunCallback<ToggleServiceActionCallback>(),
@@ -396,8 +408,8 @@ class ServiceToggleWidget : GlanceAppWidget() {
                 backgroundColor = if (model.on) GlanceTheme.colors.error else GlanceTheme.colors.primary,
                 contentColor = if (model.on) GlanceTheme.colors.onError else GlanceTheme.colors.onPrimary
             ),
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
-            modifier = GlanceModifier.fillMaxWidth().height(height.dp),
+            style = TextStyle(fontSize = (16f * s).sp, fontWeight = FontWeight.Medium),
+            modifier = GlanceModifier.fillMaxWidth().height((height * s).dp),
             maxLines = 1
         )
     }
@@ -405,14 +417,15 @@ class ServiceToggleWidget : GlanceAppWidget() {
     /** The coloured dot and the state, at [sizeSp]. */
     @Composable
     private fun StatusLine(model: ServiceWidgetModel, sizeSp: Int) {
+        val s = widgetScale(model.scalePct)
         Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
-            Text(text = "●", style = TextStyle(color = toneColor(model.status.tone), fontSize = (sizeSp * 2 / 3).sp))
-            Spacer(GlanceModifier.width((sizeSp / 3).dp))
+            Text(text = "●", style = TextStyle(color = toneColor(model.status.tone), fontSize = (sizeSp * 2f / 3f * s).sp))
+            Spacer(GlanceModifier.width((sizeSp / 3f * s).dp))
             Text(
                 text = model.statusText,
                 style = TextStyle(
                     color = GlanceTheme.colors.onSurface,
-                    fontSize = sizeSp.sp,
+                    fontSize = (sizeSp * s).sp,
                     fontWeight = if (sizeSp >= 18) FontWeight.Bold else FontWeight.Medium
                 ),
                 maxLines = 1
@@ -464,26 +477,27 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
 
     @Composable
     private fun ExitContent(model: ExitWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Column(
             modifier = widgetSurface()
-                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp)
+                .padding(start = (12f * s).dp, end = (12f * s).dp, top = (10f * s).dp, bottom = (6f * s).dp)
                 .clickable(actionStartActivity<MainActivity>())
         ) {
             Row(
-                modifier = GlanceModifier.fillMaxWidth().padding(start = 4.dp, bottom = 8.dp),
+                modifier = GlanceModifier.fillMaxWidth().padding(start = (4f * s).dp, bottom = (8f * s).dp),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     Text(
                         text = model.title,
-                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (16f * s).sp, fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
                     Text(
                         text = model.subtitle,
                         style = TextStyle(
                             color = if (model.active) GlanceTheme.colors.primary else GlanceTheme.colors.outline,
-                            fontSize = 13.sp,
+                            fontSize = (13f * s).sp,
                             fontWeight = FontWeight.Medium
                         ),
                         maxLines = 1
@@ -491,7 +505,8 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
                 }
                 IconAction(
                     R.drawable.ic_widget_refresh, model.refreshLabel,
-                    actionRunCallback<RefreshAllActionCallback>(), GlanceTheme.colors.onSurfaceVariant
+                    actionRunCallback<RefreshAllActionCallback>(), GlanceTheme.colors.onSurfaceVariant,
+                    scale = s
                 )
             }
 
@@ -502,12 +517,13 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
                         detail = null,
                         selected = !model.active,
                         dimmed = false,
+                        scale = s,
                         onClick = selectAction(model.accountId, "", "", "")
                     )
                 }
                 if (model.bestLabel.isNotEmpty()) {
                     item(ID_BEST) {
-                        ExitRowView("★  ${model.bestLabel}", null, selected = false, dimmed = false,
+                        ExitRowView("★  ${model.bestLabel}", null, selected = false, dimmed = false, scale = s,
                             onClick = actionRunCallback<SelectBestExitNodeActionCallback>(actionParametersOf(paramExitAccount to model.accountId)))
                     }
                 }
@@ -517,6 +533,7 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
                         detail = if (row.online == false) "${row.ip} · ${model.offlineLabel}" else row.ip,
                         selected = row.selected,
                         dimmed = row.online == false,
+                        scale = s,
                         onClick = selectAction(model.accountId, row.id, row.ip, row.name)
                     )
                 }
@@ -524,8 +541,8 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
                     item(ID_NODES - 1) {
                         Text(
                             text = model.emptyText,
-                            style = TextStyle(color = GlanceTheme.colors.outline, fontSize = 13.sp),
-                            modifier = GlanceModifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                            style = TextStyle(color = GlanceTheme.colors.outline, fontSize = (13f * s).sp),
+                            modifier = GlanceModifier.padding(horizontal = (4f * s).dp, vertical = (8f * s).dp),
                             maxLines = 2
                         )
                     }
@@ -541,7 +558,7 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
 
     /** One row: a rounded tile, its name and, for a node, its address under it. */
     @Composable
-    private fun ExitRowView(title: String, detail: String?, selected: Boolean, dimmed: Boolean, onClick: Action) {
+    private fun ExitRowView(title: String, detail: String?, selected: Boolean, dimmed: Boolean, scale: Float, onClick: Action) {
         val fill = when {
             selected -> GlanceTheme.colors.primary
             dimmed -> GlanceTheme.colors.surfaceVariant
@@ -558,23 +575,23 @@ class ExitNodeToggleWidget : GlanceAppWidget() {
             GlanceModifier.background(ImageProvider(R.drawable.widget_row_bg), colorFilter = ColorFilter.tint(fill))
         }
         // The gap under each row is padding of its own item: a lazy list has no spacing.
-        Box(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
+        Box(modifier = GlanceModifier.fillMaxWidth().padding(bottom = (6f * scale).dp)) {
             Column(
                 modifier = tile.fillMaxWidth()
-                    .height(if (detail == null) 44.dp else 54.dp)
-                    .padding(horizontal = 14.dp)
+                    .height(((if (detail == null) 44f else 54f) * scale).dp)
+                    .padding(horizontal = (14f * scale).dp)
                     .clickable(onClick),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 Text(
                     text = title,
-                    style = TextStyle(color = ink, fontSize = 15.sp, fontWeight = FontWeight.Medium),
+                    style = TextStyle(color = ink, fontSize = (15f * scale).sp, fontWeight = FontWeight.Medium),
                     maxLines = 1
                 )
                 if (detail != null) {
                     Text(
                         text = detail,
-                        style = TextStyle(color = ink, fontSize = 12.sp),
+                        style = TextStyle(color = ink, fontSize = (12f * scale).sp),
                         maxLines = 1
                     )
                 }
@@ -646,25 +663,25 @@ class ProxyInfoWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun ModeBadge(text: String) {
+    private fun ModeBadge(text: String, scale: Float) {
         Text(
             text = text,
             style = TextStyle(
                 color = GlanceTheme.colors.onSecondaryContainer,
-                fontSize = 10.sp,
+                fontSize = (10f * scale).sp,
                 fontWeight = FontWeight.Medium
             ),
             maxLines = 1,
             modifier = chipSurface(GlanceTheme.colors.secondaryContainer)
-                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .padding(horizontal = (6f * scale).dp, vertical = (2f * scale).dp)
         )
     }
 
     @Composable
-    private fun CopyChip(label: String, value: String, mode: ProxyWidgetMode, part: String, enabled: Boolean) {
+    private fun CopyChip(label: String, value: String, mode: ProxyWidgetMode, part: String, enabled: Boolean, scale: Float) {
         val fill = if (enabled) GlanceTheme.colors.secondaryContainer else GlanceTheme.colors.surfaceVariant
         val ink = if (enabled) GlanceTheme.colors.onSecondaryContainer else GlanceTheme.colors.outline
-        val base = chipSurface(fill).padding(horizontal = 8.dp, vertical = 4.dp)
+        val base = chipSurface(fill).padding(horizontal = (8f * scale).dp, vertical = (4f * scale).dp)
         val mod = if (enabled) {
             base.clickable(
                 actionRunCallback<CopyTextActionCallback>(
@@ -681,7 +698,7 @@ class ProxyInfoWidget : GlanceAppWidget() {
         }
         Text(
             text = label,
-            style = TextStyle(color = ink, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(color = ink, fontSize = (11f * scale).sp, fontWeight = FontWeight.Medium),
             maxLines = 1,
             modifier = mod
         )
@@ -690,9 +707,10 @@ class ProxyInfoWidget : GlanceAppWidget() {
     /** 2×1 compact: badge, address or muted error, and copy IP:Port + refresh. */
     @Composable
     private fun ProxyCompact(model: ProxyWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Row(
             modifier = widgetSurface()
-                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .padding(horizontal = (10f * s).dp, vertical = (6f * s).dp)
                 .clickable(actionStartActivity<MainActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
@@ -700,27 +718,27 @@ class ProxyInfoWidget : GlanceAppWidget() {
                 Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
                     Text(
                         text = model.title,
-                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (12f * s).sp, fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
-                    Spacer(GlanceModifier.width(4.dp))
-                    ModeBadge(model.modeBadge)
+                    Spacer(GlanceModifier.width((4f * s).dp))
+                    ModeBadge(model.modeBadge, s)
                 }
                 Text(
                     text = if (model.available) model.hostPort else model.emptyText,
                     style = TextStyle(
                         color = if (model.available) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.outline,
-                        fontSize = 11.sp,
+                        fontSize = (11f * s).sp,
                         fontFamily = if (model.available) FontFamily.Monospace else null
                     ),
                     maxLines = 1
                 )
             }
             if (model.showToggle) {
-                Spacer(GlanceModifier.width(4.dp))
-                RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 30)
+                Spacer(GlanceModifier.width((4f * s).dp))
+                RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 30, scale = s)
             } else if (model.available) {
-                Spacer(GlanceModifier.width(4.dp))
+                Spacer(GlanceModifier.width((4f * s).dp))
                 IconAction(
                     R.drawable.ic_widget_copy,
                     model.copyAllLabel,
@@ -732,14 +750,16 @@ class ProxyInfoWidget : GlanceAppWidget() {
                             paramCopyPart to "all"
                         )
                     ),
-                    GlanceTheme.colors.primary
+                    GlanceTheme.colors.primary,
+                    scale = s
                 )
             } else {
                 IconAction(
                     R.drawable.ic_widget_refresh,
                     model.refreshLabel,
                     actionRunCallback<RefreshAllActionCallback>(),
-                    GlanceTheme.colors.onSurfaceVariant
+                    GlanceTheme.colors.onSurfaceVariant,
+                    scale = s
                 )
             }
         }
@@ -748,9 +768,10 @@ class ProxyInfoWidget : GlanceAppWidget() {
     /** 4×1 bar: title + badge + IP:Port on the left, copy chips + refresh (+ optional toggle) on the right. */
     @Composable
     private fun ProxyBar(model: ProxyWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Row(
             modifier = widgetSurface()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = (12f * s).dp, vertical = (6f * s).dp)
                 .clickable(actionStartActivity<MainActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
@@ -758,30 +779,30 @@ class ProxyInfoWidget : GlanceAppWidget() {
                 Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
                     Text(
                         text = model.title,
-                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (13f * s).sp, fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
-                    Spacer(GlanceModifier.width(6.dp))
-                    ModeBadge(model.modeBadge)
+                    Spacer(GlanceModifier.width((6f * s).dp))
+                    ModeBadge(model.modeBadge, s)
                 }
                 Text(
                     text = if (model.available) model.hostPort else model.emptyText,
                     style = TextStyle(
                         color = if (model.available) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.outline,
-                        fontSize = 12.sp,
+                        fontSize = (12f * s).sp,
                         fontFamily = if (model.available) FontFamily.Monospace else null
                     ),
                     maxLines = 1
                 )
             }
-            Spacer(GlanceModifier.width(6.dp))
+            Spacer(GlanceModifier.width((6f * s).dp))
             if (model.available) {
-                CopyChip(model.copyIpLabel, model.ip, model.mode, "ip", enabled = true)
-                Spacer(GlanceModifier.width(4.dp))
-                CopyChip(model.copyPortLabel, model.port, model.mode, "port", enabled = true)
-                Spacer(GlanceModifier.width(4.dp))
-                CopyChip(model.copyAllLabel, model.hostPort, model.mode, "all", enabled = true)
-                Spacer(GlanceModifier.width(2.dp))
+                CopyChip(model.copyIpLabel, model.ip, model.mode, "ip", enabled = true, scale = s)
+                Spacer(GlanceModifier.width((4f * s).dp))
+                CopyChip(model.copyPortLabel, model.port, model.mode, "port", enabled = true, scale = s)
+                Spacer(GlanceModifier.width((4f * s).dp))
+                CopyChip(model.copyAllLabel, model.hostPort, model.mode, "all", enabled = true, scale = s)
+                Spacer(GlanceModifier.width((2f * s).dp))
                 IconAction(
                     R.drawable.ic_widget_link,
                     model.copyLinkLabel,
@@ -792,7 +813,8 @@ class ProxyInfoWidget : GlanceAppWidget() {
                             paramCopyMode to model.mode.name,
                         )
                     ),
-                    GlanceTheme.colors.primary
+                    GlanceTheme.colors.primary,
+                    scale = s
                 )
                 IconAction(
                     R.drawable.ic_widget_qr,
@@ -800,18 +822,20 @@ class ProxyInfoWidget : GlanceAppWidget() {
                     actionStartIntentActivity(
                         ProxyQrActivity.createIntent(androidx.glance.LocalContext.current, model.mode, model.ip)
                     ),
-                    GlanceTheme.colors.primary
+                    GlanceTheme.colors.primary,
+                    scale = s
                 )
             }
             IconAction(
                 R.drawable.ic_widget_refresh,
                 model.refreshLabel,
                 actionRunCallback<RefreshAllActionCallback>(),
-                GlanceTheme.colors.onSurfaceVariant
+                GlanceTheme.colors.onSurfaceVariant,
+                scale = s
             )
             if (model.showToggle) {
-                Spacer(GlanceModifier.width(2.dp))
-                RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 32)
+                Spacer(GlanceModifier.width((2f * s).dp))
+                RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 32, scale = s)
             }
         }
     }
@@ -819,30 +843,32 @@ class ProxyInfoWidget : GlanceAppWidget() {
     /** Taller card: header with badge + refresh (+ optional toggle), prominent address, full copy chip row. */
     @Composable
     private fun ProxyTall(model: ProxyWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Column(
             modifier = widgetSurface()
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .padding(horizontal = (14f * s).dp, vertical = (12f * s).dp)
                 .clickable(actionStartActivity<MainActivity>())
         ) {
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
                 Row(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.Vertical.CenterVertically) {
                     Text(
                         text = model.title,
-                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (15f * s).sp, fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
-                    Spacer(GlanceModifier.width(6.dp))
-                    ModeBadge(model.modeBadge)
+                    Spacer(GlanceModifier.width((6f * s).dp))
+                    ModeBadge(model.modeBadge, s)
                 }
                 IconAction(
                     R.drawable.ic_widget_refresh,
                     model.refreshLabel,
                     actionRunCallback<RefreshAllActionCallback>(),
-                    GlanceTheme.colors.onSurfaceVariant
+                    GlanceTheme.colors.onSurfaceVariant,
+                    scale = s
                 )
                 if (model.showToggle) {
-                    Spacer(GlanceModifier.width(4.dp))
-                    RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 34)
+                    Spacer(GlanceModifier.width((4f * s).dp))
+                    RoundToggle(model.status.tone, "${model.statusText}. ${model.toggleLabel}", diameter = 34, scale = s)
                 }
             }
             Spacer(GlanceModifier.defaultWeight())
@@ -850,7 +876,7 @@ class ProxyInfoWidget : GlanceAppWidget() {
                 text = if (model.available) model.hostPort else model.emptyText,
                 style = TextStyle(
                     color = if (model.available) GlanceTheme.colors.onSurface else GlanceTheme.colors.outline,
-                    fontSize = if (model.available) 16.sp else 13.sp,
+                    fontSize = (if (model.available) 16f else 13f).let { it * s }.sp,
                     fontWeight = if (model.available) FontWeight.Medium else FontWeight.Normal,
                     fontFamily = if (model.available) FontFamily.Monospace else null
                 ),
@@ -858,25 +884,25 @@ class ProxyInfoWidget : GlanceAppWidget() {
             )
             if (model.showToggle) {
                 Row(
-                    modifier = GlanceModifier.padding(top = 2.dp),
+                    modifier = GlanceModifier.padding(top = (2f * s).dp),
                     verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
-                    Text(text = "●", style = TextStyle(color = toneColor(model.status.tone), fontSize = 9.sp))
-                    Spacer(GlanceModifier.width(4.dp))
+                    Text(text = "●", style = TextStyle(color = toneColor(model.status.tone), fontSize = (9f * s).sp))
+                    Spacer(GlanceModifier.width((4f * s).dp))
                     Text(
                         text = model.statusText,
-                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
+                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (12f * s).sp),
                         maxLines = 1
                     )
                 }
             }
             Spacer(GlanceModifier.defaultWeight())
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
-                CopyChip(model.copyIpLabel, model.ip, model.mode, "ip", enabled = model.available)
-                Spacer(GlanceModifier.width(6.dp))
-                CopyChip(model.copyPortLabel, model.port, model.mode, "port", enabled = model.available)
-                Spacer(GlanceModifier.width(6.dp))
-                CopyChip(model.copyAllLabel, model.hostPort, model.mode, "all", enabled = model.available)
+                CopyChip(model.copyIpLabel, model.ip, model.mode, "ip", enabled = model.available, scale = s)
+                Spacer(GlanceModifier.width((6f * s).dp))
+                CopyChip(model.copyPortLabel, model.port, model.mode, "port", enabled = model.available, scale = s)
+                Spacer(GlanceModifier.width((6f * s).dp))
+                CopyChip(model.copyAllLabel, model.hostPort, model.mode, "all", enabled = model.available, scale = s)
                 Spacer(GlanceModifier.defaultWeight())
                 if (model.available) {
                     IconAction(
@@ -889,7 +915,8 @@ class ProxyInfoWidget : GlanceAppWidget() {
                                 paramCopyMode to model.mode.name,
                             )
                         ),
-                        GlanceTheme.colors.primary
+                        GlanceTheme.colors.primary,
+                        scale = s
                     )
                     IconAction(
                         R.drawable.ic_widget_qr,
@@ -897,7 +924,8 @@ class ProxyInfoWidget : GlanceAppWidget() {
                         actionStartIntentActivity(
                             ProxyQrActivity.createIntent(androidx.glance.LocalContext.current, model.mode, model.ip)
                         ),
-                        GlanceTheme.colors.primary
+                        GlanceTheme.colors.primary,
+                        scale = s
                     )
                 }
             }
@@ -945,33 +973,34 @@ class MeshPulseWidget : GlanceAppWidget() {
 
     @Composable
     private fun PulseContent(model: PulseWidgetModel) {
+        val s = widgetScale(model.scalePct)
         val wide = LocalSize.current.width >= WIDE.width
         val summary = listOf(model.peersText, model.relayLabel).filter { it.isNotEmpty() }.joinToString(" · ")
         Row(
             modifier = widgetSurface()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = (12f * s).dp, vertical = (6f * s).dp)
                 .clickable(actionStartActivity<TailnetMapActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
-            Text(text = "●", style = TextStyle(color = toneColor(model.status.tone), fontSize = 12.sp))
-            Spacer(GlanceModifier.width(8.dp))
+            Text(text = "●", style = TextStyle(color = toneColor(model.status.tone), fontSize = (12f * s).sp))
+            Spacer(GlanceModifier.width((8f * s).dp))
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
                     text = if (wide) model.title else (model.peersText.ifEmpty { model.statusText }),
-                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (13f * s).sp, fontWeight = FontWeight.Bold),
                     maxLines = 1
                 )
                 Text(
                     text = if (wide) summary.ifEmpty { model.statusText } else (model.relayLabel.ifEmpty { model.tailnetIp }),
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp),
+                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (11f * s).sp),
                     maxLines = 1
                 )
             }
             if (wide && model.tailnetIp.isNotEmpty()) {
-                Spacer(GlanceModifier.width(6.dp))
+                Spacer(GlanceModifier.width((6f * s).dp))
                 Row(
                     modifier = chipSurface(GlanceTheme.colors.secondaryContainer)
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .padding(horizontal = (8f * s).dp, vertical = (4f * s).dp)
                         .clickable(
                             actionRunCallback<CopyTailnetIpActionCallback>(
                                 actionParametersOf(paramTailnetIp to model.tailnetIp)
@@ -983,17 +1012,17 @@ class MeshPulseWidget : GlanceAppWidget() {
                         text = model.tailnetIp,
                         style = TextStyle(
                             color = GlanceTheme.colors.onSecondaryContainer,
-                            fontSize = 11.sp,
+                            fontSize = (11f * s).sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Medium
                         ),
                         maxLines = 1
                     )
-                    Spacer(GlanceModifier.width(4.dp))
+                    Spacer(GlanceModifier.width((4f * s).dp))
                     Image(
                         provider = ImageProvider(R.drawable.ic_widget_copy),
                         contentDescription = model.copyLabel,
-                        modifier = GlanceModifier.size(14.dp),
+                        modifier = GlanceModifier.size((14f * s).dp),
                         colorFilter = ColorFilter.tint(GlanceTheme.colors.onSecondaryContainer)
                     )
                 }
@@ -1002,7 +1031,8 @@ class MeshPulseWidget : GlanceAppWidget() {
                 R.drawable.ic_widget_refresh,
                 model.refreshLabel,
                 actionRunCallback<RefreshAllActionCallback>(),
-                GlanceTheme.colors.onSurfaceVariant
+                GlanceTheme.colors.onSurfaceVariant,
+                scale = s
             )
         }
     }
@@ -1060,11 +1090,11 @@ class AccountSwitcherWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun AccountChip(row: AccountRow, fillWidth: Boolean = false) {
+    private fun AccountChip(row: AccountRow, scale: Float, fillWidth: Boolean = false) {
         val fill = if (row.active) GlanceTheme.colors.primary else GlanceTheme.colors.secondaryContainer
         val ink = if (row.active) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onSecondaryContainer
         val base = chipSurface(fill)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = (10f * scale).dp, vertical = (6f * scale).dp)
             .clickable(
                 actionRunCallback<SwitchAccountActionCallback>(
                     actionParametersOf(paramAccountId to row.id, paramAccountName to row.name)
@@ -1076,7 +1106,7 @@ class AccountSwitcherWidget : GlanceAppWidget() {
         ) {
             Text(
                 text = "${if (row.active) "●" else "○"}  ${row.name}",
-                style = TextStyle(color = ink, fontSize = 12.sp, fontWeight = if (row.active) FontWeight.Bold else FontWeight.Medium),
+                style = TextStyle(color = ink, fontSize = (12f * scale).sp, fontWeight = if (row.active) FontWeight.Bold else FontWeight.Medium),
                 maxLines = 1
             )
         }
@@ -1084,75 +1114,79 @@ class AccountSwitcherWidget : GlanceAppWidget() {
 
     @Composable
     private fun AccountsCompact(model: AccountsWidgetModel) {
+        val s = widgetScale(model.scalePct)
         val active = model.accounts.firstOrNull { it.active }
         Row(
             modifier = widgetSurface()
-                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .padding(horizontal = (10f * s).dp, vertical = (6f * s).dp)
                 .clickable(actionStartActivity<MainActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
                     text = model.title,
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (10f * s).sp, fontWeight = FontWeight.Medium),
                     maxLines = 1
                 )
                 Text(
                     text = active?.name.orEmpty(),
-                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (13f * s).sp, fontWeight = FontWeight.Bold),
                     maxLines = 1
                 )
             }
             if (model.statusHint.isNotEmpty()) {
-                Text(text = "●", style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 10.sp))
+                Text(text = "●", style = TextStyle(color = GlanceTheme.colors.primary, fontSize = (10f * s).sp))
             }
         }
     }
 
     @Composable
     private fun AccountsBar(model: AccountsWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Row(
             modifier = widgetSurface()
-                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .padding(horizontal = (10f * s).dp, vertical = (6f * s).dp)
                 .clickable(actionStartActivity<MainActivity>()),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             Row(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.Vertical.CenterVertically) {
                 model.accounts.take(3).forEachIndexed { idx, row ->
-                    if (idx > 0) Spacer(GlanceModifier.width(6.dp))
-                    AccountChip(row)
+                    if (idx > 0) Spacer(GlanceModifier.width((6f * s).dp))
+                    AccountChip(row, scale = s)
                 }
             }
             IconAction(
                 R.drawable.ic_widget_refresh,
                 model.refreshLabel,
                 actionRunCallback<RefreshAllActionCallback>(),
-                GlanceTheme.colors.onSurfaceVariant
+                GlanceTheme.colors.onSurfaceVariant,
+                scale = s
             )
         }
     }
 
     @Composable
     private fun AccountsTall(model: AccountsWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Column(
             modifier = widgetSurface()
-                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp)
+                .padding(start = (12f * s).dp, end = (12f * s).dp, top = (10f * s).dp, bottom = (6f * s).dp)
                 .clickable(actionStartActivity<MainActivity>())
         ) {
             Row(
-                modifier = GlanceModifier.fillMaxWidth().padding(start = 2.dp, bottom = 6.dp),
+                modifier = GlanceModifier.fillMaxWidth().padding(start = (2f * s).dp, bottom = (6f * s).dp),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     Text(
                         text = model.title,
-                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (15f * s).sp, fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
                     if (model.statusHint.isNotEmpty()) {
                         Text(
                             text = model.statusHint,
-                            style = TextStyle(color = GlanceTheme.colors.outline, fontSize = 11.sp),
+                            style = TextStyle(color = GlanceTheme.colors.outline, fontSize = (11f * s).sp),
                             maxLines = 1
                         )
                     }
@@ -1161,13 +1195,14 @@ class AccountSwitcherWidget : GlanceAppWidget() {
                     R.drawable.ic_widget_refresh,
                     model.refreshLabel,
                     actionRunCallback<RefreshAllActionCallback>(),
-                    GlanceTheme.colors.onSurfaceVariant
+                    GlanceTheme.colors.onSurfaceVariant,
+                    scale = s
                 )
             }
             LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
                 items(model.accounts, itemId = { it.id.hashCode().toLong() }) { row ->
-                    Box(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                        AccountChip(row, fillWidth = true)
+                    Box(modifier = GlanceModifier.fillMaxWidth().padding(bottom = (6f * s).dp)) {
+                        AccountChip(row, scale = s, fillWidth = true)
                     }
                 }
             }
@@ -1210,24 +1245,25 @@ class PinnedPeersWidget : GlanceAppWidget() {
 
     @Composable
     private fun PinnedPeersContent(model: PinnedPeersWidgetModel) {
+        val s = widgetScale(model.scalePct)
         Column(
             modifier = widgetSurface()
-                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp)
+                .padding(start = (12f * s).dp, end = (12f * s).dp, top = (10f * s).dp, bottom = (6f * s).dp)
                 .clickable(actionStartActivity<PeersActivity>())
         ) {
             Row(
-                modifier = GlanceModifier.fillMaxWidth().padding(start = 4.dp, bottom = 8.dp),
+                modifier = GlanceModifier.fillMaxWidth().padding(start = (4f * s).dp, bottom = (8f * s).dp),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     Text(
                         text = model.title,
-                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = (15f * s).sp, fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
                     Text(
                         text = model.subtitle,
-                        style = TextStyle(color = GlanceTheme.colors.outline, fontSize = 12.sp),
+                        style = TextStyle(color = GlanceTheme.colors.outline, fontSize = (12f * s).sp),
                         maxLines = 1
                     )
                 }
@@ -1235,18 +1271,19 @@ class PinnedPeersWidget : GlanceAppWidget() {
                     R.drawable.ic_widget_refresh,
                     model.refreshLabel,
                     actionRunCallback<RefreshAllActionCallback>(),
-                    GlanceTheme.colors.onSurfaceVariant
+                    GlanceTheme.colors.onSurfaceVariant,
+                    scale = s
                 )
             }
             LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
                 items(model.rows, itemId = { it.id.hashCode().toLong() }) { row ->
                     val fill = if (row.online) GlanceTheme.colors.secondaryContainer else GlanceTheme.colors.surfaceVariant
                     val ink = if (row.online) GlanceTheme.colors.onSecondaryContainer else GlanceTheme.colors.outline
-                    Box(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    Box(modifier = GlanceModifier.fillMaxWidth().padding(bottom = (6f * s).dp)) {
                         Column(
                             modifier = chipSurface(fill)
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .padding(horizontal = (12f * s).dp, vertical = (8f * s).dp)
                                 .clickable(
                                     actionRunCallback<CopyTextActionCallback>(
                                         actionParametersOf(
@@ -1258,12 +1295,12 @@ class PinnedPeersWidget : GlanceAppWidget() {
                         ) {
                             Text(
                                 text = "${if (row.online) "●" else "○"}  ${row.name}",
-                                style = TextStyle(color = ink, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                                style = TextStyle(color = ink, fontSize = (14f * s).sp, fontWeight = FontWeight.Medium),
                                 maxLines = 1
                             )
                             Text(
                                 text = if (row.online) row.ip else "${row.ip} · ${model.offlineLabel}",
-                                style = TextStyle(color = ink, fontSize = 11.sp, fontFamily = FontFamily.Monospace),
+                                style = TextStyle(color = ink, fontSize = (11f * s).sp, fontFamily = FontFamily.Monospace),
                                 maxLines = 1
                             )
                         }
@@ -1273,8 +1310,8 @@ class PinnedPeersWidget : GlanceAppWidget() {
                     item(0L) {
                         Text(
                             text = model.emptyText,
-                            style = TextStyle(color = GlanceTheme.colors.outline, fontSize = 13.sp),
-                            modifier = GlanceModifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                            style = TextStyle(color = GlanceTheme.colors.outline, fontSize = (13f * s).sp),
+                            modifier = GlanceModifier.padding(horizontal = (4f * s).dp, vertical = (8f * s).dp),
                             maxLines = 2
                         )
                     }
