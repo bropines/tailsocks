@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.Feature
+import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.core.MainItem
 import io.github.bropines.tailscaled.core.MainLayout
 import io.github.bropines.tailscaled.core.MainLayoutStore
@@ -96,6 +97,8 @@ internal fun MainEditBar(
     onReset: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    gapDp: Int = 16,
+    onGapDp: (Int) -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 10.dp)) {
@@ -118,6 +121,25 @@ internal fun MainEditBar(
                         onClick = { onColumns(choice) },
                         label = { Text(if (choice == MainLayout.AUTO) stringResource(R.string.main_layout_columns_auto) else choice.toString()) },
                         modifier = Modifier.semantics { contentDescription = spoken },
+                    )
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    stringResource(R.string.main_layout_gap),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 4.dp),
+                )
+                for (step in GlobalSettings.MAIN_BLOCK_GAPS) {
+                    FilterChip(
+                        selected = gapDp == step,
+                        onClick = { onGapDp(step) },
+                        label = { Text(step.toString()) },
                     )
                 }
             }
@@ -164,6 +186,8 @@ internal fun MainEditRail(
     onReset: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    gapDp: Int = 16,
+    onGapDp: (Int) -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxHeight()) {
         Column(
@@ -195,6 +219,21 @@ internal fun MainEditRail(
                         onClick = { onColumns(choice) },
                         label = { Text(if (choice == MainLayout.AUTO) stringResource(R.string.main_layout_columns_auto) else choice.toString()) },
                         modifier = Modifier.semantics { contentDescription = spoken },
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.main_layout_gap),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (step in GlobalSettings.MAIN_BLOCK_GAPS) {
+                    FilterChip(
+                        selected = gapDp == step,
+                        onClick = { onGapDp(step) },
+                        label = { Text(step.toString()) },
                     )
                 }
             }

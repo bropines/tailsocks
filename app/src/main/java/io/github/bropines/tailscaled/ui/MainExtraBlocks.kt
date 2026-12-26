@@ -3,11 +3,15 @@ package io.github.bropines.tailscaled.ui
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -269,5 +273,42 @@ private fun ExposurePill(
             color = content,
             maxLines = 1,
         )
+    }
+}
+
+/**
+ * Optional empty vertical spacer block ([io.github.bropines.tailscaled.core.MainItem.SPACER]).
+ * Invisible in normal use; while editing shows a subtle pill that cycles its height on tap.
+ */
+@Composable
+internal fun SpacerBlock(
+    heightDp: Int,
+    editing: Boolean,
+    onCycleHeight: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (!editing) {
+        Spacer(modifier.fillMaxWidth().height(heightDp.dp))
+    } else {
+        Surface(
+            onClick = onCycleHeight,
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = 36.dp)
+                .height(heightDp.dp.coerceAtLeast(36.dp)),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.main_block_spacer_label, heightDp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }

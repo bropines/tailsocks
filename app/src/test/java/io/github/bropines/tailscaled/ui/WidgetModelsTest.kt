@@ -249,6 +249,26 @@ class WidgetModelsTest {
     }
 
     @Test
+    fun resolveProxyBracketsIpv6Endpoints() {
+        val local = resolveProxyEndpoint(ProxyWidgetMode.LOCAL, "[::1]:48115", false, null, "")
+        assertTrue(local.available)
+        assertEquals("::1", local.ip)
+        assertEquals("48115", local.port)
+        assertEquals("[::1]:48115", local.hostPort)
+        assertEquals("socks5://[::1]:48115#TAILSCALE%20%28Home%29", buildProxySagerLink(local.hostPort, "", "", "Home"))
+
+        val lan = resolveProxyEndpoint(ProxyWidgetMode.LAN, "127.0.0.1:48115", true, "fe80::1", "")
+        assertTrue(lan.available)
+        assertEquals("fe80::1", lan.ip)
+        assertEquals("[fe80::1]:48115", lan.hostPort)
+
+        val tailnet = resolveProxyEndpoint(ProxyWidgetMode.TAILNET, "127.0.0.1:48115", false, null, "fd7a:115c:a1e0::1", tailnetReachable = true)
+        assertTrue(tailnet.available)
+        assertEquals("fd7a:115c:a1e0::1", tailnet.ip)
+        assertEquals("[fd7a:115c:a1e0::1]:48115", tailnet.hostPort)
+    }
+
+    @Test
     fun resolveProxyLanRequiresEnabledAndIp() {
         val disabled = resolveProxyEndpoint(ProxyWidgetMode.LAN, "127.0.0.1:48115", false, "192.168.1.20", "")
         assertFalse(disabled.available)

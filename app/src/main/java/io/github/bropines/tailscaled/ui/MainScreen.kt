@@ -216,6 +216,18 @@ fun MainScreen(
     val layoutState = rememberMainLayoutState(previewLayout, previewEditing, remoteTileOffered, arrangeable)
     val layout = layoutState.layout
     val editing = layoutState.editing
+    var blockGapDp by remember { mutableStateOf(GlobalSettings.getMainBlockGap(context)) }
+    var spacerHeightDp by remember { mutableStateOf(GlobalSettings.getMainSpacerHeight(context)) }
+    fun cycleSpacerHeight() {
+        val steps = GlobalSettings.MAIN_SPACER_HEIGHTS
+        val next = steps[(steps.indexOf(spacerHeightDp) + 1) % steps.size]
+        spacerHeightDp = next
+        GlobalSettings.setMainSpacerHeight(context, next)
+    }
+    fun updateBlockGap(dp: Int) {
+        blockGapDp = dp
+        GlobalSettings.setMainBlockGap(context, dp)
+    }
     // Too short a window for the editor's bar under the canvas: a phone on its side.
     val editRail = editing && androidx.compose.ui.platform.LocalConfiguration.current.let {
         it.screenHeightDp < 500 && it.screenWidthDp > it.screenHeightDp
@@ -329,6 +341,8 @@ fun MainScreen(
         daemon, acc, exitNode, flags, prefs, globalPrefs, demo, inPreview,
         onResumed = {
             if (previewLayout == null && !layoutState.editing) layoutState.layout = MainLayoutStore.load(context, remoteTileOffered, arrangeable)
+            blockGapDp = GlobalSettings.getMainBlockGap(context)
+            spacerHeightDp = GlobalSettings.getMainSpacerHeight(context)
             statusHold = Gestures.statusHold(context, touchGestures)
             statusSwipes = Gestures.statusToEnd(context) to Gestures.statusToStart(context)
         },
@@ -414,6 +428,8 @@ fun MainScreen(
                 MainEditBar(
                     columns = layout.columns,
                     onColumns = { layoutState.changeLayout(layoutState.layout.withColumns(it)) },
+                    gapDp = blockGapDp,
+                    onGapDp = ::updateBlockGap,
                     canAdd = layout.addable(itemOffered).isNotEmpty(),
                     onAdd = { layoutState.paletteOpen = true },
                     onReset = { layoutState.confirmLayoutReset = true },
@@ -635,6 +651,11 @@ fun MainScreen(
                 MainItem.PROXY -> ProxyAddressCard(Modifier.fillMaxWidth())
                 MainItem.DNS_PROXY -> DnsProxyCard(Modifier.fillMaxWidth())
                 MainItem.EXPOSURE -> ExposureStripCard(Modifier.fillMaxWidth())
+                MainItem.SPACER -> SpacerBlock(
+                    heightDp = spacerHeightDp,
+                    editing = editing,
+                    onCycleHeight = ::cycleSpacerHeight,
+                )
                 MainItem.MANAGED -> ManagedPills(managed)
                 else -> Unit
             }
@@ -658,7 +679,7 @@ fun MainScreen(
             val drawn = placed.map { it.item }.filter { !it.isTile && it != MainItem.MANAGED && blockShows(it) }
             val anchor = bannersBefore(drawn)
             drawn.forEachIndexed { i, item ->
-                if (i > 0) Spacer(modifier = Modifier.height(mainGap(drawn[i - 1], item)))
+                if (i > 0) Spacer(modifier = Modifier.height(mainGap(drawn[i - 1], item, blockGapDp)))
                 if (item == anchor) banners()
                 val weight = if (fillHeight) Modifier.weight(1f) else Modifier
                 // The card is told it fills the pane: in a swipe box it fills the box that does.
@@ -763,6 +784,8 @@ fun MainScreen(
                     block = block,
                     entryOf = { entryOf(it) },
                     columnsOr = ::columnsOr,
+                    gapDp = blockGapDp,
+                    onTap = { if (it == MainItem.SPACER) cycleSpacerHeight() },
                 )
             } else if (fold is Fold.Horizontal) {
                 MainTabletopWindow(fold, maxWidth, insetTop, cardHeight, cardCount, managed, statusPane, menuPane)
@@ -799,6 +822,8 @@ fun MainScreen(
             MainEditRail(
                 columns = layout.columns,
                 onColumns = { layoutState.changeLayout(layoutState.layout.withColumns(it)) },
+                gapDp = blockGapDp,
+                onGapDp = ::updateBlockGap,
                 canAdd = layout.addable(itemOffered).isNotEmpty(),
                 onAdd = { layoutState.paletteOpen = true },
                 onReset = { layoutState.confirmLayoutReset = true },

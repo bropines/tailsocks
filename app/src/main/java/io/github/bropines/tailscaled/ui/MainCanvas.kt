@@ -112,14 +112,14 @@ internal val MainTileGap = 16.dp
  * grid's gap, the status and the menu stand apart, and the summary sits close under whatever
  * it follows — it reads as the card's last line.
  */
-internal fun mainGap(above: MainItem, below: MainItem): Dp = when {
+internal fun mainGap(above: MainItem, below: MainItem, gapDp: Int = 16): Dp = when {
     // The managed devices' pills: a light line close under what they follow, as they always sat.
-    below == MainItem.MANAGED -> if (above.isTile) MainTileGap else 6.dp
+    below == MainItem.MANAGED -> if (above.isTile) gapDp.dp else 6.dp
     above == MainItem.MANAGED -> if (below.isTile) 14.dp else 12.dp
-    above.isTile && below.isTile -> MainTileGap
+    above.isTile && below.isTile -> gapDp.dp
     above.isTile != below.isTile -> 32.dp
     below == MainItem.SUMMARY -> 12.dp
-    else -> 16.dp
+    else -> gapDp.dp
 }
 
 /**
@@ -220,11 +220,13 @@ internal fun MainCanvas(
     editing: Boolean,
     scroll: ScrollState,
     modifier: Modifier = Modifier,
+    gapDp: Int = 16,
     /** Off where nothing can be held: a television. */
     gestures: Boolean = true,
     inserts: List<MainCanvasInsert> = emptyList(),
     title: @Composable (MainItem) -> String = { "" },
     onLongPress: (MainItem) -> Boolean = { false },
+    onTap: (MainItem) -> Unit = {},
     onMove: (item: MainItem, target: MainItem) -> Unit = { _, _ -> },
     onStep: (item: MainItem, by: Int) -> Unit = { _, _ -> },
     onRemove: (MainItem) -> Unit = {},
@@ -240,6 +242,7 @@ internal fun MainCanvas(
     val currentOrder by rememberUpdatedState(order)
     val currentEditing by rememberUpdatedState(editing)
     val currentLongPress by rememberUpdatedState(onLongPress)
+    val currentTap by rememberUpdatedState(onTap)
     val currentMove by rememberUpdatedState(onMove)
 
     fun reorder() {
@@ -325,14 +328,22 @@ internal fun MainCanvas(
                         // Arranging, a short rest is enough — a swipe that scrolls the page has
                         // moved by then; before that it is the system's long press.
                         val hold = if (currentEditing) EDIT_HOLD_MS else viewConfiguration.longPressTimeoutMillis
+                        var tapped = false
                         val gaveUp = withTimeoutOrNull(hold) {
                             while (true) {
                                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed || change.isConsumed) break
+                                if (!change.pressed) {
+                                    if (!change.isConsumed) tapped = true
+                                    break
+                                }
+                                if (change.isConsumed) break
                                 if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
                             }
                         }
-                        if (gaveUp != null) return@awaitEachGesture
+                        if (gaveUp != null) {
+                            if (tapped && currentEditing) currentTap(item)
+                            return@awaitEachGesture
+                        }
                         if (!currentEditing && !currentLongPress(item)) return@awaitEachGesture
                         val slot = state.slots[item] ?: return@awaitEachGesture
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -360,7 +371,7 @@ internal fun MainCanvas(
             ),
     ) { measurables, constraints ->
         val width = constraints.maxWidth
-        val gap = MainTileGap.roundToPx()
+        val gap = gapDp.dp.roundToPx()
         val count = columns.coerceAtLeast(1)
         // The left edge of column i; the widths differ by a pixel where the row does not divide.
         fun columnStart(i: Int) = (i.toLong() * (width + gap) / count).toInt()
@@ -376,7 +387,7 @@ internal fun MainCanvas(
         var above: MainItem? = null
         for (row in MainLayout.rows(cells, count)) {
             val first = row.first().item
-            val space = above?.let { mainGap(it, first).roundToPx() } ?: 0
+            val space = above?.let { mainGap(it, first, gapDp).roundToPx() } ?: 0
             val inserted = inserts.filter { it.before == first }.mapNotNull { insert ->
                 byId[insert]?.measure(Constraints.fixedWidth(width))?.takeIf { it.height > 0 }?.let { insert to it }
             }

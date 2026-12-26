@@ -259,14 +259,14 @@ internal fun resolveProxyEndpoint(
     return when (mode) {
         ProxyWidgetMode.LOCAL -> {
             val ip = io.github.bropines.tailscaled.core.NetAddr.dialableHost(trimmed)
-            ProxyEndpoint(ip = ip, port = port, hostPort = "$ip:$port", available = true)
+            ProxyEndpoint(ip = ip, port = port, hostPort = "${copyUriHost(ip)}:$port", available = true)
         }
         ProxyWidgetMode.LAN -> when {
             !lanAccessEnabled -> ProxyEndpoint(port = port, reason = ProxyUnavailableReason.LAN_DISABLED)
             lanIp.isNullOrBlank() -> ProxyEndpoint(port = port, reason = ProxyUnavailableReason.NO_LAN_IP)
             else -> {
                 val ip = lanIp.trim()
-                ProxyEndpoint(ip = ip, port = port, hostPort = "$ip:$port", available = true)
+                ProxyEndpoint(ip = ip, port = port, hostPort = "${copyUriHost(ip)}:$port", available = true)
             }
         }
         ProxyWidgetMode.TAILNET -> when {
@@ -274,7 +274,7 @@ internal fun resolveProxyEndpoint(
             !tailnetReachable -> ProxyEndpoint(port = port, reason = ProxyUnavailableReason.TAILNET_DISABLED)
             else -> {
                 val ip = tailnetIp.trim()
-                ProxyEndpoint(ip = ip, port = port, hostPort = "$ip:$port", available = true)
+                ProxyEndpoint(ip = ip, port = port, hostPort = "${copyUriHost(ip)}:$port", available = true)
             }
         }
     }

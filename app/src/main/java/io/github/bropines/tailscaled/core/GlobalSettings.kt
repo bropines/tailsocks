@@ -690,6 +690,24 @@ object GlobalSettings {
     /** The devices this one manages, on the main screen (ui/ManagedOnMain.kt). */
     fun isManagedOnMainShown(context: Context): Boolean = getBoolean(context, "show_managed_on_main", true)
     fun setManagedOnMainShown(context: Context, shown: Boolean) = setBoolean(context, "show_managed_on_main", shown)
+
+    /** Spacing in dp between blocks/tiles on the main screen. */
+    const val KEY_MAIN_BLOCK_GAP = "main_block_gap"
+    val MAIN_BLOCK_GAPS = listOf(0, 4, 8, 12, 16, 20, 24)
+    fun getMainBlockGap(context: Context): Int =
+        getPrefs(context).getInt(KEY_MAIN_BLOCK_GAP, 16).takeIf { it in MAIN_BLOCK_GAPS } ?: 16
+    fun setMainBlockGap(context: Context, dp: Int) {
+        if (dp in MAIN_BLOCK_GAPS) getPrefs(context).edit().putInt(KEY_MAIN_BLOCK_GAP, dp).apply()
+    }
+
+    /** Height in dp of the optional spacer block on the main screen. */
+    const val KEY_MAIN_SPACER_HEIGHT = "main_spacer_height"
+    val MAIN_SPACER_HEIGHTS = listOf(8, 16, 24, 40, 64)
+    fun getMainSpacerHeight(context: Context): Int =
+        getPrefs(context).getInt(KEY_MAIN_SPACER_HEIGHT, 24).takeIf { it in MAIN_SPACER_HEIGHTS } ?: 24
+    fun setMainSpacerHeight(context: Context, dp: Int) {
+        if (dp in MAIN_SPACER_HEIGHTS) getPrefs(context).edit().putInt(KEY_MAIN_SPACER_HEIGHT, dp).apply()
+    }
     /**
      * Ask GitHub for a newer release on launch; see UPDATE_CHECK_DEFAULT. Never
      * where the updater is off (UpdateChannel) — a store installed the app —

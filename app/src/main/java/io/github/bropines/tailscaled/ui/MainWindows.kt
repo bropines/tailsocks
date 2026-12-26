@@ -140,6 +140,8 @@ internal fun MainFlowWindow(
     block: @Composable ColumnScope.(MainItem, Modifier) -> Unit,
     entryOf: @Composable (MainLayout.Placed) -> MenuEntry,
     columnsOr: (Int) -> Int,
+    gapDp: Int = 16,
+    onTap: (MainItem) -> Unit = {},
 ): Unit = with(state) {
     val columnWidth = minOf(maxWidth, ReadableContentWidth)
     val scroll = rememberScrollState()
@@ -174,12 +176,14 @@ internal fun MainFlowWindow(
                 cardHeight = cardHeight,
                 editing = editing,
                 scroll = scroll,
+                gapDp = gapDp,
                 gestures = !tv,
                 inserts = inserts,
                 title = { stringResource(it.spec(tv).title) },
                 // The card keeps its own long press — the line it shows for a while.
                 // Anything else held down opens the editor, and is already being dragged.
                 onLongPress = { item -> (item != MainItem.STATUS).also { if (it) editing = true } },
+                onTap = onTap,
                 onMove = { item, target -> changeLayout(layout.move(item, target)) },
                 onStep = { item, by -> changeLayout(layout.step(item, by, itemOffered)) },
                 onRemove = { changeLayout(layout.remove(it)) },
