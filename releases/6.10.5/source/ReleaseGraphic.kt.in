@@ -1,0 +1,99 @@
+package io.github.bropines.@PACKAGE@.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.android.tools.screenshot.PreviewTest
+import io.github.bropines.@PACKAGE@.ui.theme.@APP@Theme
+
+private const val bird = @BIRD@
+private val accent = Color(if (bird) 0xFFFFA35D else 0xFF5FE2C0)
+private val ink = Color(0xFFF6F5F8)
+private val dim = Color(0xFFC9C6D0)
+private val bg = Color(if (bird) 0xFF171411 else 0xFF17161B)
+private val panel = Color(if (bird) 0xFF2C241E else 0xFF26252D)
+
+@Composable
+private fun ReleaseFrame(
+    title: String, subtitle: String, tip: String, detail: String,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Column(Modifier.fillMaxSize().background(bg).padding(horizontal = 30.dp, vertical = 20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Canvas(Modifier.size(28.dp)) {
+                for (i in 0..2) for (j in 0..2) {
+                    if (bird || (i+j)%2 == 1) drawCircle(
+                        if (bird && i+j == 2) ink else accent, 3.4.dp.toPx(),
+                        Offset((4+10*i).dp.toPx(), (4+10*j).dp.toPx())
+                    )
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            Text("@APP@", color = ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Spacer(Modifier.weight(1f))
+            Text("@VERSION@", color = accent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        }
+        Spacer(Modifier.height(15.dp))
+        Text(title, color = ink, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp)
+        Text(subtitle, color = dim, fontSize = 15.sp, lineHeight = 22.sp)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center, content = content)
+        Text(tip, color = accent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(detail, color = dim, fontSize = 14.sp, lineHeight = 21.sp)
+    }
+}
+
+@Composable
+private fun Step(number: String, label: String, hint: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(26.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
+            Text(number, color = bg, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(label, color = ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(hint, color = dim, fontSize = 13.sp, lineHeight = 18.sp)
+        }
+    }
+}
+
+@PreviewTest
+@Preview(name = "en", device = "spec:width=700dp,height=425dp,dpi=320", locale = "en")
+@Preview(name = "ru", device = "spec:width=700dp,height=425dp,dpi=320", locale = "ru")
+@Composable
+fun ReleaseProxyBlock() {
+    val ru = LocalConfiguration.current.locales[0].language == "ru"
+    fun text(en: String, russian: String) = if (ru) russian else en
+    @APP@Theme("dark", "@PRESET@", false, true) {
+        ReleaseFrame(
+            text("Your proxy on the main screen", "Прокси на главном экране"),
+            text("Copy the IP and port separately or copy the full address.", "Копируйте IP и порт по отдельности или весь адрес сразу."),
+            text("Adding it to the Android launcher?", "Хотите видеть адрес на рабочем столе Android?"),
+            text("Choose the @APP@ proxy widget. Adjust its scale from 80% to 125% in the app.",
+                "Добавьте виджет прокси @APP@ и выберите масштаб от 80% до 125%.")
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(17.dp)) {
+                    Step("1", text("Pull down", "Потяните вниз"), text("At the top of the main screen", "Вверху главного экрана"))
+                    Step("2", text("Search for “proxy”", "Найдите «Прокси»"), text("Tap + to open the editor", "Нажмите «+»"))
+                    Step("3", text("Drag the block", "Перетащите блок"), text("Tap Done to save", "Нажмите «Готово»"))
+                }
+                Box(Modifier.width(380.dp).background(panel, RoundedCornerShape(20.dp)).padding(12.dp)) {
+                    ProxyAddressCard(@ARGS@)
+                }
+            }
+        }
+    }
+}
