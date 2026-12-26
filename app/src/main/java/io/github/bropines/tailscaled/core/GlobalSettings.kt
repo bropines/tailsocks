@@ -702,15 +702,17 @@ object GlobalSettings {
         getPrefs(context).edit().putInt(KEY_MAIN_BLOCK_GAP, dp.coerceIn(MAIN_BLOCK_GAP_MIN, MAIN_BLOCK_GAP_MAX)).apply()
     }
 
-    /** Height in dp of the optional spacer block on the main screen. */
+    /** Height in dp of an optional spacer block on the main screen. */
     const val KEY_MAIN_SPACER_HEIGHT = "main_spacer_height"
     const val MAIN_SPACER_MIN = 8
     const val MAIN_SPACER_MAX = 120
     val MAIN_SPACER_HEIGHTS = listOf(8, 16, 24, 40, 64, 96, 120)
-    fun getMainSpacerHeight(context: Context): Int =
-        getPrefs(context).getInt(KEY_MAIN_SPACER_HEIGHT, 24).coerceIn(MAIN_SPACER_MIN, MAIN_SPACER_MAX)
-    fun setMainSpacerHeight(context: Context, dp: Int) {
-        getPrefs(context).edit().putInt(KEY_MAIN_SPACER_HEIGHT, dp.coerceIn(MAIN_SPACER_MIN, MAIN_SPACER_MAX)).apply()
+    private fun spacerHeightKey(id: String): String =
+        if (id == "spacer") KEY_MAIN_SPACER_HEIGHT else "${KEY_MAIN_SPACER_HEIGHT}_$id"
+    fun getMainSpacerHeight(context: Context, id: String = "spacer"): Int =
+        getPrefs(context).getInt(spacerHeightKey(id), 24).coerceIn(MAIN_SPACER_MIN, MAIN_SPACER_MAX)
+    fun setMainSpacerHeight(context: Context, dp: Int, id: String = "spacer") {
+        getPrefs(context).edit().putInt(spacerHeightKey(id), dp.coerceIn(MAIN_SPACER_MIN, MAIN_SPACER_MAX)).apply()
     }
 
     /** Home-screen launcher widget scale in percent (80..125, default 100). */

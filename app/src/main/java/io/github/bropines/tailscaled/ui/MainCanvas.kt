@@ -184,11 +184,11 @@ private class MainCanvasState {
     }
 
     /**
-     * Whether [point] is on the bottom resize handle of [MainItem.SPACER], [handleHeightPx] tall.
+     * Whether [point] is on the bottom resize handle of a spacer block, [handleHeightPx] tall.
      * Pressing there drags the handle instead of dragging the spacer cell itself.
      */
     fun onSpacerHandle(item: MainItem, point: Offset, handleHeightPx: Int): Boolean {
-        if (item != MainItem.SPACER) return false
+        if (!item.isSpacer) return false
         val slot = slots[item] ?: return false
         return point.y >= slot.bottom - handleHeightPx
     }
@@ -550,7 +550,7 @@ private fun CanvasCell(
                     }
                     // Takes the touches, so that nothing under it does; the canvas reads them from above.
                     // Spacer stays interactive so its bottom handle drag and pill tap both work smoothly.
-                    .then(if (item == MainItem.SPACER) Modifier else Modifier.pointerInput(Unit) { })
+                    .then(if (item.isSpacer) Modifier else Modifier.pointerInput(Unit) { })
             )
         }
         EditBadge(

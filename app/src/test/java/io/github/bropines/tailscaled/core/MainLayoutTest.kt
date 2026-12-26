@@ -367,4 +367,24 @@ class MainLayoutTest {
         val moved = MainLayout.default(remoteTile = false).move(MANAGED, EXIT_NODE)
         assertEquals(moved, MainLayout.decode(moved.encode(), managed = true))
     }
+
+    // ─── Multiple independent spacers ────────────────────────────────────────────────────────
+
+    @Test
+    fun addableCollapsesUnusedSpacersToFirstAvailableSlot() {
+        val allSpacers = listOf(SPACER, SPACER_2, SPACER_3, SPACER_4, SPACER_5, SPACER_6, SPACER_7, SPACER_8)
+        assertEquals(allSpacers, MainItem.entries.filter { it.isSpacer })
+        assertFalse(STATUS.isSpacer)
+
+        var layout = MainLayout.default(remoteTile = false)
+        for (expected in allSpacers) {
+            val addableSpacers = layout.addable(everything).filter { it.isSpacer }
+            assertEquals(listOf(expected), addableSpacers)
+            layout = layout.add(expected)
+        }
+        assertTrue(layout.addable(everything).none { it.isSpacer })
+
+        val withoutFirst = layout.remove(SPACER)
+        assertEquals(listOf(SPACER), withoutFirst.addable(everything).filter { it.isSpacer })
+    }
 }

@@ -143,8 +143,9 @@ internal fun MainSearchSheet(
         emptyFormat = stringResource(R.string.main_search_empty),
     )
 
+    val firstUnusedSpacer = MainItem.entries.firstOrNull { it.isSpacer && it !in layout && itemOffered(it) }
     val allBlocks = MainItem.entries
-        .filter { itemOffered(it) }
+        .filter { itemOffered(it) && (!it.isSpacer || it == firstUnusedSpacer) }
         .map { item ->
             val spec = item.spec(tv)
             MainSearchBlockRow(

@@ -236,16 +236,19 @@ fun MainScreen(
             pullTriggered = false
         }
     }
-    var spacerHeightDp by remember { mutableStateOf(GlobalSettings.getMainSpacerHeight(context)) }
-    fun setSpacerHeight(dp: Int) {
-        val clamped = dp.coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
-        spacerHeightDp = clamped
-        GlobalSettings.setMainSpacerHeight(context, clamped)
+    var spacerHeights by remember {
+        mutableStateOf(MainItem.entries.filter { it.isSpacer }.associate { it.id to GlobalSettings.getMainSpacerHeight(context, it.id) })
     }
-    fun cycleSpacerHeight() {
+    fun setSpacerHeight(id: String, dp: Int) {
+        val clamped = dp.coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
+        spacerHeights = spacerHeights + (id to clamped)
+        GlobalSettings.setMainSpacerHeight(context, clamped, id)
+    }
+    fun cycleSpacerHeight(id: String) {
         val steps = GlobalSettings.MAIN_SPACER_HEIGHTS
-        val next = steps.firstOrNull { it > spacerHeightDp } ?: steps.first()
-        setSpacerHeight(next)
+        val current = spacerHeights[id] ?: 24
+        val next = steps.firstOrNull { it > current } ?: steps.first()
+        setSpacerHeight(id, next)
     }
     // Too short a window for the editor's bar under the canvas: a phone on its side.
     val editRail = editing && androidx.compose.ui.platform.LocalConfiguration.current.let {
@@ -404,7 +407,7 @@ fun MainScreen(
         daemon, acc, exitNode, flags, prefs, globalPrefs, demo, inPreview,
         onResumed = {
             if (previewLayout == null && !layoutState.editing) layoutState.layout = MainLayoutStore.load(context, remoteTileOffered, arrangeable)
-            spacerHeightDp = GlobalSettings.getMainSpacerHeight(context)
+            spacerHeights = MainItem.entries.filter { it.isSpacer }.associate { it.id to GlobalSettings.getMainSpacerHeight(context, it.id) }
             statusHold = Gestures.statusHold(context, touchGestures)
             statusSwipes = Gestures.statusToEnd(context) to Gestures.statusToStart(context)
         },
@@ -699,14 +702,13 @@ fun MainScreen(
                 MainItem.PROXY -> ProxyAddressCard(Modifier.fillMaxWidth())
                 MainItem.DNS_PROXY -> DnsProxyCard(Modifier.fillMaxWidth())
                 MainItem.EXPOSURE -> ExposureStripCard(Modifier.fillMaxWidth())
-                MainItem.SPACER -> SpacerBlock(
-                    heightDp = spacerHeightDp,
-                    editing = editing,
-                    onCycleHeight = ::cycleSpacerHeight,
-                    onSetHeight = ::setSpacerHeight,
-                )
                 MainItem.MANAGED -> ManagedPills(managed)
-                else -> Unit
+                else -> if (item.isSpacer) SpacerBlock(
+                    heightDp = spacerHeights[item.id] ?: 24,
+                    editing = editing,
+                    onCycleHeight = { cycleSpacerHeight(item.id) },
+                    onSetHeight = { setSpacerHeight(item.id, it) },
+                )
             }
         }
         // The banners stand above the card, and above the exit-node line when that is the
@@ -844,7 +846,7 @@ fun MainScreen(
                                 inserts = blockInserts,
                                 title = { stringResource(it.spec(tv).title) },
                                 onLongPress = { item -> (item != MainItem.STATUS).also { if (it) layoutState.editing = true } },
-                                onTap = { if (it == MainItem.SPACER) cycleSpacerHeight() },
+                                onTap = { if (it.isSpacer) cycleSpacerHeight(it.id) },
                                 onMove = { item, target -> layoutState.changeLayout(layoutState.layout.move(item, target)) },
                                 onStep = { item, by -> layoutState.changeLayout(layoutState.layout.step(item, by, itemOffered)) },
                                 onRemove = { layoutState.changeLayout(layoutState.layout.remove(it)) },
@@ -931,7 +933,7 @@ fun MainScreen(
                     entryOf = { entryOf(it) },
                     columnsOr = ::columnsOr,
                     editRail = editRail,
-                    onTap = { if (it == MainItem.SPACER) cycleSpacerHeight() },
+                    onTap = { if (it.isSpacer) cycleSpacerHeight(it.id) },
                 )
             } else if (fold is Fold.Horizontal) {
                 MainTabletopWindow(fold, maxWidth, insetTop, cardHeight, cardCount, managed, statusPane, menuPane)

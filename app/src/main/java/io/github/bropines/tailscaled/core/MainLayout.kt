@@ -42,8 +42,15 @@ enum class MainItem(
     DNS_PROXY("dns_proxy", Group.BLOCK),
     /** Optional compact security surface strip showing exposed listeners (added via editor palette only). */
     EXPOSURE("exposure", Group.BLOCK),
-    /** Optional empty vertical spacer block (added via editor palette only). */
+    /** Optional empty vertical spacer blocks (added via editor palette only; up to 8 independent heights). */
     SPACER("spacer", Group.BLOCK),
+    SPACER_2("spacer_2", Group.BLOCK),
+    SPACER_3("spacer_3", Group.BLOCK),
+    SPACER_4("spacer_4", Group.BLOCK),
+    SPACER_5("spacer_5", Group.BLOCK),
+    SPACER_6("spacer_6", Group.BLOCK),
+    SPACER_7("spacer_7", Group.BLOCK),
+    SPACER_8("spacer_8", Group.BLOCK),
 
     CONSOLE("tile_console", Group.SCREEN, Feature.CONSOLE),
     PEERS("tile_peers", Group.SCREEN),
@@ -73,6 +80,8 @@ enum class MainItem(
     enum class Group { BLOCK, SCREEN, SHORTCUT, SETTING }
 
     val isTile: Boolean get() = group != Group.BLOCK
+
+    val isSpacer: Boolean get() = this == SPACER || id.startsWith("spacer_")
 
     /** Has a size button in the editor: every tile, and the exit-node line, which becomes a tile. */
     val resizable: Boolean get() = isTile || this == EXIT_NODE
@@ -113,7 +122,17 @@ data class MainLayout(val items: List<Placed>, val columns: Int = AUTO) {
     fun shown(offered: (MainItem) -> Boolean): List<Placed> = items.filter { offered(it.item) }
 
     /** What is not on the screen and could be, in the order the items are declared. */
-    fun addable(offered: (MainItem) -> Boolean): List<MainItem> = MainItem.entries.filter { it !in this && offered(it) }
+    fun addable(offered: (MainItem) -> Boolean): List<MainItem> {
+        var spacerOffered = false
+        return MainItem.entries.filter { item ->
+            if (item in this || !offered(item)) return@filter false
+            if (item.isSpacer) {
+                if (spacerOffered) return@filter false
+                spacerOffered = true
+            }
+            true
+        }
+    }
 
     /**
      * [item] at the end of the tiles, or — a block — under the last block there is: beside the
