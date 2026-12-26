@@ -176,7 +176,9 @@ private fun RoundToggle(model: ServiceWidgetModel, diameter: Int) =
 /** A stored model, read once outside the composition: none means the widget asks for one. */
 private suspend fun requestModelIfMissing(context: Context, id: GlanceId, decode: (String?) -> Any?) {
     val stored = runCatching { getAppWidgetState(context, WidgetStateDef, id)[WidgetStateKeys.MODEL] }.getOrNull()
-    if (decode(stored) == null) WidgetUpdates.request(context)
+    if (decode(stored) == null) {
+        WidgetUpdates.refresh(context, force = true)
+    }
 }
 
 private suspend fun toast(text: String, context: Context) = withContext(Dispatchers.Main) {

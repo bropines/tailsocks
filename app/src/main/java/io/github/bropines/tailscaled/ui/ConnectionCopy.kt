@@ -477,33 +477,64 @@ internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Row(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Default.Lan, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.main_block_proxy), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.main_block_proxy),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (hosts.size > 1) {
+                    val scheme = MaterialTheme.colorScheme
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        hosts.forEachIndexed { idx, item ->
+                            val active = idx == index
+                            Surface(
+                                selected = active,
+                                onClick = { selected = idx },
+                                shape = MaterialTheme.shapes.small,
+                                color = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                                contentColor = if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                            ) {
+                                Text(
+                                    item.title,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                }
             }
-            if (hosts.size > 1) ConnectionTabs(hosts, index) { selected = it }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scale = LocalDensity.current.fontScale
                 if (host.length > 15 || maxWidth.value < 290 * scale) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), edit = null, lanHost = lanHost)
                         EndpointField(scope, portLabel, port, Modifier.fillMaxWidth(), edit = null)
                     }
                 } else {
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        EndpointField(scope, hostLabel, host, Modifier.weight(1.44f).fillMaxHeight(), edit = null, lanHost = lanHost)
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        EndpointField(scope, hostLabel, host, Modifier.weight(1.45f).fillMaxHeight(), edit = null, lanHost = lanHost)
                         EndpointField(scope, portLabel, port, Modifier.weight(1f).fillMaxHeight(), edit = null)
                     }
                 }
             }
             if (Feature.CLIPBOARD_ACTIONS.offered()) {
                 val hasCredentials = user.isNotBlank() && password.isNotBlank()
-                Spacer(Modifier.height(8.dp))
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
