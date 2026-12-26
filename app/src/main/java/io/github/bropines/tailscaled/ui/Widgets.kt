@@ -606,10 +606,29 @@ class ProxyInfoWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(COMPACT, BAR, TALL))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val fallback = runCatching {
+            val socks5 = GlobalSettings.getString(context, "socks5", GlobalSettings.DEFAULT_SOCKS5)
+            val endpoint = resolveProxyEndpoint(ProxyWidgetMode.LOCAL, socks5, false, null, "", false)
+            ProxyWidgetModel(
+                mode = ProxyWidgetMode.LOCAL,
+                modeBadge = context.getString(R.string.widget_proxy_mode_local),
+                title = context.getString(R.string.widget_proxy_title),
+                ip = endpoint.ip,
+                port = endpoint.port,
+                hostPort = endpoint.hostPort,
+                available = endpoint.available,
+                copyIpLabel = context.getString(R.string.widget_proxy_copy_ip),
+                copyPortLabel = context.getString(R.string.widget_proxy_copy_port),
+                copyAllLabel = context.getString(R.string.widget_proxy_copy_all),
+                copyLinkLabel = context.getString(R.string.widget_proxy_copy_link),
+                qrLabel = context.getString(R.string.widget_proxy_show_qr),
+                refreshLabel = context.getString(R.string.widget_refresh),
+            )
+        }.getOrNull()
         requestModelIfMissing(context, id, ::decodeProxyModel)
         provideContent {
             val encoded = currentState(WidgetStateKeys.MODEL)
-            val model = remember(encoded) { decodeProxyModel(encoded) }
+            val model = remember(encoded) { decodeProxyModel(encoded) } ?: fallback
             GlanceTheme {
                 if (model == null) LoadingContent() else ProxyContent(model)
             }
@@ -908,12 +927,18 @@ class MeshPulseWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(COMPACT, WIDE))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val fallback = PulseWidgetModel(
+            title = context.getString(R.string.widget_pulse_title),
+            statusText = context.getString(R.string.status_stopped),
+            refreshLabel = context.getString(R.string.widget_refresh),
+            copyLabel = context.getString(R.string.widget_copy_ip),
+        )
         requestModelIfMissing(context, id, ::decodePulseModel)
         provideContent {
             val encoded = currentState(WidgetStateKeys.MODEL)
-            val model = remember(encoded) { decodePulseModel(encoded) }
+            val model = remember(encoded) { decodePulseModel(encoded) } ?: fallback
             GlanceTheme {
-                if (model == null) LoadingContent() else PulseContent(model)
+                PulseContent(model)
             }
         }
     }
@@ -1005,10 +1030,19 @@ class AccountSwitcherWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(COMPACT, BAR, TALL))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val fallback = runCatching {
+            val active = AccountManager.getActiveAccount(context).id
+            AccountsWidgetModel(
+                title = context.getString(R.string.widget_accounts_title),
+                running = ProxyState.isActualRunning(context),
+                refreshLabel = context.getString(R.string.widget_refresh),
+                accounts = AccountManager.getAccounts(context).map { AccountRow(it.id, it.name, it.id == active) },
+            )
+        }.getOrNull()
         requestModelIfMissing(context, id, ::decodeAccountsModel)
         provideContent {
             val encoded = currentState(WidgetStateKeys.MODEL)
-            val model = remember(encoded) { decodeAccountsModel(encoded) }
+            val model = remember(encoded) { decodeAccountsModel(encoded) } ?: fallback
             GlanceTheme {
                 if (model == null) LoadingContent() else AccountsContent(model)
             }
@@ -1157,12 +1191,19 @@ class PinnedPeersWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val fallback = PinnedPeersWidgetModel(
+            title = context.getString(R.string.widget_pinned_peers_title),
+            emptyText = context.getString(R.string.widget_pinned_peers_empty),
+            refreshLabel = context.getString(R.string.widget_refresh),
+            copyLabel = context.getString(R.string.widget_pinned_peers_copy_ip),
+            offlineLabel = context.getString(R.string.widget_offline),
+        )
         requestModelIfMissing(context, id, ::decodePinnedPeersModel)
         provideContent {
             val encoded = currentState(WidgetStateKeys.MODEL)
-            val model = remember(encoded) { decodePinnedPeersModel(encoded) }
+            val model = remember(encoded) { decodePinnedPeersModel(encoded) } ?: fallback
             GlanceTheme {
-                if (model == null) LoadingContent() else PinnedPeersContent(model)
+                PinnedPeersContent(model)
             }
         }
     }

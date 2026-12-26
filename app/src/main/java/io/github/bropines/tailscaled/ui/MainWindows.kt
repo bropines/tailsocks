@@ -143,9 +143,9 @@ internal fun MainFlowWindow(
 ): Unit = with(state) {
     val columnWidth = minOf(maxWidth, ReadableContentWidth)
     val scroll = rememberScrollState()
-    // Arranging, everything on the screen is there to be moved, with or without
-    // something to show; in use, only what has something to show.
-    val cells = if (editing) placed else placed.filter { it.item.isTile || blockShows(it.item) }
+    // In use and while arranging, only show blocks that currently have content so hidden blocks
+    // (like Exit Node when disconnected) never pop in and push the whole screen down.
+    val cells = placed.filter { it.item.isTile || blockShows(it.item) }
     val drawn = cells.map { it.item }
     val inserts = listOf(MainCanvasInsert(bannersBefore(drawn)) { banners() })
     Column(

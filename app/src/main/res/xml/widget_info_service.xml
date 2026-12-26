@@ -10,6 +10,7 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewImage="@drawable/widget_preview_service"
     android:previewLayout="@layout/widget_preview_service"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
