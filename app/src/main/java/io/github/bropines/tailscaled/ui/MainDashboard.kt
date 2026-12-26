@@ -1,5 +1,6 @@
 package io.github.bropines.tailscaled.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -98,17 +99,20 @@ internal fun MainDashboard(
     window: WindowLayout,
     width: Dp,
     height: Dp,
-    status: @Composable ColumnScope.(fillHeight: Boolean) -> Unit,
-    menu: @Composable (columns: Int, cardHeight: Dp) -> Unit,
+    status: @Composable ColumnScope.(fillHeight: Boolean, scroll: ScrollState) -> Unit,
+    menu: @Composable (columns: Int, cardHeight: Dp, scroll: ScrollState) -> Unit,
     menuCount: Int,
     peers: List<PeerData>?,
     connected: Boolean,
     onOpenPeers: (peerId: String?) -> Unit,
     wideMenuRows: Int = 0,
+    editing: Boolean = false,
+    editRail: Boolean = false,
 ) {
     val margin = window.margin
     val inner = width - margin * 2
     val showLive = Feature.LIVE_STATE_ON_HOME.offered()
+    val scroll = rememberScrollState()
     // On a window that is not tall, two rows of shorter cards leave the devices more room.
     val cardHeight = if (window.heightClass == WindowHeightClass.EXPANDED) 96.dp else 88.dp
     val pings = rememberGlancePings(peers)
@@ -118,12 +122,12 @@ internal fun MainDashboard(
     }
     val live: @Composable () -> Unit = { LiveDiagnosticsCard(fillHeight = true) }
     val statusColumn: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { status(false) }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { status(false, scroll) }
     }
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(horizontal = margin)
     ) {
         Spacer(Modifier.height(DASHBOARD_EDGE))
@@ -134,7 +138,7 @@ internal fun MainDashboard(
                 // than a column of cards needs.
                 val statusWidth = (width * 0.38f).coerceIn(280.dp, 400.dp)
                 val menuTop: @Composable () -> Unit = {
-                    menu(dashboardMenuColumns(inner - statusWidth - DASHBOARD_GAP, menuCount), cardHeight)
+                    menu(dashboardMenuColumns(inner - statusWidth - DASHBOARD_GAP, menuCount), cardHeight, scroll)
                 }
                 if (showLive) {
                     DashboardColumns(
@@ -156,7 +160,7 @@ internal fun MainDashboard(
                                 Column(
                                     Modifier.fillMaxWidth().heightIn(min = minHeight).height(IntrinsicSize.Min),
                                     horizontalAlignment = Alignment.CenterHorizontally
-                                ) { status(true) }
+                                ) { status(true, scroll) }
                             },
                             menuTop
                         ),
@@ -177,7 +181,7 @@ internal fun MainDashboard(
                 minHeight = minHeight,
                 header = statusColumn,
                 widths = listOf(null, null),
-                tops = listOf({ menu(2, cardHeight) }, {}),
+                tops = listOf({ menu(2, cardHeight, scroll) }, {}),
                 fills = listOf(live, devices),
                 columnGap = MENU_GAP,
             )
@@ -185,11 +189,12 @@ internal fun MainDashboard(
                 minHeight = minHeight,
                 header = statusColumn,
                 widths = listOf(null),
-                tops = listOf({ menu(menuColumnsFor(inner, menuCount), cardHeight) }),
+                tops = listOf({ menu(menuColumnsFor(inner, menuCount), cardHeight, scroll) }),
                 fills = listOf(devices),
             )
         }
         Spacer(Modifier.height(DASHBOARD_EDGE))
+        Spacer(Modifier.height(if (editing && !editRail) 136.dp else 0.dp))
     }
 }
 

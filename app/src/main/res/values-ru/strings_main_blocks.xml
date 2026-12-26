@@ -99,4 +99,18 @@
     <string name="main_block_managed">Управляемые устройства</string>
     <string name="main_block_managed_desc">Устройства, которыми управляет это, — сколько поместится в строку</string>
     <string name="main_layout_when_managing">Появится, когда это устройство будет управлять другим</string>
+
+    <!-- Pull-down unified quick search -->
+    <string name="main_search_title">Быстрый поиск</string>
+    <string name="main_search_placeholder">Блоки, функции и настройки</string>
+    <string name="main_search_clear">Очистить</string>
+    <string name="main_search_pull">Потяните для поиска</string>
+    <string name="main_search_release">Отпустите для поиска</string>
+    <string name="main_search_group_blocks">Блоки и функции главного экрана</string>
+    <string name="main_search_group_hidden">Скрытые блоки и функции</string>
+    <string name="main_search_group_settings">Настройки</string>
+    <string name="main_search_hidden_hint">Нажмите +, чтобы вернуть, или зажмите, чтобы разместить</string>
+    <string name="main_search_add">Добавить</string>
+    <string name="main_search_on_screen">На экране</string>
+    <string name="main_search_empty">Ничего не найдено для «%1$s»</string>
 </resources>

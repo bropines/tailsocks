@@ -97,4 +97,18 @@
     <string name="main_block_managed">Managed devices</string>
     <string name="main_block_managed_desc">The devices this one manages, as many as fit on the line</string>
     <string name="main_layout_when_managing">Shown once this device manages another one</string>
+
+    <!-- Pull-down unified quick search -->
+    <string name="main_search_title">Quick search</string>
+    <string name="main_search_placeholder">Search blocks, features &amp; settings</string>
+    <string name="main_search_clear">Clear</string>
+    <string name="main_search_pull">Pull to search</string>
+    <string name="main_search_release">Release to search</string>
+    <string name="main_search_group_blocks">Main screen blocks &amp; features</string>
+    <string name="main_search_group_hidden">Hidden blocks &amp; features</string>
+    <string name="main_search_group_settings">Settings</string>
+    <string name="main_search_hidden_hint">Tap + to add, or hold to place in editor</string>
+    <string name="main_search_add">Add</string>
+    <string name="main_search_on_screen">On screen</string>
+    <string name="main_search_empty">Nothing found for \"%1$s\"</string>
 </resources>

@@ -85,8 +85,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateTo
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -216,7 +225,17 @@ fun MainScreen(
     val layoutState = rememberMainLayoutState(previewLayout, previewEditing, remoteTileOffered, arrangeable)
     val layout = layoutState.layout
     val editing = layoutState.editing
-    var blockGapDp by remember { mutableStateOf(GlobalSettings.getMainBlockGap(context)) }
+    var showMainSearch by rememberSaveable { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val pullThresholdPx = with(density) { 68.dp.toPx() }
+    var pullOffset by remember { mutableFloatStateOf(0f) }
+    var pullTriggered by remember { mutableStateOf(false) }
+    LaunchedEffect(editing) {
+        if (editing) {
+            pullOffset = 0f
+            pullTriggered = false
+        }
+    }
     var spacerHeightDp by remember { mutableStateOf(GlobalSettings.getMainSpacerHeight(context)) }
     fun setSpacerHeight(dp: Int) {
         val clamped = dp.coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
@@ -227,10 +246,6 @@ fun MainScreen(
         val steps = GlobalSettings.MAIN_SPACER_HEIGHTS
         val next = steps.firstOrNull { it > spacerHeightDp } ?: steps.first()
         setSpacerHeight(next)
-    }
-    fun updateBlockGap(dp: Int) {
-        blockGapDp = dp
-        GlobalSettings.setMainBlockGap(context, dp)
     }
     // Too short a window for the editor's bar under the canvas: a phone on its side.
     val editRail = editing && androidx.compose.ui.platform.LocalConfiguration.current.let {
@@ -268,6 +283,50 @@ fun MainScreen(
     // OK on a remote is pressed by accident, and on the start card that stops the service:
     // a television asks first. Starting asks nothing.
     val tv = isTv
+    val pullConnection = remember(editing, tv, pullThresholdPx) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (editing || tv) return Offset.Zero
+                if (pullOffset > 0f && available.y < 0f) {
+                    val consumed = available.y.coerceAtLeast(-pullOffset)
+                    pullOffset += consumed
+                    if (pullOffset < pullThresholdPx) pullTriggered = false
+                    return Offset(0f, consumed)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (editing || tv || source != NestedScrollSource.UserInput) return Offset.Zero
+                if (available.y > 0f) {
+                    val next = (pullOffset + available.y * 0.55f).coerceAtMost(pullThresholdPx * 1.6f)
+                    if (next >= pullThresholdPx && !pullTriggered) {
+                        pullTriggered = true
+                        haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                    }
+                    pullOffset = next
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (editing || tv) return Velocity.Zero
+                val shouldOpen = pullTriggered || pullOffset >= pullThresholdPx
+                val start = pullOffset
+                pullTriggered = false
+                if (shouldOpen) {
+                    pullOffset = 0f
+                    showMainSearch = true
+                } else if (start > 0f) {
+                    AnimationState(start).animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow)) {
+                        pullOffset = value
+                    }
+                }
+                return Velocity.Zero
+            }
+        }
+    }
     // A remote has nothing to drag with: a television keeps the arrangement made for it.
     LaunchedEffect(editLayoutRequest.value) {
         if (editLayoutRequest.value) {
@@ -345,7 +404,6 @@ fun MainScreen(
         daemon, acc, exitNode, flags, prefs, globalPrefs, demo, inPreview,
         onResumed = {
             if (previewLayout == null && !layoutState.editing) layoutState.layout = MainLayoutStore.load(context, remoteTileOffered, arrangeable)
-            blockGapDp = GlobalSettings.getMainBlockGap(context)
             spacerHeightDp = GlobalSettings.getMainSpacerHeight(context)
             statusHold = Gestures.statusHold(context, touchGestures)
             statusSwipes = Gestures.statusToEnd(context) to Gestures.statusToStart(context)
@@ -427,20 +485,6 @@ fun MainScreen(
                 }
             )
         },
-        bottomBar = {
-            if (editing && !editRail) {
-                MainEditBar(
-                    columns = layout.columns,
-                    onColumns = { layoutState.changeLayout(layoutState.layout.withColumns(it)) },
-                    gapDp = blockGapDp,
-                    onGapDp = ::updateBlockGap,
-                    canAdd = layout.addable(itemOffered).isNotEmpty(),
-                    onAdd = { layoutState.paletteOpen = true },
-                    onReset = { layoutState.confirmLayoutReset = true },
-                    onDone = { layoutState.editing = false },
-                )
-            }
-        }
     ) { paddingValues ->
         // The screen is two things: what the service is doing, and where to go
         // next. Since it can be arranged (core/MainLayout.kt) those are a list:
@@ -684,7 +728,7 @@ fun MainScreen(
             val drawn = placed.map { it.item }.filter { !it.isTile && it != MainItem.MANAGED && blockShows(it) }
             val anchor = bannersBefore(drawn)
             drawn.forEachIndexed { i, item ->
-                if (i > 0) Spacer(modifier = Modifier.height(mainGap(drawn[i - 1], item, blockGapDp)))
+                if (i > 0) Spacer(modifier = Modifier.height(mainGap(drawn[i - 1], item)))
                 if (item == anchor) banners()
                 val weight = if (fillHeight) Modifier.weight(1f) else Modifier
                 // The card is told it fills the pane: in a swipe box it fills the box that does.
@@ -750,6 +794,7 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .nestedScroll(pullConnection)
         ) {
             // A foldable decides the split itself: open like a book, each half
             // is a pane; half open like a laptop, the upright half shows the
@@ -769,10 +814,106 @@ fun MainScreen(
             // A short window centres its panes, which then fill it anyway; a
             // tall one starts them under the top bar, where the eye does.
             val paneArrangement = if (maxHeight < 480.dp) Arrangement.Center else Arrangement.Top
-            // One flow, top to bottom: a phone held upright — and every window while the
-            // screen is being arranged, because the flow is the arrangement itself.
+            // One flow, top to bottom: a phone held upright — and phones/foldables while
+            // arranging. Tablet/desktop windows stay inside MainDashboard during editing.
             val flowWindow = fold !is Fold.Horizontal && (window.isPhone || fold != null) && !wideEnoughForTwoPanes
-            if (editing || flowWindow) {
+            val dashboardWindow = !window.isPhone && fold == null
+            if (dashboardWindow) {
+                // Not a phone either way up, and no fold to lay out around: a tablet, a
+                // desktop window. A dashboard that fills it (MainDashboard.kt) — including
+                // during in-place editing, so the live state card and peers panel stay visible.
+                MainDashboard(
+                    window = window,
+                    width = maxWidth,
+                    height = maxHeight,
+                    editing = editing,
+                    editRail = editRail,
+                    status = { fillHeight, scroll ->
+                        val blockCells = placed.filter { !it.item.isTile && it.item != MainItem.MANAGED && blockShows(it.item) }
+                        val drawnBlocks = blockCells.map { it.item }
+                        if (editing) {
+                            val blockInserts = if (drawnBlocks.isEmpty()) emptyList()
+                                else listOf(MainCanvasInsert(bannersBefore(drawnBlocks)) { banners() })
+                            MainCanvas(
+                                cells = blockCells,
+                                columns = 1,
+                                cardHeight = cardHeight,
+                                editing = true,
+                                scroll = scroll,
+                                gestures = !tv,
+                                inserts = blockInserts,
+                                title = { stringResource(it.spec(tv).title) },
+                                onLongPress = { item -> (item != MainItem.STATUS).also { if (it) layoutState.editing = true } },
+                                onTap = { if (it == MainItem.SPACER) cycleSpacerHeight() },
+                                onMove = { item, target -> layoutState.changeLayout(layoutState.layout.move(item, target)) },
+                                onStep = { item, by -> layoutState.changeLayout(layoutState.layout.step(item, by, itemOffered)) },
+                                onRemove = { layoutState.changeLayout(layoutState.layout.remove(it)) },
+                                onSetWide = { item, _ -> layoutState.changeLayout(layoutState.layout.resize(item)) },
+                            ) { cell ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) { block(cell.item, Modifier) }
+                            }
+                        } else if (!fillHeight && !tv) {
+                            val anchor = bannersBefore(drawnBlocks)
+                            drawnBlocks.forEachIndexed { i, item ->
+                                if (i > 0) Spacer(modifier = Modifier.height(mainGap(drawnBlocks[i - 1], item)))
+                                if (item == anchor) banners()
+                                val blockMod = if (item != MainItem.STATUS) {
+                                    Modifier.onLongPressAnywhere(enabled = true) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        layoutState.editing = true
+                                    }
+                                } else Modifier
+                                if (item == MainItem.STATUS) statusCell(blockMod, false, false)
+                                else Column(blockMod, horizontalAlignment = Alignment.CenterHorizontally) { block(item, Modifier) }
+                            }
+                        } else {
+                            statusPane(fillHeight)
+                        }
+                    },
+                    // The managed devices are tiles under the cards, unless the menu has them in
+                    // its own row already: a television's, which is counted below as it always was.
+                    menu = { columns, rowHeight, scroll ->
+                        if (editing) {
+                            val tileCells = placed.filter { it.item.isTile }
+                            val drawnTiles = tileCells.map { it.item }
+                            MainCanvas(
+                                cells = tileCells,
+                                columns = columnsOr(columns),
+                                cardHeight = rowHeight,
+                                editing = true,
+                                scroll = scroll,
+                                gestures = !tv,
+                                title = { stringResource(it.spec(tv).title) },
+                                onLongPress = { _ -> true.also { layoutState.editing = true } },
+                                onMove = { item, target -> layoutState.changeLayout(layoutState.layout.move(item, target)) },
+                                onStep = { item, by -> layoutState.changeLayout(layoutState.layout.step(item, by, itemOffered)) },
+                                onRemove = { layoutState.changeLayout(layoutState.layout.remove(it)) },
+                                onSetWide = { item, _ -> layoutState.changeLayout(layoutState.layout.resize(item)) },
+                            ) { cell ->
+                                val entry = entryOf(cell)
+                                val focus = Modifier
+                                    .then(if (remoteTileOffered && cell.item == drawnTiles.firstOrNull()) Modifier.focusRequester(menuStart) else Modifier)
+                                    .then(if (entry.focusOnShow) Modifier.tvInitialFocus() else Modifier)
+                                if (cell.wide) WideMenuCard(entry, focus)
+                                else MenuCard(title = entry.title, icon = entry.icon, icon2 = entry.icon2, modifier = focus, onClick = entry.onClick)
+                            }
+                            if (layout.addable(itemOffered).isNotEmpty()) {
+                                MainAddCell(onClick = { layoutState.paletteOpen = true }, modifier = Modifier.padding(top = 16.dp))
+                            }
+                        } else {
+                            menuPane(columns, rowHeight)
+                        }
+                        if (!managedBeside(columns)) ManagedTiles(managed)
+                    },
+                    menuCount = cardCount,
+                    wideMenuRows = menuEntries.size - cardCount,
+                    peers = daemon.tailnetPeers.takeIf { proxyState != "STOPPED" },
+                    connected = proxyState == "ACTIVE" || proxyState == "STARTING",
+                    onOpenPeers = { id ->
+                        context.startActivity(Intent(context, PeersActivity::class.java).apply { id?.let { putExtra(PeersActivity.EXTRA_PEER_ID, it) } })
+                    },
+                )
+            } else if (editing || flowWindow) {
                 MainFlowWindow(
                     state = layoutState,
                     maxWidth = maxWidth,
@@ -789,37 +930,65 @@ fun MainScreen(
                     block = block,
                     entryOf = { entryOf(it) },
                     columnsOr = ::columnsOr,
-                    gapDp = blockGapDp,
+                    editRail = editRail,
                     onTap = { if (it == MainItem.SPACER) cycleSpacerHeight() },
                 )
             } else if (fold is Fold.Horizontal) {
                 MainTabletopWindow(fold, maxWidth, insetTop, cardHeight, cardCount, managed, statusPane, menuPane)
-            } else if (!window.isPhone && fold == null) {
-                // Not a phone either way up, and no fold to lay out around: a tablet, a
-                // desktop window. A dashboard that fills it (MainDashboard.kt) instead of
-                // the phone's column or pair of panes parked at the top of the window. The
-                // branches around this one are a phone's and a foldable's, as they were.
-                MainDashboard(
-                    window = window,
-                    width = maxWidth,
-                    height = maxHeight,
-                    status = { fillHeight -> statusPane(fillHeight) },
-                    // The managed devices are tiles under the cards, unless the menu has them in
-                    // its own row already: a television's, which is counted below as it always was.
-                    menu = { columns, rowHeight ->
-                        menuPane(columns, rowHeight)
-                        if (!managedBeside(columns)) ManagedTiles(managed)
-                    },
-                    menuCount = cardCount,
-                    wideMenuRows = menuEntries.size - cardCount,
-                    peers = daemon.tailnetPeers.takeIf { proxyState != "STOPPED" },
-                    connected = proxyState == "ACTIVE" || proxyState == "STARTING",
-                    onOpenPeers = { id ->
-                        context.startActivity(Intent(context, PeersActivity::class.java).apply { id?.let { putExtra(PeersActivity.EXTRA_PEER_ID, it) } })
-                    },
-                )
             } else {
                 MainTwoPaneWindow(fold, maxWidth, maxHeight, insetStart, cardHeight, paneArrangement, cardCount, managed, statusPane, menuPane)
+            }
+            if (!editing && !tv && pullOffset > 2f) {
+                val progress = (pullOffset / pullThresholdPx).coerceIn(0f, 1f)
+                val indicatorY = with(density) { (pullOffset * 0.65f).coerceAtMost(72.dp.toPx()).toDp() } - 40.dp
+                Surface(
+                    shape = CircleShape,
+                    color = if (progress >= 1f) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 4.dp,
+                    shadowElevation = 4.dp,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = indicatorY)
+                        .graphicsLayer {
+                            alpha = progress
+                            val s = 0.75f + 0.25f * progress
+                            scaleX = s
+                            scaleY = s
+                        },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = null,
+                            tint = if (progress >= 1f) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            stringResource(if (progress >= 1f) R.string.main_search_release else R.string.main_search_pull),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (progress >= 1f) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            if (showMainSearch && !editing) {
+                MainSearchSheet(
+                    layout = layout,
+                    itemOffered = itemOffered,
+                    tv = tv,
+                    onOpenItem = { item -> if (item.isTile) act { openTile(item) } },
+                    onAddItem = { item -> layoutState.changeLayout(layoutState.layout.add(item)) },
+                    onAddAndEdit = { item ->
+                        layoutState.changeLayout(layoutState.layout.add(item))
+                        showMainSearch = false
+                        layoutState.editing = true
+                    },
+                    onDismiss = { showMainSearch = false },
+                )
             }
         }
     }
@@ -827,14 +996,23 @@ fun MainScreen(
             MainEditRail(
                 columns = layout.columns,
                 onColumns = { layoutState.changeLayout(layoutState.layout.withColumns(it)) },
-                gapDp = blockGapDp,
-                onGapDp = ::updateBlockGap,
                 canAdd = layout.addable(itemOffered).isNotEmpty(),
                 onAdd = { layoutState.paletteOpen = true },
                 onReset = { layoutState.confirmLayoutReset = true },
                 onDone = { layoutState.editing = false },
             )
         }
+    }
+    if (editing && !editRail) {
+        MainEditBar(
+            columns = layout.columns,
+            onColumns = { layoutState.changeLayout(layoutState.layout.withColumns(it)) },
+            canAdd = layout.addable(itemOffered).isNotEmpty(),
+            onAdd = { layoutState.paletteOpen = true },
+            onReset = { layoutState.confirmLayoutReset = true },
+            onDone = { layoutState.editing = false },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
     }
     if (remoteOpen) RemoteManagedScreen(onBack = { remoteOpen = false; remoteLeft = true })
