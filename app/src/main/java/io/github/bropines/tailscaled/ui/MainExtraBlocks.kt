@@ -45,11 +45,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -57,6 +66,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Rect
 import kotlin.math.roundToInt
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.bropines.tailscaled.R
@@ -309,6 +321,7 @@ internal fun SpacerBlock(
         Spacer(modifier.fillMaxWidth().height(heightDp.dp))
     } else {
         val density = LocalDensity.current
+        val haptics = LocalHapticFeedback.current
         var dragging by remember { mutableStateOf(false) }
         var dragStartDp by remember { mutableFloatStateOf(heightDp.toFloat()) }
         var dragDeltaPx by remember { mutableFloatStateOf(0f) }
@@ -323,103 +336,133 @@ internal fun SpacerBlock(
             heightDp.coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
         }
 
+        val colors = MaterialTheme.colorScheme
+        val fillColor = if (dragging) colors.primaryContainer.copy(alpha = 0.24f) else colors.surfaceContainerHighest.copy(alpha = 0.25f)
+        val hatchColor = if (dragging) colors.primary.copy(alpha = 0.24f) else colors.outlineVariant.copy(alpha = 0.35f)
+        val borderColor = if (dragging) colors.primary else colors.outlineVariant.copy(alpha = 0.85f)
+
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .height(shownHeightDp.dp),
+                .height(shownHeightDp.dp)
+                .drawBehind {
+                    val radiusPx = minOf(12.dp.toPx(), size.height / 2f)
+                    val corner = CornerRadius(radiusPx, radiusPx)
+                    val rectPath = Path().apply {
+                        addRoundRect(RoundRect(Rect(Offset.Zero, size), corner))
+                    }
+                    drawRoundRect(color = fillColor, cornerRadius = corner)
+                    clipPath(rectPath) {
+                        val step = 10.dp.toPx()
+                        val stroke = 1.dp.toPx()
+                        var x = -size.height
+                        while (x < size.width + size.height) {
+                            drawLine(
+                                color = hatchColor,
+                                start = Offset(x, size.height),
+                                end = Offset(x + size.height, 0f),
+                                strokeWidth = stroke,
+                            )
+                            x += step
+                        }
+                    }
+                    drawRoundRect(
+                        color = borderColor,
+                        cornerRadius = corner,
+                        style = Stroke(
+                            width = (if (dragging) 1.5.dp else 1.dp).toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+                        ),
+                    )
+                    if (dragging) {
+                        val guideStroke = 1.5.dp.toPx()
+                        drawLine(colors.primary, Offset(radiusPx, 0f), Offset(size.width - radiusPx, 0f), guideStroke)
+                        drawLine(colors.primary, Offset(radiusPx, size.height), Offset(size.width - radiusPx, size.height), guideStroke)
+                    }
+                },
             contentAlignment = Alignment.Center,
         ) {
+            // Floating M3 capsule centered on the spacer; zero layout height so the spacer
+            // keeps its exact WYSIWYG height down to 8 dp.
             Surface(
-                modifier = Modifier.fillMaxSize(),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (dragging) 0.7f else 0.35f),
-                border = if (dragging) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-            ) {}
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .layout { measurable, constraints ->
-                        val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-                        layout(p.width, 0) { p.placeRelative(0, -p.height / 2) }
-                    }
-                    .padding(start = 6.dp, end = 36.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                shape = CircleShape,
+                color = colors.surfaceContainerHigh,
+                shadowElevation = if (dragging) 4.dp else 1.dp,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (dragging) colors.primary else colors.outlineVariant.copy(alpha = 0.75f),
+                ),
+                modifier = Modifier.layout { measurable, constraints ->
+                    val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity))
+                    layout(p.width, 0) { p.placeRelative(0, -p.height / 2) }
+                },
             ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (dragging) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = if (dragging) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .size(width = 40.dp, height = 26.dp)
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                down.consume()
-                                dragStartDp = currentHeightDp.toFloat()
-                                dragDeltaPx = 0f
-                                dragging = true
-                                var moved = false
-                                var lastSent = currentHeightDp
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                    if (!change.pressed) {
+                Row(
+                    modifier = Modifier.padding(start = 10.dp, end = 3.dp, top = 2.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        Icons.Default.DragHandle,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                        tint = colors.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "$shownHeightDp dp",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Medium,
+                        color = if (dragging) colors.primary else colors.onSurface,
+                        maxLines = 1,
+                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = if (dragging) colors.primary else colors.primaryContainer,
+                        contentColor = if (dragging) colors.onPrimary else colors.onPrimaryContainer,
+                        modifier = Modifier
+                            .size(width = 34.dp, height = 24.dp)
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    down.consume()
+                                    dragStartDp = currentHeightDp.toFloat()
+                                    dragDeltaPx = 0f
+                                    dragging = true
+                                    var moved = false
+                                    var lastSent = currentHeightDp
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                        if (!change.pressed) {
+                                            change.consume()
+                                            break
+                                        }
+                                        val dy = change.position.y - change.previousPosition.y
+                                        dragDeltaPx += dy
+                                        if (kotlin.math.abs(dragDeltaPx) > viewConfiguration.touchSlop) moved = true
                                         change.consume()
-                                        break
+                                        val next = (dragStartDp + dragDeltaPx / density.density)
+                                            .roundToInt()
+                                            .coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
+                                        if (next != lastSent) {
+                                            lastSent = next
+                                            if (next % 8 == 0) {
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }
+                                            currentOnSetHeight(next)
+                                        }
                                     }
-                                    val dy = change.position.y - change.previousPosition.y
-                                    dragDeltaPx += dy
-                                    if (kotlin.math.abs(dragDeltaPx) > viewConfiguration.touchSlop) moved = true
-                                    change.consume()
-                                    val next = (dragStartDp + dragDeltaPx / density.density)
-                                        .roundToInt()
-                                        .coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
-                                    if (next != lastSent) {
-                                        lastSent = next
-                                        currentOnSetHeight(next)
+                                    dragging = false
+                                    if (!moved) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onCycleHeight()
                                     }
                                 }
-                                dragging = false
-                                if (!moved) onCycleHeight()
-                            }
-                        },
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.UnfoldMore, contentDescription = null, modifier = Modifier.size(16.dp))
-                    }
-                }
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(
-                            1.dp,
-                            if (dragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                        ),
+                            },
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            Icon(
-                                Icons.Default.DragHandle,
-                                contentDescription = null,
-                                modifier = Modifier.size(15.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(R.string.main_block_spacer_label, shownHeightDp),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (dragging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.UnfoldMore, contentDescription = null, modifier = Modifier.size(15.dp))
                         }
                     }
                 }

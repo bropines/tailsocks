@@ -194,16 +194,6 @@ private class MainCanvasState {
     }
 
     /**
-     * Whether [point] is on the start-edge resize handle of a spacer block, [handleWidthPx] wide.
-     * Pressing there resizes the spacer; pressing anywhere else moves it like any other block.
-     */
-    fun onSpacerHandle(item: MainItem, point: Offset, handleWidthPx: Int, rtl: Boolean): Boolean {
-        if (!item.isSpacer) return false
-        val slot = slots[item] ?: return false
-        return if (rtl) point.x >= slot.right - handleWidthPx else point.x <= slot.left + handleWidthPx
-    }
-
-    /**
      * The cell the dragged one has crossed, if any. Two cells of one size swap as soon as the
      * centre of one is over the other. Cells of different sizes would swap back at once — the
      * small one is still inside the large one after the move — so there the centre has to pass
@@ -345,8 +335,8 @@ internal fun MainCanvas(
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val item = state.itemAt(down.position, if (currentEditing) 18.dp.roundToPx() else 0)
                             ?: return@awaitEachGesture
+                        if (currentEditing && item.isSpacer && down.isConsumed) return@awaitEachGesture
                         if (currentEditing && state.onBadge(item, down.position, EditBadgeTarget.roundToPx(), layoutRtl)) return@awaitEachGesture
-                        if (currentEditing && state.onSpacerHandle(item, down.position, 52.dp.roundToPx(), layoutRtl)) return@awaitEachGesture
                         // Arranging, a short rest is enough — a swipe that scrolls the page has
                         // moved by then; before that it is the system's long press.
                         val hold = if (currentEditing) EDIT_HOLD_MS else viewConfiguration.longPressTimeoutMillis
@@ -542,6 +532,13 @@ private fun CanvasCell(
         // A tile is given its size by the row; a block takes its own height.
         propagateMinConstraints = item.isTile,
     ) {
+        if (editing && item.isSpacer && dragged) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .border(2.dp, colors.primary, shape)
+            )
+        }
         Box(
             if (editing) Modifier.fillMaxWidth().clearAndSetSemantics { } else Modifier.fillMaxWidth(),
             propagateMinConstraints = true,
@@ -550,7 +547,10 @@ private fun CanvasCell(
             Box(
                 Modifier
                     .matchParentSize()
-                    .border(if (dragged) 2.dp else 1.dp, if (dragged) colors.primary else colors.outlineVariant, shape)
+                    .then(
+                        if (item.isSpacer) Modifier
+                        else Modifier.border(if (dragged) 2.dp else 1.dp, if (dragged) colors.primary else colors.outlineVariant, shape)
+                    )
                     .semantics {
                         contentDescription = title
                         customActions = listOfNotNull(
