@@ -175,6 +175,17 @@ class BackupRestoreTest {
         assertEquals(false, back["on"])
     }
 
+    @Test fun layoutDimensionsRoundTripOnlyAsBoundedIntegers() {
+        val valid = GlobalSettings.layoutIntRanges.mapValues { it.value.last }
+        assertEquals(9, valid.size)
+        assertTrue(GlobalSettings.EXPORTED_KEYS.containsAll(valid.keys))
+        assertEquals(valid, BackupRestore.jsonToPrefValues(BackupRestore.prefsToJson(valid)))
+        for (invalid in listOf("100", false, -1, 126, 100.5)) {
+            val json = BackupRestore.prefsToJson(valid.mapValues { invalid })
+            assertTrue(BackupRestore.jsonToPrefValues(json).isEmpty())
+        }
+    }
+
     @Test fun jsonToPrefValuesSkipsWhatItDidNotWrite() {
         val back = BackupRestore.jsonToPrefValues(buildJsonObject {
             put("n", 3)

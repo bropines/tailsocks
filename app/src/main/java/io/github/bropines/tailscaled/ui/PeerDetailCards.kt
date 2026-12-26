@@ -1067,25 +1067,7 @@ private fun PeerLeadCopyButton(
         }
         return
     }
-    IconButton(onClick = onCopy, modifier = Modifier.size(36.dp)) {
-        PopSwap(copied, label = "peerLeadCopyAck") { done ->
-            if (done) {
-                Icon(
-                    Icons.Default.Check,
-                    contentDescription = strings.copied,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            } else {
-                Icon(
-                    Icons.Default.ContentCopy,
-                    contentDescription = strings.copy,
-                    modifier = Modifier.size(18.dp),
-                    tint = LocalContentColor.current.copy(alpha = 0.6f)
-                )
-            }
-        }
-    }
+    CopyIconButton(if (copied) strings.copied else strings.copy, onCopy, copied = copied)
 }
 
 /**

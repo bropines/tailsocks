@@ -1,6 +1,21 @@
 package io.github.bropines.tailscaled.ui
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.zIndex
+import io.github.bropines.tailscaled.core.DashboardPlacement
+import kotlin.math.abs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -108,6 +123,9 @@ internal fun MainDashboard(
     wideMenuRows: Int = 0,
     editing: Boolean = false,
     editRail: Boolean = false,
+    onStartEditing: () -> Unit,
+    placement: DashboardPlacement,
+    onPlacement: (DashboardPlacement) -> Unit,
 ) {
     val margin = window.margin
     val inner = width - margin * 2
@@ -118,9 +136,28 @@ internal fun MainDashboard(
     val pings = rememberGlancePings(peers)
     val nowMillis = rememberGlanceNow(peers)
     val devices: @Composable () -> Unit = {
-        DevicesGlance(peers = peers, connected = connected, pings = pings, nowMillis = nowMillis, onOpenPeers = onOpenPeers)
+        DevicesGlance(peers, connected, pings, nowMillis, onOpenPeers)
     }
-    val live: @Composable () -> Unit = { LiveDiagnosticsCard(fillHeight = true) }
+    val sideBySide = window.widthClass >= WindowWidthClass.EXPANDED || width > height
+    val panels = listOf(!placement.swapped, placement.swapped)
+    val panelContent: List<@Composable () -> Unit> = panels.mapIndexed { index, isLive ->
+        @Composable {
+            DashboardPanel(
+                onStartEditing = onStartEditing,
+                editing = editing, startColumn = index == 0,
+                canMoveVertically = sideBySide || index == 0,
+                first = placement.first(isLive),
+                onSwap = { onPlacement(placement.swap()) },
+                onFlip = { onPlacement(placement.flip(isLive)) },
+            ) { header, actions ->
+                if (isLive) {
+                    LiveDiagnosticsCard(fillHeight = true, headerModifier = header, editActions = actions)
+                } else {
+                    DevicesGlance(peers, connected, pings, nowMillis, onOpenPeers, headerModifier = header, editActions = actions)
+                }
+            }
+        }
+    }
     val statusColumn: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { status(false, scroll) }
     }
@@ -133,7 +170,7 @@ internal fun MainDashboard(
         Spacer(Modifier.height(DASHBOARD_EDGE))
         val minHeight = height - DASHBOARD_EDGE * 2
         when {
-            window.widthClass >= WindowWidthClass.EXPANDED || width > height -> {
+            sideBySide -> {
                 // The phone-landscape layout's proportion: a share of the width, never more
                 // than a column of cards needs.
                 val statusWidth = (width * 0.38f).coerceIn(280.dp, 400.dp)
@@ -145,7 +182,8 @@ internal fun MainDashboard(
                         minHeight = minHeight,
                         widths = listOf(statusWidth, null),
                         tops = listOf(statusColumn, menuTop),
-                        fills = listOf(live, devices),
+                        fills = panelContent,
+                        fillFirst = panels.map { placement.first(it) },
                         columnGap = DASHBOARD_GAP,
                     )
                 } else {
@@ -182,7 +220,8 @@ internal fun MainDashboard(
                 header = statusColumn,
                 widths = listOf(null, null),
                 tops = listOf({ menu(2, cardHeight, scroll) }, {}),
-                fills = listOf(live, devices),
+                fills = panelContent,
+                fillFirst = listOf(placement.first(panels.first()), false),
                 columnGap = MENU_GAP,
             )
             else -> DashboardColumns(
@@ -195,6 +234,70 @@ internal fun MainDashboard(
         }
         Spacer(Modifier.height(DASHBOARD_EDGE))
         Spacer(Modifier.height(if (editing && !editRail) 136.dp else 0.dp))
+    }
+}
+
+/** Drag the existing card header. Buttons and scrolling in the body keep their own gestures. */
+@Composable
+private fun DashboardPanel(
+    onStartEditing: () -> Unit,
+    editing: Boolean,
+    startColumn: Boolean,
+    canMoveVertically: Boolean,
+    first: Boolean,
+    onSwap: () -> Unit,
+    onFlip: () -> Unit,
+    content: @Composable (Modifier, (@Composable () -> Unit)?) -> Unit,
+) {
+    if (!editing) {
+        // Observe the whole panel, including scrollable content. Replacing this
+        // subtree on entry also cancels the pending click of a child under the finger.
+        Box(Modifier.fillMaxSize().onLongPressAnywhere(enabled = true, onLongPress = onStartEditing)) {
+            content(Modifier, null)
+        }
+        return
+    }
+    var drag by remember { mutableStateOf(Offset.Zero) }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+    val header = Modifier.pointerInput(startColumn, canMoveVertically, first, rtl) {
+        val threshold = 40.dp.toPx()
+        detectDragGestures(
+            onDragCancel = { drag = Offset.Zero },
+            onDragEnd = {
+                val delta = drag
+                drag = Offset.Zero
+                if (abs(delta.x) > abs(delta.y)) {
+                    if (abs(delta.x) >= threshold && (delta.x > 0) == (startColumn != rtl)) onSwap()
+                } else if (canMoveVertically && abs(delta.y) >= threshold && (delta.y > 0) == first) {
+                    onFlip()
+                }
+            },
+        ) { change, amount ->
+            change.consume()
+            drag += amount
+        }
+    }
+    Box(
+        Modifier.fillMaxSize().zIndex(if (drag == Offset.Zero) 0f else 1f)
+            .graphicsLayer {
+                translationX = drag.x
+                translationY = drag.y
+                alpha = if (drag == Offset.Zero) 1f else .85f
+            }
+    ) {
+        content(header) {
+            if (canMoveVertically) {
+                IconButton(onClick = onFlip) {
+                    Icon(
+                        if (first) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                        stringResource(if (first) R.string.dashboard_below else R.string.dashboard_above),
+                    )
+                }
+            }
+            IconButton(onClick = onSwap) {
+                Icon(Icons.Default.SwapHoriz, stringResource(R.string.dashboard_swap))
+            }
+        }
     }
 }
 
@@ -264,6 +367,7 @@ internal fun DashboardColumns(
     columnGap: Dp = DASHBOARD_GAP,
     fillGap: Dp = MENU_GAP,
     fillMinHeight: Dp = 280.dp,
+    fillFirst: List<Boolean> = List(widths.size) { false },
 ) {
     require(widths.size == tops.size && tops.size == fills.size) { "a width, a top and a fill per column" }
     Layout(contents = listOf(header) + tops + fills, modifier = modifier) { slots, constraints ->
@@ -296,9 +400,10 @@ internal fun DashboardColumns(
             headerPlaceables.forEach { it.placeRelative(0, y); y += it.height }
             var x = 0
             for (i in 0 until n) {
-                y = columnsTop
+                val before = fillFirst[i] && fillPlaceables[i].isNotEmpty()
+                y = if (before) bottom - topPlaceables[i].sumOf { it.height } else columnsTop
                 topPlaceables[i].forEach { it.placeRelative(x, y); y += it.height }
-                fillPlaceables[i].forEach { it.placeRelative(x, fillOffsets[i]) }
+                fillPlaceables[i].forEach { it.placeRelative(x, if (before) columnsTop else fillOffsets[i]) }
                 x += columnWidths[i] + gap
             }
         }
@@ -329,6 +434,8 @@ internal fun DevicesGlance(
     /** Null for the list as a whole, a node's id for its details. */
     onOpenPeers: (peerId: String?) -> Unit,
     modifier: Modifier = Modifier,
+    headerModifier: Modifier = Modifier,
+    editActions: (@Composable () -> Unit)? = null,
 ) {
     // The live state card's look: the two stand side by side on the dashboard.
     Card(
@@ -337,7 +444,7 @@ internal fun DevicesGlance(
         modifier = modifier.fillMaxSize()
     ) {
         Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = headerModifier, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.peers_title),
                     style = MaterialTheme.typography.titleMedium,
@@ -356,6 +463,7 @@ internal fun DevicesGlance(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
+                editActions?.invoke()
                 TextButton(onClick = { onOpenPeers(null) }) {
                     Text(stringResource(R.string.tablet_main_peers_all), maxLines = 1)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))

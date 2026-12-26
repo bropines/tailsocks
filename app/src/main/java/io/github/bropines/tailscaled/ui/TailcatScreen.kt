@@ -720,7 +720,7 @@ private fun ConnectionCard(
                 CardAction(Icons.Default.Delete, stringResource(R.string.action_delete), tint = scheme.error, onClick = onDelete)
                 Spacer(Modifier.weight(1f))
                 CardAction(Icons.Default.Terminal, stringResource(R.string.tailcat_full_output), onClick = onLogs)
-                if (local != null) CardAction(Icons.Default.ContentCopy, stringResource(R.string.tailcat_copy_local), onClick = { onCopy("http://$local") })
+                if (local != null) CopyIconButton(stringResource(R.string.tailcat_copy_local), { onCopy("http://$local") })
                 // The connection for another device, as a server's card shares it.
                 CardAction(Icons.Default.QrCode2, stringResource(R.string.qr_show), onClick = onQr)
                 CardAction(Icons.Default.Edit, stringResource(R.string.action_edit), onClick = onEdit)
@@ -1040,7 +1040,7 @@ private fun ServerCard(
                         CardAction(Icons.Default.Share, stringResource(R.string.tailcat_share_address), onClick = { onShare(command) })
                         CardAction(Icons.Default.QrCode2, stringResource(R.string.qr_show), onClick = onQr)
                         CardAction(Icons.Default.Code, stringResource(R.string.tailcat_server_copy_command), onClick = { onCopy(command) })
-                        CardAction(Icons.Default.ContentCopy, stringResource(R.string.tailcat_copy_address), onClick = { onCopy(address) })
+                        CopyIconButton(stringResource(R.string.tailcat_copy_address), { onCopy(address) })
                         CardAction(Icons.Default.Edit, stringResource(R.string.action_edit), onClick = onEdit)
                     }
                 }

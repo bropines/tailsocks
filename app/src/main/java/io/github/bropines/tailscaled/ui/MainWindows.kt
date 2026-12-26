@@ -229,6 +229,7 @@ internal fun MainTabletopWindow(
     managed: ManagedDevices,
     statusPane: @Composable ColumnScope.(fillHeight: Boolean) -> Unit,
     menuPane: @Composable (Int, Dp) -> Unit,
+    managedModifier: Modifier = Modifier,
 ) {
     val menuColumns = menuColumnsFor(maxWidth - 48.dp, cardCount)
     Column(modifier = Modifier.fillMaxSize()) {
@@ -252,7 +253,7 @@ internal fun MainTabletopWindow(
                 .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
             menuPane(menuColumns, cardHeight)
-            ManagedPills(managed, Modifier.padding(top = 10.dp))
+            ManagedPills(managed, Modifier.padding(top = 10.dp).then(managedModifier))
         }
     }
 }
@@ -273,6 +274,7 @@ internal fun MainTwoPaneWindow(
     managed: ManagedDevices,
     statusPane: @Composable ColumnScope.(fillHeight: Boolean) -> Unit,
     menuPane: @Composable (Int, Dp) -> Unit,
+    managedModifier: Modifier = Modifier,
 ) {
     val statusWidth = if (fold is Fold.Vertical) (fold.start - insetStart - 36.dp).coerceAtLeast(220.dp)
                       else (maxWidth * 0.38f).coerceIn(280.dp, 400.dp)
@@ -309,7 +311,7 @@ internal fun MainTwoPaneWindow(
             Spacer(modifier = Modifier.width(paneGap))
             Column(modifier = Modifier.weight(1f)) {
                 menuPane(menuColumns, cardHeight)
-                ManagedPills(managed, Modifier.padding(top = 10.dp))
+                ManagedPills(managed, Modifier.padding(top = 10.dp).then(managedModifier))
             }
         }
         Spacer(modifier = Modifier.height(12.dp))

@@ -839,6 +839,7 @@
     <string name="first_start_mode_vpn_desc">Intercepts and routes all device traffic through Tailscale. Requires system VPN permission.</string>
     <string name="first_start_cp_warning_title">Coordination Server</string>
     <string name="first_start_cp_warning_desc">Official Tailscale servers may be blocked in Russia. If you use a custom Headscale server, enter its address below. Leave empty for default.</string>
+    <string name="first_start_profile_name">Profile name (optional)</string>
     <string name="first_start_cp_field_label">Server URL (e.g. https://hs.example.com)</string>
     <string name="first_start_bypass_mode_none">No bypass (direct connection)</string>
     <string name="first_start_bypass_mode_bbd">ByeByeDPI (built-in DPI bypass)</string>

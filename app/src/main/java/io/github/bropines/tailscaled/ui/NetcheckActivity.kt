@@ -618,9 +618,7 @@ fun NetcheckScreen(onBack: () -> Unit) {
                 actions = {
                     // Nothing to paste into on a television: the report is read off the screen.
                     result?.takeIf { clipboardOffered }?.let { shown ->
-                        IconButton(onClick = { copyReport(shown.textReport) }) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.netcheck_cd_copy_report))
-                        }
+                        CopyIconButton(stringResource(R.string.netcheck_cd_copy_report), { copyReport(shown.textReport) })
                     }
                     // On a television the button stays a target while a run is under way (the click
                     // is ignored): a target that goes dead takes the remote's focus with it.

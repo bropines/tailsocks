@@ -109,8 +109,11 @@
     <string name="main_search_group_blocks">Блоки и функции главного экрана</string>
     <string name="main_search_group_hidden">Скрытые блоки и функции</string>
     <string name="main_search_group_settings">Настройки</string>
-    <string name="main_search_hidden_hint">Нажмите +, чтобы вернуть, или зажмите, чтобы разместить</string>
+    <string name="main_search_hidden_hint">Нажмите + или удерживайте блок, чтобы добавить его и открыть редактор</string>
     <string name="main_search_add">Добавить</string>
     <string name="main_search_on_screen">На экране</string>
     <string name="main_search_empty">Ничего не найдено для «%1$s»</string>
+    <string name="dashboard_above">Выше основной группы</string>
+    <string name="dashboard_below">Ниже основной группы</string>
+    <string name="dashboard_swap">Поменять местами состояние и узлы</string>
 </resources>

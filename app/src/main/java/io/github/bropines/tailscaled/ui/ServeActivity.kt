@@ -1409,9 +1409,7 @@ private fun NodeCard(
                 }
                 val copy: @Composable () -> Unit = {
                     if (caps.dnsName.isNotEmpty()) {
-                        IconButton(onClick = { onCopy("https://${caps.dnsName}") }) {
-                            Icon(Icons.Default.ContentCopy, context.getString(R.string.action_copy), modifier = Modifier.size(18.dp))
-                        }
+                        CopyIconButton(context.getString(R.string.action_copy), { onCopy("https://${caps.dnsName}") })
                     }
                 }
                 if (wide) {
@@ -1786,7 +1784,7 @@ private fun RuleCard(
                 CardAction(Icons.Default.Delete, context.getString(R.string.action_delete), tint = scheme.error, onClick = onDelete)
                 Spacer(Modifier.weight(1f))
                 if (onPublish != null) CardAction(Icons.Default.Hub, context.getString(R.string.serve_menu_publish), onClick = onPublish)
-                if (url.isNotEmpty()) CardAction(Icons.Default.ContentCopy, context.getString(R.string.serve_menu_copy_link), onClick = onCopy)
+                if (url.isNotEmpty()) CopyIconButton(context.getString(R.string.serve_menu_copy_link), onCopy)
                 // A web link, for a phone's camera to open; a TCP address or a
                 // paused rule has nothing there to open.
                 if (url.isNotEmpty() && rule.kind != RuleKind.TCP && !rule.paused) {

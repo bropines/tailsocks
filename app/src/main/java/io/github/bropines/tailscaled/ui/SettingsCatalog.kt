@@ -179,6 +179,7 @@ object SettingsCatalog {
         row("theme_mode", SettingsPage.APPEARANCE, R.string.settings_theme_title, R.string.search_sum_theme, R.string.search_kw_theme, look, feature = theme, aside = SettingsPage.THEME)
         row("language", SettingsPage.APPEARANCE, R.string.settings_lang_title, R.string.search_sum_language, R.string.search_kw_language, look, suggested = true)
         row("ui_scale", SettingsPage.APPEARANCE, R.string.settings_ui_scale_title, R.string.settings_ui_scale_desc, R.string.search_kw_ui_scale, look)
+        row("widget_scale", SettingsPage.APPEARANCE, R.string.settings_widgets_title, R.string.settings_widgets_desc, R.string.search_kw_ui_scale)
         row("interface", SettingsPage.APPEARANCE, R.string.tv_interface_title, R.string.tv_interface_desc, R.string.search_kw_interface, look)
         row("palette", SettingsPage.APPEARANCE, R.string.settings_palette_title, R.string.search_sum_palette, R.string.search_kw_palette, look, feature = theme, aside = SettingsPage.THEME, needs = Need.STATIC_COLORS)
         row("app_icon", SettingsPage.APPEARANCE, R.string.icon_title, R.string.icon_note, R.string.search_kw_app_icon, look, feature = theme, aside = SettingsPage.THEME)

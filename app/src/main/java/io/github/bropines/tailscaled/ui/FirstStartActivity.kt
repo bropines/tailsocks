@@ -38,6 +38,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.bropines.tailscaled.core.AccountManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,7 +94,13 @@ fun FirstStartScreen(onFinished: () -> Unit, initialPage: Int = 0) {
     val steps = remember(askPermissions) { OnboardingStep.entries.filter { it != OnboardingStep.PERMISSIONS || askPermissions } }
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { steps.size })
 
-    val activeAccount = remember { io.github.bropines.tailscaled.core.AccountManager.getActiveAccount(context) }
+    val activeAccount = remember { AccountManager.getActiveAccount(context) }
+    val canNameProfile = remember { AccountManager.canNameFirstProfile(context) }
+    var profileName by rememberSaveable { mutableStateOf("") }
+    val finishSetup = {
+        if (canNameProfile) AccountManager.nameFirstProfile(context, profileName)
+        onFinished()
+    }
     val profilePrefs = remember(activeAccount) { context.getSharedPreferences("appctr_${activeAccount.id}", Context.MODE_PRIVATE) }
     // A profile that has neither chosen nor registered is a new one: it starts out reporting
     // the real OS (ProfileHostinfo). One that has, keeps what it has.
@@ -162,7 +170,7 @@ fun FirstStartScreen(onFinished: () -> Unit, initialPage: Int = 0) {
                         val lastStep = pagerState.currentPage >= steps.lastIndex
                         Button(
                             onClick = {
-                                if (lastStep) onFinished()
+                                if (lastStep) finishSetup()
                                 else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                             },
                             shape = MaterialTheme.shapes.medium,
@@ -185,7 +193,9 @@ fun FirstStartScreen(onFinished: () -> Unit, initialPage: Int = 0) {
                     when (steps[page]) {
                         OnboardingStep.WELCOME -> SlideWelcome()
                         OnboardingStep.HOW_IT_WORKS -> SlideHowItWorks()
-                        OnboardingStep.CONTROL_PLANE -> SlideControlPlane(profilePrefs)
+                        OnboardingStep.CONTROL_PLANE -> SlideControlPlane(
+                            profilePrefs, profileName.takeIf { canNameProfile }, { profileName = it }
+                        )
                         OnboardingStep.BYPASS -> SlideBypassSetup()
                         OnboardingStep.LOGIN -> SlideLogin(profilePrefs, newProfile)
                         OnboardingStep.PERMISSIONS -> SlidePermissions()
@@ -223,7 +233,7 @@ fun FirstStartScreen(onFinished: () -> Unit, initialPage: Int = 0) {
         }
 
         IconButton(
-            onClick = onFinished,
+            onClick = finishSetup,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
@@ -557,7 +567,11 @@ fun SlideHowItWorks() {
 }
 
 @Composable
-fun SlideControlPlane(profilePrefs: android.content.SharedPreferences) {
+private fun SlideControlPlane(
+    profilePrefs: android.content.SharedPreferences,
+    profileName: String?,
+    onProfileNameChange: (String) -> Unit,
+) {
     var loginServer by remember { mutableStateOf(profilePrefs.getString("login_server", "") ?: "") }
 
     SlideContainer(
@@ -574,6 +588,16 @@ fun SlideControlPlane(profilePrefs: android.content.SharedPreferences) {
             label = stringResource(R.string.first_start_cp_field_label),
             modifier = Modifier.fillMaxWidth()
         )
+        if (profileName != null) {
+            Spacer(Modifier.height(8.dp))
+            PageTextField(
+                value = profileName,
+                onValueChange = onProfileNameChange,
+                label = stringResource(R.string.first_start_profile_name),
+                placeholder = "Default",
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 

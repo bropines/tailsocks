@@ -10,6 +10,9 @@ import androidx.compose.material.icons.automirrored.filled.Input
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -73,7 +76,16 @@ fun NodeSettingsCards() = Themed {
     ReadableWidth {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
             SettingsCard(title = stringResource(R.string.settings_sect_account_format, "Personal")) {
-                SettingsExitNodeItem(stringResource(R.string.settings_exit_node_title), "nX1", "100.90.1.2", Icons.AutoMirrored.Filled.Input) { _, _ -> }
+                val context = LocalContext.current
+                val prefs = remember(context) {
+                    context.getSharedPreferences("preview_exit_node", android.content.Context.MODE_PRIVATE).apply {
+                        edit().putString("exit_node_id", "nX1").putString("exit_node_ip", "100.90.1.2").apply()
+                    }
+                }
+                SettingsExitNodeItem(
+                    stringResource(R.string.settings_exit_node_title), "preview", prefs,
+                    Icons.AutoMirrored.Filled.Input, rememberCoroutineScope(),
+                )
                 ExitNodeLanRow(state, save)
             }
             SettingsCardGap()

@@ -938,14 +938,7 @@ private fun DnsSplitRouteCard(
             }
             if (onCopyDomain != null) {
                 Spacer(Modifier.width(4.dp))
-                IconButton(onClick = { onCopyDomain(cleanDomain) }, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        Icons.Default.ContentCopy,
-                        stringResource(R.string.dns_cd_copy_domain),
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                CopyIconButton(stringResource(R.string.dns_cd_copy_domain), { onCopyDomain(cleanDomain) })
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -1027,14 +1020,7 @@ private fun DnsResolverRow(
                 }
             }
             if (onCopy != null) {
-                IconButton(onClick = onCopy, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.ContentCopy,
-                        contentDescription = stringResource(R.string.dns_cd_copy_ip),
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                CopyIconButton(stringResource(R.string.dns_cd_copy_ip), onCopy)
             }
         }
     }

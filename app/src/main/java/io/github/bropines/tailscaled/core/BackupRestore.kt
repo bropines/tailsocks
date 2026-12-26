@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -43,17 +44,16 @@ object BackupRestore {
         }
     }
 
-    /**
-     * Reads back the String/Boolean entries of an exported preference object.
-     *
-     * Everything else is skipped: the global preference file only ever holds those
-     * two types, and a value of any other shape in the file is not something this
-     * build wrote.
-     */
+    /** Only known layout dimensions may carry integral values in a settings export. */
     fun jsonToPrefValues(obj: JsonObject): Map<String, Any> {
         val values = mutableMapOf<String, Any>()
         obj.forEach { (key, element) ->
             val prim = element as? JsonPrimitive ?: return@forEach
+            val range = GlobalSettings.layoutIntRanges[key]
+            if (range != null) {
+                if (!prim.isString) prim.intOrNull?.takeIf { it in range }?.let { values[key] = it }
+                return@forEach
+            }
             when {
                 // A quoted value is a string even if it reads like a bool.
                 prim.isString -> values[key] = prim.content

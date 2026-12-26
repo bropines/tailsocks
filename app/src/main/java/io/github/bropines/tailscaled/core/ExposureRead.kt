@@ -20,6 +20,29 @@ import kotlinx.serialization.json.jsonObject
  * the stored settings stand in, which is what it starts from.
  */
 object ExposureRead {
+    /** Read only the proxy settings on the dashboard. Avoid probing root, shares or remote management. */
+    internal fun dashboardProxies(ctx: Context): ExposureFacts {
+        val account = AccountManager.getActiveAccount(ctx)
+        val profile = ctx.getSharedPreferences("appctr_${account.id}", Context.MODE_PRIVATE)
+        val live = runCatching { if (Appctr.isRunning()) ClientPrefs.live(Appctr.getPrefsJSON()) else null }.getOrNull()
+        return proxyFacts(ctx, GlobalSettings.isRootModeEnabled(ctx), live?.shieldsUp ?: ClientPrefs.stored(profile.all).shieldsUp ?: false)
+    }
+
+    private fun proxyFacts(ctx: Context, rootMode: Boolean, shieldsUp: Boolean) =
+        ExposureFacts(
+            net = ExposureNet.of(rootMode, GlobalSettings.isRootTunEnabled(ctx), GlobalSettings.isTunModeEnabled(ctx), GlobalSettings.getTunEngine(ctx)),
+            rootMode = rootMode,
+            shieldsUp = shieldsUp,
+            socks5 = GlobalSettings.getSocks5BindAddr(ctx),
+            // Both fields or neither, in every part of the app.
+            socks5Login = GlobalSettings.getString(ctx, "socks5_user", "").isNotEmpty() && GlobalSettings.getString(ctx, "socks5_pass", "").isNotEmpty(),
+            http = GlobalSettings.getHttpProxyBindAddr(ctx),
+            httpLogin = GlobalSettings.isHttpProxyAuthEnabled(ctx) &&
+                GlobalSettings.getString(ctx, "socks5_user", "").isNotEmpty() && GlobalSettings.getString(ctx, "socks5_pass", "").isNotEmpty(),
+            dns = GlobalSettings.getDnsProxyBindAddr(ctx),
+            tailnetOpen = TailnetReach.opened(ctx).map { it.item }.toSet(),
+        )
+
 
     /** A Taildrive share as ui/TaildriveActivity.kt stores it; only the name and the path are read. */
     @Serializable
@@ -82,19 +105,8 @@ object ExposureRead {
         val probe = probeRoot && rootMode
         val byedpi = GlobalSettings.isCPByeDpiEnabled(ctx)
 
-        return ExposureFacts(
+        return proxyFacts(ctx, rootMode, live?.shieldsUp ?: stored.shieldsUp ?: false).copy(
             running = running,
-            net = ExposureNet.of(rootMode, GlobalSettings.isRootTunEnabled(ctx), GlobalSettings.isTunModeEnabled(ctx), GlobalSettings.getTunEngine(ctx)),
-            rootMode = rootMode,
-            shieldsUp = live?.shieldsUp ?: stored.shieldsUp ?: false,
-            socks5 = GlobalSettings.getSocks5BindAddr(ctx),
-            // Both fields or neither, in every part of the app.
-            socks5Login = GlobalSettings.getString(ctx, "socks5_user", "").isNotEmpty() && GlobalSettings.getString(ctx, "socks5_pass", "").isNotEmpty(),
-            http = GlobalSettings.getHttpProxyBindAddr(ctx),
-            httpLogin = GlobalSettings.isHttpProxyAuthEnabled(ctx) &&
-                GlobalSettings.getString(ctx, "socks5_user", "").isNotEmpty() && GlobalSettings.getString(ctx, "socks5_pass", "").isNotEmpty(),
-            dns = GlobalSettings.getDnsProxyBindAddr(ctx),
-            tailnetOpen = TailnetReach.opened(ctx).map { it.item }.toSet(),
             tailnetStrict = TailnetReach.isStrict(ctx),
             tailnetExtra = TailnetReach.extraOpen(ctx).map { it.label },
             lanAccess = GlobalSettings.isLanAccessEnabled(ctx),

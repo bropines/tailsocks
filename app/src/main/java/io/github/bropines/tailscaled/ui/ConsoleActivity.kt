@@ -616,7 +616,7 @@ fun ConsoleScreen(initialCmd: String, onBack: () -> Unit) {
                                     tint = if (softWrap) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            IconButton(onClick = copyOutput) { Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.console_cd_copy)) }
+                            CopyIconButton(stringResource(R.string.console_cd_copy), copyOutput)
                             IconButton(onClick = clearOutput) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.console_clear_desc), tint = MaterialTheme.colorScheme.error) }
                         }
                     }

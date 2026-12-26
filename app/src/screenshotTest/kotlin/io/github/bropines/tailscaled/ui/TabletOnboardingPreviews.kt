@@ -84,6 +84,9 @@ fun PhoneFirstStart() = AdaptiveShowcase { FirstStartScreen(onFinished = {}) }
 fun PhoneFirstStartMode() = AdaptiveShowcase { FirstStartScreen(onFinished = {}, initialPage = 1) }
 
 @PreviewTest @PhoneSizes @Composable
+fun PhoneFirstStartServer() = AdaptiveShowcase { FirstStartScreen(onFinished = {}, initialPage = 2) }
+
+@PreviewTest @PhoneSizes @Composable
 fun PhoneFirstStartLogin() = AdaptiveShowcase { FirstStartScreen(onFinished = {}, initialPage = 4) }
 
 /** A foldable open like a book: the picture on one half, the step on the other. */

@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 // instance only when the string changed. The functions here are pure, for the unit tests.
 
 /** Bumped whenever a model's shape changes: a model stored by another build is then rebuilt, not misread. */
-internal const val WIDGET_SCHEMA = 5
+internal const val WIDGET_SCHEMA = 6
 
 /** How long a tapped Start/Stop shows as Starting…/Stopping… while the service has not caught up. */
 internal const val PENDING_TOGGLE_MS = 15_000L
@@ -170,7 +170,7 @@ data class ServiceWidgetModel(
     val status: WidgetStatus = WidgetStatus.STOPPED,
     val statusText: String = "",
     val profile: String = "",
-    /** "Exit: <name>" while an exit node is selected, otherwise "". */
+    /** Exit name while an exit node is selected, otherwise "". */
     val exitLabel: String = "",
     /** The node's tailnet IPv4 while connected, otherwise "". */
     val tailnetIp: String = "",
@@ -190,7 +190,8 @@ data class ExitWidgetModel(
     /** A stale tap must never disable automation or change the exit on another account. */
     val accountId: String = "",
     val title: String = "",
-    /** "Exit: <name>" or "Not active". */
+    /** Exit label or "Not active". */
+    val compactSubtitle: String = "",
     val subtitle: String = "",
     val active: Boolean = false,
     val directLabel: String = "",
@@ -285,6 +286,7 @@ internal fun resolveProxyEndpoint(
 /** The proxy-info widget, everything it draws. */
 @Serializable
 data class ProxyWidgetModel(
+    val accountId: String = "",
     val schema: Int = WIDGET_SCHEMA,
     val mode: ProxyWidgetMode = ProxyWidgetMode.LOCAL,
     val modeBadge: String = "",

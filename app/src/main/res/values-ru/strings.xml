@@ -790,6 +790,7 @@
     <string name="first_start_mode_vpn_desc">Перехватывает и маршрутизирует весь трафик устройства в сеть Tailscale. Требует разрешения VPN.</string>
     <string name="first_start_cp_warning_title">Сервер координации</string>
     <string name="first_start_cp_warning_desc">Внимание: официальные серверы Tailscale заблокированы в РФ. Если у вас есть собственный сервер Headscale, укажите его адрес ниже. Оставьте пустым для официального сервера.</string>
+    <string name="first_start_profile_name">Название профиля (необязательно)</string>
     <string name="first_start_cp_field_label">Адрес сервера (например, https://hs.example.com)</string>
     <string name="first_start_bypass_mode_none">Без обхода (прямое подключение)</string>
     <string name="first_start_bypass_mode_bbd">ByeByeDPI (встроенный обход блокировок)</string>

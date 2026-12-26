@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Security
@@ -74,7 +73,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.Feature
 import io.github.bropines.tailscaled.core.GlobalSettings
-import io.github.bropines.tailscaled.core.TailnetReach
+import io.github.bropines.tailscaled.core.Exposure
+import io.github.bropines.tailscaled.core.ExposureFacts
+import io.github.bropines.tailscaled.core.ExposureItem
+import io.github.bropines.tailscaled.core.ExposureReach
+import io.github.bropines.tailscaled.core.ExposureRead
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,19 +87,20 @@ import kotlinx.coroutines.withContext
  * showing the local DNS proxy bind address and node MagicDNS name with quick copy.
  */
 @Composable
-internal fun DnsProxyCard(modifier: Modifier = Modifier) {
+internal fun DnsProxyCard(modifier: Modifier, state: String) {
     val context = LocalContext.current
     val inPreview = LocalInspectionMode.current
     val scope = rememberCoroutineScope()
 
     var dnsBind by remember {
-        mutableStateOf(GlobalSettings.getDnsProxyBindAddr(context).ifBlank { GlobalSettings.DEFAULT_DNS_PROXY })
+        mutableStateOf(localEndpoint(GlobalSettings.getDnsProxyBindAddr(context)).orEmpty())
     }
     var magicDnsName by remember { mutableStateOf<String?>(null) }
 
-    LifecycleResumeEffect(Unit) {
-        dnsBind = GlobalSettings.getDnsProxyBindAddr(context).ifBlank { GlobalSettings.DEFAULT_DNS_PROXY }
-        val job = if (!inPreview) {
+    LifecycleResumeEffect(state) {
+        dnsBind = localEndpoint(GlobalSettings.getDnsProxyBindAddr(context)).orEmpty()
+        magicDnsName = null
+        val job = if (!inPreview && dnsBind.isNotEmpty()) {
             scope.launch {
                 val name = withContext(Dispatchers.IO) {
                     runCatching { appctr.Appctr.getSelfDNSName() }
@@ -140,7 +144,7 @@ internal fun DnsProxyCard(modifier: Modifier = Modifier) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = dnsBind,
+                    text = dnsBind.ifEmpty { stringResource(R.string.settings_control_proxy_disabled) },
                     style = MaterialTheme.typography.bodyMedium,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -157,20 +161,27 @@ internal fun DnsProxyCard(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            if (Feature.CLIPBOARD_ACTIONS.offered()) {
-                IconButton(
-                    onClick = { copyToClipboard(context, title, dnsBind, copiedMsg) },
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ContentCopy,
-                        contentDescription = stringResource(R.string.main_dns_proxy_copy_cd),
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            if (dnsBind.isNotEmpty() && Feature.CLIPBOARD_ACTIONS.offered()) {
+                CopyIconButton(stringResource(R.string.main_dns_proxy_copy_cd), { copyToClipboard(context, title, dnsBind, copiedMsg) })
             }
         }
     }
+}
+
+internal data class ProxyExposure(
+    val lan: Boolean, val tailnet: Boolean, val http: Boolean, val dns: Boolean, val unguardedLan: Boolean,
+)
+
+internal fun proxyExposure(facts: ExposureFacts): ProxyExposure {
+    val proxies = setOf(ExposureItem.SOCKS5, ExposureItem.HTTP_PROXY, ExposureItem.DNS_PROXY)
+    val rows = Exposure.rows(facts).filter { it.item in proxies && it.on && it.effective.isNotEmpty() }
+    return ProxyExposure(
+        lan = rows.any { ExposureReach.LAN in it.effective },
+        tailnet = rows.any { ExposureReach.TAILNET in it.effective },
+        http = rows.any { it.item == ExposureItem.HTTP_PROXY },
+        dns = rows.any { it.item == ExposureItem.DNS_PROXY },
+        unguardedLan = rows.any { it.guarded == false && ExposureReach.LAN in it.effective },
+    )
 }
 
 /**
@@ -179,37 +190,20 @@ internal fun DnsProxyCard(modifier: Modifier = Modifier) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ExposureStripCard(modifier: Modifier = Modifier) {
+internal fun ExposureStripCard(modifier: Modifier, running: Boolean) {
     val context = LocalContext.current
 
-    var lanEnabled by remember { mutableStateOf(GlobalSettings.isLanAccessEnabled(context)) }
-    var socksHasAuth by remember {
-        mutableStateOf(
-            GlobalSettings.getString(context, "socks5_user", "").isNotBlank() &&
-                GlobalSettings.getString(context, "socks5_pass", "").isNotBlank()
-        )
+    val scope = rememberCoroutineScope()
+    var exposure by remember(running) { mutableStateOf<ProxyExposure?>(null) }
+    LifecycleResumeEffect(running) {
+        val job = if (running) scope.launch {
+            exposure = withContext(Dispatchers.IO) { proxyExposure(ExposureRead.dashboardProxies(context)) }
+        } else null
+        onPauseOrDispose { job?.cancel() }
     }
-    var tailnetOpen by remember { mutableStateOf(TailnetReach.opened(context).isNotEmpty()) }
-    var httpExposed by remember {
-        mutableStateOf(
-            GlobalSettings.getHttpProxyBindAddr(context).isNotBlank() &&
-                (GlobalSettings.isLanAccessEnabled(context) || TailnetReach.opened(context).isNotEmpty())
-        )
-    }
-
-    LifecycleResumeEffect(Unit) {
-        val lan = GlobalSettings.isLanAccessEnabled(context)
-        val tailnet = TailnetReach.opened(context).isNotEmpty()
-        lanEnabled = lan
-        socksHasAuth = GlobalSettings.getString(context, "socks5_user", "").isNotBlank() &&
-            GlobalSettings.getString(context, "socks5_pass", "").isNotBlank()
-        tailnetOpen = tailnet
-        httpExposed = GlobalSettings.getHttpProxyBindAddr(context).isNotBlank() && (lan || tailnet)
-        onPauseOrDispose { }
-    }
-
-    val lanUnauthenticated = lanEnabled && !socksHasAuth
-    val anythingExposed = lanEnabled || tailnetOpen || httpExposed
+    val lanEnabled = exposure?.lan == true
+    val tailnetOpen = exposure?.tailnet == true
+    val lanUnauthenticated = exposure?.unguardedLan == true
 
     Card(
         onClick = {
@@ -238,9 +232,13 @@ internal fun ExposureStripCard(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (!anythingExposed) {
+                if (!lanEnabled && !tailnetOpen) {
                     ExposurePill(
-                        label = stringResource(R.string.main_exposure_local_only),
+                        label = when {
+                            !running -> stringResource(R.string.status_stopped)
+                            exposure == null -> "…"
+                            else -> stringResource(R.string.main_exposure_local_only)
+                        },
                         container = MaterialTheme.colorScheme.surfaceContainerHighest,
                         content = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -260,14 +258,14 @@ internal fun ExposureStripCard(modifier: Modifier = Modifier) {
                             content = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
-                    if (httpExposed) {
+                    if (exposure?.http == true) {
                         ExposurePill(
                             label = stringResource(R.string.main_exposure_http),
                             container = MaterialTheme.colorScheme.tertiaryContainer,
                             content = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                     }
-                    if (lanEnabled) {
+                    if (exposure?.dns == true) {
                         ExposurePill(
                             label = stringResource(R.string.main_exposure_dns),
                             container = MaterialTheme.colorScheme.secondaryContainer,
@@ -326,6 +324,7 @@ internal fun SpacerBlock(
         var dragStartDp by remember { mutableFloatStateOf(heightDp.toFloat()) }
         var dragDeltaPx by remember { mutableFloatStateOf(0f) }
         val currentHeightDp by rememberUpdatedState(heightDp)
+        val currentOnCycleHeight by rememberUpdatedState(onCycleHeight)
         val currentOnSetHeight by rememberUpdatedState(onSetHeight)
 
         val shownHeightDp = if (dragging) {
@@ -442,6 +441,7 @@ internal fun SpacerBlock(
                                         dragDeltaPx += dy
                                         if (kotlin.math.abs(dragDeltaPx) > viewConfiguration.touchSlop) moved = true
                                         change.consume()
+                                        if (!moved) continue
                                         val next = (dragStartDp + dragDeltaPx / density.density)
                                             .roundToInt()
                                             .coerceIn(GlobalSettings.MAIN_SPACER_MIN, GlobalSettings.MAIN_SPACER_MAX)
@@ -456,7 +456,7 @@ internal fun SpacerBlock(
                                     dragging = false
                                     if (!moved) {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onCycleHeight()
+                                        currentOnCycleHeight()
                                     }
                                 }
                             },

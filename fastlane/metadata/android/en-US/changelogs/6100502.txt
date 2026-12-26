@@ -1,0 +1,3 @@
+Pull down to find settings and hidden blocks. Add proxy, DNS and exposure details, resize up to eight spacers and edit the dashboard on tablets.
+Four new launcher widgets show proxy details, network status, accounts and pinned peers. Adjust their scale or try the high-contrast theme.
+Fixed stuck widgets, clipped labels and UDP connections from SOCKS5 clients that report the proxy address as their own.

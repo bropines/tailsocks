@@ -803,13 +803,7 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                             }
-                            IconButton(onClick = { copyUrl(formattedUrl) }) {
-                                Icon(
-                                    imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = stringResource(R.string.action_copy),
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            }
+                            CopyIconButton(stringResource(R.string.action_copy), { copyUrl(formattedUrl) })
                         }
                     }
                 }

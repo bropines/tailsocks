@@ -72,7 +72,15 @@ private data class MainSearchBlockRow(
     val desc: String,
     val icon: ImageVector,
     val onScreen: Boolean,
+    val unavailable: String?,
 )
+
+/** An item can be part of the layout without having anything to draw yet. */
+internal fun mainSearchUnavailable(item: MainItem, placed: Boolean, visible: Boolean): Int? = when {
+    item.isTile || !placed || visible -> null
+    item == MainItem.MANAGED -> R.string.main_layout_when_managing
+    else -> R.string.main_layout_when_connected
+}
 
 private data class MainSearchStrings(
     val title: String,
@@ -90,7 +98,7 @@ private data class MainSearchStrings(
 /**
  * Unified pull-down quick search sheet for the main screen:
  *  A. Main screen blocks & features (hidden/unplaced items shown immediately when empty;
- *     inline + button adds to layout, long press adds and enters edit mode).
+ *     both + and long press add the item and open the editor).
  *  B. All app settings via [SettingsCatalog] + [rememberSettingsSearch], jumping straight
  *     to the target section/row in [SettingsActivity].
  */
@@ -99,9 +107,9 @@ private data class MainSearchStrings(
 internal fun MainSearchSheet(
     layout: MainLayout,
     itemOffered: (MainItem) -> Boolean,
+    blockShows: (MainItem) -> Boolean,
     tv: Boolean = isTv,
     onOpenItem: (MainItem) -> Unit,
-    onAddItem: (MainItem) -> Unit,
     onAddAndEdit: (MainItem) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -154,6 +162,7 @@ internal fun MainSearchSheet(
                 desc = stringResource(spec.desc),
                 icon = spec.icon,
                 onScreen = item in layout,
+                unavailable = mainSearchUnavailable(item, item in layout, blockShows(item))?.let { stringResource(it) },
             )
         }
 
@@ -274,15 +283,13 @@ internal fun MainSearchSheet(
                                 .fillMaxWidth()
                                 .clip(shape)
                                 .combinedClickable(
+                                    enabled = row.unavailable == null,
                                     onClick = {
-                                        if (row.onScreen) {
-                                            onDismiss()
-                                            onOpenItem(row.item)
-                                        } else if (row.item.isTile) {
+                                        if (row.onScreen || row.item.isTile) {
                                             onDismiss()
                                             onOpenItem(row.item)
                                         } else {
-                                            onAddItem(row.item)
+                                            onAddAndEdit(row.item)
                                         }
                                     },
                                     onLongClick = if (!row.onScreen) {
@@ -323,7 +330,7 @@ internal fun MainSearchSheet(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        row.desc,
+                                        row.unavailable ?: row.desc,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 2,
@@ -333,7 +340,7 @@ internal fun MainSearchSheet(
                                 Spacer(Modifier.width(8.dp))
                                 if (!row.onScreen) {
                                     FilledTonalButton(
-                                        onClick = { onAddItem(row.item) },
+                                        onClick = { onAddAndEdit(row.item) },
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         modifier = Modifier.heightIn(min = 34.dp),
                                     ) {
@@ -341,7 +348,7 @@ internal fun MainSearchSheet(
                                         Spacer(Modifier.width(4.dp))
                                         Text(labels.add, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                                     }
-                                } else {
+                                } else if (row.unavailable == null) {
                                     Text(
                                         labels.onScreen,
                                         style = MaterialTheme.typography.labelSmall,

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -91,7 +90,12 @@ private val LABEL_WIDTH = 84.dp
  * and ends on their line (MainDashboard.kt), instead of in a page that scrolls.
  */
 @Composable
-fun LiveDiagnosticsCard(modifier: Modifier = Modifier, fillHeight: Boolean = false) {
+fun LiveDiagnosticsCard(
+    modifier: Modifier = Modifier,
+    fillHeight: Boolean = false,
+    headerModifier: Modifier = Modifier,
+    editActions: (@Composable () -> Unit)? = null,
+) {
     val context = LocalContext.current
     val inPreview = LocalInspectionMode.current
     val demo = LocalDemo.current
@@ -134,6 +138,8 @@ fun LiveDiagnosticsCard(modifier: Modifier = Modifier, fillHeight: Boolean = fal
         },
         onRecheck = { recheck.trySend(Unit) },
         fillHeight = fillHeight,
+        headerModifier = headerModifier,
+        editActions = editActions,
     )
 }
 
@@ -162,6 +168,8 @@ fun LiveDiagnosticsCard(
     onCopy: () -> Unit = {},
     onRecheck: () -> Unit = {},
     fillHeight: Boolean = false,
+    headerModifier: Modifier = Modifier,
+    editActions: (@Composable () -> Unit)? = null,
 ) {
     // SettingsCard's look, with a copy button beside the title that SettingsCard has no room for.
     // Filling a height it is given, the card has no margin of its own: the cards beside it
@@ -176,7 +184,7 @@ fun LiveDiagnosticsCard(
     val clipboardOffered = Feature.CLIPBOARD_ACTIONS.offered()
     val scroll = rememberScrollState()
     val header: @Composable () -> Unit = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = headerModifier.padding(end = if (clipboardOffered) 12.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.diag_live_title),
                 style = MaterialTheme.typography.titleMedium,
@@ -184,6 +192,7 @@ fun LiveDiagnosticsCard(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
+            editActions?.invoke()
             if (tv) {
                 // Never disabled by the first read: a target that goes dead takes the remote with it.
                 TextButton(onClick = { if (state?.socks5?.isNotBlank() == true) onRecheck() }) {
@@ -191,9 +200,7 @@ fun LiveDiagnosticsCard(
                 }
             }
             if (clipboardOffered) {
-                IconButton(onClick = onCopy, enabled = state != null) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.diag_live_copy))
-                }
+                CopyIconButton(stringResource(R.string.diag_live_copy), onCopy, enabled = state != null)
             }
         }
     }
@@ -415,6 +422,7 @@ private fun LiveRow(
     address: String = "",
 ) {
     Row(
+        verticalAlignment = if (address.isEmpty()) Alignment.Top else Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else Modifier)

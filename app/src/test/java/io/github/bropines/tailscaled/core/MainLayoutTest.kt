@@ -11,6 +11,27 @@ import org.junit.Test
 
 /** The main screen's arrangement: what an update makes of the old switches, and what editing does to it. */
 class MainLayoutTest {
+    @Test
+    fun dashboardPositionSurvivesEditsWithoutChangingPhoneOrder() {
+        val original = MainLayout.default(remoteTile = false)
+        val changed = original.copy(dashboard = original.dashboard.flip(live = true).swap())
+        val restored = requireNotNull(MainLayout.decode(changed.withColumns(3).encode()))
+        assertEquals(original.items, restored.items)
+        assertTrue(restored.dashboard.swapped)
+        assertTrue(restored.dashboard.first(live = true))
+        assertFalse(restored.dashboard.first(live = false))
+        assertEquals(original.dashboard, restored.dashboard.swap().flip(live = true))
+    }
+
+    @Test
+    fun layoutsSavedBeforeDashboardEditingKeepOriginalPositions() {
+        val old = requireNotNull(MainLayout.decode("""{"v":2,"columns":2,"items":[{"id":"status"}]}"""))
+        assertEquals(DashboardPlacement(), old.dashboard)
+        assertFalse(old.dashboard.swapped)
+        assertFalse(old.dashboard.liveFirst)
+        assertFalse(old.dashboard.peersFirst)
+    }
+
     private fun ids(layout: MainLayout) = layout.items.map { it.item }
     private val everything: (MainItem) -> Boolean = { true }
 

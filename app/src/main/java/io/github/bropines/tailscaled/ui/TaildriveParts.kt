@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -149,9 +148,7 @@ internal fun DriveAddressCard(
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(address.url, style = urlStyle, fontFamily = FontFamily.Monospace, color = on, modifier = Modifier.weight(1f))
-                    IconButton(onClick = onCopy) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.action_copy), tint = on)
-                    }
+                    CopyIconButton(stringResource(R.string.action_copy), onCopy)
                 }
             }
             for (other in address.alsoAt) {

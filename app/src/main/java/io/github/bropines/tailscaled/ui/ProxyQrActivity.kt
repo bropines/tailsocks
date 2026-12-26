@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -37,11 +36,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.AccountManager
 import io.github.bropines.tailscaled.core.GlobalSettings
-import io.github.bropines.tailscaled.core.NetAddr
 import io.github.bropines.tailscaled.core.wrapContextWithLocale
 import io.github.bropines.tailscaled.ui.theme.TailSocksTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * Displays the SOCKS5 SagerNet QR code from [ProxyInfoWidget].
@@ -52,12 +48,14 @@ class ProxyQrActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_MODE = "extra_mode"
-        const val EXTRA_HOST = "extra_host"
+        const val EXTRA_ENDPOINT = "extra_endpoint"
+        const val EXTRA_ACCOUNT = "extra_account"
 
-        fun createIntent(context: Context, mode: ProxyWidgetMode, host: String): Intent =
+        fun createIntent(context: Context, mode: ProxyWidgetMode, hostPort: String, accountId: String): Intent =
             Intent(context, ProxyQrActivity::class.java).apply {
                 putExtra(EXTRA_MODE, mode.name)
-                putExtra(EXTRA_HOST, host)
+                putExtra(EXTRA_ENDPOINT, hostPort)
+                putExtra(EXTRA_ACCOUNT, accountId)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
     }
@@ -71,102 +69,63 @@ class ProxyQrActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
         val modeName = intent?.getStringExtra(EXTRA_MODE)
-        val mode = ProxyWidgetMode.entries.firstOrNull { it.name == modeName } ?: ProxyWidgetMode.LOCAL
-        val expectedHost = intent?.getStringExtra(EXTRA_HOST).orEmpty()
-
-        val socks5 = GlobalSettings.getString(this, "socks5", GlobalSettings.DEFAULT_SOCKS5)
-        val port = NetAddr.port(socks5)?.takeIf { it in 1..65535 }
-        if (port == null) {
-            Toast.makeText(this, R.string.widget_proxy_unavailable_disabled, Toast.LENGTH_SHORT).show()
+        val mode = ProxyWidgetMode.entries.firstOrNull { it.name == modeName }
+        val hostPort = intent?.getStringExtra(EXTRA_ENDPOINT).orEmpty()
+        val accountId = intent?.getStringExtra(EXTRA_ACCOUNT).orEmpty()
+        if (mode == null || hostPort.isBlank() || accountId.isBlank()) {
+            WidgetUpdates.request(this, force = true)
             finish()
             return
         }
-        val user = GlobalSettings.getString(this, "socks5_user", "")
-        val pass = GlobalSettings.getString(this, "socks5_pass", "")
-        val accountName = AccountManager.getActiveAccount(this).name
-
+        val target = ProxyShareTarget(mode, hostPort, accountId)
         setContent {
             TailSocksTheme {
-                ProxyQrSheetContent(
-                    mode = mode,
-                    expectedHost = expectedHost,
-                    socks5 = socks5,
-                    port = port,
-                    user = user,
-                    password = pass,
-                    account = accountName,
-                    onClose = { finish() }
-                )
+                ProxyQrSheetContent(target, onClose = { finish() })
             }
         }
     }
 }
 
+private class QrContent(val user: String, val password: String, val account: String)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProxyQrSheetContent(
-    mode: ProxyWidgetMode,
-    expectedHost: String,
-    socks5: String,
-    port: Int,
-    user: String,
-    password: String,
-    account: String,
-    onClose: () -> Unit,
-) {
+private fun ProxyQrSheetContent(target: ProxyShareTarget, onClose: () -> Unit) {
     val context = LocalContext.current
-    val hasCredentials = user.isNotBlank() && password.isNotBlank()
-    var revealed by remember { mutableStateOf(!hasCredentials) }
-    var resolvedHost by remember(mode, expectedHost, socks5) {
-        mutableStateOf(
-            when (mode) {
-                ProxyWidgetMode.LOCAL -> NetAddr.dialableHost(socks5)
-                ProxyWidgetMode.LAN -> ""
-                ProxyWidgetMode.TAILNET -> expectedHost
-            }
-        )
-    }
-    var verified by remember(mode, expectedHost, revealed) { mutableStateOf(mode != ProxyWidgetMode.LAN) }
-
-    LaunchedEffect(mode, expectedHost, revealed) {
-        if (mode == ProxyWidgetMode.LAN) {
-            val lanEnabled = GlobalSettings.isLanAccessEnabled(context)
-            val freshLan = withContext(Dispatchers.IO) { NetAddr.lanIpv4() }
-            when {
-                !lanEnabled -> {
-                    Toast.makeText(context, R.string.widget_proxy_unavailable_lan_disabled, Toast.LENGTH_SHORT).show()
-                    onClose()
-                }
-                freshLan.isNullOrBlank() -> {
-                    Toast.makeText(context, R.string.widget_proxy_unavailable_no_lan_ip, Toast.LENGTH_SHORT).show()
-                    WidgetUpdates.request(context)
-                    onClose()
-                }
-                expectedHost.isNotBlank() && freshLan != expectedHost -> {
-                    Toast.makeText(context, R.string.proxy_lan_changed, Toast.LENGTH_SHORT).show()
-                    WidgetUpdates.request(context)
-                    onClose()
-                }
-                else -> {
-                    resolvedHost = freshLan
-                    verified = true
-                }
-            }
-        } else if (mode == ProxyWidgetMode.TAILNET && expectedHost.isBlank()) {
-            Toast.makeText(context, R.string.widget_proxy_unavailable_no_tailnet_ip, Toast.LENGTH_SHORT).show()
+    var confirmed by remember { mutableStateOf(false) }
+    // The confirmation starts a new check. The previous address must never be
+    // rendered with credentials while that second check is still running.
+    var content by remember(target, confirmed) { mutableStateOf<QrContent?>(null) }
+    LaunchedEffect(target, confirmed) {
+        if (checkProxyTarget(context, target) == null) {
             onClose()
+            return@LaunchedEffect
         }
+        val account = AccountManager.getActiveAccount(context)
+        if (account.id != target.accountId) {
+            proxyTargetChanged(context)
+            onClose()
+            return@LaunchedEffect
+        }
+        content = QrContent(
+            GlobalSettings.getString(context, "socks5_user", ""),
+            GlobalSettings.getString(context, "socks5_pass", ""),
+            account.name,
+        )
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { onClose() }
 
+    val verified = content ?: return
+    val hasCredentials = verified.user.isNotBlank() && verified.password.isNotBlank()
+    val revealed = !hasCredentials || confirmed
     val qrTitle = stringResource(R.string.proxy_qr_title)
     val localNote = stringResource(R.string.proxy_qr_local)
     val credsNote = stringResource(R.string.proxy_qr_credentials)
     val tooLong = stringResource(R.string.proxy_qr_too_long)
     val closeLabel = stringResource(R.string.action_close)
     val showLabel = stringResource(R.string.proxy_qr_show)
-    val endpoint = if (resolvedHost.isNotBlank()) "${copyUriHost(resolvedHost)}:$port" else ""
+    val endpoint = target.hostPort
 
     AppModalSheet(
         onDismissRequest = onClose,
@@ -178,7 +137,7 @@ private fun ProxyQrSheetContent(
                 Text(endpoint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(12.dp))
-            if (mode == ProxyWidgetMode.LOCAL) {
+            if (target.mode == ProxyWidgetMode.LOCAL) {
                 Text(localNote, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
             }
@@ -186,8 +145,8 @@ private fun ProxyQrSheetContent(
                 Text(credsNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.height(8.dp))
             }
-            if (revealed && verified && endpoint.isNotEmpty()) {
-                val link = proxyQrPayload(endpoint, user, password, account)
+            if (revealed) {
+                val link = proxyQrPayload(endpoint, verified.user, verified.password, verified.account)
                 if (link != null) {
                     QrCodeImage(
                         text = link,
@@ -202,7 +161,7 @@ private fun ProxyQrSheetContent(
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 TextButton(onClick = onClose) { Text(closeLabel) }
-                if (!revealed) Button(onClick = { revealed = true }) { Text(showLabel) }
+                if (!revealed) Button(onClick = { confirmed = true }) { Text(showLabel) }
             }
         }
     }

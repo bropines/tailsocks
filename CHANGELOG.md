@@ -2,6 +2,28 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [6.10.5] - 2026-12-27
+
+### Added
+
+- Copy buttons for addresses and reports now share one design.
+- Name your first profile when setting up the coordination server.
+- On tablets, long-press Live state or the peers panel to open the editor.
+- Pull down at the top of the main screen to find settings and add hidden blocks. Adding a block from search opens the editor.
+- On tablets, swap the live state and peers panels or move either above the main group in its column.
+- Add blocks for proxy addresses, DNS and exposed services, including a warning for LAN access without a password.
+- Copy the proxy IP, port or address, or share a SagerNet link or QR code.
+- Resize up to eight spacers independently and edit the dashboard directly on tablets.
+- Add launcher widgets for proxy details, network status, accounts and pinned peers.
+- Preview themes and accent colors, choose high contrast and scale launcher widgets from 80% to 125%.
+
+### Fixed
+
+- Widgets recover from a stuck loading screen after an update, and labels adapt to narrow layouts.
+- Proxy widgets check the active profile and address before copying or displaying a QR code.
+- Holding a tile near the edge no longer scrolls the editor until you drag it.
+- SOCKS5 now accepts UDP clients that report the proxy address as their own ([#37](https://github.com/bropines/tailsocks/issues/37)).
+
 ## [6.10.1] - 2026-12-24
 
 ### Fixed

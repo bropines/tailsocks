@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_short_on">Вкл</string>
+    <string name="widget_short_off">Выкл</string>
     <!-- The widget picker -->
     <string name="widget_name_service">Переключатель TailSocks</string>
     <string name="widget_name_exit">Выходной узел TailSocks</string>
@@ -58,7 +60,7 @@
     <string name="widget_proxy_unavailable_no_lan_ip">Нет IP-адреса Wi-Fi/LAN</string>
     <string name="widget_proxy_unavailable_no_tailnet_ip">Нет подключения к tailnet</string>
     <string name="widget_proxy_unavailable_tailnet_disabled">Доступ к прокси из tailnet отключён</string>
-    <string name="widget_proxy_lan_changed_toast">IP Wi-Fi изменился — скопировано %1$s</string>
+    <string name="proxy_target_changed">Прокси или профиль изменился. Проверьте адрес и повторите попытку.</string>
 
     <!-- The proxy-info widget's configuration (long press → Reconfigure) -->
     <string name="widget_proxy_config_title">Настройки виджета прокси</string>

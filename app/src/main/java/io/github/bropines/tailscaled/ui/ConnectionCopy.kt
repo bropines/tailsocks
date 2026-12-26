@@ -60,6 +60,7 @@ internal class CopyPart(
     val sensitive: Boolean = false,
     val link: Boolean = false,
     val lanHost: String? = null,
+    val proxyTarget: ProxyShareTarget? = null,
 )
 
 /** Only the local (or tailnet) tab can be copied without consulting the current LAN. */
@@ -75,6 +76,30 @@ private suspend fun checkLanAddress(context: android.content.Context, expected: 
 }
 
 @Composable
+internal fun CopyIconButton(
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    copied: Boolean = false,
+    icon: ImageVector = Icons.Default.ContentCopy,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier,
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        color = if (enabled) scheme.primary.copy(alpha = 0.11f) else scheme.onSurface.copy(alpha = 0.06f),
+        contentColor = if (enabled) scheme.primary else scheme.onSurface.copy(alpha = 0.38f),
+    ) {
+        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+            Icon(if (copied) Icons.Default.Check else icon, description, Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
 internal fun CopyAction(
     part: CopyPart, scope: String, modifier: Modifier = Modifier,
     caption: String? = null, leading: ImageVector? = null,
@@ -86,29 +111,35 @@ internal fun CopyAction(
     val copyScope = rememberCoroutineScope()
     val copy: () -> Unit = {
         copyScope.launch {
-            if (!checkLanAddress(context, part.lanHost)) return@launch
+            if (part.proxyTarget != null) {
+                if (checkProxyTarget(context, part.proxyTarget) == null) return@launch
+            } else if (!checkLanAddress(context, part.lanHost)) return@launch
             if (copyToClipboard(context, part.label, part.value,
                     context.getString(R.string.copied_to_clipboard, part.label), sensitive = part.sensitive)) tick++
         }
     }
     val icon = if (tick == 0) leading ?: Icons.Default.ContentCopy else Icons.Default.Check
     val scheme = MaterialTheme.colorScheme
-    val shape = if (caption == null) CircleShape else MaterialTheme.shapes.medium
+    if (caption == null) {
+        CopyIconButton(description, copy, modifier, icon = icon)
+        return
+    }
     Surface(
         modifier = modifier.semantics { contentDescription = description },
-        onClick = copy, shape = shape, color = scheme.primary.copy(alpha = 0.11f),
+        onClick = copy, shape = MaterialTheme.shapes.medium,
+        color = scheme.primary.copy(alpha = 0.11f),
         contentColor = scheme.primary
     ) {
         Row(
-            Modifier.then(if (caption == null) Modifier.size(36.dp) else Modifier.heightIn(min = 42.dp).padding(horizontal = 10.dp, vertical = 6.dp)),
+            Modifier.heightIn(min = 42.dp).padding(horizontal = 10.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (caption == null || leading != null) Icon(icon, null, Modifier.size(18.dp))
-            if (caption != null) Text(caption, style = MaterialTheme.typography.labelLarge,
+            if (leading != null) Icon(icon, null, Modifier.size(18.dp))
+            Text(caption, style = MaterialTheme.typography.labelLarge,
                 maxLines = if (leading == null) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false))
-            if (caption != null && leading == null) Icon(icon, null, Modifier.size(17.dp))
+            if (leading == null) Icon(icon, null, Modifier.size(17.dp))
         }
     }
 }
@@ -150,7 +181,7 @@ internal fun editedEndpoint(host: String, port: String): String? {
 @Composable
 internal fun EndpointField(
     scope: String, label: String, value: String, modifier: Modifier, edit: (() -> Unit)?,
-    lanHost: String? = null,
+    lanHost: String? = null, proxyTarget: ProxyShareTarget? = null,
 ) {
     val action = stringResource(R.string.action_edit)
     val canCopy = Feature.CLIPBOARD_ACTIONS.offered()
@@ -167,7 +198,7 @@ internal fun EndpointField(
                     autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 14.sp),
                     maxLines = if (value.length > 15) Int.MAX_VALUE else 1)
             }
-            if (canCopy) CopyAction(CopyPart(label, value, lanHost = lanHost), scope)
+            if (canCopy) CopyAction(CopyPart(label, value, lanHost = lanHost, proxyTarget = proxyTarget), scope)
         }
     }
 }
@@ -345,8 +376,9 @@ private fun ProxyQrAction(
     local: Boolean,
     lanHost: String?,
     compact: Boolean = false,
+    proxyTarget: ProxyShareTarget? = null,
 ) {
-    var open by remember(endpoint, user, password, account) { mutableStateOf(false) }
+    var open by remember(endpoint, user, password, account, proxyTarget) { mutableStateOf(false) }
     val qrTitle = stringResource(R.string.proxy_qr_title)
     if (compact) {
         val scheme = MaterialTheme.colorScheme
@@ -373,13 +405,12 @@ private fun ProxyQrAction(
     var revealed by remember(open, hasCredentials) { mutableStateOf(!hasCredentials) }
     // A hotspot can change without a default-network callback. Check again
     // before rendering, including after the separate credential confirmation.
-    var verified by remember(endpoint, revealed, lanHost) { mutableStateOf(lanHost == null) }
+    var verified by remember(endpoint, revealed, lanHost, proxyTarget) { mutableStateOf(false) }
     val context = LocalContext.current
-    LaunchedEffect(endpoint, revealed, lanHost) {
-        if (lanHost != null) {
-            if (checkLanAddress(context, lanHost)) verified = true
-            else open = false
-        }
+    LaunchedEffect(endpoint, revealed, lanHost, proxyTarget) {
+        verified = if (proxyTarget != null) checkProxyTarget(context, proxyTarget) != null
+            else checkLanAddress(context, lanHost)
+        if (!verified) open = false
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { open = false }
     // Resolve labels outside the sheet for locale safety (wrapContextWithLocale).
@@ -431,12 +462,12 @@ private fun ProxyQrAction(
  * with Local / Wi-Fi / Tailnet tabs and quick copy buttons for IP, Port, and IP:Port.
  */
 @Composable
-internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
+internal fun ProxyAddressCard(modifier: Modifier, serviceUp: Boolean, deviceIp: String?) {
     val context = LocalContext.current
     var socks5 by remember { mutableStateOf(GlobalSettings.getString(context, "socks5", "127.0.0.1:48115")) }
     var user by remember { mutableStateOf(GlobalSettings.getString(context, "socks5_user", "")) }
     var password by remember { mutableStateOf(GlobalSettings.getString(context, "socks5_pass", "")) }
-    var account by remember { mutableStateOf(AccountManager.getActiveAccount(context).name) }
+    var account by remember { mutableStateOf(AccountManager.getActiveAccount(context)) }
     var lanEnabled by remember { mutableStateOf(GlobalSettings.isLanAccessEnabled(context)) }
     var tailnetOpen by remember { mutableStateOf(TailnetReach.opened(context)) }
     var tailnetNet by remember { mutableStateOf(TailnetReach.net(context)) }
@@ -444,30 +475,34 @@ internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
         socks5 = GlobalSettings.getString(context, "socks5", "127.0.0.1:48115")
         user = GlobalSettings.getString(context, "socks5_user", "")
         password = GlobalSettings.getString(context, "socks5_pass", "")
-        account = AccountManager.getActiveAccount(context).name
+        account = AccountManager.getActiveAccount(context)
         lanEnabled = GlobalSettings.isLanAccessEnabled(context)
         tailnetOpen = TailnetReach.opened(context)
         tailnetNet = TailnetReach.net(context)
         onPauseOrDispose { }
     }
-    val (lanIp, tailnetIp) = rememberProxyAddresses()
-    val endpoint = localEndpoint(socks5) ?: return
+    val (lanIp, tailnetIp) = key(serviceUp, deviceIp) { rememberProxyAddresses() }
+    val endpoint = localEndpoint(socks5)
+        ?: return MainBlockPlaceholder(MainItem.PROXY, modifier, R.string.widget_proxy_unavailable_disabled)
     val port = NetAddr.port(endpoint)?.toString() ?: return
     val local = NetAddr.host(endpoint)
     val lan = lanIp.takeIf { lanEnabled }
-    val tailnet = tailnetIp.takeIf { proxyReachable(tailnetNet, TailnetListener.SOCKS5, tailnetOpen, lanEnabled) }
+    val tailnet = tailnetIp.takeIf { serviceUp && proxyReachable(tailnetNet, TailnetListener.SOCKS5, tailnetOpen, lanEnabled) }
 
-    val hosts = buildList<ModeChoice<String?>> {
-        add(ModeChoice(local, stringResource(R.string.settings_sagernet_copy_local), Icons.Default.PhoneAndroid))
-        if (lan != null) add(ModeChoice(lan, "Wi-Fi", Icons.Default.Wifi))
-        if (tailnet != null) add(ModeChoice(tailnet, stringResource(R.string.settings_lan_endpoint_tailnet), Icons.Default.Apps))
+    val hosts = buildList {
+        add(ModeChoice(ProxyWidgetMode.LOCAL, stringResource(R.string.settings_sagernet_copy_local), Icons.Default.PhoneAndroid))
+        if (lan != null) add(ModeChoice(ProxyWidgetMode.LAN, "Wi-Fi", Icons.Default.Wifi))
+        if (tailnet != null) add(ModeChoice(ProxyWidgetMode.TAILNET, stringResource(R.string.settings_lan_endpoint_tailnet), Icons.Default.Apps))
     }
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    val index = selected.takeIf { hosts.getOrNull(it)?.value != null } ?: 0
-    if (selected != index) SideEffect { selected = index }
-    val host = hosts[index].value ?: local
-    val lanHost = host.takeIf { hosts[index].icon == Icons.Default.Wifi }
+    var selected by rememberSaveable { mutableStateOf(ProxyWidgetMode.LOCAL) }
+    val mode = selected.takeIf { choice -> hosts.any { it.value == choice } } ?: ProxyWidgetMode.LOCAL
+    val host = when (mode) {
+        ProxyWidgetMode.LOCAL -> local
+        ProxyWidgetMode.LAN -> lan ?: return
+        ProxyWidgetMode.TAILNET -> tailnet ?: return
+    }
     val target = "${copyUriHost(host)}:$port"
+    val proxyTarget = ProxyShareTarget(mode, target, account.id)
     val hostLabel = stringResource(R.string.admin_dev_action_ip)
     val portLabel = stringResource(R.string.settings_control_proxy_port)
     val scope = "SOCKS5"
@@ -498,11 +533,11 @@ internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
                 if (hosts.size > 1) {
                     val scheme = MaterialTheme.colorScheme
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        hosts.forEachIndexed { idx, item ->
-                            val active = idx == index
+                        hosts.forEach { item ->
+                            val active = item.value == mode
                             Surface(
                                 selected = active,
-                                onClick = { selected = idx },
+                                onClick = { selected = item.value },
                                 shape = MaterialTheme.shapes.small,
                                 color = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
                                 contentColor = if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
@@ -523,13 +558,13 @@ internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
                 val scale = LocalDensity.current.fontScale
                 if (host.length > 15 || maxWidth.value < 290 * scale) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), edit = null, lanHost = lanHost)
-                        EndpointField(scope, portLabel, port, Modifier.fillMaxWidth(), edit = null)
+                        EndpointField(scope, hostLabel, host, Modifier.fillMaxWidth(), edit = null, proxyTarget = proxyTarget)
+                        EndpointField(scope, portLabel, port, Modifier.fillMaxWidth(), edit = null, proxyTarget = proxyTarget)
                     }
                 } else {
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        EndpointField(scope, hostLabel, host, Modifier.weight(1.45f).fillMaxHeight(), edit = null, lanHost = lanHost)
-                        EndpointField(scope, portLabel, port, Modifier.weight(1f).fillMaxHeight(), edit = null)
+                        EndpointField(scope, hostLabel, host, Modifier.weight(1.45f).fillMaxHeight(), edit = null, proxyTarget = proxyTarget)
+                        EndpointField(scope, portLabel, port, Modifier.weight(1f).fillMaxHeight(), edit = null, proxyTarget = proxyTarget)
                     }
                 }
             }
@@ -541,13 +576,13 @@ internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     CopyAction(
-                        part = CopyPart(target, target, lanHost = lanHost),
+                        part = CopyPart(target, target, proxyTarget = proxyTarget),
                         scope = scope,
                         modifier = Modifier.weight(1f),
                         caption = target,
                     )
                     CopyAction(
-                        part = CopyPart("SagerNet", sagerLink(target, user, password, account), sensitive = hasCredentials, link = true, lanHost = lanHost),
+                        part = CopyPart("SagerNet", sagerLink(target, user, password, account.name), sensitive = hasCredentials, link = true, proxyTarget = proxyTarget),
                         scope = scope,
                         leading = Icons.Default.Link,
                     )
@@ -555,9 +590,10 @@ internal fun ProxyAddressCard(modifier: Modifier = Modifier) {
                         endpoint = target,
                         user = user,
                         password = password,
-                        account = account,
-                        local = index == 0,
-                        lanHost = lanHost,
+                        account = account.name,
+                        local = mode == ProxyWidgetMode.LOCAL,
+                        lanHost = null,
+                        proxyTarget = proxyTarget,
                         compact = true,
                     )
                 }

@@ -747,6 +747,13 @@ object GlobalSettings {
     // Settings export
     // -------------------------------------------------------------------------
 
+    internal val layoutIntRanges = buildMap {
+        put(KEY_WIDGET_SCALE_PCT, WIDGET_SCALE_MIN..WIDGET_SCALE_MAX)
+        for (item in MainItem.entries.filter { it.isSpacer }) {
+            put(spacerHeightKey(item.id), MAIN_SPACER_MIN..MAIN_SPACER_MAX)
+        }
+    }
+
     /**
      * The app-wide settings a plain-text profile export may carry.
      *
@@ -811,7 +818,7 @@ object GlobalSettings {
         // Appearance
         "app_theme", "theme_preset", "dynamic_color", "amoled_mode", "show_changelog_after_update", "link_opening", "ping_count", "ping_interval_ms", "ping_style", "update_check_on_launch", "update_beta_channel", "show_connection_summary", "show_managed_on_main",
         "ui_scale", AppIcons.PREF, KEY_QR_SHAPE, KEY_QR_PALETTE
-    ) + MainBlock.prefKeys + MainLayoutStore.KEY + Gestures.KEYS
+    ) + MainBlock.prefKeys + MainLayoutStore.KEY + Gestures.KEYS + layoutIntRanges.keys
 
     /** The exportable subset of the global preferences, as stored. */
     fun exportable(context: Context): Map<String, Any?> =
@@ -822,19 +829,24 @@ object GlobalSettings {
      *
      * Only allow-listed keys are written, so a hand-edited file cannot inject an
      * automation secret or fake the routing marker, and a key the file does not
-     * mention keeps its current value. This preference file only ever holds
-     * Strings and Booleans; anything else in the file is ignored.
+     * mention keeps its current value. Layout dimensions must be bounded integers.
      */
     fun importValues(context: Context, values: Map<String, Any>) {
         val editor = getPrefs(context).edit()
         for ((key, value) in values) {
             if (key !in EXPORTED_KEYS) continue
+            val range = layoutIntRanges[key]
+            if (range != null) {
+                if (value is Int && value in range) editor.putInt(key, value)
+                continue
+            }
             when (value) {
                 is String -> editor.putString(key, value)
                 is Boolean -> editor.putBoolean(key, value)
             }
         }
         editor.apply()
+        if (KEY_WIDGET_SCALE_PCT in values) WidgetUpdates.request(context, force = true)
         // The launcher shows the restored icon now, not at the next start.
         if (AppIcons.PREF in values) AppIcons.reconcile(context)
         if (KEY_HIDE_FROM_RECENTS in values) TaskRecents.apply(context)

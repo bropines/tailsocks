@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The home-screen widgets (ui/Widgets.kt, ui/WidgetUpdates.kt) and their entries in the widget picker. -->
 <resources>
+    <string name="widget_short_on">On</string>
+    <string name="widget_short_off">Off</string>
     <!-- The widget picker -->
     <string name="widget_name_service">TailSocks switch</string>
     <string name="widget_name_exit">TailSocks exit node</string>
@@ -59,7 +61,7 @@
     <string name="widget_proxy_unavailable_no_lan_ip">No Wi-Fi/LAN IP available</string>
     <string name="widget_proxy_unavailable_no_tailnet_ip">Not connected to tailnet</string>
     <string name="widget_proxy_unavailable_tailnet_disabled">Tailnet proxy access is disabled</string>
-    <string name="widget_proxy_lan_changed_toast">Wi-Fi IP changed — copied %1$s</string>
+    <string name="proxy_target_changed">The proxy or profile changed. Check the address and try again.</string>
 
     <!-- The proxy-info widget's configuration (long press → Reconfigure) -->
     <string name="widget_proxy_config_title">Proxy widget settings</string>

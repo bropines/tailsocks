@@ -1,6 +1,8 @@
 package io.github.bropines.tailscaled.ui
 
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
@@ -74,6 +76,7 @@ object WidgetUpdates {
     private val painted = HashMap<Int, String>()
     private var lastForcedAt = 0L
     private var lastLiveAt = 0L
+    private var snapshotAccount: String? = null
     /**
      * Who was online at the last live read. A pass that does not read the daemon reuses it:
      * without it the rows would lose their online marks between reads and get them back a
@@ -152,12 +155,26 @@ object WidgetUpdates {
 
     private suspend fun pass(context: Context, force: Boolean, live: Live) {
         val manager = GlanceAppWidgetManager(context)
-        val serviceIds = manager.getGlanceIds(ServiceToggleWidget::class.java)
-        val exitIds = manager.getGlanceIds(ExitNodeToggleWidget::class.java)
-        val proxyIds = manager.getGlanceIds(ProxyInfoWidget::class.java)
-        val pulseIds = manager.getGlanceIds(MeshPulseWidget::class.java)
-        val accountIds = manager.getGlanceIds(AccountSwitcherWidget::class.java)
-        val pinnedIds = manager.getGlanceIds(PinnedPeersWidget::class.java)
+        // Glance 1.1 caches the receiver-to-widget map across package upgrades.
+        // Query Android by the manifest receiver so newly added types work immediately.
+        val system = AppWidgetManager.getInstance(context)
+        fun installed(receiver: Class<out BroadcastReceiver>): List<GlanceId> = buildList {
+            for (id in system.getAppWidgetIds(ComponentName(context, receiver))) {
+                val glanceId = try {
+                    manager.getGlanceIdBy(id)
+                } catch (_: IllegalArgumentException) {
+                    // The launcher removed this instance between the two binder calls.
+                    continue
+                }
+                add(glanceId)
+            }
+        }
+        val serviceIds = installed(ServiceToggleWidgetReceiver::class.java)
+        val exitIds = installed(ExitNodeToggleWidgetReceiver::class.java)
+        val proxyIds = installed(ProxyInfoWidgetReceiver::class.java)
+        val pulseIds = installed(MeshPulseWidgetReceiver::class.java)
+        val accountIds = installed(AccountSwitcherWidgetReceiver::class.java)
+        val pinnedIds = installed(PinnedPeersWidgetReceiver::class.java)
         if (serviceIds.isEmpty() && exitIds.isEmpty() && proxyIds.isEmpty() &&
             pulseIds.isEmpty() && accountIds.isEmpty() && pinnedIds.isEmpty()
         ) return
@@ -171,6 +188,13 @@ object WidgetUpdates {
         val running = ProxyState.isActualRunning(context)
         val attached = Appctr.isRunning()
         val account = AccountManager.getActiveAccount(context)
+        if (snapshotAccount != account.id || !attached) {
+            snapshotAccount = account.id
+            lastLiveAt = 0L
+            lastOnline = emptyMap()
+            lastPeers = emptyList()
+            lastPulseSummary = null
+        }
         val prefs = context.getSharedPreferences("appctr_${account.id}", Context.MODE_PRIVATE)
         val exitId = prefs.getString("exit_node_id", "").orEmpty()
         val exitIp = prefs.getString("exit_node_ip", "").orEmpty()
@@ -196,10 +220,6 @@ object WidgetUpdates {
             lastOnline = onlineById(status)
             lastPulseSummary = summarize(status, exitIp)
             lastPeers = toPinnedPeerRows(status)
-        } else if (!attached) {
-            lastOnline = emptyMap()
-            lastPulseSummary = null
-            lastPeers = emptyList()
         }
         val online = lastOnline
         val options = exitNodeOptions(
@@ -249,6 +269,7 @@ object WidgetUpdates {
                 accountId = account.id,
                 title = res.getString(R.string.widget_exit_node_title),
                 subtitle = exitLabel.ifEmpty { res.getString(R.string.widget_exit_node_inactive) },
+                compactSubtitle = if (exitIp.isNotEmpty()) exitName else "",
                 active = exitIp.isNotEmpty(),
                 directLabel = res.getString(R.string.widget_exit_direct),
                 emptyText = res.getString(R.string.main_no_exit_nodes),
@@ -296,6 +317,7 @@ object WidgetUpdates {
                     tailnetReachable = tailnetReachable,
                 )
                 val model = ProxyWidgetModel(
+                    accountId = account.id,
                     mode = config.mode,
                     modeBadge = res.getString(proxyModeRes(config.mode)),
                     title = res.getString(R.string.widget_proxy_title),
@@ -467,19 +489,15 @@ object WidgetUpdates {
         refresh(app)
     }
 
-    /**
-     * The peers a pinned-peers configuration screen offers: read from the daemon when
-     * attached, otherwise the last snapshot seen in this process. Blocking.
-     */
-    internal fun peerChoices(context: Context): List<PinnedPeerRow> {
-        val attached = Appctr.isRunning()
-        val status = if (attached) readStatus() else null
-        if (status != null) {
-            lastPeers = toPinnedPeerRows(status)
-        } else if (!attached) {
-            lastPeers = emptyList()
+    /** Never write the shared snapshot outside the refresh pass or show another profile's peers. */
+    internal suspend fun peerChoices(context: Context): List<PinnedPeerRow> {
+        val account = AccountManager.activeId(context)
+        if (!Appctr.isRunning()) return emptyList()
+        val peers = readStatus()?.let(::toPinnedPeerRows) ?: lock.withLock {
+            if (snapshotAccount == account) lastPeers else emptyList()
         }
-        return pinnedPeerRows(lastPeers, emptyList(), limit = Int.MAX_VALUE)
+        if (account != AccountManager.activeId(context)) return emptyList()
+        return pinnedPeerRows(peers, emptyList(), limit = Int.MAX_VALUE)
     }
 
     /** A pinned-peers widget's configuration, for its configuration screen. */
@@ -522,7 +540,7 @@ object WidgetUpdates {
     internal suspend fun loadProxyConfig(context: Context, appWidgetId: Int): ProxyWidgetConfig =
         readProxyConfig(context.applicationContext, GlanceAppWidgetManager(context.applicationContext).getGlanceIdBy(appWidgetId))
 
-    private fun proxyModeRes(mode: ProxyWidgetMode): Int = when (mode) {
+    internal fun proxyModeRes(mode: ProxyWidgetMode): Int = when (mode) {
         ProxyWidgetMode.LOCAL -> R.string.widget_proxy_mode_local
         ProxyWidgetMode.LAN -> R.string.widget_proxy_mode_lan
         ProxyWidgetMode.TAILNET -> R.string.widget_proxy_mode_tailnet

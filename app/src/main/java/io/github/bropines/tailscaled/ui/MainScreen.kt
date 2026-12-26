@@ -34,6 +34,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -226,6 +229,24 @@ fun MainScreen(
     val layout = layoutState.layout
     val editing = layoutState.editing
     var showMainSearch by rememberSaveable { mutableStateOf(false) }
+    var searchTarget by remember { mutableStateOf<MainItem?>(null) }
+    val searchRequester = remember { BringIntoViewRequester() }
+    // Ask the pane that owns the block to scroll, including in the dashboard and split layouts.
+    // The outline also identifies a result that is already inside the viewport.
+    LaunchedEffect(searchTarget, showMainSearch, editing) {
+        if (searchTarget == null) return@LaunchedEffect
+        if (!showMainSearch && !editing) {
+            withFrameNanos { }
+            launch { searchRequester.bringIntoView() }
+            delay(1800L)
+        }
+        searchTarget = null
+    }
+    val searchOutline = MaterialTheme.colorScheme.primary
+    val searchShape = MaterialTheme.shapes.large
+    fun Modifier.searchAnchor(item: MainItem): Modifier =
+        if (item != searchTarget) this else bringIntoViewRequester(searchRequester).border(2.dp, searchOutline, searchShape)
+
     val density = LocalDensity.current
     val pullThresholdPx = with(density) { 68.dp.toPx() }
     var pullOffset by remember { mutableFloatStateOf(0f) }
@@ -646,7 +667,7 @@ fun MainScreen(
 
         val statusCell: @Composable ColumnScope.(Modifier, Boolean, Boolean) -> Unit = { cardModifier, bare, fillHeight ->
             MainStatusCell(
-                cardModifier = cardModifier,
+                cardModifier = cardModifier.searchAnchor(MainItem.STATUS),
                 bare = bare,
                 daemon = daemon,
                 flags = flags,
@@ -691,18 +712,22 @@ fun MainScreen(
             else -> true
         }
         val block: @Composable ColumnScope.(MainItem, Modifier) -> Unit = { item, cardModifier ->
+            val blockModifier = Modifier.fillMaxWidth().searchAnchor(item)
             when (item) {
                 MainItem.STATUS -> statusCell(cardModifier, editing, false)
-                MainItem.EXIT_NODE -> exitNodeLine(Modifier)
-                MainItem.SUMMARY -> connectionSummary?.let { ConnectionSummaryRow(it) }
-                MainItem.SPEED_GRAPH -> SpeedGraphCard(Modifier.fillMaxWidth()) {
+                MainItem.EXIT_NODE -> exitNodeLine(blockModifier)
+                MainItem.SUMMARY -> connectionSummary?.let { ConnectionSummaryRow(it, blockModifier) }
+                MainItem.SPEED_GRAPH -> SpeedGraphCard(blockModifier) {
                     act { context.startActivity(Intent(context, TailnetMapActivity::class.java)) }
                 }
-                MainItem.TIMELINE -> ConnectionTimelineCard(Modifier.fillMaxWidth())
-                MainItem.PROXY -> ProxyAddressCard(Modifier.fillMaxWidth())
-                MainItem.DNS_PROXY -> DnsProxyCard(Modifier.fillMaxWidth())
-                MainItem.EXPOSURE -> ExposureStripCard(Modifier.fillMaxWidth())
-                MainItem.MANAGED -> ManagedPills(managed)
+                MainItem.TIMELINE -> ConnectionTimelineCard(blockModifier)
+                // Switching profiles from the home screen does not pause the activity.
+                MainItem.PROXY -> key(acc.activeAccount.id, acc.activeAccount.name) {
+                    ProxyAddressCard(blockModifier, serviceUp, connectionSummary?.deviceIp)
+                }
+                MainItem.DNS_PROXY -> key(acc.activeAccount.id) { DnsProxyCard(blockModifier, cardState) }
+                MainItem.EXPOSURE -> key(acc.activeAccount.id) { ExposureStripCard(blockModifier, serviceUp) }
+                MainItem.MANAGED -> ManagedPills(managed, blockModifier)
                 else -> if (item.isSpacer) SpacerBlock(
                     heightDp = spacerHeights[item.id] ?: 24,
                     editing = editing,
@@ -830,6 +855,12 @@ fun MainScreen(
                     height = maxHeight,
                     editing = editing,
                     editRail = editRail,
+                    onStartEditing = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        layoutState.editing = true
+                    },
+                    placement = layout.dashboard,
+                    onPlacement = { layoutState.changeLayout(layoutState.layout.copy(dashboard = it)) },
                     status = { fillHeight, scroll ->
                         val blockCells = placed.filter { !it.item.isTile && it.item != MainItem.MANAGED && blockShows(it.item) }
                         val drawnBlocks = blockCells.map { it.item }
@@ -905,7 +936,7 @@ fun MainScreen(
                         } else {
                             menuPane(columns, rowHeight)
                         }
-                        if (!managedBeside(columns)) ManagedTiles(managed)
+                        if (!managedBeside(columns)) ManagedTiles(managed, Modifier.searchAnchor(MainItem.MANAGED))
                     },
                     menuCount = cardCount,
                     wideMenuRows = menuEntries.size - cardCount,
@@ -936,9 +967,9 @@ fun MainScreen(
                     onTap = { if (it.isSpacer) cycleSpacerHeight(it.id) },
                 )
             } else if (fold is Fold.Horizontal) {
-                MainTabletopWindow(fold, maxWidth, insetTop, cardHeight, cardCount, managed, statusPane, menuPane)
+                MainTabletopWindow(fold, maxWidth, insetTop, cardHeight, cardCount, managed, statusPane, menuPane, Modifier.searchAnchor(MainItem.MANAGED))
             } else {
-                MainTwoPaneWindow(fold, maxWidth, maxHeight, insetStart, cardHeight, paneArrangement, cardCount, managed, statusPane, menuPane)
+                MainTwoPaneWindow(fold, maxWidth, maxHeight, insetStart, cardHeight, paneArrangement, cardCount, managed, statusPane, menuPane, Modifier.searchAnchor(MainItem.MANAGED))
             }
             if (!editing && !tv && pullOffset > 2f) {
                 val progress = (pullOffset / pullThresholdPx).coerceIn(0f, 1f)
@@ -982,8 +1013,11 @@ fun MainScreen(
                     layout = layout,
                     itemOffered = itemOffered,
                     tv = tv,
-                    onOpenItem = { item -> if (item.isTile) act { openTile(item) } },
-                    onAddItem = { item -> layoutState.changeLayout(layoutState.layout.add(item)) },
+                    blockShows = ::blockShows,
+                    onOpenItem = { item ->
+                        if (item.isTile) act { openTile(item) }
+                        else searchTarget = item
+                    },
                     onAddAndEdit = { item ->
                         layoutState.changeLayout(layoutState.layout.add(item))
                         showMainSearch = false

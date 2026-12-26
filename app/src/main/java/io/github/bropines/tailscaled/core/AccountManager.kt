@@ -102,6 +102,19 @@ object AccountManager {
         return list
     }
 
+    // A replay from Diagnostics sets first_start_done to false. Only a fresh install
+    // has no key at all and still uses the implicit account list.
+    internal fun canNameFirstProfile(context: Context): Boolean =
+        !context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).contains("first_start_done") &&
+            !context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).contains(KEY_ACCOUNTS) &&
+            !ProfileHostinfo.isRegistered(context, FIRST_ID)
+
+    @Synchronized
+    internal fun nameFirstProfile(context: Context, input: String) {
+        val name = input.trim()
+        if (name.isNotEmpty() && canNameFirstProfile(context)) renameAccount(context, FIRST_ID, name)
+    }
+
     private val DEFAULT_ACCOUNTS = listOf(TailscaleAccount(FIRST_ID, "Default"))
 
     /** The account in use among [accounts]: the one [stored] names while it is there, else the first. */
@@ -143,6 +156,7 @@ object AccountManager {
         val newAccount = TailscaleAccount(id = System.currentTimeMillis().toString(), name = name)
         accounts.add(newAccount)
         saveAccounts(context, accounts)
+        WidgetUpdates.request(context)
         return newAccount
     }
 
@@ -157,6 +171,8 @@ object AccountManager {
         saveAccounts(context, accounts)
         if (wasActive) {
             setActiveAccount(context, primary)
+        } else {
+            WidgetUpdates.request(context)
         }
         
         // Clean up data

@@ -377,7 +377,9 @@ internal fun SettingsAppearancePage(env: SettingsPageEnv, theme: SettingsThemeCh
         }
         // Home-screen widget scaling with live preview
         SettingsCardGap()
-        WidgetScaleCard()
+        Column(Modifier.settingAnchor(stringResource(R.string.settings_widgets_title))) {
+            WidgetScaleCard()
+        }
         // Swipes and the back preview are touch gestures: a television has neither.
         if (place(Feature.TOUCH_GESTURES_HINTS) == Availability.OFFERED) {
             SettingsCardGap()

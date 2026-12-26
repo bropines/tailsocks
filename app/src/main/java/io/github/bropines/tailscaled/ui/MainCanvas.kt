@@ -64,7 +64,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -167,15 +166,8 @@ private class MainCanvasState {
     /** The move asked for and not laid out yet: the same one is not asked for twice from stale slots. */
     var pending: Pair<MainItem, MainItem>? = null
 
-    fun itemAt(point: Offset, spacerHitPad: Int = 0): MainItem? {
+    fun itemAt(point: Offset): MainItem? {
         val p = point.round()
-        if (spacerHitPad > 0) {
-            slots.entries.firstOrNull { (item, slot) ->
-                item.isSpacer &&
-                    p.x in slot.left..slot.right &&
-                    p.y in (slot.top - spacerHitPad)..(slot.bottom + spacerHitPad)
-            }?.key?.let { return it }
-        }
         return slots.entries.firstOrNull { it.value.contains(p) }?.key
     }
 
@@ -342,7 +334,7 @@ internal fun MainCanvas(
                 if (!gestures) Modifier else Modifier.pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        val item = state.itemAt(down.position, if (currentEditing) 10.dp.roundToPx() else 0)
+                        val item = state.itemAt(down.position)
                             ?: return@awaitEachGesture
                         if (currentEditing && item.isSpacer && down.isConsumed) return@awaitEachGesture
                         if (currentEditing && state.onBadge(item, down.position, EditBadgeTarget.roundToPx(), layoutRtl)) return@awaitEachGesture
@@ -414,10 +406,7 @@ internal fun MainCanvas(
         var above: MainItem? = null
         for (row in MainLayout.rows(cells, count)) {
             val first = row.first().item
-            val space = above?.let {
-                if (editing && it.isSpacer && first.isSpacer) 20.dp.roundToPx()
-                else mainGap(it, first, gapDp).roundToPx()
-            } ?: 0
+            val space = above?.let { mainGap(it, first, gapDp).roundToPx() } ?: 0
             val inserted = inserts.filter { it.before == first }.mapNotNull { insert ->
                 byId[insert]?.measure(Constraints.fixedWidth(width))?.takeIf { it.height > 0 }?.let { insert to it }
             }
@@ -544,9 +533,9 @@ private fun CanvasCell(
                 shadowElevation = lift * 12.dp.toPx()
                 this.shape = shape
             }
-            // A line of pills is too low to hold the buttons of its corners.
-            // Spacers keep their true WYSIWYG height down to 8dp; their controls float vertically centered.
-            .then(if (editing && !item.isTile && !item.isSpacer) Modifier.heightIn(min = EditBadgeTarget) else Modifier),
+            // Centre the actual 8–120 dp spacer in a separate hit area. The minimum
+            // belongs to the editor cell only, never to the hatched block or saved layout.
+            .heightIn(min = canvasCellMinHeight(item, editing)),
         contentAlignment = Alignment.Center,
         // A tile is given its size by the row; a block takes its own height.
         propagateMinConstraints = item.isTile,
@@ -584,7 +573,8 @@ private fun CanvasCell(
                     .then(if (item.isSpacer) Modifier else Modifier.pointerInput(Unit) { })
             )
         }
-        EditBadge(
+        // An exiting badge must not hold an 8 dp spacer at 44 dp for the fade-out.
+        if (editing || !item.isSpacer) EditBadge(
             visible = editing && item.removable,
             icon = Icons.Default.Remove,
             label = removeLabel,
@@ -596,7 +586,6 @@ private fun CanvasCell(
                 item.isSpacer -> Alignment.CenterEnd
                 else -> Alignment.TopEnd
             },
-            zeroHeight = item.isSpacer,
             onClick = onRemove,
         )
         EditBadge(
@@ -619,6 +608,13 @@ private fun CanvasCell(
 /** What a finger needs to hit a corner button. */
 private val EditBadgeTarget = 44.dp
 
+/** The system expands small touch targets to 48 dp, including the centred removal button. */
+internal fun canvasCellMinHeight(item: MainItem, editing: Boolean): Dp = when {
+    !editing || item.isTile -> 0.dp
+    item.isSpacer -> 48.dp
+    else -> EditBadgeTarget
+}
+
 /** A round button in a corner of a cell: small to look at, a full touch target to press. */
 @Composable
 private fun BoxScope.EditBadge(
@@ -628,7 +624,6 @@ private fun BoxScope.EditBadge(
     container: Color,
     content: Color,
     alignment: Alignment,
-    zeroHeight: Boolean = false,
     onClick: () -> Unit,
 ) {
     AnimatedVisibility(
@@ -638,18 +633,7 @@ private fun BoxScope.EditBadge(
         // Its own size, in its corner: a tile's cell hands its children the tile's size as
         // their least, and a button stretched over the whole tile lay over the other one —
         // every press on a tile's corner went to the size button, never to Remove.
-        modifier = Modifier
-            .align(alignment)
-            .then(
-                if (zeroHeight) {
-                    Modifier.layout { measurable, constraints ->
-                        val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-                        layout(p.width, 0) { p.placeRelative(0, -p.height / 2) }
-                    }
-                } else {
-                    Modifier.wrapContentSize(alignment)
-                }
-            ),
+        modifier = Modifier.align(alignment).wrapContentSize(alignment),
     ) {
         Box(
             Modifier

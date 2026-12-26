@@ -99,12 +99,21 @@ fun MainLayoutEditingStopped() = Main(untouched.add(MainItem.SPEED_GRAPH), editi
 @PreviewTest @PhoneBothLanguages @Composable
 fun MainLayoutEditingCrowded() = Main(crowded, editing = true)
 
-/** In a wide window the editor is still the flow, and says what the window will make of it. */
+/** The tablet keeps its dashboard while the phone uses a single flow. */
 @PreviewTest
 @Preview(name = "1-phone-landscape", device = "spec:width=891dp,height=411dp,dpi=420")
 @Preview(name = "5-tablet", device = "spec:width=1280dp,height=800dp,dpi=240")
 @Composable
 fun MainLayoutEditingWide() = Main(untouched, editing = true)
+
+@PreviewTest
+@Preview(name = "tablet-swapped", locale = "ru", device = "spec:width=1280dp,height=800dp,dpi=160")
+@Composable
+fun MainLayoutEditingWideSwapped() = Main(
+    untouched.copy(dashboard = untouched.dashboard.swap().flip(live = true)),
+    editing = true,
+    data = stopped,
+)
 
 /** What the sheet lists for a screen nobody added anything to. */
 @PreviewTest @PhoneBothLanguages @Composable

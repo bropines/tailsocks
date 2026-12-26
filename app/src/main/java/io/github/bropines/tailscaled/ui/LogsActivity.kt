@@ -915,16 +915,11 @@ fun LogsScreen(onBack: () -> Unit, initialCategory: String = "ALL") {
                                 // Copy and Save stay in sight — they are what a log is opened for; the
                                 // rest is in the menu, Clear with its scopes among it, out of the
                                 // thumb's way (it was a button over the log's last lines).
-                                IconButton(onClick = {
+                                CopyIconButton(stringResource(R.string.action_copy), {
                                     copyLog()
                                     copiedAck = true
                                     coroutineScope.launch { delay(1500); copiedAck = false }
-                                }) {
-                                    PopSwap(copiedAck, label = "logsCopyAck") { done ->
-                                        if (done) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.action_copy), tint = MaterialTheme.colorScheme.primary)
-                                        else Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.action_copy))
-                                    }
-                                }
+                                }, copied = copiedAck)
                                 IconButton(onClick = ::saveLog) { Icon(Icons.Default.Save, contentDescription = stringResource(R.string.action_save)) }
                                 Box {
                                     IconButton(onClick = { overflowOpen = true }) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_more)) }

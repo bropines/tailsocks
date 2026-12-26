@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -502,7 +501,11 @@ private fun DiagWindow(name: String, diag: RemoteDiagState, actions: RemoteManag
 internal fun DiagContent(name: String, diag: RemoteDiagState, actions: RemoteManageActions, hooks: RemoteManageHooks) {
     val title = stringResource(if (diag.log) R.string.rmanage_diag_log_title else R.string.rmanage_diag_report_title, name)
     val ready = !diag.loading && diag.text.isNotEmpty()
-    var copied by remember { mutableStateOf(false) }
+    var copied by remember(diag.text) { mutableStateOf(false) }
+    if (copied) LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(1200)
+        copied = false
+    }
     Scaffold(
         topBar = {
             AppTopBar(
@@ -511,9 +514,7 @@ internal fun DiagContent(name: String, diag: RemoteDiagState, actions: RemoteMan
                 onBack = actions::closeDiag,
                 actions = {
                     hooks.copyText?.let { copy ->
-                        IconButton(onClick = { copy(diag.text); copied = true }, enabled = ready) {
-                            Icon(Icons.Default.ContentCopy, stringResource(R.string.action_copy))
-                        }
+                        CopyIconButton(stringResource(R.string.action_copy), { copy(diag.text); copied = true }, enabled = ready, copied = copied)
                     }
                     hooks.shareText?.let { share ->
                         IconButton(onClick = { share(title, diag.text) }, enabled = ready) {

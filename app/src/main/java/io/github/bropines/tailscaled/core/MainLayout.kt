@@ -109,7 +109,11 @@ enum class MainItem(
  * build knows and the string does not name is simply not on the screen: it waits in the list of
  * what can be added, and never turns up in the middle of an arrangement by itself.
  */
-data class MainLayout(val items: List<Placed>, val columns: Int = AUTO) {
+data class MainLayout(
+    val items: List<Placed>,
+    val columns: Int = AUTO,
+    val dashboard: DashboardPlacement = DashboardPlacement(),
+) {
 
     data class Placed(val item: MainItem, val wide: Boolean = item.wideByDefault) {
         /** Across the width: every block, and a tile set to. */
@@ -205,7 +209,7 @@ data class MainLayout(val items: List<Placed>, val columns: Int = AUTO) {
     fun withColumns(columns: Int): MainLayout = copy(columns = columns.takeIf { it in 1..MAX_COLUMNS } ?: AUTO)
 
     fun encode(): String = AppJson.encodeToString(
-        Stored(v = VERSION, columns = columns, items = items.map { StoredItem(it.item.id, it.wide) })
+        Stored(v = VERSION, columns = columns, dashboard = dashboard, items = items.map { StoredItem(it.item.id, it.wide) })
     )
 
     companion object {
@@ -229,7 +233,7 @@ data class MainLayout(val items: List<Placed>, val columns: Int = AUTO) {
                 .toMutableList()
             if (items.none { it.item == MainItem.STATUS }) items.add(0, Placed(MainItem.STATUS))
             if (items.none { it.item == MainItem.SETTINGS }) items.add(Placed(MainItem.SETTINGS))
-            val layout = MainLayout(items, stored.columns.takeIf { it in 1..MAX_COLUMNS } ?: AUTO)
+            val layout = MainLayout(items, stored.columns.takeIf { it in 1..MAX_COLUMNS } ?: AUTO, stored.dashboard)
             // Before version 2 the managed devices were drawn outside the arrangement, in the gap
             // where the blocks meet the tiles, unless their switch ([managed]) took them off.
             return if (stored.v < 2 && managed) layout.withManagedAtSeam() else layout
@@ -301,7 +305,7 @@ data class MainLayout(val items: List<Placed>, val columns: Int = AUTO) {
     }
 
     @Serializable
-    private data class Stored(val v: Int = VERSION, val columns: Int = AUTO, val items: List<StoredItem> = emptyList())
+    private data class Stored(val v: Int = VERSION, val columns: Int = AUTO, val items: List<StoredItem> = emptyList(), val dashboard: DashboardPlacement = DashboardPlacement())
 
     @Serializable
     private data class StoredItem(val id: String = "", val wide: Boolean = false)
@@ -373,4 +377,16 @@ object MainLayoutStore {
         val layout = load(context, remoteTile)
         save(context, if (shown) layout.add(MainItem.MANAGED) else layout.remove(MainItem.MANAGED))
     }
+}
+
+/** Only the two dashboard panels use these slots. The phone flow keeps its own item order. */
+@Serializable
+data class DashboardPlacement(
+    val swapped: Boolean = false,
+    val liveFirst: Boolean = false,
+    val peersFirst: Boolean = false,
+) {
+    fun swap() = copy(swapped = !swapped)
+    fun first(live: Boolean) = if (live) liveFirst else peersFirst
+    fun flip(live: Boolean) = if (live) copy(liveFirst = !liveFirst) else copy(peersFirst = !peersFirst)
 }
