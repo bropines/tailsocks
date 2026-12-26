@@ -414,7 +414,10 @@ internal fun MainCanvas(
         var above: MainItem? = null
         for (row in MainLayout.rows(cells, count)) {
             val first = row.first().item
-            val space = above?.let { mainGap(it, first, gapDp).roundToPx() } ?: 0
+            val space = above?.let {
+                if (editing && it.isSpacer && first.isSpacer) 20.dp.roundToPx()
+                else mainGap(it, first, gapDp).roundToPx()
+            } ?: 0
             val inserted = inserts.filter { it.before == first }.mapNotNull { insert ->
                 byId[insert]?.measure(Constraints.fixedWidth(width))?.takeIf { it.height > 0 }?.let { insert to it }
             }
