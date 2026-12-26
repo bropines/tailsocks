@@ -114,6 +114,8 @@ internal val MainTileGap = 16.dp
  * it follows — it reads as the card's last line.
  */
 internal fun mainGap(above: MainItem, below: MainItem, gapDp: Int = 16): Dp = when {
+    // A spacer block IS the gap between its neighbours — adding default gaps around it would double the space.
+    above.isSpacer || below.isSpacer -> 0.dp
     // The managed devices' pills: a light line close under what they follow, as they always sat.
     below == MainItem.MANAGED -> if (above.isTile) gapDp.dp else 6.dp
     above == MainItem.MANAGED -> if (below.isTile) 14.dp else 12.dp
@@ -164,13 +166,14 @@ private class MainCanvasState {
 
     fun itemAt(point: Offset, spacerHitPad: Int = 0): MainItem? {
         val p = point.round()
-        slots.entries.firstOrNull { it.value.contains(p) }?.key?.let { return it }
-        if (spacerHitPad <= 0) return null
-        return slots.entries.firstOrNull { (item, slot) ->
-            item.isSpacer &&
-                p.x in slot.left..slot.right &&
-                p.y in (slot.top - spacerHitPad)..(slot.bottom + spacerHitPad)
-        }?.key
+        if (spacerHitPad > 0) {
+            slots.entries.firstOrNull { (item, slot) ->
+                item.isSpacer &&
+                    p.x in slot.left..slot.right &&
+                    p.y in (slot.top - spacerHitPad)..(slot.bottom + spacerHitPad)
+            }?.key?.let { return it }
+        }
+        return slots.entries.firstOrNull { it.value.contains(p) }?.key
     }
 
     /**
@@ -333,7 +336,7 @@ internal fun MainCanvas(
                 if (!gestures) Modifier else Modifier.pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        val item = state.itemAt(down.position, if (currentEditing) 18.dp.roundToPx() else 0)
+                        val item = state.itemAt(down.position, if (currentEditing) 10.dp.roundToPx() else 0)
                             ?: return@awaitEachGesture
                         if (currentEditing && item.isSpacer && down.isConsumed) return@awaitEachGesture
                         if (currentEditing && state.onBadge(item, down.position, EditBadgeTarget.roundToPx(), layoutRtl)) return@awaitEachGesture
@@ -449,7 +452,8 @@ internal fun MainCanvas(
                     position.animation = null
                     l.placeable.place(at, zIndex = 1f)
                 } else {
-                    l.placeable.place(position.settle(l.at, animate = editing, scope = scope))
+                    val z = if (editing && item.isSpacer) 0.5f else 0f
+                    l.placeable.place(position.settle(l.at, animate = editing, scope = scope), zIndex = z)
                 }
             }
         }
