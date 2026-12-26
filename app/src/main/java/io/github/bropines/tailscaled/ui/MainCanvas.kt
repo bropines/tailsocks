@@ -155,6 +155,9 @@ private class MainCanvasState {
     var pointer by mutableStateOf(Offset.Zero)
     /** From the dragged cell's corner to the finger. */
     var grab = Offset.Zero
+    /** Window-space Y where the drag started; auto-scroll only engages after moving toward that edge. */
+    var dragStartWindowY = 0f
+    var dragMoved = false
     /** The dragged cell's place in the flow: drawn as an outline while the cell is away from it. */
     var ghost by mutableStateOf<IntRect?>(null)
 
@@ -266,19 +269,22 @@ internal fun MainCanvas(
         currentMove(item, target)
     }
 
-    // A cell held at the top or bottom edge of what is visible scrolls the page under it.
+    // A cell held at the top or bottom edge of what is visible scrolls the page under it,
+    // only after the finger actually moves toward that edge (never on a stationary long-press).
     LaunchedEffect(state.dragging != null) {
         if (state.dragging == null) return@LaunchedEffect
         val edge = with(density) { 72.dp.toPx() }
+        val slop = with(density) { 12.dp.toPx() }
         val fastest = with(density) { 14.dp.toPx() }
         while (true) {
             withFrameNanos { }
+            if (!state.dragMoved) continue
             val coordinates = state.coordinates?.takeIf { it.isAttached } ?: continue
             val visible = coordinates.boundsInWindow()
             val y = coordinates.positionInWindow().y + state.pointer.y
             val push = when {
-                y < visible.top + edge -> -((visible.top + edge - y) / edge).coerceAtMost(1f)
-                y > visible.bottom - edge -> ((y - (visible.bottom - edge)) / edge).coerceAtMost(1f)
+                y < visible.top + edge && y < state.dragStartWindowY - slop -> -((visible.top + edge - y) / edge).coerceAtMost(1f)
+                y > visible.bottom - edge && y > state.dragStartWindowY + slop -> ((y - (visible.bottom - edge)) / edge).coerceAtMost(1f)
                 else -> 0f
             }
             if (push == 0f) continue
@@ -364,6 +370,8 @@ internal fun MainCanvas(
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         state.grab = down.position - slot.topLeft.toOffset()
                         state.pointer = down.position
+                        state.dragStartWindowY = (state.coordinates?.takeIf { it.isAttached }?.positionInWindow()?.y ?: 0f) + down.position.y
+                        state.dragMoved = false
                         state.pending = null
                         state.dragging = item
                         // From here on the canvas reads the finger before the cell under it does
@@ -375,10 +383,14 @@ internal fun MainCanvas(
                                 change.consume()
                                 break
                             }
+                            if (!state.dragMoved && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                                state.dragMoved = true
+                            }
                             state.pointer = change.position
                             change.consume()
                             reorder()
                         }
+                        state.dragMoved = false
                         state.dragging = null
                         state.ghost = null
                     }
