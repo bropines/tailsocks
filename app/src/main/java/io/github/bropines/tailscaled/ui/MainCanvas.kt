@@ -184,6 +184,16 @@ private class MainCanvasState {
     }
 
     /**
+     * Whether [point] is on the bottom resize handle of [MainItem.SPACER], [handleHeightPx] tall.
+     * Pressing there drags the handle instead of dragging the spacer cell itself.
+     */
+    fun onSpacerHandle(item: MainItem, point: Offset, handleHeightPx: Int): Boolean {
+        if (item != MainItem.SPACER) return false
+        val slot = slots[item] ?: return false
+        return point.y >= slot.bottom - handleHeightPx
+    }
+
+    /**
      * The cell the dragged one has crossed, if any. Two cells of one size swap as soon as the
      * centre of one is over the other. Cells of different sizes would swap back at once — the
      * small one is still inside the large one after the move — so there the centre has to pass
@@ -323,9 +333,9 @@ internal fun MainCanvas(
                 if (!gestures) Modifier else Modifier.pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        if (down.isConsumed) return@awaitEachGesture
                         val item = state.itemAt(down.position) ?: return@awaitEachGesture
                         if (currentEditing && state.onBadge(item, down.position, EditBadgeTarget.roundToPx(), layoutRtl)) return@awaitEachGesture
+                        if (currentEditing && state.onSpacerHandle(item, down.position, 24.dp.roundToPx())) return@awaitEachGesture
                         // Arranging, a short rest is enough — a swipe that scrolls the page has
                         // moved by then; before that it is the system's long press.
                         val hold = if (currentEditing) EDIT_HOLD_MS else viewConfiguration.longPressTimeoutMillis
@@ -539,7 +549,8 @@ private fun CanvasCell(
                         )
                     }
                     // Takes the touches, so that nothing under it does; the canvas reads them from above.
-                    .pointerInput(Unit) { }
+                    // Spacer stays interactive so its bottom handle drag and pill tap both work smoothly.
+                    .then(if (item == MainItem.SPACER) Modifier else Modifier.pointerInput(Unit) { })
             )
         }
         EditBadge(

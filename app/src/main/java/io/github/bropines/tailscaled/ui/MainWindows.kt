@@ -140,7 +140,7 @@ internal fun MainFlowWindow(
     block: @Composable ColumnScope.(MainItem, Modifier) -> Unit,
     entryOf: @Composable (MainLayout.Placed) -> MenuEntry,
     columnsOr: (Int) -> Int,
-    gapDp: Int = 16,
+    editRail: Boolean = false,
     onTap: (MainItem) -> Unit = {},
 ): Unit = with(state) {
     val columnWidth = minOf(maxWidth, ReadableContentWidth)
@@ -176,7 +176,6 @@ internal fun MainFlowWindow(
                 cardHeight = cardHeight,
                 editing = editing,
                 scroll = scroll,
-                gapDp = gapDp,
                 gestures = !tv,
                 inserts = inserts,
                 title = { stringResource(it.spec(tv).title) },
@@ -211,6 +210,7 @@ internal fun MainFlowWindow(
                 MainAddCell(onClick = { paletteOpen = true }, modifier = Modifier.padding(top = 16.dp))
             }
             Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(if (editing && !editRail) 136.dp else 0.dp))
         }
     }
 }

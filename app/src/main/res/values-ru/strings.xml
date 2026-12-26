@@ -22,6 +22,8 @@
     <string name="action_github">GitHub</string>
     <string name="issue_report_action">Сообщить о проблеме</string>
     <string name="issue_list_action">Список проблем</string>
+    <string name="about_support">Поддержать проект</string>
+    <string name="about_support_sub">boosty.to/pinus</string>
     <string name="issue_report_title">Сообщить о проблеме</string>
     <string name="issue_report_intro">Здесь всё, что уйдёт в отчёт. Ни имён узлов, ни адресов, ни ключей, ни названий аккаунтов — ключ авторизации и логин-сервер отмечены только как «есть» или «нет», без значений. Прочитай и скопируй, отправь или сразу открой форму issue.</string>
     <string name="issue_report_gathering">Собираю…</string>
@@ -571,6 +573,7 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_theme_contrast">Контраст</string>
     <string name="settings_theme_title">Тема оформления</string>
     <string name="settings_ui_scale_title">Масштаб интерфейса</string>
     <string name="settings_ui_scale_desc">Всё приложение — текст, кнопки и отступы — крупнее или мельче системного размера экрана. 100% — как в системе.</string>

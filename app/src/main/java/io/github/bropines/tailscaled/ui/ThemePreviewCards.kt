@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,14 +55,15 @@ import androidx.compose.ui.unit.dp
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.ui.theme.presetColorScheme
 import io.github.bropines.tailscaled.ui.theme.toAmoled
+import io.github.bropines.tailscaled.ui.theme.toHighContrast
 
 private val SwatchCardShape = RoundedCornerShape(16.dp)
 private val SwatchWidth = 68.dp
 private val SwatchHeight = 68.dp
 
 /**
- * VKX-inspired horizontal row of mini-UI theme surface cards:
- * System (split light/dark), Light, Dark, and AMOLED (pure black).
+ * Horizontal full-width row of mini-UI theme surface cards:
+ * System (split light/dark), Light, Dark, AMOLED (pure black), and Contrast (high contrast).
  */
 @Composable
 internal fun ThemeModePreviewRow(theme: SettingsThemeChoice) {
@@ -78,8 +80,10 @@ internal fun ThemeModePreviewRow(theme: SettingsThemeChoice) {
         )
     }
     val amoledPreview = remember(darkPreview) { darkPreview.toAmoled() }
+    val contrastPreview = remember(darkPreview) { darkPreview.toHighContrast() }
 
     val activeMode = when {
+        theme.currentTheme == "contrast" -> "contrast"
         theme.currentTheme == "dark" && theme.currentAmoledMode -> "amoled"
         else -> theme.currentTheme
     }
@@ -89,14 +93,14 @@ internal fun ThemeModePreviewRow(theme: SettingsThemeChoice) {
         "light" to stringResource(R.string.settings_theme_light),
         "dark" to stringResource(R.string.settings_theme_dark),
         "amoled" to stringResource(R.string.settings_theme_amoled),
+        "contrast" to stringResource(R.string.settings_theme_contrast),
     )
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
             .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         modes.forEach { (id, label) ->
             val selected = activeMode == id
@@ -104,6 +108,8 @@ internal fun ThemeModePreviewRow(theme: SettingsThemeChoice) {
                 label = label,
                 selected = selected,
                 accentColor = activeAccent,
+                modifier = Modifier.weight(1f),
+                fillWidth = true,
                 onClick = {
                     when (id) {
                         "system" -> {
@@ -120,6 +126,10 @@ internal fun ThemeModePreviewRow(theme: SettingsThemeChoice) {
                             theme.onAmoledModeChange(true)
                             theme.onThemeChange("dark")
                         }
+                        "contrast" -> {
+                            if (theme.currentAmoledMode) theme.onAmoledModeChange(false)
+                            theme.onThemeChange("contrast")
+                        }
                     }
                 },
             ) {
@@ -127,7 +137,8 @@ internal fun ThemeModePreviewRow(theme: SettingsThemeChoice) {
                     "system" -> ThemeSplitMiniUi(light = lightPreview, dark = darkPreview)
                     "light" -> ThemeMiniUi(scheme = lightPreview, amoled = false)
                     "dark" -> ThemeMiniUi(scheme = darkPreview, amoled = false)
-                    else -> ThemeMiniUi(scheme = amoledPreview, amoled = true)
+                    "amoled" -> ThemeMiniUi(scheme = amoledPreview, amoled = true)
+                    else -> ThemeMiniUi(scheme = contrastPreview, amoled = true, contrast = true)
                 }
             }
         }
@@ -135,14 +146,19 @@ internal fun ThemeModePreviewRow(theme: SettingsThemeChoice) {
 }
 
 @Composable
-private fun ThemeMiniUi(scheme: ColorScheme, amoled: Boolean) {
-    val bg = if (amoled) Color.Black else scheme.surface
-    val cardColor = if (amoled) Color(0xFF141418) else scheme.surfaceContainerHigh
+private fun ThemeMiniUi(scheme: ColorScheme, amoled: Boolean, contrast: Boolean = false) {
+    val bg = if (amoled || contrast) Color.Black else scheme.surface
+    val cardColor = when {
+        contrast -> Color(0xFF121212)
+        amoled -> Color(0xFF141418)
+        else -> scheme.surfaceContainerHigh
+    }
+    val cardBorder = if (contrast) BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)) else null
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(bg)
-            .padding(8.dp),
+            .padding(6.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -151,27 +167,35 @@ private fun ThemeMiniUi(scheme: ColorScheme, amoled: Boolean) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(26.dp)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(cardColor),
+                    .height(22.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(cardColor)
+                    .then(if (cardBorder != null) Modifier.border(cardBorder, RoundedCornerShape(6.dp)) else Modifier),
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(16.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(if (amoled) Color(0xFF202026) else scheme.surfaceVariant),
+                        .height(14.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(
+                            when {
+                                contrast -> Color(0xFF1E1E1E)
+                                amoled -> Color(0xFF202026)
+                                else -> scheme.surfaceVariant
+                            }
+                        )
+                        .then(if (contrast) Modifier.border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(5.dp)) else Modifier),
                 )
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(16.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(scheme.primaryContainer),
+                        .height(14.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(if (contrast) Color.White else scheme.primaryContainer),
                 )
             }
         }
@@ -242,13 +266,17 @@ internal fun AccentPalettePreviewRow(theme: SettingsThemeChoice) {
     val systemDark = isSystemInDarkTheme()
     val isDark = when (theme.currentTheme) {
         "light" -> false
-        "dark" -> true
+        "dark", "contrast" -> true
         else -> systemDark
     }
     val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val dynamicScheme = if (dynamicSupported) {
         val base = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        if (theme.currentAmoledMode && isDark) base.toAmoled() else base
+        when {
+            theme.currentTheme == "contrast" -> base.toHighContrast()
+            theme.currentAmoledMode && isDark -> base.toAmoled()
+            else -> base
+        }
     } else {
         null
     }
@@ -281,7 +309,11 @@ internal fun AccentPalettePreviewRow(theme: SettingsThemeChoice) {
         }
         presetEntries.forEach { (id, label) ->
             val raw = presetColorScheme(id, isDark)
-            val scheme = if (theme.currentAmoledMode && isDark) raw.toAmoled() else raw
+            val scheme = when {
+                theme.currentTheme == "contrast" -> raw.toHighContrast()
+                theme.currentAmoledMode && isDark -> raw.toAmoled()
+                else -> raw
+            }
             val selected = (!theme.currentDynamicColor || !dynamicSupported) && theme.currentPreset == id
             AccentSwatchCard(
                 label = label,
@@ -372,6 +404,8 @@ private fun SwatchCardContainer(
     label: String,
     selected: Boolean,
     accentColor: Color,
+    modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
     showCheckBadge: Boolean = true,
     onClick: () -> Unit,
     content: @Composable () -> Unit,
@@ -383,8 +417,8 @@ private fun SwatchCardContainer(
         label = "swatchBorder",
     )
     Column(
-        modifier = Modifier
-            .width(SwatchWidth)
+        modifier = modifier
+            .then(if (fillWidth) Modifier else Modifier.width(SwatchWidth))
             .tvFocusRing(source, SwatchCardShape)
             .selectable(
                 selected = selected,
@@ -396,7 +430,10 @@ private fun SwatchCardContainer(
             .semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(modifier = Modifier.size(width = SwatchWidth, height = SwatchHeight)) {
+        Box(
+            modifier = if (fillWidth) Modifier.fillMaxWidth().aspectRatio(1f)
+            else Modifier.size(width = SwatchWidth, height = SwatchHeight)
+        ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 shape = SwatchCardShape,

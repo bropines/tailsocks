@@ -240,6 +240,28 @@ fun ColorScheme.toAmoled(): ColorScheme {
     )
 }
 
+/** High-contrast pure black theme with crisp white text and strong outlines. */
+fun ColorScheme.toHighContrast(): ColorScheme {
+    return this.copy(
+        background = Color(0xFF000000),
+        surface = Color(0xFF000000),
+        surfaceDim = Color(0xFF000000),
+        surfaceBright = Color(0xFF1E1E1E),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = Color(0xFF121212),
+        surfaceContainer = Color(0xFF121212),
+        surfaceContainerHigh = Color(0xFF1E1E1E),
+        surfaceContainerHighest = Color(0xFF2A2A2A),
+        onBackground = Color(0xFFFFFFFF),
+        onSurface = Color(0xFFFFFFFF),
+        onSurfaceVariant = Color(0xFFE0E0E0),
+        outline = Color(0xFFFFFFFF),
+        outlineVariant = Color(0xFFCCCCCC),
+        primary = if (this.primary.luminance() < 0.4f) Color(0xFFFFFFFF) else this.primary,
+        onPrimary = Color(0xFF000000),
+    )
+}
+
 internal fun presetColorScheme(preset: String, isDark: Boolean): ColorScheme = when (preset) {
     "lavender" -> if (isDark) LavenderDark else LavenderLight
     "emerald" -> if (isDark) EmeraldDark else EmeraldLight
@@ -298,9 +320,10 @@ fun TailSocksTheme(
 
     // Determine dark mode
     val systemDark = isSystemInDarkTheme()
+    val isContrast = actualAppTheme == "contrast"
     val isDark = when (actualAppTheme) {
         "light" -> false
-        "dark" -> true
+        "dark", "contrast" -> true
         else -> systemDark
     }
 
@@ -312,8 +335,10 @@ fun TailSocksTheme(
         else -> presetColorScheme(actualPreset, isDark)
     }
 
-    // Apply Amoled pure black adjustments if enabled and dark mode is active
-    if (actualAmoled && isDark) {
+    // Apply High Contrast or AMOLED pure black adjustments when active
+    if (isContrast) {
+        colorScheme = colorScheme.toHighContrast()
+    } else if (actualAmoled && isDark) {
         colorScheme = colorScheme.toAmoled()
     }
 

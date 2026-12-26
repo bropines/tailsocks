@@ -28,6 +28,8 @@
     <string name="action_github">GitHub</string>
     <string name="issue_report_action">Report a problem</string>
     <string name="issue_list_action">Open issues</string>
+    <string name="about_support">Support the project</string>
+    <string name="about_support_sub">boosty.to/pinus</string>
     <string name="issue_report_title">Report a problem</string>
     <string name="issue_report_intro">This is everything the report carries. No node names, no addresses, no keys, no account names — the auth key and the login server are reported as present or absent and never by value. Read it, then copy it, share it, or take it straight to the issue form.</string>
     <string name="issue_report_gathering">Collecting…</string>
@@ -609,6 +611,7 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_theme_contrast">Contrast</string>
     <string name="settings_theme_title">Interface Theme</string>
     <string name="settings_ui_scale_title">Interface scale</string>
     <string name="settings_ui_scale_desc">The whole app — text, buttons and spacing — larger or smaller than the system\'s display size. 100% follows the system.</string>

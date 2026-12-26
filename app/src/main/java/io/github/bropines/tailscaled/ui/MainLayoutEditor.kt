@@ -41,12 +41,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import kotlin.math.roundToInt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +69,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.Feature
-import io.github.bropines.tailscaled.core.GlobalSettings
 import io.github.bropines.tailscaled.core.MainItem
 import io.github.bropines.tailscaled.core.MainLayout
 import io.github.bropines.tailscaled.core.MainLayoutStore
@@ -99,8 +96,6 @@ internal fun MainEditBar(
     onReset: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    gapDp: Int = 16,
-    onGapDp: (Int) -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 10.dp)) {
@@ -125,29 +120,6 @@ internal fun MainEditBar(
                         modifier = Modifier.semantics { contentDescription = spoken },
                     )
                 }
-            }
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    stringResource(R.string.main_layout_gap_value, gapDp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-                Slider(
-                    value = gapDp.coerceIn(GlobalSettings.MAIN_BLOCK_GAP_MIN, GlobalSettings.MAIN_BLOCK_GAP_MAX).toFloat(),
-                    onValueChange = { raw ->
-                        val snapped = ((raw / 2f).roundToInt() * 2)
-                            .coerceIn(GlobalSettings.MAIN_BLOCK_GAP_MIN, GlobalSettings.MAIN_BLOCK_GAP_MAX)
-                        if (snapped != gapDp) onGapDp(snapped)
-                    },
-                    valueRange = GlobalSettings.MAIN_BLOCK_GAP_MIN.toFloat()..GlobalSettings.MAIN_BLOCK_GAP_MAX.toFloat(),
-                    steps = 11,
-                    modifier = Modifier.weight(1f),
-                )
             }
             Spacer(Modifier.height(4.dp))
             // Three labelled buttons with icons need about 345dp in Russian; a 360dp phone has
@@ -192,8 +164,6 @@ internal fun MainEditRail(
     onReset: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    gapDp: Int = 16,
-    onGapDp: (Int) -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxHeight()) {
         Column(
@@ -228,23 +198,6 @@ internal fun MainEditRail(
                     )
                 }
             }
-            Text(
-                stringResource(R.string.main_layout_gap_value, gapDp),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp),
-            )
-            Slider(
-                value = gapDp.coerceIn(GlobalSettings.MAIN_BLOCK_GAP_MIN, GlobalSettings.MAIN_BLOCK_GAP_MAX).toFloat(),
-                onValueChange = { raw ->
-                    val snapped = ((raw / 2f).roundToInt() * 2)
-                        .coerceIn(GlobalSettings.MAIN_BLOCK_GAP_MIN, GlobalSettings.MAIN_BLOCK_GAP_MAX)
-                    if (snapped != gapDp) onGapDp(snapped)
-                },
-                valueRange = GlobalSettings.MAIN_BLOCK_GAP_MIN.toFloat()..GlobalSettings.MAIN_BLOCK_GAP_MAX.toFloat(),
-                steps = 11,
-                modifier = Modifier.fillMaxWidth(),
-            )
             TextButton(onClick = onReset, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))

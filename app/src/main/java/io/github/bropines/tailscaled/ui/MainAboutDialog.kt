@@ -90,6 +90,8 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
     val dlgWhatsNew = stringResource(R.string.main_about_whats_new)
     val dlgGithub = stringResource(R.string.action_github)
     val dlgIssueList = stringResource(R.string.issue_list_action)
+    val dlgSupport = stringResource(R.string.about_support)
+    val dlgSupportSub = stringResource(R.string.about_support_sub)
     val dlgCreditsHeader = stringResource(R.string.main_about_credits)
     val dlgLicense = stringResource(R.string.main_license_text).trim()
     val dlgClose = stringResource(R.string.action_close)
@@ -327,6 +329,30 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
                                 links.open("https://github.com/bropines/tailsocks/issues", dlgIssueList)
                             }
                         }
+                        Surface(
+                            onClick = { links.open(SUPPORT_URL, dlgSupport) },
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AboutTileIcon(Icons.Default.Favorite)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(dlgSupport, style = MaterialTheme.typography.titleSmall)
+                                    Text(dlgSupportSub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Icon(
+                                    Icons.AutoMirrored.Filled.OpenInNew,
+                                    null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
 
                         // The people, kept together and out of the way of the state above.
                         Column {
@@ -417,6 +443,9 @@ internal fun MainAboutDialog(scope: CoroutineScope, onDismiss: () -> Unit, onWha
 
 /** Where the Claude credit in About leads. */
 private const val CLAUDE_URL = "https://claude.ai"
+
+/** Where the Support the project row in About leads. */
+private const val SUPPORT_URL = "https://boosty.to/pinus"
 
 /** The round, tonal icon every tile of About leads with. */
 @Composable

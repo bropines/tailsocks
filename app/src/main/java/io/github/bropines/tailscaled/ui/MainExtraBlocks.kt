@@ -360,7 +360,7 @@ internal fun SpacerBlock(
                                         change.consume()
                                         break
                                     }
-                                    val dy = change.position.y - down.position.y
+                                    val dy = change.position.y - change.previousPosition.y
                                     dragDeltaPx += dy
                                     change.consume()
                                     val next = (dragStartDp + dragDeltaPx / density.density)
