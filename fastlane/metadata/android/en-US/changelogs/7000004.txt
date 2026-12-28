@@ -1,0 +1,3 @@
+TailShare sends files, folders, photos, text and links between paired devices. Resume interrupted transfers and discover devices on your local network.
+Choose Taildrop or TailShare for files from a peer or the Android share menu. Text and links open directly in TailShare.
+Add quick send and received items to your dashboard or Android home screen.

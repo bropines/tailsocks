@@ -6,6 +6,8 @@
 
 Open **Files → TailShare**. Taildrop is still available for sending regular files to your own Tailscale devices. Tap or swipe between the TailDrive, Taildrop and TailShare tabs. Under **Open Files on** in TailShare settings, choose TailDrive, Taildrop or TailShare. Incoming notifications still open their respective inboxes.
 
+When sending a file from a peer or Android’s share menu, choose Taildrop or TailShare. To reuse that choice, tick **Remember for file sharing**. Change it in **Settings → Sharing & access → Send files via**. Text and links without files always open in TailShare. If a file comes with a caption, Taildrop sends only the file.
+
 Choose a device and content type on **Send**. Approve a request or open received files in **Inbox**. Use **History** to retry interrupted transfers. To choose a destination after receiving a file or folder, enable the save prompt under **After accepting**. Stay in the inbox for the prompt. Cancelling leaves the original in the app.
 
 ## Home screen and widgets

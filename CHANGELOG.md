@@ -2,13 +2,21 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
-## [Unreleased]
+## [7.0.0] - 2026-12-28
 
 ### Added
 
 - TailShare sends files, folders, images, text and links between paired devices in SOCKS mode.
 - Resume interrupted transfers, send files in parallel and set storage and upload limits.
 - Paste clipboard images and choose an app to open received links by protocol.
+- Choose Taildrop or TailShare from a peer or Android’s share menu and remember the choice for files.
+- Discover nearby devices automatically and choose Auto, LAN or Tailscale for transfers.
+- Add received items and quick send to the dashboard or Android home screen.
+
+### Fixed
+
+- Swiping back from the QR scanner now reveals the previous screen.
+- TailShare adapts TCP connections to low-MTU networks without changing the system tunnel.
 
 ## [6.10.5] - 2026-12-27
 
