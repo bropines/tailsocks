@@ -239,6 +239,10 @@ def generate():
             if GO_LOCAL[path] is None: continue
             d = os.path.join(ROOT, GO_LOCAL[path])
             files = license_files(d, nested=False)
+        elif (path, ver) == ("github.com/bropines/tailshare", "v0.3.0"):
+            # The SDK grant covers this release retroactively. Its immutable
+            # Go module archive predates the notice in TailShare's LICENSE.
+            files = [os.path.join(TEXTS, "BSD-3-Clause-tailshare.txt")]
         else:
             d = module_dir(modcache, path, ver)
             files = license_files(d) if os.path.isdir(d) else []
