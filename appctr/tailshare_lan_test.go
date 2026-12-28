@@ -2,7 +2,9 @@ package appctr
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"net"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -147,5 +149,121 @@ func TestShareManagedRoutes(t *testing.T) {
 	ips["192.168.2.3"] = ips["192.168.10.2"]
 	if singleShareIP(ips) != "" {
 		t.Fatal("ambiguous network")
+	}
+}
+
+// Exercise the actual Android callback and limits gate. Substitute loopback
+// for the physical LAN socket so no Wi-Fi or public listener is required.
+func TestTailShareLANLossClearsReception(t *testing.T) {
+	dir := t.TempDir()
+	busStateMu.Lock()
+	old, oldSelf := busState.BackendState, busState.Self
+	busState.Self = &BusPeer{ID: []byte(`"nSELFtv"`)}
+	busState.BackendState = "Running"
+	busStateMu.Unlock()
+	stateMu.Lock()
+	previous := latestInterfaceState
+	latestInterfaceState = "[]"
+	stateMu.Unlock()
+	events := make(testShareEvents, 32)
+	SetShareDelegate(events)
+	defer func() {
+		shareRelease()
+		SetShareDelegate(nil)
+		stateMu.Lock()
+		latestInterfaceState = previous
+		stateMu.Unlock()
+		busStateMu.Lock()
+		busState.BackendState, busState.Self = old, oldSelf
+		busStateMu.Unlock()
+	}()
+	if err := os.WriteFile(filepath.Join(dir, "enabled"), nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	shareStart(t.Context(), &StartOptions{StatePath: dir, ShareDir: dir, ShareLanIP: "managed", ShareEnabled: true})
+	s := currentShare(dir)
+	if s == nil {
+		t.Fatal(ShareStateJSON())
+	}
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	cert, err := tailshare.LoadIdentity(filepath.Join(dir, "sender.pem"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := s.config
+	cfg.Pin = func(string) string { return tailshare.Fingerprint(cert) }
+	cfg.Identify = func(context.Context, net.Conn) (string, error) { return "sender", nil }
+	cfg.Event = func(e tailshare.Event) { e.ID = "lan." + e.ID; s.config.Event(e) }
+	receiver, err := tailshare.New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer receiver.Close()
+	stopped := make(chan struct{})
+	close(stopped)
+	s.lanIP = "192.168.8.2"
+	s.lan = &shareLAN{engine: receiver, listener: ln, stopped: stopped}
+	go receiver.Serve(ln)
+	sender, err := tailshare.New(tailshare.Config{
+		Certificate: cert, BytesPerSecond: 64 << 10,
+		Pin:      func(string) string { return tailshare.Fingerprint(cfg.Certificate) },
+		Identify: cfg.Identify, Event: func(tailshare.Event) {},
+		Dial: func(ctx context.Context, _ string) (net.Conn, error) {
+			return new(net.Dialer).DialContext(ctx, "tcp4", ln.Addr().String())
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sender.Close()
+	src := filepath.Join(dir, "f")
+	if err := os.WriteFile(src, make([]byte, 4<<20), 0600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- sender.SendFile(ctx, "receiver", src, "f", "application/octet-stream") }()
+	defer func() { cancel(); <-done }()
+	var offer struct{ Kind, ID string }
+	select {
+	case raw := <-events:
+		if err := json.Unmarshal([]byte(raw), &offer); err != nil || offer.Kind != "offer" {
+			t.Fatal(raw)
+		}
+	case <-ctx.Done():
+		t.Fatal("no offer")
+	}
+	if got := ShareAccept(dir, offer.ID); got != shareResult("") {
+		t.Fatal(got)
+	}
+	if got := ShareSetLimits(dir, s.self, 8<<30, 0, 2); got != shareResult("busy") {
+		t.Fatal(got)
+	}
+	shareNetworkChanged()
+	if currentShare(dir) != s || s.lan != nil {
+		t.Fatal("expected only LAN to stop")
+	}
+	s.sendMu.Lock()
+	n := len(s.receiving)
+	s.sendMu.Unlock()
+	if n != 0 {
+		t.Errorf("still receiving: %d", n)
+	}
+	select {
+	case raw := <-events:
+		var end struct{ Kind, ID string }
+		if err := json.Unmarshal([]byte(raw), &end); err != nil || end.Kind != "cancelled" || end.ID != offer.ID {
+			t.Error(raw)
+		}
+	default:
+		t.Error("missing LAN cancellation")
+	}
+	if got := ShareSetLimits(dir, s.self, 8<<30, 0, 2); got != shareResult("") {
+		t.Error("limits after network loss", got)
 	}
 }
