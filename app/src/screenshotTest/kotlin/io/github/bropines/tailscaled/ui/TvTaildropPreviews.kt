@@ -68,13 +68,13 @@ fun TvTaildropIncoming() = TvTaildropScreen(TaildropDemo.receiving.copy(taildrop
 
 /** The inbox last looked at three hours ago: the two files that came since are set apart, newest first. */
 @PreviewTest @TvBothLanguages @Composable
-fun TvTaildropInboxNew() = TvTaildropScreen(tvData, seenAt = System.currentTimeMillis() - 180 * MIN)
+fun TvTaildropInboxNew() = TvTaildropScreen(tvData, seenAt = TaildropDemo.now - 180 * MIN)
 
 /** The folder cannot be written — Android 10 and the Storage permission not given: files wait, and the line says what to do. */
 @PreviewTest @TvBothLanguages @Composable
 fun TvTaildropNeedsAccess() = TvTaildropScreen(
     TaildropDemo.noFolder.copy(taildropFolder = FOLDER),
-    seenAt = System.currentTimeMillis() - 60 * MIN,
+    seenAt = TaildropDemo.now - 60 * MIN,
     folderState = TaildropFolder.State.NEEDS_ACCESS,
 )
 
@@ -97,7 +97,7 @@ fun TvTaildropEntry() {
 @Preview(name = "6-tv-125-ru", device = "spec:width=768dp,height=432dp,dpi=400", locale = "ru")
 @Composable
 fun TvTaildropScaled() = AdaptiveShowcase(tvData, device = DeviceClass.TV) {
-    FilesScreen(onBack = {}, openTaildrop = true, inboxOpen = true, inboxSeenAt = System.currentTimeMillis() - 180 * MIN)
+    FilesScreen(onBack = {}, openTaildrop = true, inboxOpen = true, inboxSeenAt = TaildropDemo.now - 180 * MIN)
 }
 
 // --- the app's browser where the system has no picker ------------------------------------------

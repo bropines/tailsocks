@@ -42,6 +42,8 @@ enum class MainItem(
     DNS_PROXY("dns_proxy", Group.BLOCK),
     /** Optional compact security surface strip showing exposed listeners (added via editor palette only). */
     EXPOSURE("exposure", Group.BLOCK),
+    TRANSFER_HISTORY("transfer_history", Group.BLOCK),
+    TRANSFER_SEND("transfer_send", Group.BLOCK),
     /** Optional empty vertical spacer blocks (added via editor palette only; up to 8 independent heights). */
     SPACER("spacer", Group.BLOCK),
     SPACER_2("spacer_2", Group.BLOCK),

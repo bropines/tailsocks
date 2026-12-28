@@ -76,19 +76,47 @@ class ShareActivity : ComponentActivity() {
             }
             return
         }
-        val fileUris = when (intent.action) {
-            Intent.ACTION_SEND -> androidx.core.content.IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { listOf(it) }
-            Intent.ACTION_SEND_MULTIPLE -> androidx.core.content.IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-            else -> null
+        val draft = shareDraft(this, intent, forTaildrop = true) ?: run {
+            Toast.makeText(this, R.string.ts_invalid_share, Toast.LENGTH_LONG).show()
+            return finish()
         }
-        if (fileUris.isNullOrEmpty()) { finish(); return }
-        // These URIs are another app's choice and are read with this app's rights: one that names
-        // this app's own data is not sent (core/ShareGuard.kt). The files picked above are the user's.
-        val own = ShareGuard.ownPlaces(this)
-        val allowed = fileUris.filter { ShareGuard.allows(it, own) }
-        if (allowed.size < fileUris.size) Toast.makeText(this, R.string.share_guard_refused, Toast.LENGTH_LONG).show()
-        if (allowed.isEmpty()) { finish(); return }
-        setContent { TailSocksTheme { ShareOverlay(fileUris = allowed, directTo = directTo, onDismiss = { finish() }) } }
+        // Never forward the original intent, its component, nested intents or arbitrary grants.
+        val initial = FileSendMethod.read(this).resolve(draft.files.isNotEmpty(), draft.text.isNotBlank())
+        setContent {
+            TailSocksTheme {
+                var method by rememberSaveable { mutableStateOf(initial) }
+                when (method) {
+                    FileSendMethod.ASK -> FileSendChoice(
+                        onDismiss = { finish() }, caption = draft.text.isNotBlank()
+                    ) { method = it }
+                    FileSendMethod.DROP -> ShareOverlay(draft.files, onDismiss = { finish() }, directTo = directTo)
+                    FileSendMethod.SHARE -> LaunchedEffect(Unit) {
+                        openShare(draft)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun openShare(draft: ShareDraft) {
+        val target = Intent(this, TailShareImportActivity::class.java).apply {
+            action = Intent.ACTION_SEND_MULTIPLE
+            putExtra(Intent.EXTRA_TEXT, draft.text)
+            ShareTargets.peerIdFor(directTo, AccountManager.activeId(this@ShareActivity))?.let {
+                putExtra(EXTRA_PEER, it)
+            }
+            if (draft.files.isNotEmpty()) {
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(draft.files))
+                clipData = android.content.ClipData.newRawUri("file", draft.files.first()).also { clip ->
+                    draft.files.drop(1).forEach { clip.addItem(android.content.ClipData.Item(it)) }
+                }
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        if (draft.files.size > ShareFiles.MAX_BATCH || runCatching { startActivity(target) }.isFailure) {
+            Toast.makeText(this, R.string.ts_invalid_share, Toast.LENGTH_LONG).show()
+        }
+        finish()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

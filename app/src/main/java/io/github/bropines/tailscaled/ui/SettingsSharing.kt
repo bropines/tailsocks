@@ -79,6 +79,12 @@ internal fun SettingsSharingPage(env: SettingsPageEnv, state: SettingsSharingSta
         SettingsCardGap()
 
         SettingsCard(title = stringResource(R.string.settings_sect_share_links)) {
+            FileSendSetting()
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+            SettingsClickableItem(stringResource(R.string.tailshare), stringResource(R.string.ts_summary), Icons.Default.Link) {
+                context.startActivity(Intent(context, TailShareActivity::class.java))
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
             SettingsSwitchItem(stringResource(R.string.settings_share_targets_title), stringResource(R.string.settings_share_targets_desc), Icons.Default.Devices, shareTargets) {
                 GlobalSettings.setShareTargetsEnabled(context, it)
                 shareTargets = it

@@ -26,6 +26,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
+import androidx.camera.viewfinder.core.ImplementationMode
 import androidx.camera.core.TorchState
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -412,7 +413,15 @@ private fun CameraFeed(onCode: (String) -> Unit, onCamera: (Camera?) -> Unit, on
             onCamera(null)
         }
     }
-    request?.let { CameraXViewfinder(surfaceRequest = it, modifier = Modifier.fillMaxSize()) }
+    request?.let {
+        // Keep the preview inside the shrinking page during predictive back. A separate
+        // SurfaceView can cover the previous activity even after the controls move.
+        CameraXViewfinder(
+            surfaceRequest = it,
+            modifier = Modifier.fillMaxSize(),
+            implementationMode = ImplementationMode.EMBEDDED
+        )
+    }
 }
 
 /**

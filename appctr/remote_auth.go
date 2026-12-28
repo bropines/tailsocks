@@ -103,6 +103,12 @@ const remoteSelfTTL = 5 * time.Second
 
 // whois resolves the remote address of a connection to the node behind it.
 func (m *remoteManager) whois(remoteAddr string) (remoteCaller, error) {
+	return loopbackCaller(m.api, remoteAddr)
+}
+
+// loopbackCaller only identifies a forwarded socket. Each service must still
+// authenticate its own peer credential before granting access.
+func loopbackCaller(api remoteLocalAPI, remoteAddr string) (remoteCaller, error) {
 	ap, err := netip.ParseAddrPort(remoteAddr)
 	if err != nil || !ap.Addr().Unmap().IsLoopback() || ap.Port() == 0 {
 		// The listener is loopback-only; anything else means it was rebound
@@ -113,7 +119,7 @@ func (m *remoteManager) whois(remoteAddr string) (remoteCaller, error) {
 	q := url.Values{}
 	q.Set("proto", "tcp")
 	q.Set("addr", netip.AddrPortFrom(ap.Addr().Unmap(), ap.Port()).String())
-	raw, err := m.api.get("/localapi/v0/whois?" + q.Encode())
+	raw, err := api.get("/localapi/v0/whois?" + q.Encode())
 	if err != nil {
 		return remoteCaller{}, errRemoteNoCaller
 	}

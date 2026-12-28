@@ -501,7 +501,21 @@ val verifyGoBridgeFresh by tasks.registering {
             return@doLast
         }
         // Tests are not in the APK; a new one must not fail a release.
-        val sources = appctrDir.asFile.listFiles { f -> f.isFile && f.name.endsWith(".go") && !f.name.endsWith("_test.go") } ?: emptyArray()
+        val work = appctrDir.file("go.work").asFile
+        val localSdk = work.isFile && System.getenv("GOWORK") != "off"
+        val builtSdk = appctrDir.file("tmp/tailshare.source").asFile.takeIf { it.isFile }?.readText()?.trim()
+        val sources = buildList {
+            add(appctrDir.asFile)
+            if (localSdk) {
+                val sdk = appctrDir.dir("../../tailshare").asFile.canonicalFile
+                addAll(listOf(sdk, sdk.resolve("lan"), sdk.resolve("internal/core")))
+            }
+        }.flatMap { dir ->
+            dir.listFiles().orEmpty().filter { f ->
+                f.isFile && (f.name == "go.mod" || f.name == "go.sum" || (localSdk && f == work) ||
+                    (f.extension == "go" && !f.name.endsWith("_test.go")))
+            }
+        }
         val newest = sources.maxByOrNull { it.lastModified() }
         // The core is the tailsocks-core submodule: build.sh records the commit
         // it built in tmp/core.commit, and moving the submodule makes that stale.
@@ -515,8 +529,10 @@ val verifyGoBridgeFresh by tasks.registering {
             gitDir.resolve("HEAD").readText().trim().takeIf { it.matches(Regex("[0-9a-f]{40}")) }
         }.getOrNull()
         val stale = when {
+            builtSdk != null && (builtSdk == "local") != localSdk ->
+                "TailShare source changed between workspace and published module"
             newest != null && newest.lastModified() > aar.lastModified() ->
-                "${newest.relativeTo(appctrDir.asFile)} is newer than appctr/tmp/appctr.aar"
+                "${newest.canonicalFile.relativeTo(appctrDir.asFile.canonicalFile)} is newer than appctr/tmp/appctr.aar"
             builtCore != null && headCore != null && builtCore != headCore ->
                 "the core moved to ${headCore.take(9)}, the bridge was built from ${builtCore.take(9)}"
             else -> null

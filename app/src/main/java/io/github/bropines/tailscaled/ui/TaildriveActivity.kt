@@ -916,7 +916,7 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
             accessVerdict()
         }
     }
-    val bottomRoom = if (onBack == null && !tv) 136.dp else 88.dp
+    val bottomRoom = if (onBack == null) 16.dp else 88.dp
     val mainContent = @Composable { paddingValues: PaddingValues ->
         if (window.multiColumn) {
             // From a medium window up, the switches in one column and the shared folders in
@@ -1076,24 +1076,17 @@ fun TaildriveTabContent(onBack: (() -> Unit)? = null) {
             if (window.multiColumn) mainContent(padding) else ReadableWidth { mainContent(padding) }
         }
     } else {
-        Box(modifier = Modifier.fillMaxSize()) {
-            mainContent(PaddingValues(0.dp))
-            if (!tv) {
-                // The page has no bar here: the way into the other devices' shares is a small
-                // button over Add, which stays where it was.
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    BrowseSharesFab(onClick = browseShares)
-                    if (canAdd) {
-                        FloatingActionButton(onClick = { showChoiceDialog = true }) {
-                            Icon(Icons.Default.Add, stringResource(R.string.taildrive_cd_add))
-                        }
-                    }
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) { mainContent(PaddingValues(0.dp)) }
+            if (!tv) FilesActionBar {
+                FilesAction(
+                    stringResource(R.string.taildrive_browser_level_devices),
+                    Icons.Default.Devices,
+                    secondary = canAdd,
+                    onClick = browseShares
+                )
+                if (canAdd) FilesAction(stringResource(R.string.taildrive_cd_add), Icons.Default.CreateNewFolder) {
+                    showChoiceDialog = true
                 }
             }
         }

@@ -1,0 +1,10 @@
+<resources>
+    <string name="transfer_history">Received items</string>
+    <string name="transfer_history_desc">Recent Taildrop and TailShare arrivals</string>
+    <string name="transfer_send">Quick send</string>
+    <string name="transfer_send_desc">Send with Taildrop or TailShare</string>
+    <string name="transfer_empty">No recent arrivals</string>
+    <string name="transfer_new">New · %1$d</string>
+    <string name="transfer_pending">Awaiting approval · %1$d</string>
+    <string name="transfer_paused">Paused on this device. Delivery is unconfirmed.</string>
+</resources>

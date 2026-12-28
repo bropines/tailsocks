@@ -157,6 +157,7 @@ func seedDefaultRoute(path string) {
 	routeMu.Lock()
 	defer routeMu.Unlock()
 	defaultRoutePath = path
+	publishSharePathLocked()
 	route := defaultRouteInterface
 	gw := defaultGateway
 	writeNetworkFile(path+gatewayFileSuffix, gw)
@@ -178,6 +179,12 @@ func seedDefaultRoute(path string) {
 // Wi-Fi drop that healed before the poll was never noticed, and the tunnel sat
 // on the path it had until DERP's own reconnect happened to fix it.
 func InjectNetworkState(jsonState string) {
+	routeMu.Lock()
+	shareInterfaces = jsonState
+	if shareListening {
+		publishSharePathLocked()
+	}
+	routeMu.Unlock()
 	stateMu.Lock()
 	latestInterfaceState = jsonState
 	proc := cmd
@@ -193,4 +200,5 @@ func InjectNetworkState(jsonState string) {
 	tailcatNetworkChanged()
 	// A setup session listens on addresses that may just have gone (setup.go).
 	setupNetworkChanged()
+	shareNetworkChanged()
 }

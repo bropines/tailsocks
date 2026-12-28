@@ -638,7 +638,9 @@ fun MainScreen(
             StatusSwipe.SCAN_QR -> if (!canScan) null else ({ act { scanQr() } })
         }
 
+        val arrivals = rememberArrivals(acc.activeAccount.id, inPreview || demo != null)
         val banners: @Composable () -> Unit = {
+            TransferNotice(arrivals) { share -> act { context.startActivity(transferIntent(context, share, false)) } }
             MainBanners(
                 batteryNotice = flags.batteryNotice,
                 dismissBatteryNotice = { flags.dismissBatteryNotice(globalPrefs) },
@@ -726,6 +728,10 @@ fun MainScreen(
                     ProxyAddressCard(blockModifier, serviceUp, connectionSummary?.deviceIp)
                 }
                 MainItem.DNS_PROXY -> key(acc.activeAccount.id) { DnsProxyCard(blockModifier, cardState) }
+                MainItem.TRANSFER_HISTORY, MainItem.TRANSFER_SEND ->
+                    TransferBlock(blockModifier, arrivals, item == MainItem.TRANSFER_SEND) { share, send ->
+                        act { context.startActivity(transferIntent(context, share, send)) }
+                    }
                 MainItem.EXPOSURE -> key(acc.activeAccount.id) { ExposureStripCard(blockModifier, serviceUp) }
                 MainItem.MANAGED -> ManagedPills(managed, blockModifier)
                 else -> if (item.isSpacer) SpacerBlock(
@@ -766,6 +772,8 @@ fun MainScreen(
         fun openTile(item: MainItem) {
             when (item) {
                 // It opens over this screen, and the remote comes back to it.
+                MainItem.FILES -> context.startActivity(if (arrivals.total > 0)
+                    transferIntent(context, arrivals.shareCount > 0, false) else Intent(context, FilesActivity::class.java))
                 MainItem.REMOTE -> { remoteLeft = false; remoteOpen = true }
                 MainItem.EXIT_PICKER -> exitNode.openExitNodeSheet()
                 MainItem.SCAN -> scanQr()
@@ -788,7 +796,7 @@ fun MainScreen(
             val item = tile.item
             val spec = item.spec(tv)
             return MenuEntry(
-                title = stringResource(spec.title),
+                title = stringResource(spec.title) + if (item == MainItem.FILES && arrivals.total > 0) " · ${arrivals.total}" else "",
                 icon = spec.icon,
                 icon2 = spec.icon2,
                 state = if (tile.wide) tileState(item) else null,

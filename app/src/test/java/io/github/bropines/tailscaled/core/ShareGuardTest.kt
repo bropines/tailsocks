@@ -40,6 +40,14 @@ class ShareGuardTest {
         ShareGuard.allows("content", authority, segments.joinToString("/", prefix = "/"), segments.toList(), own)
 
     @Test
+    fun viewerGrantsCannotBeReimportedByShareTargets() {
+        val viewer = "io.github.bropines.tailscaled.tailshare"
+        assertFalse(content(viewer, "token"))
+        assertFalse(content("10@$viewer", "token"))
+        assertTrue(content("another.app.tailshare", "token"))
+    }
+
+    @Test
     fun aFileOutsideTheAppIsRead() {
         assertTrue(file(File(shared, "photo.jpg").path))
         assertTrue("not there yet is not ours either", file(File(shared, "missing.bin").path))

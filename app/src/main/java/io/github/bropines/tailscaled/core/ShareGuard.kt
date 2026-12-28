@@ -52,6 +52,7 @@ internal object ShareGuard {
                 STORAGE_ROOT -> isOutside(File("/$STORAGE_ROOT", segments.drop(1).joinToString("/")), own.privateDirs)
                 else -> false
             }
+            own.fileProviderAuthority.removeSuffix(".fileprovider") + ".tailshare" -> false
             own.documentsAuthority -> isSharedDocument(segments)
             else -> true
         }

@@ -314,7 +314,7 @@ internal fun TaildropPage(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().onFocusChanged { remoteInPane = it.hasFocus }.tvFocusGroup(),
                     state = paneState,
-                    contentPadding = PaddingValues(start = window.margin, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = window.margin, end = 16.dp, top = 8.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) { inboxPaneItems(inbox) }
             },
@@ -331,8 +331,7 @@ internal fun TaildropPage(
                             .fillMaxSize()
                             .tvFocusGroup()
                             .verticalScroll(rememberScrollState(start))
-                            // The bottom leaves the last row clear of the send button.
-                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp)
+                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             outgoing.forEach { t -> key(t.key) { TaildropOutgoingCard(t) { onCancelOutgoing(t) } } }
@@ -351,7 +350,7 @@ internal fun TaildropPage(
             columns = StaggeredGridCells.Adaptive(320.dp),
             modifier = modifier.fillMaxSize(),
             state = rememberLazyStaggeredGridState(initialFirstVisibleItemIndex = 0, initialFirstVisibleItemScrollOffset = startOffset),
-            contentPadding = PaddingValues(start = window.margin, end = window.margin, top = 8.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = window.margin, end = window.margin, top = 8.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalItemSpacing = 8.dp
         ) {
@@ -365,8 +364,7 @@ internal fun TaildropPage(
         else -> LazyColumn(
             modifier = modifier.fillMaxSize(),
             state = rememberLazyListState(initialFirstVisibleItemIndex = 0, initialFirstVisibleItemScrollOffset = startOffset),
-            // The bottom leaves the last row clear of the send button.
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Leaving and arriving now: on top meanwhile. Each makes way for its history row or its file.
@@ -812,7 +810,7 @@ private fun TaildropHistoryGroup(
 
 /** Same heading as the Serve and Tailcat screens, with the section's count after it. */
 @Composable
-private fun TaildropSectionHeading(text: String, count: Int?) {
+internal fun TaildropSectionHeading(text: String, count: Int?) {
     Row(Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         if (count != null) {
@@ -861,7 +859,7 @@ private fun TaildropFoldHeading(text: String, count: Int, open: Boolean, onToggl
 
 /** What an empty section says: one quiet line, not a screen-sized empty state. */
 @Composable
-private fun TaildropMutedLine(text: String, icon: ImageVector?) {
+internal fun TaildropMutedLine(text: String, icon: ImageVector?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.outline)
@@ -873,7 +871,7 @@ private fun TaildropMutedLine(text: String, icon: ImageVector?) {
 
 /** A section's rows on one card; the card clips them, so a row's ripple keeps its corners. */
 @Composable
-private fun TaildropGroup(content: @Composable ColumnScope.() -> Unit) {
+internal fun TaildropGroup(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -883,7 +881,7 @@ private fun TaildropGroup(content: @Composable ColumnScope.() -> Unit) {
 
 /** Between two rows; inset to the text, past the icon, as list dividers are. */
 @Composable
-private fun TaildropRowDivider(inset: Boolean = true) {
+internal fun TaildropRowDivider(inset: Boolean = true) {
     HorizontalDivider(
         modifier = Modifier.padding(start = if (inset) 66.dp else 0.dp),
         thickness = 0.5.dp,
@@ -893,7 +891,7 @@ private fun TaildropRowDivider(inset: Boolean = true) {
 
 /** "All devices · 14": the door to the rest, last on the card. */
 @Composable
-private fun TaildropMoreRow(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TaildropMoreRow(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
@@ -1501,7 +1499,6 @@ private data class DetailRow(val label: String, val value: String, val monospace
  */
 @Composable
 internal fun TaildropEntryDetails(entry: TaildropHistoryEntry, onClose: (() -> Unit)? = null, onDelete: () -> Unit) {
-    // In a pane (onClose given) nothing sits over it, and the send button sits in its corner.
     val inPane = onClose != null
     val locale = LocalConfiguration.current.locales[0]
     val (icon, tint) = entryLook(entry)
@@ -1580,7 +1577,7 @@ internal fun TaildropEntryDetails(entry: TaildropHistoryEntry, onClose: (() -> U
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = if (inPane) 16.dp else 0.dp, bottom = if (inPane) 88.dp else 16.dp),
+            .padding(start = 20.dp, end = 20.dp, top = if (inPane) 16.dp else 0.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

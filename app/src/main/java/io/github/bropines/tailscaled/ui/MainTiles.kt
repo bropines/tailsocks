@@ -1,6 +1,8 @@
 package io.github.bropines.tailscaled.ui
 
 import android.content.Context
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.automirrored.filled.Send
 import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
@@ -63,6 +65,8 @@ internal fun MainItem.spec(tv: Boolean = false): MainItemSpec = when (this) {
     MainItem.TIMELINE -> MainItemSpec(R.string.main_block_timeline, R.string.main_block_timeline_desc, Icons.Default.Timeline)
     MainItem.PROXY -> MainItemSpec(R.string.main_block_proxy, R.string.main_block_proxy_desc, Icons.Default.Lan)
     MainItem.DNS_PROXY -> MainItemSpec(R.string.main_block_dns_proxy, R.string.main_block_dns_proxy_desc, Icons.Default.Dns)
+    MainItem.TRANSFER_HISTORY -> MainItemSpec(R.string.transfer_history, R.string.transfer_history_desc, Icons.Default.History)
+    MainItem.TRANSFER_SEND -> MainItemSpec(R.string.transfer_send, R.string.transfer_send_desc, Icons.AutoMirrored.Filled.Send)
     MainItem.EXPOSURE -> MainItemSpec(R.string.main_block_exposure, R.string.main_block_exposure_desc, Icons.Default.Security)
     MainItem.SPACER,
     MainItem.SPACER_2,

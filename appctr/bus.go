@@ -609,8 +609,13 @@ func applyBusNotify(ctx context.Context, msg *BusNotify) error {
 		busStateMu.Unlock()
 		return err
 	}
+	previous, previousSelf := busState.BackendState, busState.Self
 	kinds := mergeBusNotifyLocked(msg)
+	changed := previous != busState.BackendState || previousSelf != busState.Self
 	busStateMu.Unlock()
+	if changed {
+		shareBackendChanged()
+	}
 	// Outside the lock: the Kotlin listeners may call back into appctr. The
 	// change events only queue here; their own goroutine delivers them.
 	daemonEvents.publish(kinds...)

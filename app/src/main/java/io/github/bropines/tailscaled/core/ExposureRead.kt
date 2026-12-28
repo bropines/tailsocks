@@ -93,6 +93,11 @@ object ExposureRead {
         val drive = DriveProxy.read(profile)
         val driveBind = TailnetReach.bind(ctx, TailnetListener.TAILDRIVE_PROXY)
 
+        val shareDir = TailShare.directory(ctx, account.id)
+        val shareConfigured = shareDir != null && TailShare.enabled(shareDir)
+        val shareState = if (attached) runCatching {
+            AppJson.decodeFromString<ShareReply>(Appctr.shareStateJSON())
+        }.getOrNull()?.takeIf { it.dir == shareDir?.absolutePath } else null
         val remoteOn = RemoteManage.isEnabled(ctx)
         val remoteState = runCatching { RemoteJson.state(Appctr.remoteStateJSON()) }.getOrNull()
         val paired = runCatching { RemoteJson.paired(Appctr.remotePairedJSON()) }.getOrDefault(emptyList())
@@ -120,6 +125,11 @@ object ExposureRead {
             driveProxy = driveBind,
             driveProxyLogin = drive.auth != null,
             taildropFolder = TaildropFolder.get(ctx)?.let { f -> runCatching { TaildropFolder.label(ctx, f) }.getOrNull() ?: TaildropFolder.quickLabel(f) ?: "" },
+            tailShare = shareState?.listening == true && shareState.route != "lan",
+            tailShareConfigured = shareConfigured && shareState?.route != "lan",
+            tailShareLanConfigured = if (shareConfigured && shareDir != null && ShareRoute.read(shareDir) != ShareRoute.TAILSCALE) ShareLan.configured(shareDir) else "",
+            tailShareLanBound = shareState?.lanIP.orEmpty(),
+            tailShareDiscovery = shareState?.discoveryActive == true,
             remote = remoteOn,
             remotePort = remoteState?.port?.takeIf { it > 0 } ?: Exposure.REMOTE_PORT,
             pairings = paired.map { RemotePairing(it.nodeId, it.name, it.owner, it.elevated?.until ?: 0) },
@@ -179,7 +189,7 @@ object ExposureSwitches {
     /** Whether [row] has a switch here: it is on, and its own page turns it off with one. */
     fun canTurnOff(row: ExposureRow, f: ExposureFacts): Boolean = row.on && (Exposure.openedToTailnet(row, f) || when (row.item) {
         ExposureItem.HTTP_PROXY, ExposureItem.LAN_ACCESS, ExposureItem.WEB_UI, ExposureItem.TAILDRIVE_SHARES,
-        ExposureItem.TAILDRIVE_PROXY, ExposureItem.REMOTE, ExposureItem.REMOTE_FULL, ExposureItem.REMOTE_FILES,
+        ExposureItem.TAILSHARE_LAN, ExposureItem.TAILDRIVE_PROXY, ExposureItem.TAILSHARE, ExposureItem.REMOTE, ExposureItem.REMOTE_FULL, ExposureItem.REMOTE_FILES,
         ExposureItem.REMOTE_ELEVATED, ExposureItem.AUTOMATION, ExposureItem.TAILCAT_SERVER -> true
         // Only what the app's own switch set: an extra argument or the console would put it back.
         ExposureItem.EXIT_NODE -> f.exitNodeSwitch
@@ -214,6 +224,8 @@ object ExposureSwitches {
             // Settings → Account → Run as exit node.
             ExposureItem.EXIT_NODE -> { profile.edit().putBoolean("advertise_exit_node", false).apply(); apply() }
             // Remote management's page: off takes full control and the files with it.
+            ExposureItem.TAILSHARE_LAN -> ShareLan.change(ctx, AccountManager.activeId(ctx), "")
+            ExposureItem.TAILSHARE -> TailShare.setEnabled(ctx, AccountManager.activeId(ctx), false)
             ExposureItem.REMOTE -> RemoteManage.setManaged(ctx, false)
             ExposureItem.REMOTE_FULL -> RemoteLevel.setFullControl(ctx, false)
             ExposureItem.REMOTE_FILES -> RemoteLevel.setFilesOpen(ctx, false)

@@ -210,6 +210,7 @@ func ApplySettings(opt *StartOptions) {
 	}
 	// Switching remote management off must not wait on a login.
 	remoteSwitch(opt)
+	shareSwitch(opt)
 	startMu.Unlock()
 
 	if !IsRunning() {

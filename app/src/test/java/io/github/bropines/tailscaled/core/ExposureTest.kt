@@ -35,6 +35,52 @@ class ExposureTest {
     private fun List<ExposureRow>.groupOf(item: ExposureItem) = of(item).group
 
     @Test
+    fun tailShareRequiresOptInAndHonoursStrictModeAndShields() {
+        val item = ExposureItem.TAILSHARE
+        val on = quiet.copy(tailShare = true)
+        val strict = on.copy(tailnetStrict = true)
+        assertEquals(OFF, quiet.rows().groupOf(item))
+        assertEquals(TAILNET, on.rows().groupOf(item))
+        assertEquals(OFF, strict.rows().groupOf(item))
+        assertEquals(TAILNET, strict.copy(tailnetExtra = listOf("28116")).rows().groupOf(item))
+        assertEquals(OFF, on.copy(shieldsUp = true).rows().groupOf(item))
+        assertTrue(Exposure.reportText(on).contains("TailShare links: port 28116"))
+    }
+
+    @Test
+    fun tailShareLanUsesIndependentBoundSocketsEvenUnderStrictModeAndShields() {
+        val ip = "192.168.10.5"
+        val tcp = ExposureItem.TAILSHARE_LAN
+        val udp = ExposureItem.TAILSHARE_DISCOVERY
+        val configured = quiet.copy(tailnetStrict = true, shieldsUp = true, tailShareConfigured = true,
+            tailShareLanConfigured = ip)
+        for (item in listOf(ExposureItem.TAILSHARE, tcp, udp)) {
+            assertEquals(OFF, configured.rows().groupOf(item))
+            assertEquals(ExposureNote.CONFIGURED_ONLY, configured.rows().of(item).note)
+        }
+        val on = configured.copy(tailShare = true, tailShareLanBound = ip, tailShareDiscovery = true)
+        val rows = on.rows()
+        assertEquals(OFF, rows.groupOf(ExposureItem.TAILSHARE))
+        assertEquals(LAN, rows.groupOf(tcp))
+        assertEquals(LAN, rows.groupOf(udp))
+        assertEquals("$ip:28116", rows.of(tcp).address)
+        assertEquals("0.0.0.0:28117", rows.of(udp).address)
+        assertEquals(2, Exposure.summary(rows).lan)
+        val report = Exposure.reportText(on)
+        assertTrue(report.contains("TailShare LAN TCP: $ip:28116"))
+        assertTrue(report.contains("TailShare LAN discovery UDP: 0.0.0.0:28117"))
+        val unavailable = AppJson.decodeFromString<ShareReply>(
+            """{"lanIP":"$ip","lanError":"lan_discovery_unavailable"}"""
+        )
+        assertFalse(unavailable.discoveryActive)
+        assertTrue(unavailable.copy(lanError = "").discoveryActive)
+        val degraded = on.copy(tailShareDiscovery = unavailable.discoveryActive).rows()
+        assertEquals(LAN, degraded.groupOf(tcp))
+        assertEquals(OFF, degraded.groupOf(udp))
+        assertEquals(ExposureNote.DISCOVERY_UNAVAILABLE, degraded.of(udp).note)
+    }
+
+    @Test
     fun aListenerIsReachedByWhoeverItsAddressLetsIn() {
         val tailnet = setOf(ExposureReach.TAILNET)
         val lan = setOf(ExposureReach.LAN)

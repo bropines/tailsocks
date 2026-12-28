@@ -807,7 +807,7 @@ object GlobalSettings {
         "root_mode_enabled", "root_tun_enabled", "root_kill_daemon_on_stop", "root_dns_redirect",
         "root_vpn_bypass", "root_yield_lan",
         // The devices in the system share sheet.
-        KEY_SHARE_TARGETS,
+        KEY_SHARE_TARGETS, "file_send_method",
         // Taildrive downloads: how many at once. Where they go stays behind — it names a place on this device.
         KEY_TAILDRIVE_PARALLEL,
         // Taildrive in other apps: seekable or a stream.

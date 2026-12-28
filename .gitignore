@@ -17,6 +17,7 @@ output-metadata.json
 appctr/appctr.aar
 appctr/appctr-sources.jar
 go.work
+go.work.sum
 # vendor/
 
 # --- [ Native Binaries (Tailscale) ] ---

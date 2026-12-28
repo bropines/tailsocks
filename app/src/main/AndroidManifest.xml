@@ -168,6 +168,12 @@
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.FilesActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.LogsActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.TaildriveActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
+        <activity android:configChanges="locale|layoutDirection" android:name=".ui.TailShareActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
+        <provider android:name=".core.TailShareViewer"
+            android:authorities="${applicationId}.tailshare"
+            android:exported="false" android:grantUriPermissions="true" />
+        <activity android:name=".ui.TailShareImportActivity" android:label="@string/tailshare"
+            android:theme="@style/Theme.Tailscaled.Page" android:exported="false" android:excludeFromRecents="true" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -183,7 +189,7 @@
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.ServeActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.ConsoleActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.PeersActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
-        <activity android:configChanges="locale|layoutDirection" android:name=".ui.QrScanActivity" android:exported="false" />
+        <activity android:configChanges="locale|layoutDirection" android:name=".ui.QrScanActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
         <activity android:configChanges="locale|layoutDirection" android:name=".ui.TailnetLockActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
         <activity android:configChanges="locale|layoutDirection" android:name=".admin.AdminApiActivity" android:theme="@style/Theme.Tailscaled.Page" android:exported="false" />
         <!-- Approve / Reject from an admin attention notification: the confirmation and the
@@ -387,6 +393,26 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.Tailscaled.Transparent" />
+
+        <receiver android:name=".ui.TransferHistoryWidgetReceiver" android:exported="false" android:label="@string/transfer_history">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_transfer_history" />
+        </receiver>
+
+        <receiver android:name=".ui.TransferSendWidgetReceiver" android:exported="false" android:label="@string/transfer_send">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_transfer_send" />
+        </receiver>
 
         <receiver android:name=".ui.MeshPulseWidgetReceiver" android:exported="false" android:label="@string/widget_name_pulse">
             <intent-filter>

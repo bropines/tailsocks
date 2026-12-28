@@ -13,3 +13,17 @@ internal fun accountChipsThatFit(width: Float, scale: Float, fontScale: Float, n
     }
     return minOf(names.size, 3)
 }
+
+internal data class TransferWidgetLayout(val heading: Boolean, val rows: Int, val button: Float, val line: Float)
+
+// The host may subtract its own padding from the requested height. Reserve a receipt
+// before adding a heading, so the smallest history widget still serves its purpose.
+internal fun transferWidgetLayout(height: Float, font: Float, send: Boolean): TransferWidgetLayout {
+    val available = (height - 12f).coerceAtLeast(0f)
+    val line = 23f * font
+    val button = (34f * font).coerceAtMost(available).coerceAtLeast(20f)
+    val title = 21f * font + 5f
+    val heading = available >= button + title + (if (send) 0f else line)
+    val space = available - button - (if (heading) title else 0f)
+    return TransferWidgetLayout(heading, if (send) 0 else (space / line).toInt().coerceIn(0, 5), button, line)
+}

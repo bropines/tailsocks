@@ -175,7 +175,9 @@ object WidgetUpdates {
         val pulseIds = installed(MeshPulseWidgetReceiver::class.java)
         val accountIds = installed(AccountSwitcherWidgetReceiver::class.java)
         val pinnedIds = installed(PinnedPeersWidgetReceiver::class.java)
-        if (serviceIds.isEmpty() && exitIds.isEmpty() && proxyIds.isEmpty() &&
+        val historyIds = installed(TransferHistoryWidgetReceiver::class.java)
+        val sendIds = installed(TransferSendWidgetReceiver::class.java)
+        if (historyIds.isEmpty() && sendIds.isEmpty() && serviceIds.isEmpty() && exitIds.isEmpty() && proxyIds.isEmpty() &&
             pulseIds.isEmpty() && accountIds.isEmpty() && pinnedIds.isEmpty()
         ) return
 
@@ -235,6 +237,40 @@ object WidgetUpdates {
         else null
         val exitLabel = if (exitIp.isNotEmpty()) res.getString(R.string.widget_exit_node_format, exitName) else ""
         val scalePct = GlobalSettings.getWidgetScalePct(context)
+        if (historyIds.isNotEmpty() || sendIds.isNotEmpty()) {
+            val feed = io.github.bropines.tailscaled.core.TransferFeed
+            val data = feed.read(context, account.id)
+            val pending = feed.pending(context, account.id)
+            fun label(name: String, n: Int) = if (n == 0) name else "$name · " + if (n > 99) "99+" else n.toString()
+            for ((send, ids) in listOf(false to historyIds, true to sendIds)) {
+                if (ids.isEmpty()) continue
+                val rows = mutableListOf<String>()
+                val targets = mutableListOf<Boolean>()
+                val compactRows = mutableListOf<String>()
+                if (!send) {
+                    if (pending > 0) {
+                        rows += "TailShare · " + res.getString(R.string.transfer_pending, pending)
+                        compactRows += res.getString(R.string.transfer_pending, pending)
+                        targets += true
+                    }
+                    data.rows.take(5).forEach { row ->
+                        val time = android.text.format.DateFormat.format("dd.MM HH:mm", row.at)
+                        val protocol = if (row.share) "TailShare" else "Taildrop"
+                        rows += "$time  $protocol · " + row.description(res)
+                        compactRows += android.text.format.DateFormat.format("HH:mm", row.at).toString() + "  " + protocol
+                        targets += row.share
+                    }
+                    if (rows.isEmpty()) rows += res.getString(R.string.transfer_empty)
+                }
+                val model = TransferWidgetModel(
+                    res.getString(if (send) R.string.transfer_send else R.string.transfer_history), rows, targets, compactRows,
+                    if (send) "Taildrop" else label("Taildrop", data.drop),
+                    if (send) "TailShare" else label("TailShare", data.share + pending), scalePct, locale, night)
+                val encoded = io.github.bropines.tailscaled.core.AppJson.encodeToString(TransferWidgetModel.serializer(), model)
+                val widget = if (send) TransferSendWidget() else TransferHistoryWidget()
+                ids.forEach { publish(context, manager, widget, it, encoded, forced) }
+            }
+        }
 
         val needStatus = serviceIds.isNotEmpty() || proxyIds.isNotEmpty() || pulseIds.isNotEmpty()
         val card = if (needStatus) TailscaledService.shownCardState() else null

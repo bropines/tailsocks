@@ -10,11 +10,8 @@ import io.github.bropines.tailscaled.models.*
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -34,7 +31,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.unit.dp
-import io.github.bropines.tailscaled.ui.theme.TailSocksTheme
 import io.github.bropines.tailscaled.core.AppJson
 import kotlinx.serialization.decodeFromString
 import kotlinx.coroutines.Dispatchers
@@ -45,31 +41,18 @@ import java.io.File
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 
-class FilesActivity : ComponentActivity() {
+class FilesActivity : FilesHostActivity() {
     companion object {
         /** Boolean extra: open on the TailDrop inbox rather than on Taildrive. Set by the
          *  "file received" notification (TaildropEvents). */
+        const val EXTRA_SEND_TAILDROP = "send_taildrop"
         const val EXTRA_OPEN_TAILDROP = "open_taildrop"
-    }
-
-    override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(wrapContextWithLocale(newBase))
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val openTaildrop = intent?.getBooleanExtra(EXTRA_OPEN_TAILDROP, false) == true
-        setContent { TailSocksTheme { FilesScreen(onBack = { finish() }, openTaildrop = openTaildrop) } }
     }
 }
 
 /**
- * TailDrive and TailDrop. [openTaildrop] opens it on the Taildrop page; [openEntryAt] on that
+ * TailDrive, Taildrop and TailShare. [openTaildrop] opens it on the Taildrop page; [openEntryAt] on that
  * page with the history entry of that time open — in a sheet on a phone, beside the inbox on
  * a large window — if the history known when the screen is composed (a demo's) holds one.
  * [inboxOpen] starts the Taildrop inbox unfolded, for a preview; the app opens it folded.
@@ -88,7 +71,12 @@ fun FilesScreen(
     inboxOpen: Boolean = false,
     inboxSeenAt: Long? = null,
     folderStateAtStart: TaildropFolder.State? = null,
-    taildropAtEnd: Boolean = false
+    taildropAtEnd: Boolean = false,
+    openShare: Boolean = false,
+    sendDrop: Boolean = false,
+    shareDetail: Boolean = false,
+    shareHeader: @Composable () -> Unit = {},
+    shareContent: @Composable (Boolean, @Composable () -> Unit) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -96,7 +84,13 @@ fun FilesScreen(
     // and now: nothing started from LaunchedEffect would land before the picture is taken.
     val demo = LocalDemo.current
     val inPreview = LocalInspectionMode.current
-    val mainPagerState = rememberPagerState(initialPage = if (openTaildrop || openEntryAt != null) 1 else 0, pageCount = { 2 })
+    val mainPagerState = rememberPagerState(initialPage = when {
+        openTaildrop || openEntryAt != null -> 1
+        openShare -> 2
+        else -> 0
+    }, pageCount = { 3 })
+    val sharing = mainPagerState.currentPage == 2
+    val detail = sharing && shareDetail
     // The daemon's verdict per peer, in the app's language; resolved here because the
     // sheets' own windows follow the system locale (wrapContextWithLocale()).
     val taildropStrings = remember { TaildropReasonStrings.from(context) }
@@ -244,6 +238,7 @@ fun FilesScreen(
     // being new.
     val lifecycleOwner = LocalLifecycleOwner.current
     val taildropShown = mainPagerState.currentPage == 1
+    if (!inPreview && demo == null && taildropShown) MarkReceiptsSeen(activeAccount.id, false)
     if (!inPreview) DisposableEffect(lifecycleOwner, taildropShown) {
         var resumed = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
         fun publish() {
@@ -298,6 +293,14 @@ fun FilesScreen(
         pickFor = peer
         pickForId = peer?.id
         filePicker.pick(to = peer?.getDisplayName())
+    }
+
+    var launchPicker by rememberSaveable { mutableStateOf(sendDrop) }
+    LaunchedEffect(launchPicker, taildropShown) {
+        if (launchPicker && taildropShown) {
+            launchPicker = false
+            pickFilesFor(null)
+        }
     }
 
     var isSavingFile by remember { mutableStateOf(false) }
@@ -416,14 +419,26 @@ fun FilesScreen(
 
     PredictiveBackContainer(
         onBack = onBack,
-        // Back here only closes the Activity, so the container installs no callback and
-        // the platform animates across to the real screen underneath.
         popsInAppState = false
     ) {
+        val fileTabs: @Composable () -> Unit = {
+            FilesHubTabs(
+                selected = mainPagerState.currentPage,
+                position = { mainPagerState.currentPage + mainPagerState.currentPageOffsetFraction },
+                onSelect = { index -> scope.launch { mainPagerState.animateScrollToPage(index) } },
+                modifier = if (window.isPhone) {
+                    Modifier.readableWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                } else {
+                    Modifier.fillMaxWidth().padding(horizontal = window.margin, vertical = 6.dp)
+                }
+            )
+        }
         Scaffold(
+            // A nested TailShare page owns both its header and the one uncovered by Back.
+            contentWindowInsets = if (detail) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
             topBar = {
-                Column {
-                    AppTopBar(
+                if (!detail) Column {
+                    if (sharing) shareHeader() else AppTopBar(
                         title = stringResource(R.string.files_hub_title),
                         subtitle = activeAccount.name,
                         onBack = onBack,
@@ -432,39 +447,7 @@ fun FilesScreen(
                         }
                     )
 
-                    // Continuous Drag-Bound Sliding Pill Selector (TailDrive vs TailDrop)
-                    val pagePosition = (mainPagerState.currentPage + mainPagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
-
-                    SlidingSegmentedChips(
-                        items = listOf(
-                            SegmentedChipItem("TailDrive", Icons.Default.Storage),
-                            SegmentedChipItem("TailDrop", Icons.AutoMirrored.Filled.Send)
-                        ),
-                        selectedIndex = mainPagerState.currentPage,
-                        onOptionSelected = { index ->
-                            scope.launch { mainPagerState.animateScrollToPage(index) }
-                        },
-                        positionOffset = pagePosition,
-                        // Over the pages' content, as wide as it is: a phone's column, a larger
-                        // window's whole width inside its margins.
-                        modifier = if (window.isPhone) {
-                            Modifier.readableWidth().padding(horizontal = 24.dp, vertical = 6.dp)
-                        } else {
-                            Modifier.fillMaxWidth().padding(horizontal = window.margin, vertical = 6.dp)
-                        },
-                        height = 44.dp
-                    )
-                }
-            },
-            floatingActionButton = {
-                AnimatedVisibility(
-                    visible = mainPagerState.currentPage == 1,
-                    enter = fadeIn(animationSpec = tween(200)),
-                    exit = fadeOut(animationSpec = tween(150))
-                ) {
-                    FloatingActionButton(onClick = { pickFilesFor(null) }) {
-                        Icon(Icons.Default.FileUpload, stringResource(R.string.action_send))
-                    }
+                    fileTabs()
                 }
             }
         ) { padding ->
@@ -476,48 +459,58 @@ fun FilesScreen(
                     // A remote does not pull — the top bar's button refreshes — and the scroll
                     // that follows its focus down a list is taken for a pull nobody lets go
                     // of: the arrow came out and stayed over the page.
-                    enabled = !tv
+                    enabled = !tv && !sharing
                 ) {
-                    HorizontalPager(state = mainPagerState, modifier = Modifier.fillMaxSize()) { mainPage ->
+                    HorizontalPager(state = mainPagerState, userScrollEnabled = !detail, modifier = Modifier.fillMaxSize()) { mainPage ->
                         if (mainPage == 0) {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 TaildriveTabContent()
                             }
+                        } else if (mainPage == 2) {
+                            shareContent(mainPagerState.settledPage == 2 && !mainPagerState.isScrollInProgress, fileTabs)
                         } else {
-                            TaildropPage(
-                                incoming = incoming,
-                                files = files,
-                                history = history,
-                                targets = targets,
-                                loaded = loaded,
-                                onOpenFile = { openWaitingTaildropFile(context, it, tv) },
-                                onSaveFile = { handleSaveRequest(it) },
-                                onDeleteFile = { if (tv) confirmDelete = it else deleteFile(it) },
-                                onOpenSaved = { openSavedTaildropFile(context, it, tv) },
-                                onShowSavedInFolder = if (canShowFolders) ({ showSavedTaildropFolder(context, it) }) else null,
-                                onCopySavedFolderPath = if (canCopy) ({ copySavedTaildropFolderPath(context, it) }) else null,
-                                onHideSaved = { hideSaved(it) },
-                                showFolderHint = taildropFolder == null && !folderHintDismissed,
-                                onChooseFolder = { folderChooser.choose() },
-                                onDismissFolderHint = {
-                                    folderHintDismissed = true
-                                    GlobalSettings.setTaildropFolderHintDismissed(context)
-                                },
-                                onSendTo = { pickFilesFor(it) },
-                                onAllDevices = { showAllDevices = true },
-                                onAllHistory = { showHistory = true },
-                                onEntry = { openEntry = it },
-                                window = window,
-                                openEntry = openEntry,
-                                onCloseEntry = { openEntry = null },
-                                onDeleteEntry = { deleteEntry(it) },
-                                inboxOpenAtStart = inboxOpen,
-                                folderLine = folderLine,
-                                newSince = inboxSeen.takeIf { tv },
-                                outgoing = outgoing,
-                                onCancelOutgoing = { TaildropOutbox.cancel(it.key) },
-                                startAtEnd = taildropAtEnd
-                            )
+                            Column(Modifier.fillMaxSize()) {
+                                TaildropPage(
+                                    modifier = Modifier.weight(1f),
+                                    incoming = incoming,
+                                    files = files,
+                                    history = history,
+                                    targets = targets,
+                                    loaded = loaded,
+                                    onOpenFile = { openWaitingTaildropFile(context, it, tv) },
+                                    onSaveFile = { handleSaveRequest(it) },
+                                    onDeleteFile = { if (tv) confirmDelete = it else deleteFile(it) },
+                                    onOpenSaved = { openSavedTaildropFile(context, it, tv) },
+                                    onShowSavedInFolder = if (canShowFolders) ({ showSavedTaildropFolder(context, it) }) else null,
+                                    onCopySavedFolderPath = if (canCopy) ({ copySavedTaildropFolderPath(context, it) }) else null,
+                                    onHideSaved = { hideSaved(it) },
+                                    showFolderHint = taildropFolder == null && !folderHintDismissed,
+                                    onChooseFolder = { folderChooser.choose() },
+                                    onDismissFolderHint = {
+                                        folderHintDismissed = true
+                                        GlobalSettings.setTaildropFolderHintDismissed(context)
+                                    },
+                                    onSendTo = { pickFilesFor(it) },
+                                    onAllDevices = { showAllDevices = true },
+                                    onAllHistory = { showHistory = true },
+                                    onEntry = { openEntry = it },
+                                    window = window,
+                                    openEntry = openEntry,
+                                    onCloseEntry = { openEntry = null },
+                                    onDeleteEntry = { deleteEntry(it) },
+                                    inboxOpenAtStart = inboxOpen,
+                                    folderLine = folderLine,
+                                    newSince = inboxSeen.takeIf { tv },
+                                    outgoing = outgoing,
+                                    onCancelOutgoing = { TaildropOutbox.cancel(it.key) },
+                                    startAtEnd = taildropAtEnd
+                                )
+                                FilesActionBar {
+                                    FilesAction(stringResource(R.string.ts_pick), Icons.AutoMirrored.Filled.Send) {
+                                        pickFilesFor(null)
+                                    }
+                                }
+                            }
                         }
                     }
                     if (isSavingFile) LinearProgressIndicator(Modifier.fillMaxWidth())

@@ -44,6 +44,9 @@ CORE_STAMP="${TS_COMMIT} ${CORE_DIRTY}"
 
 echo "[2/4] Compiling binaries in PIE mode..."
 
+# The optional workspace applies to the bridge, never to the standalone daemon.
+original_work=${GOWORK-}
+export GOWORK=off
 cd tailscale_src
 
 # The version the daemon reports — `tailscale version`, the status, and the
@@ -136,6 +139,7 @@ for ABI in $TS_ABIS; do
 done
 
 cd ..
+if [ -n "$original_work" ]; then export GOWORK="$original_work"; else unset GOWORK; fi
 
 echo "[3/4] Building appctr.aar (Gomobile Bridge)..."
 GIT_HASH=$(git rev-parse --short=7 HEAD 2>/dev/null || echo "dev")
@@ -144,11 +148,12 @@ FULL_CORE_VER="${TS_VERSION}-${GIT_HASH}-${BUILD_TIME}"
 
 mkdir -p tmp
 unset CC GOARM
-go mod tidy
+GOWORK=off go mod tidy
 gomobile bind -ldflags="-s -w -buildid= -checklinkname=0 -X appctr.coreVersion=${FULL_CORE_VER} ${VERSION_LDFLAGS}" -trimpath -target="$GOMOBILE_TARGETS" -androidapi 21 -tags "$TAGS" -o tmp/appctr.aar -v .
 # Which core the bridge and the daemons were built from: Gradle refuses a
 # release whose submodule has since moved (verifyGoBridgeFresh).
 echo "$TS_COMMIT" > tmp/core.commit
+go list -m -f '{{if .Replace}}local{{else}}pinned{{end}}' github.com/bropines/tailshare > tmp/tailshare.source
 
 echo "[4/4] Copying binaries to jniLibs..."
 for ABI in $TS_ABIS; do

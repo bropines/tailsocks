@@ -1435,3 +1435,92 @@ class SwitchAccountActionCallback : ActionCallback {
         toast(res.getString(R.string.widget_accounts_switched_format, selected.name.ifEmpty { targetId }), app)
     }
 }
+
+// Both transfer widgets use the same event-driven cache as the service widgets.
+@kotlinx.serialization.Serializable
+internal data class TransferWidgetModel(
+    val title: String,
+    val rows: List<String>,
+    val targets: List<Boolean>,
+    val compactRows: List<String>,
+    val drop: String,
+    val share: String,
+    val scale: Int,
+    val locale: String,
+    val night: Boolean?
+)
+
+private fun decodeTransfers(encoded: String?) = encoded?.let {
+    runCatching { io.github.bropines.tailscaled.core.AppJson.decodeFromString(TransferWidgetModel.serializer(), it) }.getOrNull()
+}
+
+internal abstract class TransferWidget(private val send: Boolean) : GlanceAppWidget() {
+    override val stateDefinition = WidgetStateDef
+    override val sizeMode = SizeMode.Exact
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val fallback = TransferWidgetModel(context.getString(if (send) R.string.transfer_send else R.string.transfer_history),
+            emptyList(), emptyList(), emptyList(), "Taildrop", "TailShare", 100, "", null)
+        requestModelIfMissing(context, id, ::decodeTransfers)
+        provideContent {
+            val encoded = currentState(WidgetStateKeys.MODEL)
+            val model = remember(encoded) { decodeTransfers(encoded) } ?: fallback
+            GlanceTheme {
+                val s = widgetScale(model.scale)
+                val font = s * context.resources.configuration.fontScale.coerceAtLeast(1f)
+                val h = LocalSize.current.height.value
+                val width = LocalSize.current.width.value
+                val layout = transferWidgetLayout(h, font, send)
+                Column(modifier = widgetSurface().padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    if (layout.heading) {
+                        Text(model.title, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurface,
+                            fontWeight = FontWeight.Bold, fontSize = (14 * s).sp))
+                        Spacer(GlanceModifier.height(5.dp))
+                    }
+                    model.rows.take(layout.rows).forEachIndexed { index, label ->
+                        val share = model.targets.getOrNull(index) ?: false
+                        Row(GlanceModifier.fillMaxWidth().height(layout.line.dp)
+                            .clickable(actionStartIntentActivity(transferIntent(context, share, false))),
+                            verticalAlignment = Alignment.Vertical.CenterVertically) {
+                            val compact = if (widgetLabelWidth(label, 12 * font) <= width - 20) label
+                                else model.compactRows.getOrNull(index) ?: label
+                            Text(compact, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant,
+                                fontSize = (12 * s).sp))
+                        }
+                    }
+                    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+                        for (share in listOf(false, true)) {
+                            if (share) Spacer(GlanceModifier.width(6.dp))
+                            val label = if (share) model.share else model.drop
+                            val textSize = minOf(13f * s, (width - 38f) / 2 / widgetLabelWidth(label, 1f).coerceAtLeast(1f)
+                                / context.resources.configuration.fontScale).coerceAtLeast(9f)
+                            Box(GlanceModifier.defaultWeight().height(layout.button.dp)
+                                .cornerRadius(18.dp).background(if (send) GlanceTheme.colors.primary else GlanceTheme.colors.primaryContainer)
+                                .clickable(actionStartIntentActivity(transferIntent(context, share, send))),
+                                contentAlignment = Alignment.Center) {
+                                Text(label, maxLines = 1, style = TextStyle(color = if (send) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onPrimaryContainer,
+                                    fontSize = textSize.sp, fontWeight = FontWeight.Medium))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal class TransferHistoryWidget : TransferWidget(false)
+internal class TransferSendWidget : TransferWidget(true)
+
+class TransferHistoryWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = TransferHistoryWidget()
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) =
+        WidgetUpdates.repaintFromSystem(this, context)
+}
+
+class TransferSendWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = TransferSendWidget()
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) =
+        WidgetUpdates.repaintFromSystem(this, context)
+}

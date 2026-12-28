@@ -1,0 +1,10 @@
+<resources>
+    <string name="transfer_history">История приёма</string>
+    <string name="transfer_history_desc">Последние поступления Taildrop и TailShare</string>
+    <string name="transfer_send">Быстрая отправка</string>
+    <string name="transfer_send_desc">Отправка через Taildrop или TailShare</string>
+    <string name="transfer_empty">Поступлений пока нет</string>
+    <string name="transfer_new">Новые · %1$d</string>
+    <string name="transfer_pending">Ждут решения · %1$d</string>
+    <string name="transfer_paused">Остановлено на этом устройстве. Доставка не подтверждена.</string>
+</resources>

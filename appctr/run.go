@@ -139,6 +139,11 @@ type StartOptions struct {
 	// only while it is on, whatever the level and the class (remote_files.go).
 	// The zero value keeps them closed.
 	RemoteFiles bool
+	// TailShare is opt-in. The app supplies its profile's private no-backup directory.
+	ShareEnabled  bool
+	ShareConserve bool
+	ShareDir      string
+	ShareLanIP    string
 }
 
 // SetLogLevel sets how much is logged: 0 is the detailed log, debug lines and

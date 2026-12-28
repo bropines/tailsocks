@@ -178,11 +178,15 @@ func GetBackendState() string {
 	}
 	if err := json.Unmarshal(data, &res); err == nil && res.BackendState != "" {
 		busStateMu.Lock()
+		changed := busState.BackendState != res.BackendState
 		busState.BackendState = res.BackendState
 		if res.BackendState == "Running" {
 			busState.AuthURL = ""
 		}
 		busStateMu.Unlock()
+		if changed {
+			shareBackendChanged()
+		}
 		publishBusChanges()
 		return res.BackendState
 	}

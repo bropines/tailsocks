@@ -112,6 +112,7 @@
 
     <!-- Sharing & access -->
     <string name="search_kw_taildrop_folder">download folder, received files, save location, where files go, downloads, receive folder</string>
+    <string name="search_kw_tailshare">send a link, receive link, URL, pairing, socks</string>
     <string name="search_kw_share_targets">direct share, share sheet, share menu, send to device, taildrop, quick share, nearby share</string>
     <string name="search_kw_share_targets_pick">choose devices, pin, hide, share menu devices, share sheet, direct share</string>
     <string name="search_kw_taildrive">shared folders, share a folder, webdav, network drive, file sharing</string>

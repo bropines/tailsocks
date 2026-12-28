@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings → Sharing & access → Share with your tailnet (core/ShareTargets.kt). -->
     <string name="settings_share_targets_title">Устройства в меню «Поделиться»</string>
-    <string name="settings_share_targets_desc">Устройства tailnet появляются в системном меню «Поделиться» — файл уходит в одно касание. Android 10+.</string>
+    <string name="settings_share_targets_desc">Показывать устройства tailnet в системном меню «Поделиться» (Android 10+).</string>
     <!-- Settings → Sharing & access → Choose devices (ui/ShareTargetsSheet.kt). -->
     <string name="share_targets_pick_row">Выбрать устройства</string>
     <string name="share_targets_pick_summary_auto">Автоматически: недавние и онлайн</string>
@@ -19,4 +19,11 @@
     <string name="share_targets_reset">Сбросить в «Авто»</string>
     <string name="share_targets_online">Онлайн</string>
     <string name="share_targets_offline">Офлайн</string>
+    <string name="send_method">Способ отправки файлов</string>
+    <string name="send_ask">Спрашивать каждый раз</string>
+    <string name="send_remember">Запомнить выбор для файлов</string>
+    <string name="send_method_hint">Для узлов и меню «Поделиться». Текст и ссылки всегда открываются в TailShare.</string>
+    <string name="send_drop_hint">Отправить файлы на устройство в tailnet</string>
+    <string name="send_no_caption">Только файлы. Подпись не будет отправлена.</string>
+    <string name="send_share_hint">Файлы с возможностью добавить подпись для сопряжённых устройств</string>
 </resources>

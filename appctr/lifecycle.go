@@ -68,6 +68,7 @@ func startLocked(opt *StartOptions, intent uint64) {
 	slog.Info("========================================")
 	GConfig.update(opt.Socks5Server, opt.Socks5User, opt.Socks5Pass, opt.DnsProxy)
 	remoteApply(opt)
+	shareStart(ctx, opt)
 	reportProcessHandles()
 
 	killLeftoverDaemons()
@@ -349,6 +350,7 @@ func releaseGoResources() {
 	_ = StopDriveProxy()
 	// The remote-management listener answers through the daemon being released.
 	remoteRelease()
+	shareRelease()
 	StopIPNBusListener()
 	// After the listener is gone, so a late notification from the old stream
 	// cannot repopulate the snapshot with the previous daemon's state. Without

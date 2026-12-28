@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.bropines.tailscaled.R
 import io.github.bropines.tailscaled.core.TailcatConnections
+import io.github.bropines.tailscaled.core.SharePair
 
 /**
  * What a scanned QR code holds, to this app. Its own links and TailCat
@@ -74,6 +75,10 @@ sealed interface ScannedCode {
  * Returns the text when it is neither, for [ScanResultSheet].
  */
 fun openScanned(context: Context, text: String): String? {
+    SharePair.parse(text.trim())?.let {
+        context.startActivity(Intent(context, TailShareActivity::class.java).putExtra(SHARE_PAIR_CODE, it.code()))
+        return null
+    }
     when (val code = ScannedCode.of(context, text)) {
         is ScannedCode.AppLink -> DeepLinks.open(context, code.uri)
         is ScannedCode.Tailcat -> context.startActivity(ServeActivity.tailcatIntent(context, importText = code.text))

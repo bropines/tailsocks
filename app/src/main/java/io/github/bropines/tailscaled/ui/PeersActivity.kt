@@ -148,6 +148,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
         awaitedPeerId = null
         (listOfNotNull(selfPeer) + peersList).firstOrNull { it.id == id }?.let { selectedPeer = it }
     }
+    var chooseFor by remember { mutableStateOf<PeerData?>(null) }
     var peerForFileDrop by remember { mutableStateOf<PeerData?>(null) }
     // The peer whose "Copy as…" is open — from a long press on its row, or from the details
     // sheet's button, over that sheet. Its forms are built when it opens, never for the list.
@@ -367,6 +368,21 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
     // What a swipe on a peer's row does (Settings → Gestures), read once per visit to the list.
     val peerSwipes = remember(context) { Gestures.peerToEnd(context) to Gestures.peerToStart(context) }
     val taildropReasons = remember(context) { TaildropReasonStrings.from(context) }
+    fun canShare(p: PeerData) = !p.id.isNullOrBlank() && p.id != selfPeer?.id
+    fun selectMethod(p: PeerData, method: FileSendMethod = FileSendMethod.read(context)) {
+        val blocked = taildropStatusOf(p, taildropReasons) is TaildropStatus.Blocked
+        val route = if (canShare(p)) method.resolve(hasFiles = true, dropBlocked = blocked) else FileSendMethod.DROP
+        when (route) {
+            FileSendMethod.ASK -> chooseFor = p
+            FileSendMethod.SHARE -> context.startActivity(
+                Intent(context, TailShareActivity::class.java).putExtra(EXTRA_PEER, p.id)
+            )
+            FileSendMethod.DROP -> if (!blocked) {
+                peerForFileDrop = p
+                filePicker.pick(to = p.getDisplayName())
+            }
+        }
+    }
     val swipeSendFile = stringResource(R.string.gesture_peer_send_file)
     val swipePing = stringResource(R.string.gesture_peer_ping)
     val swipeCopyIp = stringResource(R.string.gesture_peer_copy_ip)
@@ -382,12 +398,8 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
      */
     fun peerSwipe(kind: PeerSwipe, p: PeerData): SwipeAction? = when (kind) {
         PeerSwipe.NONE -> null
-        // The details' Send file, minus the tooltip: a peer the daemon refuses has nothing to pick for.
-        PeerSwipe.SEND_FILE -> if (taildropStatusOf(p, taildropReasons) is TaildropStatus.Blocked) null
-            else SwipeAction(swipeSendFile, Icons.Default.UploadFile) {
-                peerForFileDrop = p
-                filePicker.pick(to = p.getDisplayName())
-            }
+        PeerSwipe.SEND_FILE -> if (!canShare(p) && taildropStatusOf(p, taildropReasons) is TaildropStatus.Blocked) null
+            else SwipeAction(swipeSendFile, Icons.Default.UploadFile) { selectMethod(p) }
         // As "Ping all" does it: offline peers are skipped, the figure lands in the row.
         PeerSwipe.PING -> if (p.online != true) null
             else SwipeAction(swipePing, Icons.Default.NetworkPing) {
@@ -767,7 +779,7 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                             peerAt = pagesAround(panePeer),
                             selfAddress = selfPeer?.tailscaleIPs?.firstOrNull(),
                             onDismiss = { selectedPeer = null },
-                            onSendFileClick = { peer -> peerForFileDrop = peer; filePicker.pick(to = peer.getDisplayName()) },
+                            onSendFileClick = { peer -> selectMethod(peer) },
                             onCopyAsClick = { peer -> copyAsPeer = peer },
                             onSelectPeer = { peer -> selectedPeer = peer },
                             onPingActivityChanged = ::onPingActivityChanged
@@ -809,13 +821,20 @@ fun PeersScreen(onBack: () -> Unit, initialQuery: String = "", initialTab: PeerT
                 // exactly the arrow pointing at nothing it takes a null to avoid.
                 selfAddress = selfPeer?.tailscaleIPs?.firstOrNull(),
                 onDismiss = { selectedPeer = null },
-                onSendFileClick = { peer -> peerForFileDrop = peer; filePicker.pick(to = peer.getDisplayName()) },
+                onSendFileClick = { peer -> selectMethod(peer) },
                 onCopyAsClick = { peer -> copyAsPeer = peer },
                 onSelectPeer = { peer -> selectedPeer = peer },
                 onPingActivityChanged = ::onPingActivityChanged
             )
         }
 
+        chooseFor?.let { p ->
+            val refused = taildropStatusOf(p, taildropReasons) as? TaildropStatus.Blocked
+            FileSendChoice(onDismiss = { chooseFor = null }, blocked = refused?.reason) {
+                chooseFor = null
+                selectMethod(p, it)
+            }
+        }
         copyAsPeer?.let { p ->
             // Nothing to paste into: the same forms, shown large and with a code, in a dialog.
             if (!clipboardOffered) {

@@ -3,6 +3,7 @@ module appctr
 go 1.27.5
 
 require (
+	github.com/bropines/tailshare v0.0.0-20261228133346-74975da94d8f
 	github.com/tailscale/tailcat v0.7.0
 	github.com/wlynxg/anet v0.0.5
 	golang.org/x/mobile v0.0.0-20251126181937-5c265dc024c4

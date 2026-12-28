@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.automirrored.filled.AltRoute
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.AdminPanelSettings
@@ -489,6 +490,8 @@ private fun ExposureRowItem(
 private fun stateLine(row: ExposureRow, facts: ExposureFacts): String {
     val parts = ArrayList<String>()
     parts += when (row.note) {
+        ExposureNote.CONFIGURED_ONLY -> stringResource(R.string.ts_configured_only)
+        ExposureNote.DISCOVERY_UNAVAILABLE -> stringResource(R.string.ts_discovery_off)
         ExposureNote.NOT_KNOWN -> stringResource(R.string.exposure_note_not_known)
         ExposureNote.NO_TOKEN -> stringResource(R.string.exposure_note_no_token)
         ExposureNote.POLICY_DENIED -> stringResource(R.string.exposure_note_policy_denied)
@@ -496,10 +499,13 @@ private fun stateLine(row: ExposureRow, facts: ExposureFacts): String {
         ExposureNote.NOT_CHECKED -> stringResource(R.string.exposure_note_not_checked)
         else -> stringResource(if (row.on) R.string.exposure_on else R.string.exposure_off)
     }
+    if (row.item == ExposureItem.TAILSHARE_LAN) parts += "TCP ${row.address}"
+    if (row.item == ExposureItem.TAILSHARE_DISCOVERY) parts += "UDP ${row.address}"
     if (!row.on) return parts.joinToString(" · ")
 
     // Where it listens, or what it is.
     when (row.item) {
+        ExposureItem.TAILSHARE_LAN, ExposureItem.TAILSHARE_DISCOVERY -> Unit
         ExposureItem.BYEDPI -> parts += row.address.ifEmpty { stringResource(R.string.exposure_random_loopback) }
         ExposureItem.PEER_RELAY -> parts += row.address.removePrefix(":").ifEmpty { stringResource(R.string.exposure_port_any) }.let { if (it.first().isDigit()) "UDP $it" else it }
         // On only where a real interface carries the tailnet address.
@@ -507,7 +513,7 @@ private fun stateLine(row: ExposureRow, facts: ExposureFacts): String {
         // Every port but the app's own, or the ones strict mode leaves open.
         ExposureItem.OTHER_APPS -> parts += if (row.names.isEmpty()) stringResource(R.string.exposure_other_apps_all) else stringResource(R.string.exposure_ports, row.names.joinToString(", "))
         ExposureItem.ROOT_CLI -> parts += row.address
-        ExposureItem.REMOTE -> parts += "TCP ${row.address.removePrefix(":")}"
+        ExposureItem.TAILSHARE, ExposureItem.REMOTE -> parts += "TCP ${row.address.removePrefix(":")}"
         else -> if (row.address.isNotEmpty() && row.item != ExposureItem.TAILCAT_FORWARDS) parts += row.address
     }
     // Who reaches it.
@@ -604,6 +610,9 @@ private fun itemTitle(item: ExposureItem): Int = when (item) {
     ExposureItem.TAILSCALE_SSH -> R.string.client_prefs_ssh_title
     ExposureItem.TAILDRIVE_SHARES -> R.string.exposure_taildrive_shares
     ExposureItem.TAILDROP -> R.string.exposure_taildrop
+    ExposureItem.TAILSHARE -> R.string.tailshare
+    ExposureItem.TAILSHARE_LAN -> R.string.ts_lan_title
+    ExposureItem.TAILSHARE_DISCOVERY -> R.string.ts_discovery_title
     ExposureItem.SERVE -> R.string.exposure_serve
     ExposureItem.EXIT_NODE -> R.string.exposure_exit_node
     ExposureItem.SUBNET_ROUTES -> R.string.exposure_routes_title
@@ -637,6 +646,9 @@ private fun itemHelp(item: ExposureItem): Int = when (item) {
     ExposureItem.TAILSCALE_SSH -> R.string.exposure_ssh_help
     ExposureItem.TAILDRIVE_SHARES -> R.string.exposure_taildrive_shares_help
     ExposureItem.TAILDROP -> R.string.exposure_taildrop_help
+    ExposureItem.TAILSHARE -> R.string.ts_summary
+    ExposureItem.TAILSHARE_LAN -> R.string.ts_lan_help
+    ExposureItem.TAILSHARE_DISCOVERY -> R.string.ts_discovery_help
     ExposureItem.SERVE -> R.string.exposure_serve_help
     ExposureItem.EXIT_NODE -> R.string.exposure_exit_node_help
     ExposureItem.SUBNET_ROUTES -> R.string.exposure_routes_help
@@ -669,6 +681,8 @@ private fun itemIcon(item: ExposureItem): ImageVector = when (item) {
     ExposureItem.TAILSCALE_SSH -> Icons.Default.Terminal
     ExposureItem.TAILDRIVE_SHARES -> Icons.Default.FolderShared
     ExposureItem.TAILDROP -> Icons.Default.Inbox
+    ExposureItem.TAILSHARE -> Icons.Default.Link
+    ExposureItem.TAILSHARE_LAN, ExposureItem.TAILSHARE_DISCOVERY -> Icons.Default.Lan
     ExposureItem.SERVE -> Icons.Default.Web
     ExposureItem.EXIT_NODE -> Icons.AutoMirrored.Filled.ExitToApp
     ExposureItem.SUBNET_ROUTES -> Icons.AutoMirrored.Filled.AltRoute
@@ -701,6 +715,7 @@ internal fun settingOf(item: ExposureItem): Pair<String?, String?> = when (item)
     ExposureItem.TAILDRIVE_SHARES, ExposureItem.TAILDRIVE_PROXY -> null to "taildrive"
     ExposureItem.REMOTE, ExposureItem.REMOTE_FULL, ExposureItem.REMOTE_FILES, ExposureItem.REMOTE_ELEVATED -> "remote_management" to null
     ExposureItem.TAILDROP -> "taildrop_folder" to null
+    ExposureItem.TAILSHARE, ExposureItem.TAILSHARE_LAN, ExposureItem.TAILSHARE_DISCOVERY -> "tailshare" to null
     ExposureItem.TAILSCALE_SSH -> "ssh" to null
     ExposureItem.EXIT_NODE -> "advertise_exit_node" to null
     ExposureItem.SUBNET_ROUTES -> "advertise_routes" to null

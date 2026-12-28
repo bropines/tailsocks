@@ -16,7 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -101,13 +100,6 @@ internal fun BrowseSharesButton(onClick: () -> Unit, modifier: Modifier = Modifi
     }
 }
 
-/** …and for the page inside the Files hub, which has no bar of its own: a small button over the Add button. */
-@Composable
-internal fun BrowseSharesFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    SmallFloatingActionButton(onClick = onClick, modifier = modifier) {
-        Icon(Icons.Default.Devices, contentDescription = stringResource(R.string.taildrive_browse_title))
-    }
-}
 
 /**
  * The proxy's address as another device is given it: large enough to read — from a sofa, on a

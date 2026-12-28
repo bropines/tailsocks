@@ -94,6 +94,9 @@ enum class ExposureItem(
     TAILSCALE_SSH,
     TAILDRIVE_SHARES,
     TAILDROP,
+    TAILSHARE,
+    TAILSHARE_LAN(filtered = false),
+    TAILSHARE_DISCOVERY(filtered = false),
     SERVE,
     EXIT_NODE,
     SUBNET_ROUTES,
@@ -119,6 +122,10 @@ enum class ExposureItem(
 
 /** Why a row says something other than plain on or off. */
 enum class ExposureNote {
+    /** The setting is saved, but there is no active listener. */
+    CONFIGURED_ONLY,
+    DISCOVERY_UNAVAILABLE,
+
     /** The tailnet's policy has not answered yet (Taildrive). */
     POLICY_UNKNOWN,
 
@@ -202,6 +209,11 @@ data class ExposureFacts(
     val driveProxyLogin: Boolean = false,
     /** Where received files go; null: they wait in the inbox. */
     val taildropFolder: String? = null,
+    val tailShare: Boolean = false,
+    val tailShareConfigured: Boolean = false,
+    val tailShareLanConfigured: String = "",
+    val tailShareLanBound: String = "",
+    val tailShareDiscovery: Boolean = false,
     val remote: Boolean = false,
     val remotePort: Int = Exposure.REMOTE_PORT,
     val pairings: List<RemotePairing> = emptyList(),
@@ -326,7 +338,8 @@ object Exposure {
         val tailnet = setOf(ExposureReach.TAILNET)
         val out = ArrayList<ExposureRow>()
         fun add(row: ExposureRow) {
-            val shut = f.shieldsUp && row.item.filtered
+            val strictShare = row.item == ExposureItem.TAILSHARE && f.tailnetStrict && "28116" !in f.tailnetExtra
+            val shut = strictShare || (f.shieldsUp && row.item.filtered)
             val effective = if (shut) row.reach - ExposureReach.TAILNET - ExposureReach.INTERNET else row.reach
             out += row.copy(effective = effective, note = row.note ?: ExposureNote.BLOCKED.takeIf { row.on && effective != row.reach })
         }
@@ -346,6 +359,23 @@ object Exposure {
         if (f.tailcatOffered || f.tailcatServer != null) {
             val s = f.tailcatServer
             add(ExposureRow(ExposureItem.TAILCAT_SERVER, s != null, setOf(ExposureReach.INTERNET), guarded = s?.let { !it.anyone }, count = s?.keys ?: 0, names = s?.ports.orEmpty().map { it.toString() }))
+        }
+
+        add(ExposureRow(ExposureItem.TAILSHARE, f.tailShare, tailnet, address = ":28116",
+            note = ExposureNote.CONFIGURED_ONLY.takeIf { f.tailShareConfigured && !f.tailShare }))
+        // LAN bypasses the tailnet stack. Strict mode and Shields up affect neither socket.
+        val bound = f.tailShareLanBound.isNotEmpty()
+        if (bound || f.tailShareLanConfigured.isNotEmpty()) {
+            val ip = f.tailShareLanBound.ifEmpty { f.tailShareLanConfigured }
+            val localNetwork = setOf(ExposureReach.LAN)
+            add(ExposureRow(ExposureItem.TAILSHARE_LAN, bound, localNetwork, address = "$ip:28116",
+                note = ExposureNote.CONFIGURED_ONLY.takeUnless { bound }))
+            add(ExposureRow(ExposureItem.TAILSHARE_DISCOVERY, bound && f.tailShareDiscovery, localNetwork,
+                address = "0.0.0.0:28117", note = when {
+                    !bound -> ExposureNote.CONFIGURED_ONLY
+                    !f.tailShareDiscovery -> ExposureNote.DISCOVERY_UNAVAILABLE
+                    else -> null
+                }))
         }
 
         // ─── Remote management ───────────────────────────────────────────────────────────
@@ -452,6 +482,9 @@ object Exposure {
             ExposureItem.TAILSCALE_SSH -> "Tailscale SSH"
             ExposureItem.TAILDRIVE_SHARES -> "Taildrive shares"
             ExposureItem.TAILDROP -> "Taildrop receiving"
+            ExposureItem.TAILSHARE -> "TailShare links"
+            ExposureItem.TAILSHARE_LAN -> "TailShare LAN TCP"
+            ExposureItem.TAILSHARE_DISCOVERY -> "TailShare LAN discovery UDP"
             ExposureItem.SERVE -> "Serve"
             ExposureItem.EXIT_NODE -> "Exit node offered"
             ExposureItem.SUBNET_ROUTES -> "Subnet routes advertised"
@@ -503,7 +536,11 @@ object Exposure {
         val off = rows.filter { it.group == ExposureGroup.OFF }
         if (off.isNotEmpty()) {
             append("\n  Off: ")
-            append(off.joinToString { r -> r.item.label + (r.note?.let { " (${it.name.lowercase().replace('_', ' ')})" } ?: "") })
+            append(off.joinToString { r ->
+                if (r.item == ExposureItem.TAILSHARE_LAN || r.item == ExposureItem.TAILSHARE_DISCOVERY)
+                    r.item.label + " (" + reportDetail(r) + ")"
+                else r.item.label + (r.note?.let { " (${it.name.lowercase().replace('_', ' ')})" } ?: "")
+            })
         }
     }
 
@@ -512,7 +549,8 @@ object Exposure {
             // Local listen addresses, as the report's own SOCKS5 and DNS lines give them.
             ExposureItem.SOCKS5, ExposureItem.HTTP_PROXY, ExposureItem.DNS_PROXY, ExposureItem.WEB_UI,
             ExposureItem.TAILDRIVE_PROXY, ExposureItem.BYEDPI -> if (row.address.isNotEmpty()) add(row.address)
-            ExposureItem.REMOTE, ExposureItem.PEER_RELAY -> if (row.address.isNotEmpty()) add("port ${row.address.removePrefix(":")}")
+            ExposureItem.TAILSHARE_LAN, ExposureItem.TAILSHARE_DISCOVERY -> add(row.address)
+            ExposureItem.TAILSHARE, ExposureItem.REMOTE, ExposureItem.PEER_RELAY -> if (row.address.isNotEmpty()) add("port ${row.address.removePrefix(":")}")
             else -> Unit
         }
         when (row.item) {

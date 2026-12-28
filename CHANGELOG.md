@@ -2,6 +2,14 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [Unreleased]
+
+### Added
+
+- TailShare sends files, folders, images, text and links between paired devices in SOCKS mode.
+- Resume interrupted transfers, send files in parallel and set storage and upload limits.
+- Paste clipboard images and choose an app to open received links by protocol.
+
 ## [6.10.5] - 2026-12-27
 
 ### Added

@@ -194,6 +194,7 @@ object AccountManager {
         // The tokens of the devices this profile managed (RemoteManage): node ids mean
         // nothing outside its tailnet. The devices keep their side until it is revoked there.
         RemoteManage.tokens(context).removeProfile(id)
+        TailShare.directory(context, id)?.deleteRecursively()
         ManagedLast.forget(context, id)
     }
 

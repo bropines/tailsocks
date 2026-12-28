@@ -307,6 +307,8 @@ object SettingsCatalog {
         row("taildrive_parallel", SettingsPage.SHARING, R.string.taildrive_parallel_title, R.string.search_sum_taildrive_parallel, R.string.search_kw_taildrive_parallel, R.string.settings_sect_storage)
         row("taildrive_seek", SettingsPage.SHARING, R.string.taildrive_seek_title, R.string.search_sum_taildrive_seek, R.string.search_kw_taildrive_seek, R.string.settings_sect_storage)
         val shares = R.string.settings_sect_share_links
+        row("file_send_method", SettingsPage.SHARING, R.string.send_method, R.string.send_method_hint, R.string.search_kw_tailshare, shares)
+        row("tailshare", SettingsPage.SHARING, R.string.tailshare, R.string.ts_summary, R.string.search_kw_tailshare, shares)
         row("share_targets", SettingsPage.SHARING, R.string.settings_share_targets_title, R.string.settings_share_targets_desc, R.string.search_kw_share_targets, shares)
         row("share_targets_pick", SettingsPage.SHARING, R.string.share_targets_pick_row, R.string.search_sum_share_targets_pick, R.string.search_kw_share_targets_pick, shares, needs = Need.SHARE_TARGETS)
         row("taildrive", SettingsPage.SHARING, R.string.taildrive_title, R.string.settings_link_taildrive_desc, R.string.search_kw_taildrive, shares)

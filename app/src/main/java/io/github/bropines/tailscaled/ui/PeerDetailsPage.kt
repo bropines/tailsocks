@@ -192,7 +192,7 @@ internal fun PeerDetailsPage(
             is TaildropStatus.Offline -> taildrop.reason
             is TaildropStatus.Blocked -> taildrop.reason
         }
-        val refusedHere = taildrop is TaildropStatus.Blocked
+        val refusedHere = taildrop is TaildropStatus.Blocked && (page.isSelf || peer.id.isNullOrBlank())
         val tooltipState = rememberTooltipState(isPersistent = true)
         val scope = rememberCoroutineScope()
         // A tooltip is a popup no key reaches, and a persistent one stays until its Close is

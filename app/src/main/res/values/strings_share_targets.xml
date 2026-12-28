@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings → Sharing & access → Share with your tailnet (core/ShareTargets.kt). -->
     <string name="settings_share_targets_title">Devices in the share menu</string>
-    <string name="settings_share_targets_desc">Tailnet devices appear in the system share menu; one tap sends the file. Android 10+.</string>
+    <string name="settings_share_targets_desc">Show tailnet devices in the Android share menu (Android 10+).</string>
     <!-- Settings → Sharing & access → Choose devices (ui/ShareTargetsSheet.kt). -->
     <string name="share_targets_pick_row">Choose devices</string>
     <string name="share_targets_pick_summary_auto">Automatic: recent and online devices</string>
@@ -19,4 +19,11 @@
     <string name="share_targets_reset">Reset to auto</string>
     <string name="share_targets_online">Online</string>
     <string name="share_targets_offline">Offline</string>
+    <string name="send_method">Send files via</string>
+    <string name="send_ask">Ask every time</string>
+    <string name="send_remember">Remember for file sharing</string>
+    <string name="send_method_hint">Applies to peers and the Android share menu. Text and links always open in TailShare.</string>
+    <string name="send_drop_hint">Send files to a device in your tailnet</string>
+    <string name="send_no_caption">Files only. The caption will be omitted.</string>
+    <string name="send_share_hint">Files and optional captions for paired devices</string>
 </resources>

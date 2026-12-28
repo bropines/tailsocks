@@ -117,14 +117,15 @@ object TaildropEvents {
         // the file is where the inbox will find it.
         (done - fresh.toSet()).forEach(TaildropProgress::finished)
         if (fresh.isEmpty()) return
+        val profile = AccountManager.activeId(context)
         Thread({
             fresh.forEach { f ->
-                try { announce(context, f) } finally { TaildropProgress.finished(f) }
+                try { announce(context, f, profile) } finally { TaildropProgress.finished(f) }
             }
         }, "taildrop-received").start()
     }
 
-    private fun announce(context: Context, f: IncomingFile) {
+    private fun announce(context: Context, f: IncomingFile, profile: String) {
         val finalPath = f.FinalPath ?: return
         // The daemon may have renamed on collision ("photo (1).jpg"); the path is the truth.
         val name = File(finalPath).name
@@ -135,7 +136,9 @@ object TaildropEvents {
         logReceived(context, f, finalPath, name, senderId, sender)
         // With a default folder the file goes there before anyone is told: the inbox the
         // broadcast refreshes and the notification both show where it ended up.
-        val saved = TaildropSave.moveToFolder(context, TaildropFile(Name = name, Size = File(finalPath).length(), Path = finalPath))
+        val size = File(finalPath).length()
+        val saved = TaildropSave.moveToFolder(context, TaildropFile(Name = name, Size = size, Path = finalPath))
+        TransferFeed.received(context, profile, size)
         context.sendBroadcast(
             Intent(ACTION_RECEIVED).setPackage(context.packageName)
                 .putExtra(EXTRA_NAME, name)

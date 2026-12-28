@@ -77,6 +77,14 @@ internal object TaildropDemo {
     }
     """.trimIndent()
 
+    // Keep today's rows in HH:mm format, independent of the minute the preview renders.
+    val now = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 15)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
     // No default folder: both files wait in the app.
     val filesJson = """
     [
@@ -85,7 +93,6 @@ internal object TaildropDemo {
     ]
     """.trimIndent()
 
-    private val now get() = System.currentTimeMillis()
     private const val MIN = 60_000L
     private const val DAY = 86_400_000L
 
