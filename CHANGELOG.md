@@ -2,6 +2,13 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [7.0.1] - 2026-12-29
+
+### Changed
+
+- TailShare now has separate Send, Inbox and History tiles below the file tabs. The incoming request count sits beside the inbox icon, leaving room for larger text.
+- Updated the TailSocks core based on Tailscale 1.106.7. The release checks now cover competing DNS requests and subnet routing.
+
 ## [7.0.0] - 2026-12-28
 
 ### Added

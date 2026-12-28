@@ -76,7 +76,7 @@ fun TailShareComposerPreview() {
         TailSocksTheme(appTheme = "dark", themePreset = "emerald", dynamicColorEnabled = false) {
             Surface(Modifier.fillMaxSize()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ShareTabs(SharePage.SEND, 0) {}
+                    SharePageTiles(SharePage.SEND, 0) {}
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Photos.zip", style = MaterialTheme.typography.titleSmall)
@@ -87,6 +87,26 @@ fun TailShareComposerPreview() {
                     val model = remember { ShareComposeModel().apply { initialize(ShareDraft("https://example.org"), null) } }
                     ShareComposer(model, ShareReply(), true) { _, _ -> }
                 }
+            }
+        }
+    }
+}
+
+@PreviewTest
+@Preview(name = "files-share-compact", widthDp = 320, heightDp = 190, locale = "ru")
+@Preview(name = "files-share-large-type", widthDp = 393, heightDp = 230, fontScale = 1.3f, locale = "ru")
+@Composable
+fun TailShareNavigationPreview() {
+    TailSocksTheme(appTheme = "dark", themePreset = "emerald", dynamicColorEnabled = false) {
+        Surface(Modifier.fillMaxSize()) {
+            Column {
+                FilesHubTabs(
+                    selected = 2,
+                    position = { 2f },
+                    onSelect = {},
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                )
+                SharePageTiles(SharePage.INBOX, 105) {}
             }
         }
     }

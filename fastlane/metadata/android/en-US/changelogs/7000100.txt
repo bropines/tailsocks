@@ -1,0 +1,2 @@
+TailShare now has separate Send, Inbox and History tiles below the file tabs. The incoming request count sits beside the inbox icon, leaving room for larger text.
+Updated the TailSocks core based on Tailscale 1.106.7.

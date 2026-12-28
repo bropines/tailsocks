@@ -1,11 +1,8 @@
 package io.github.bropines.tailscaled.ui
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -171,39 +168,53 @@ internal fun ShareTiles(tiles: List<ShareTile>, columns: Int = 3) {
     }
 }
 
+// The Files pager owns the tab strip. Keep the actions inside TailShare as separate tiles.
 @Composable
-internal fun ShareTabs(page: SharePage, offers: Int, select: (SharePage) -> Unit) {
-    val tabs = listOf(SharePage.SEND to R.string.ts_out, SharePage.INBOX to R.string.ts_in,
-        SharePage.HISTORY to R.string.ts_recent)
+internal fun SharePageTiles(page: SharePage, offers: Int, select: (SharePage) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    // Keep this second level visually lighter than the file-protocol switch above it.
-    BoxWithConstraints(Modifier.readableWidth().padding(horizontal = 16.dp)) {
-        val width = maxWidth / tabs.size
-        val left by animateDpAsState(width * tabs.indexOfFirst { it.first == page }.coerceAtLeast(0),
-            label = "TailShare tab position")
-        Row(Modifier.fillMaxWidth().selectableGroup().height(IntrinsicSize.Min)) {
-            tabs.forEach { (tab, label) ->
-                val selected = tab == page
-                Row(Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp)
-                    .selectable(selected, role = Role.Tab) { if (!selected) select(tab) }
-                    .padding(vertical = 8.dp, horizontal = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
-                    Text(stringResource(label), modifier = Modifier.weight(1f, fill = false),
-                        style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-                        color = if (selected) colors.primary else colors.onSurfaceVariant)
-                    if (tab == SharePage.INBOX && offers > 0) {
-                        Badge(containerColor = colors.primary, contentColor = colors.onPrimary) {
-                            Text(if (offers > 99) "99+" else offers.toString())
+    val shape = MaterialTheme.shapes.large
+    Row(
+        Modifier.readableWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            .selectableGroup().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        @Composable
+        fun Tile(target: SharePage, icon: ImageVector, label: Int) {
+            val active = page == target
+            val source = remember { MutableInteractionSource() }
+            Surface(
+                selected = active,
+                onClick = { if (!active) select(target) },
+                interactionSource = source,
+                modifier = Modifier.weight(1f).fillMaxHeight().tvFocusRing(source, shape),
+                shape = shape,
+                color = if (active) colors.secondaryContainer else colors.surfaceContainer,
+                contentColor = if (active) colors.onSecondaryContainer else colors.onSurfaceVariant
+            ) {
+                Column(
+                    Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(icon, null, Modifier.size(22.dp))
+                        if (target == SharePage.INBOX && offers > 0) {
+                            Badge(containerColor = colors.primary, contentColor = colors.onPrimary) {
+                                Text(if (offers > 99) "99+" else offers.toString())
+                            }
                         }
                     }
+                    Text(stringResource(label), style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center)
                 }
             }
         }
-        HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = colors.outlineVariant.copy(alpha = 0.5f))
-        Box(Modifier.align(Alignment.BottomStart).offset(x = left).width(width), contentAlignment = Alignment.Center) {
-            Spacer(Modifier.width(38.dp).height(3.dp).background(colors.primary, CircleShape))
-        }
+        Tile(SharePage.SEND, Icons.Default.Upload, R.string.ts_out)
+        Tile(SharePage.INBOX, Icons.Default.Inbox, R.string.ts_in)
+        Tile(SharePage.HISTORY, Icons.Default.History, R.string.ts_recent)
     }
 }
 

@@ -246,7 +246,7 @@ abstract class FilesHostActivity : ComponentActivity() {
                     val body: @Composable (SharePage) -> Unit = { screen ->
                     Column(Modifier.fillMaxSize()) {
                         if (screen != SharePage.SETTINGS && screen != SharePage.PAIR && !importing) {
-                            ShareTabs(screen, offers) { page = it }
+                            SharePageTiles(screen, offers) { page = it }
                         }
                         val scroll = scrolls.getValue(screen)
                         Column(
