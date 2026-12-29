@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local proxies → HTTP proxy: it asks for the SOCKS5 user name and password (TS_HTTP_PROXY_AUTH, patch 41). --><resources>
+    <string name="settings_http_auth_title"></string>
+    <string name="settings_http_auth_desc"></string>
+    <string name="settings_http_auth_needs_socks"></string>
+    <string name="settings_http_auth_mistake"></string>
+    <string name="http_auth_problem_colon"></string>
+    <string name="http_auth_problem_control"></string>
+    <string name="http_auth_refused_title"></string>
+    <string name="http_auth_refused_text"></string>
+</resources>
