@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The connection timeline on the main screen (ui/ConnectionTimeline.kt, core/ConnectionHistory.kt). --><resources>
+    <string name="connection_timeline_title"></string>
+    <!-- A window chip, and a whole number of hours in a duration. -->
+    <string name="connection_timeline_hours"></string>
+    <string name="connection_timeline_now"></string>
+    <!-- What a stretch of the bar was. "Connected", "Connection problem" and "Stopped" are the app's existing words. -->
+    <string name="connection_timeline_kind_recovering"></string>
+    <string name="connection_timeline_kind_waiting_network"></string>
+    <string name="connection_timeline_kind_needs_you"></string>
+    <string name="connection_timeline_kind_no_data"></string>
+    <!-- When a stretch was: from–to and how long; still going on; began before the bar does; fills the bar. -->
+    <string name="connection_timeline_span_closed"></string>
+    <string name="connection_timeline_span_since"></string>
+    <string name="connection_timeline_span_until"></string>
+    <string name="connection_timeline_span_whole"></string>
+    <string name="connection_timeline_duration_under_minute"></string>
+    <string name="connection_timeline_duration_minutes"></string>
+    <string name="connection_timeline_duration_hours_minutes"></string>
+    <!-- %2$s is one of the two below. -->
+    <string name="connection_timeline_summary"></string>
+    <string name="connection_timeline_no_interruptions"></string>
+    <plurals name="connection_timeline_interruptions">
+        </plurals>
+    <string name="connection_timeline_summary_off"></string>
+    <string name="connection_timeline_summary_empty"></string>
+    <string name="connection_timeline_hint"></string>
+</resources>
