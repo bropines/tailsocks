@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The DNS screen (ui/DnsActivity.kt), as redrawn in the app's card style. Kept apart from
+     strings.xml so work on this screen does not collide with edits there; the screen's older
+     strings (dns_* in strings.xml) stay where they are. --><resources>
+    <!-- The header card: MagicDNS on or off, then how many domains have split routes. -->
+    <string name="dns_header_magic_on"></string>
+    <string name="dns_header_magic_off"></string>
+    <string name="dns_header_no_split"></string>
+    <string name="dns_cd_copy_name"></string>
+    <string name="dns_error_title"></string>
+    <!-- Section headings. -->
+    <string name="dns_section_tools"></string>
+    <string name="dns_section_split"></string>
+    <!-- The tools' one-line descriptions under their titles. -->
+    <string name="dns_local_test_desc"></string>
+    <string name="dns_lookup_desc"></string>
+    <string name="dns_test_not_run"></string>
+    <!-- A test that went through the daemon: no reply size to show, only the time. -->
+    <string name="dns_test_ok_latency_format"></string>
+    <!-- A resolver's answer under its address. -->
+    <string name="dns_route_ping_format"></string>
+    <string name="dns_split_empty"></string>
+    <string name="dns_split_empty_desc"></string>
+    <plurals name="dns_split_domains">
+        </plurals>
+    <plurals name="dns_resolvers">
+        </plurals>
+    <string name="dns_test_all"></string>
+</resources>
