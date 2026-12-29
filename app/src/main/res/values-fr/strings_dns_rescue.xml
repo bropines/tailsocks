@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → DNS: the daemon resolver's rescue to the fallback servers (TS_DNS_RESCUE, patch 14). --><resources>
+    <string name="settings_dns_rescue_title"></string>
+    <string name="settings_dns_rescue_desc"></string>
+</resources>
