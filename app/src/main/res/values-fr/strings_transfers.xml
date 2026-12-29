@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_history"></string>
+    <string name="transfer_history_desc"></string>
+    <string name="transfer_send"></string>
+    <string name="transfer_send_desc"></string>
+    <string name="transfer_empty"></string>
+    <string name="transfer_new"></string>
+    <string name="transfer_pending"></string>
+    <string name="transfer_paused"></string>
+</resources>
