@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The exit-node list in groups by country (ui/ExitNodeGroups.kt, #27). -->
+    <string name="exit_groups_locations"></string>
+    <string name="exit_groups_search"></string>
+    <string name="exit_groups_no_match"></string>
+    <string name="exit_groups_best_in"></string>
+    <string name="exit_groups_best_node"></string>
+    <string name="exit_groups_expanded"></string>
+    <string name="exit_groups_collapsed"></string>
+    <plurals name="exit_groups_nodes">
+        </plurals>
+    <plurals name="exit_groups_cities">
+        </plurals>
+</resources>
