@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The tailnet map (this device in the centre, its peers around it, each link drawn as the
+  path in use and as thick as its traffic) and the speed graph on the main screen. Both read
+  the same live traffic. The words for a path itself — direct, relay, peer relay — are the
+  ones the Peers list uses (strings_peer_path.xml, strings_states.xml).
+--><resources>
+    <!-- The map's title, and the label of the main screen's button that opens it. -->
+    <string name="tailnet_map_title"></string>
+    <!-- Under the title: how many peers are online, of how many. -->
+    <string name="tailnet_map_online_format"></string>
+    <!-- The button for the peers a window had no room to draw. -->
+    <string name="tailnet_map_more_format"></string>
+    <string name="tailnet_map_more_title"></string>
+    <string name="tailnet_map_more_desc"></string>
+    <string name="tailnet_map_empty"></string>
+    <!-- A rate pair wherever there is no room for words: down, then up. -->
+    <string name="tailnet_map_rate_format" translatable="false"></string>
+    <!-- The same for a screen reader, after a device's name and path. -->
+    <string name="tailnet_map_rate_spoken_format"></string>
+    <!-- A device's sheet: the two directions, each with its rate now and its total. -->
+    <string name="tailnet_map_received"></string>
+    <string name="tailnet_map_sent"></string>
+    <string name="tailnet_map_total_format"></string>
+    <!-- This device's sheet: its figures are the sum over every peer. -->
+    <string name="tailnet_map_self_caption"></string>
+    <string name="tailnet_map_open_peer"></string>
+    <!-- The map's layout schemes: a switch under the header. -->
+    <string name="tailnet_map_scheme_label"></string>
+    <string name="tailnet_map_scheme_rings"></string>
+    <string name="tailnet_map_scheme_routes"></string>
+    <string name="tailnet_map_scheme_tree"></string>
+    <!-- The tree's chip that says what its branches are; %1$s is one of the four below. -->
+    <string name="tailnet_map_grouping_format"></string>
+    <string name="tailnet_map_grouping_route"></string>
+    <string name="tailnet_map_grouping_owner"></string>
+    <string name="tailnet_map_grouping_os"></string>
+    <string name="tailnet_map_grouping_state"></string>
+    <!-- A group's name where the data has none: devices nothing was sent to yet, devices with a path in use. -->
+    <string name="tailnet_map_group_idle"></string>
+    <string name="tailnet_map_group_linked"></string>
+    <string name="tailnet_map_os_other"></string>
+    <string name="tailnet_map_owner_unknown"></string>
+    <!-- What a hub is, in its sheet and for a screen reader. -->
+    <string name="tailnet_map_kind_derp"></string>
+    <string name="tailnet_map_kind_peer_relay"></string>
+    <string name="tailnet_map_kind_group"></string>
+    <plurals name="tailnet_map_devices">
+        </plurals>
+    <!-- A hub's sheet: the list under the figures. -->
+    <string name="tailnet_map_hub_through"></string>
+    <string name="tailnet_map_hub_members"></string>
+    <!-- The two states of the button over the map's corner. -->
+    <string name="tailnet_map_fit"></string>
+    <string name="tailnet_map_actual_size"></string>
+    <!-- Filters: the top bar's button, the sheet, the chips of what is on. -->
+    <string name="tailnet_map_filters"></string>
+    <string name="tailnet_map_filters_on_format"></string>
+    <string name="tailnet_map_filter_reset"></string>
+    <string name="tailnet_map_filter_reset_all"></string>
+    <string name="tailnet_map_filter_search"></string>
+    <string name="tailnet_map_filter_query_format" translatable="false"></string>
+    <string name="tailnet_map_filter_section_state"></string>
+    <string name="tailnet_map_filter_section_path"></string>
+    <string name="tailnet_map_filter_section_os"></string>
+    <string name="tailnet_map_filter_section_owner"></string>
+    <string name="tailnet_map_filter_section_role"></string>
+    <string name="tailnet_map_filter_online"></string>
+    <string name="tailnet_map_filter_traffic"></string>
+    <string name="tailnet_map_filter_not_yet"></string>
+    <string name="tailnet_map_filter_subnet_routers"></string>
+    <string name="tailnet_map_filter_shown_format"></string>
+    <string name="tailnet_map_filter_done"></string>
+    <string name="tailnet_map_filter_empty"></string>
+    <string name="tailnet_map_filter_empty_desc"></string>
+    <!-- The speed graph card on the main screen. -->
+    <string name="speed_graph_title"></string>
+    <string name="speed_graph_idle"></string>
+    <string name="speed_graph_stopped"></string>
+    <!-- What a screen reader says for the whole card. -->
+    <string name="speed_graph_spoken_format"></string>
+    <string name="tailnet_map_scheme_square"></string>
+</resources>
