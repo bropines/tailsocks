@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dialog before a start while the other build of the app runs (ui/SiblingDialog.kt). -->
+    <string name="sibling_title_dev"></string>
+    <string name="sibling_title_release"></string>
+    <string name="sibling_text_same_node"></string>
+    <string name="sibling_text_root_tun"></string>
+    <string name="sibling_text_vpn_slot"></string>
+    <string name="sibling_text_ports"></string>
+    <string name="sibling_action_open"></string>
+    <string name="sibling_action_start_anyway"></string>
+</resources>
