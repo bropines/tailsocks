@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_background_restricted_title"></string>
+    <string name="main_background_restricted_desc"></string>
+    <string name="main_battery_hide"></string>
+</resources>
