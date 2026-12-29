@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The exit node kill switch (core/ExitKillSwitch.kt): its settings and the warning while it blocks. --><resources>
+    <string name="settings_kill_switch_title"></string>
+    <string name="settings_kill_switch_desc"></string>
+    <string name="settings_kill_switch_in_root_desc"></string>
+    <string name="settings_kill_switch_cgnat_title"></string>
+    <string name="settings_kill_switch_cgnat_desc"></string>
+    <string name="settings_kill_switch_root_title"></string>
+    <string name="settings_kill_switch_root_desc"></string>
+    <string name="settings_exit_guard_auto_off_desc"></string>
+    <string name="health_kill_switch"></string>
+    <string name="health_kill_switch_text"></string>
+    <string name="settings_kill_switch_dns_title"></string>
+    <string name="settings_kill_switch_dns_desc"></string>
+    <string name="settings_kill_switch_dns_off_desc"></string>
+    <string name="health_kill_switch_dns"></string>
+    <string name="health_kill_switch_dns_text"></string>
+    <string name="settings_kill_switch_allow_title"></string>
+    <string name="settings_kill_switch_allow_desc"></string>
+    <string name="settings_kill_switch_allow_note"></string>
+    <string name="settings_kill_switch_allow_mistake"></string>
+    <string name="kill_switch_allow_refused_title"></string>
+    <string name="kill_switch_allow_refused_text"></string>
+    <string name="main_exit_node_blocked_label"></string>
+    <string name="main_exit_node_blocked_desc"></string>
+</resources>
