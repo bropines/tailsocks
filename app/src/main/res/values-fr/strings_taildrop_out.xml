@@ -3,22 +3,4 @@
   Files being sent over Taildrop (core/TaildropOutbox.kt): the cards on the Files page, the
   progress notification and the one that says how it ended.
 --><resources>
-    <!-- Under a file's name: the device it goes to. -->
-    <string name="taildrop_out_to_format"></string>
-    <!-- Toast when a send starts and the screen that asked closes. -->
-    <string name="taildrop_out_started_format"></string>
-    <!-- Title of the progress notification while more than one file is on its way. -->
-    <plurals name="taildrop_out_sending_files">
-        </plurals>
-    <!-- The file is being read before it goes. -->
-    <string name="taildrop_out_preparing"></string>
-    <!-- Behind another file. -->
-    <string name="taildrop_out_queued"></string>
-    <string name="taildrop_out_cancelled"></string>
-    <string name="taildrop_out_cancel_one"></string>
-    <!-- Titles of the result notification. -->
-    <plurals name="taildrop_out_sent_files">
-        </plurals>
-    <string name="taildrop_out_failed_title"></string>
-    <string name="taildrop_out_partly_title"></string>
-</resources>
+    </resources>
