@@ -1,29 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Settings → Sharing & access → Share with your tailnet (core/ShareTargets.kt). -->
-    <string name="settings_share_targets_title"></string>
-    <string name="settings_share_targets_desc"></string>
-    <!-- Settings → Sharing & access → Choose devices (ui/ShareTargetsSheet.kt). -->
-    <string name="share_targets_pick_row"></string>
-    <string name="share_targets_pick_summary_auto"></string>
-    <string name="share_targets_pick_summary"></string>
-    <string name="share_targets_pick_title"></string>
-    <string name="share_targets_pick_desc"></string>
-    <string name="share_targets_pick_over_capacity"></string>
-    <string name="share_targets_pick_not_running"></string>
-    <string name="share_targets_pick_empty"></string>
-    <string name="share_targets_mode_auto"></string>
-    <string name="share_targets_mode_pinned"></string>
-    <string name="share_targets_mode_hidden"></string>
-    <string name="share_targets_pin_all"></string>
-    <string name="share_targets_reset"></string>
-    <string name="share_targets_online"></string>
-    <string name="share_targets_offline"></string>
-    <string name="send_method"></string>
-    <string name="send_ask"></string>
-    <string name="send_remember"></string>
-    <string name="send_method_hint"></string>
-    <string name="send_drop_hint"></string>
-    <string name="send_no_caption"></string>
-    <string name="send_share_hint"></string>
-</resources>
+    </resources>
