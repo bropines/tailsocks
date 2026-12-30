@@ -1,16 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Exit-node guard: the selected exit node went offline (core/ExitNodeGuard.kt). --><resources>
-    <string name="exitguard_channel"></string>
-    <string name="exitguard_offline_title"></string>
-    <string name="exitguard_offline_text"></string>
-    <string name="exitguard_action_direct"></string>
-    <string name="exitguard_action_off"></string>
-    <string name="exitguard_paused_title"></string>
-    <string name="exitguard_paused_text"></string>
-    <string name="exitguard_action_forget"></string>
-    <string name="exitguard_restored_title"></string>
-    <string name="exitguard_restored_text"></string>
-    <string name="main_exit_node_paused_label"></string>
-    <string name="settings_exit_guard_auto_title"></string>
-    <string name="settings_exit_guard_auto_desc"></string>
-</resources>
+    </resources>
