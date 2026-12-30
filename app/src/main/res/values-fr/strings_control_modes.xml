@@ -1,13 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="control_direct"></string>
-    <string name="control_byedpi" translatable="false"></string>
-    <string name="control_proxy"></string>
-    <string name="control_direct_desc"></string>
-    <string name="control_direct_help"></string>
-    <string name="control_proxy_desc"></string>
-    <string name="control_shared"></string>
-    <string name="control_proxy_setup"></string>
-    <string name="control_proxy_unsaved"></string>
-    <string name="control_proxy_invalid"></string>
-</resources>
+    </resources>
