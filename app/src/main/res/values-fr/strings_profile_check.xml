@@ -1,12 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="profile_check_title"></string>
-    <string name="profile_check_hint"></string>
-    <string name="profile_check_running"></string>
-    <string name="profile_check_unavailable"></string>
-    <string name="profile_check_changed"></string>
-    <string name="profile_check_ok"></string>
-    <string name="profile_check_socks_failed"></string>
-    <string name="profile_check_failed"></string>
-    <string name="profile_check_root"></string>
-</resources>
+    </resources>
