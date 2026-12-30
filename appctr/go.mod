@@ -3,11 +3,12 @@ module appctr
 go 1.27.5
 
 require (
-	github.com/bropines/tailshare v0.3.0
+	github.com/bropines/tailshare v0.3.7-0.20261230052308-e9442465f8bf
 	github.com/tailscale/tailcat v0.7.0
 	github.com/wlynxg/anet v0.0.5
 	golang.org/x/mobile v0.0.0-20251126181937-5c265dc024c4
 	golang.org/x/net v0.64.0
+	golang.org/x/sys v0.51.0
 	tailscale.com v1.106.7
 )
 
@@ -55,7 +56,6 @@ require (
 	golang.org/x/exp v0.0.0-20260908205506-85c1c2202aba // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect

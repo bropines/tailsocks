@@ -186,4 +186,14 @@
     <string name="ts_receiving">Принимаются</string>
     <string name="ts_arrived">Полученные</string>
     <string name="ts_received_short">Получено</string>
+    <string name="ts_opening">Открываем файл…</string>
+    <string name="ts_fast">Быстрая отправка</string>
+    <string name="ts_send_options">Параметры отправки</string>
+    <string name="ts_snapshot">Сохранить временную копию</string>
+    <string name="ts_snapshot_hint">Позволит повторить отправку после перезапуска. Без копии не меняйте исходный файл. Иногда источник требует копирования.</string>
+    <string name="ts_prehash">Вычислить SHA-256 до отправки</string>
+    <string name="ts_prehash_hint">По умолчанию считаем сумму во время передачи. Для старых версий получателя вычисляем её заранее.</string>
+    <string name="ts_batch_hint">Для папок, нескольких файлов и файлов с текстом или ссылкой заранее готовим копию и контрольные суммы.</string>
+    <string name="ts_reselect">Для повтора выберите файл заново.</string>
+    <string name="ts_send_one">Отправить файл</string>
 </resources>

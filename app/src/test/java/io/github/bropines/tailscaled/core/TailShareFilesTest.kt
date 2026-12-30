@@ -9,6 +9,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TailShareFilesTest {
+    @Test fun directReadNeverExposesTheRestOfAnAsset() {
+        assertTrue(wholeTransferFile(0, -1, 42))
+        assertTrue(wholeTransferFile(0, 42, 42))
+        assertTrue(wholeTransferFile(0, 0, 0))
+        assertFalse(wholeTransferFile(1, 41, 42))
+        assertFalse(wholeTransferFile(0, 41, 42))
+        assertFalse(wholeTransferFile(0, 43, 42))
+        assertFalse(wholeTransferFile(0, -1, -1))
+    }
+
+    @Test fun fastOfferAndLegacyFallbackHaveDistinctPhases() {
+        val job = ShareJob("/node", "self", "peer", "pin", UUID.randomUUID().toString(), "name", "text/plain", 10)
+        val event = ShareEvent("hashing", job.dir, self = job.self, peerId = job.peer, uuid = job.uuid, outbound = true)
+        val start = ShareWork(job, "sending", direct = true)
+        assertEquals(SharePhase.OFFERING, start.phase)
+        assertEquals(SharePhase.HASHING, start.advance(event).phase)
+        assertEquals(SharePhase.HASHING, ShareWork(job.copy(prehash = true), "sending").phase)
+        assertEquals(SharePhase.HASHING, ShareWork(job.copy(entries = listOf(ShareEntry("a"))), "sending").phase)
+        val sending = start.advance(event.copy(kind = "progress", done = 1, size = 10))
+        assertSame(sending, sending.advance(event))
+    }
+
     @Test fun progressNeedsTheSameRecipientAndAConfirmedResult() {
         val job = ShareJob("/node", "self", "peer", "pin", UUID.randomUUID().toString(), "name", "text/plain", 10)
         val event = ShareEvent("progress", job.dir, self = job.self, peerId = job.peer, uuid = job.uuid,

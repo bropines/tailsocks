@@ -40,7 +40,11 @@ A share from another Android app supplies only the draft. Select the recipient a
 
 ## Transfers
 
-Choose up to 32 files at once, or one directory tree. One selection asks for one approval. A folder includes its top directory, empty subdirectories and files, up to 4,096 entries and 32 path components. The app copies the selected contents into its private outbox without a ZIP. Keep enough free space for this snapshot. Deleting the source after preparation leaves the copy in the queue.
+Choose up to 32 files at once, or one directory tree. One selection asks for one approval. A folder includes its top directory, empty subdirectories and files, up to 4,096 entries and 32 path components.
+
+A single file without a caption normally goes straight from the source. Keep it unchanged until delivery. With **Fast transfer**, compatible versions of TailShare request approval before reading the file and calculate SHA-256 as it is sent. Integrity verification is still required. Older versions require the checksum up front.
+
+Tap **Fast transfer** to enable prehashing or keep a temporary copy for retry after restarting the app. Folders, groups, files with captions and some Android content providers require a temporary copy. Allow enough space for it.
 
 To send a caption with files or a folder, select Text or Link, review the draft and check **Include text with files** or **Include link with files**. This starts unchecked even when Android supplies both files and text through Share. You can also send them separately.
 
@@ -50,7 +54,7 @@ The maximum file or batch size is 1 TiB. The inbox defaults to 8 GiB including p
 
 The queue has two slots for jobs up to 1 MiB, two for larger jobs, and a separate slot for text and links. Progress reflects acknowledged data. A 100% reading can precede the final integrity check.
 
-Short transport interruptions retry within the approved session. After process termination, revocation, or a network change that replaces the listener, use **Retry and resume** and confirm again. A single file can reuse the verified prefix. A new batch starts from the beginning. Removing a queue item deletes its private snapshot.
+Short transport interruptions retry within the approved session. After process termination, revocation, or a network change that replaces the listener, select the original file again or use **Retry and resume** for a saved snapshot, then confirm again. A single file can reuse the verified prefix. A new batch starts from the beginning. Removing a queue item deletes its private snapshot.
 
 Incoming files stay private until you choose **Save a copy**. For a batch, choose a parent directory to create a new TailShare folder. Deleting the received copy frees its quota and leaves previously exported copies intact.
 
@@ -66,7 +70,7 @@ Under **Devices and limits → Storage and speed limits**, choose 1–32 streams
 
 ## Viewing and saving
 
-After preparing a snapshot, the app hashes it, requests approval and transfers the data. Wait for the recipient to confirm verification. Opening a single file grants the chosen viewer read access without making a second copy. The URI allows new opens for up to 15 minutes. To keep a separate copy, save through the Android system picker.
+Wait for the recipient to confirm verification. Opening a single file grants the chosen viewer read access without making a second copy. The URI allows new opens for up to 15 minutes. To keep a separate copy, save through the Android system picker.
 
 ## Local build
 

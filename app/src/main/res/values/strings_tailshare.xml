@@ -187,4 +187,14 @@
     <string name="ts_receiving">Receiving</string>
     <string name="ts_arrived">Received</string>
     <string name="ts_received_short">Received</string>
+    <string name="ts_opening">Opening file…</string>
+    <string name="ts_fast">Fast transfer</string>
+    <string name="ts_send_options">Transfer options</string>
+    <string name="ts_snapshot">Save a temporary copy</string>
+    <string name="ts_snapshot_hint">Retry after restarting the app. Without a copy, keep the original unchanged. Some providers require a copy.</string>
+    <string name="ts_prehash">Calculate SHA-256 before sending</string>
+    <string name="ts_prehash_hint">By default, the checksum is calculated during transfer. Older receivers need it in advance.</string>
+    <string name="ts_batch_hint">Folders, groups and files with captions need a temporary copy and checksums before sending.</string>
+    <string name="ts_reselect">Select the file again to resend.</string>
+    <string name="ts_send_one">Send file</string>
 </resources>

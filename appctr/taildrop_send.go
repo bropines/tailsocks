@@ -2,6 +2,9 @@ package appctr
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"hash"
 	"io"
 	"sync"
 	"sync/atomic"
@@ -43,6 +46,59 @@ func (c *sentCounter) Read(p []byte) (int, error) {
 // SendFileProgress(id) says how far it is and CancelSendFile(id) stops it.
 // Blocking, like the plain send; the id is the caller's and one send's.
 func SendFileTracked(id, peerID, filePath string) string {
+	return trackSend(id, func(ctx context.Context, sent *atomic.Int64) string { return sendFile(ctx, peerID, filePath, sent) })
+}
+
+// SendDescriptorTracked returns OK:<sha256> on success. Hash exactly the
+// bounded bytes read by the upload, with no second pass over shared storage.
+func SendDescriptorTracked(id, peerID, name string, fd, size int64) string {
+	if !IsRunning() {
+		return "Error: " + errNotRunning.Error()
+	}
+	path, err := taildropPutPath(peerID, name)
+	if err != nil || !isPlainFileName(name) {
+		return "Error: invalid name"
+	}
+	f, err := transferFile(fd, size)
+	if err != nil {
+		return "Error: invalid file"
+	}
+	defer f.Close()
+	return trackSend(id, func(ctx context.Context, sent *atomic.Int64) string {
+		digest := &uploadDigest{Hash: sha256.New(), remaining: size}
+		if size == 0 {
+			digest.Write(nil)
+		}
+		body := io.TeeReader(io.NewSectionReader(f, 0, size), digest)
+		result := putTaildrop(ctx, path, body, size, sent)
+		if result != "OK" {
+			return result
+		}
+		if sum := digest.finished.Load(); sum != nil {
+			return "OK:" + *sum
+		}
+		return "Error: incomplete upload"
+	})
+}
+
+// A response can arrive while net/http is still writing the request.
+type uploadDigest struct {
+	hash.Hash
+	remaining int64
+	finished  atomic.Pointer[string]
+}
+
+func (d *uploadDigest) Write(p []byte) (int, error) {
+	n, err := d.Hash.Write(p)
+	d.remaining -= int64(n)
+	if d.remaining == 0 {
+		sum := hex.EncodeToString(d.Sum(nil))
+		d.finished.Store(&sum)
+	}
+	return n, err
+}
+
+func trackSend(id string, send func(context.Context, *atomic.Int64) string) string {
 	ctx, cancel := context.WithCancel(context.Background())
 	t := &trackedSend{cancel: cancel}
 	trackedSendsMu.Lock()
@@ -54,7 +110,7 @@ func SendFileTracked(id, peerID, filePath string) string {
 		delete(trackedSends, id)
 		trackedSendsMu.Unlock()
 	}()
-	return sendFile(ctx, peerID, filePath, &t.sent)
+	return send(ctx, &t.sent)
 }
 
 // SendFileProgress is the bytes of send id the daemon has taken, or -1 when

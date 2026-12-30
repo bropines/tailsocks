@@ -2,6 +2,15 @@
 
 All notable changes to the TailSocks project will be documented in this file. This project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) standard.
 
+## [7.0.2] - 2026-12-30
+
+### Changed
+
+- TailShare sends single files without captions directly from the source when it supports direct reads.
+- With compatible receivers, TailShare calculates SHA-256 during transfer and still verifies the file before delivery.
+- Open Fast transfer to keep a temporary copy or calculate the checksum before sending.
+- Taildrop starts sending regular files without a temporary copy and calculates the checksum during upload.
+
 ## [7.0.1] - 2026-12-29
 
 ### Changed

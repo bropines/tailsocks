@@ -157,6 +157,15 @@ func testShareContent(t *testing.T, ctx context.Context, android, desktop *tails
 	const text = "Привет\nclipboard ✔"
 	data := strings.Repeat("data", 1<<15)
 	path := stageShare(t, dir, []byte(data))
+	direct, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer direct.Close()
+	sendFD := func(prehash bool) string {
+		return ShareSendSource(dir, rtSelf.id, "no-snapshot", "direct.bin", "application/octet-stream", "file",
+			rtPhone.id, pins[rtSelf.id], int64(direct.Fd()), int64(len(data)), prehash)
+	}
 	const batchID = "4470aa20-a611-49fc-bc81-b9cbc9ce1727"
 	batchDir := filepath.Join(dir, "outbox", batchID)
 	if err := os.Mkdir(batchDir, 0700); err != nil {
@@ -179,6 +188,8 @@ func testShareContent(t *testing.T, ctx context.Context, android, desktop *tails
 		{"image", true, func() string {
 			return ShareSendFile(dir, rtSelf.id, stagedID, "picture.png", "image/png", "image", rtPhone.id, pins[rtSelf.id])
 		}},
+		{"file", true, func() string { return sendFD(false) }},
+		{"file", true, func() string { return sendFD(true) }},
 		{"file", false, func() string {
 			return shareError(desktop.SendFile(ctx, rtPhone.id, path, "data.bin", "application/octet-stream"))
 		}},
@@ -204,6 +215,12 @@ func testShareContent(t *testing.T, ctx context.Context, android, desktop *tails
 		for !received {
 			select {
 			case event := <-events:
+				if event.Type == "hashing" {
+					if !event.Outgoing || event.Tag != "no-snapshot" || offerID != "" {
+						t.Fatal("unexpected hash before offer", event.Tag)
+					}
+					continue
+				}
 				if event.Type == "progress" {
 					if entry.outgoing && event.Outgoing && entry.kind == "batch" && event.Tag != batchID {
 						t.Fatalf("missing batch tag: %q", event.Tag)

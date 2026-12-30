@@ -133,14 +133,14 @@ internal class OutgoingBook {
             it.batch.cancelled = true
         }
 
-    /** [item]'s turn has come: it is read through and copied now. False when it was cancelled while it waited. */
+    /** [item]'s turn has come: its source is prepared now. False when it was cancelled while it waited. */
     fun preparing(item: Item): Boolean {
         if (item.cancelled) return false
         item.phase = OutgoingPhase.PREPARING
         return true
     }
 
-    /** [item] has been read through: [size] bytes, which start leaving now. */
+    /** The source length is known and the upload can start. */
     fun sized(item: Item, size: Long, now: Long) {
         item.size = size
         item.phase = OutgoingPhase.SENDING
@@ -222,8 +222,8 @@ internal class OutgoingBook {
  *
  * A file shared from another app comes with a grant that lasts as long as the activity that
  * received it, so every file is opened before the caller is told it may go ([send]'s
- * onOpened), and the copy is made from that stream. The opening is the content provider's
- * IPC — a query for the name, the type, openInputStream, three binder calls per file, and
+ * onOpened), and the transfer uses that open handle. The opening is the content provider's
+ * IPC — a query for the name, the type, openAssetFileDescriptor, three binder calls per file, and
  * for a cloud provider possibly a download — so it is done on a thread of the outbox, never
  * the caller's main thread. The daemon reports nothing about a file going out; the bytes are
  * counted where the bridge hands them to it (appctr/taildrop_send.go).
@@ -290,7 +290,7 @@ object TaildropOutbox {
                         mime = runCatching { app.contentResolver.getType(uri) }.getOrNull(),
                         peer = peer,
                         source = source,
-                        stream = runCatching { app.contentResolver.openInputStream(uri) }.getOrNull()
+                        stream = runCatching { TransferInput.open(app.contentResolver, uri) }.getOrNull()
                     )
                 }
                 synchronized(lock) {
@@ -329,7 +329,10 @@ object TaildropOutbox {
                 context, p.uri, p.peer, p.source, item.name,
                 opened = p.stream, mime = p.mime, sendId = item.key,
                 onSize = { size ->
-                    synchronized(lock) { book.sized(item, size, SystemClock.elapsedRealtime()) }
+                    synchronized(lock) {
+                        check(!item.cancelled) { "cancelled" }
+                        book.sized(item, size, SystemClock.elapsedRealtime())
+                    }
                     publish()
                 }
             )

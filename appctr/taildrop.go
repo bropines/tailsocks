@@ -197,16 +197,19 @@ func sendFile(ctx context.Context, peerID, filePath string, sent *atomic.Int64) 
 	if err != nil {
 		return "Error: " + err.Error()
 	}
-	var body io.Reader = f
+	return putTaildrop(ctx, apiPath, f, fi.Size(), sent)
+}
+
+func putTaildrop(ctx context.Context, apiPath string, body io.Reader, size int64, sent *atomic.Int64) string {
 	if sent != nil {
-		body = &sentCounter{r: f, n: sent}
+		body = &sentCounter{r: body, n: sent}
 	}
 
 	// PUT on the deadline-free client: the upload takes as long as the tailnet
 	// path allows (a few hundred MB over DERP is well past 30s), and the 30s
 	// client aborted it half-way with an error to the user. The Content-Length
 	// lets the daemon announce the size to the peer, the way the CLI does.
-	resp, err := doLocalStreamRaw(ctx, "PUT", apiPath, body, fi.Size())
+	resp, err := doLocalStreamRaw(ctx, "PUT", apiPath, body, size)
 	if err != nil {
 		if ctx.Err() != nil {
 			return "Error: " + sendCancelled

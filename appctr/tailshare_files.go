@@ -12,7 +12,7 @@ import (
 	"github.com/bropines/tailshare"
 )
 
-// Kotlin stages a private immutable copy from a SAF descriptor. Never take
+// Optional snapshots are private immutable copies. Never take
 // a path from the display name, an Android intent, or a peer's metadata.
 func shareSnapshot(dir, uuid string, batch bool) (string, bool) {
 	if len(uuid) != 36 || uuid[8] != '-' || uuid[13] != '-' || uuid[18] != '-' || uuid[23] != '-' {
@@ -40,6 +40,15 @@ func shareOutboxPath(dir, uuid string) (string, bool) { return shareSnapshot(dir
 // source lets the receiver resume its verified partial download. A change
 // of local node or peer certificate invalidates the queued authorization.
 func ShareSendFile(dir, peerID, uuid, name, mime, kind, self, expectedFingerprint string) string {
+	return ShareSendSource(dir, peerID, uuid, name, mime, kind, self, expectedFingerprint, -1, 0, false)
+}
+
+// ShareSendSource borrows a SAF descriptor for this call only. -1 selects
+// the private queue snapshot used for persistent retries.
+func ShareSendSource(dir, peerID, uuid, name, mime, kind, self, expectedFingerprint string, fd, size int64, prehash bool) string {
+	if uuid == "" || name == "" || size > 1<<40 {
+		return shareResult("invalid_file")
+	}
 	return shareSend(dir, peerID, self, expectedFingerprint, uuid, 0, func(ctx context.Context, s *shareSession, engine *tailshare.Engine) error {
 		if mime == "" {
 			mime = "application/octet-stream"
@@ -48,11 +57,25 @@ func ShareSendFile(dir, peerID, uuid, name, mime, kind, self, expectedFingerprin
 		if (kind != "image" && kind != "file") || (kind == "image") != strings.HasPrefix(mime, "image/") {
 			return errShareFile
 		}
-		path, ok := shareOutboxPath(dir, uuid)
-		if !ok {
+		var f *os.File
+		var err error
+		if fd == -1 {
+			path, ok := shareOutboxPath(dir, uuid)
+			if !ok {
+				return errShareFile
+			}
+			f, err = os.Open(path)
+		} else {
+			f, err = transferFile(fd, size)
+		}
+		if err != nil {
 			return errShareFile
 		}
-		return engine.SendFile(ctx, peerID, path, name, mime)
+		defer f.Close()
+		if prehash {
+			return engine.SendOpenFilePrehashed(ctx, peerID, f, name, mime)
+		}
+		return engine.SendOpenFile(ctx, peerID, f, name, mime)
 	})
 }
 

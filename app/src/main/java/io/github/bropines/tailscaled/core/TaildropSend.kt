@@ -1,6 +1,5 @@
 package io.github.bropines.tailscaled.core
 
-import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
@@ -42,13 +41,8 @@ fun sendTaildropFiles(
  * arrived or not — the one send routine of the three send sites (Files, the Share sheet, a
  * peer's sheet). Blocking: call it from a background dispatcher.
  *
- * The daemon takes a path, not a stream, so the file is copied into the cache first
- * ([TaildropCopies]: a directory of its own per send, so two sends of a same-named file
- * cannot write, send and delete each other's copy); the SHA-256 and the size are taken
- * during that copy, in the same pass. A `file:` URI — a
- * file picked in the app's own browser, on a device without the system's picker — is a
- * path already, and one the bridge reads in this process: it is hashed where it lies and
- * sent from there, since a film on a USB stick does not fit a television's cache as well.
+ * Whole files are streamed from the original descriptor. For a pipe or a bounded
+ * asset, stage the exact bytes so the daemon knows the length before the PUT.
  * The duration is the daemon's call alone. The device's address, OS and route are read
  * from a fresh status once the transfer is over: an idle peer often has no path at all
  * until the first packet, so the status from before the send would mostly say "none".
@@ -64,7 +58,7 @@ fun sendTaildropFile(
     mime: String? = null,
     /** The bridge's name for this send, to watch and stop it by (Appctr.sendFileProgress, cancelSendFile). */
     sendId: String? = null,
-    /** The size, once the file has been read through and before it goes. */
+    /** The size, once known and before it goes. */
     onSize: (Long) -> Unit = {}
 ): TaildropSendOutcome {
     var size: Long? = null
@@ -73,34 +67,43 @@ fun sendTaildropFile(
     var error: String? = null
     // Words that end up in the history and the notifications: in the app's language, whoever calls.
     val strings = AppStrings.of(context)
-    // The bridge names the file after the path it is given, so only a path that ends in [name].
-    val inPlace = uri.takeIf { it.scheme == ContentResolver.SCHEME_FILE }?.path?.let(::File)?.takeIf { it.name == name }
+    var input = opened
     var tmp: File? = null
     try {
         val target = taildropTargetId(strings, peer)
-        val (copied, hash) = when {
-            inPlace != null -> inPlace.inputStream().use { hashing(it, null) }
-            else -> {
-                val copy = TaildropCopies.of(context).newCopy(name).also { tmp = it }
-                if (opened != null) opened.use { i -> copy.outputStream().use { o -> hashing(i, o) } }
-                else copyHashing(context, uri, copy, strings)
+        val stream = input ?: TransferInput.open(context.contentResolver, uri)?.also { input = it }
+            ?: throw IOException(strings.getString(R.string.taildrop_error_unreadable))
+        val res = if (stream is TransferInput && stream.directSize != null) {
+            size = stream.directSize
+            stream.borrow().use { descriptor ->
+                onSize(stream.directSize)
+                val started = SystemClock.elapsedRealtime()
+                val reply = Appctr.sendDescriptorTracked(sendId ?: UUID.randomUUID().toString(),
+                    target, name, descriptor.fd.toLong(), stream.directSize)
+                durationMs = SystemClock.elapsedRealtime() - started
+                if (reply.startsWith("OK:")) {
+                    sha256 = reply.removePrefix("OK:")
+                    "OK"
+                } else reply
             }
+        } else {
+            val copy = TaildropCopies.of(context).newCopy(name).also { tmp = it }
+            val (copied, hash) = copy.outputStream().use { hashing(stream, it) }
+            size = copied
+            sha256 = hash
+            onSize(copied)
+            val started = SystemClock.elapsedRealtime()
+            val reply = if (sendId != null) Appctr.sendFileTracked(sendId, target, copy.absolutePath)
+                else Appctr.sendFileFromAPI(target, copy.absolutePath)
+            durationMs = SystemClock.elapsedRealtime() - started
+            reply
         }
-        size = copied
-        sha256 = hash
-        onSize(copied)
-        val started = SystemClock.elapsedRealtime()
-        // "OK" is the bridge's word for a 2xx from the peer itself; anything else starts with
-        // "Error" and carries the peer's HTTP status and body, or the local failure.
-        val path = (inPlace ?: tmp!!).absolutePath
-        val res = if (sendId != null) Appctr.sendFileTracked(sendId, target, path) else Appctr.sendFileFromAPI(target, path)
-        durationMs = SystemClock.elapsedRealtime() - started
         if (res != "OK") error = res.removePrefix("Error: ").ifBlank { res }
             .let { if (it == SEND_CANCELLED) strings.getString(R.string.taildrop_out_cancelled) else it }
     } catch (e: Exception) {
         error = e.message ?: e.javaClass.simpleName
     } finally {
-        runCatching { opened?.close() }
+        runCatching { input?.close() }
         tmp?.let(TaildropCopies::discard)
     }
 
@@ -217,13 +220,6 @@ private const val SEND_CANCELLED = "cancelled"
 
 internal fun displayNameOf(context: Context, uri: Uri): String =
     getFileName(context, uri) ?: "file_${System.currentTimeMillis()}"
-
-/** Copies [uri] into [dest] and hashes it on the way: one read of the source. */
-private fun copyHashing(context: Context, uri: Uri, dest: File, strings: Context): Pair<Long, String> {
-    val input = context.contentResolver.openInputStream(uri)
-        ?: throw IOException(strings.getString(R.string.taildrop_error_unreadable))
-    return input.use { i -> dest.outputStream().use { o -> hashing(i, o) } }
-}
 
 /** The size and SHA-256 of what [input] holds from here to its end; written to [copy] on the way when there is one. */
 internal fun hashing(input: InputStream, copy: OutputStream?): Pair<Long, String> {

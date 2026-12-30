@@ -8,7 +8,7 @@ import (
 	"github.com/bropines/tailshare"
 )
 
-// The SDK hashes the snapshot before the first dial. Only a failed connection
+// Fast offers may dial before reading any bytes. Only a failed connection
 // after the offer is a possible retry; parallel chunks normally dial as well.
 // SDK progress and the final Send result remain authoritative.
 type sharePhaseKey struct{}

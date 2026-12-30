@@ -2,6 +2,7 @@ package io.github.bropines.tailscaled.core
 
 import android.content.Context
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import appctr.Appctr
 import kotlinx.coroutines.*
@@ -234,6 +235,7 @@ internal data class ShareJob(
     val name: String, val mime: String, val size: Long,
     val entries: List<ShareEntry> = emptyList(),
     val hadCaption: Boolean = false,
+    val prehash: Boolean = false,
 ) {
     val data: File get() = File(dir, "outbox/$uuid")
     val metadata: File get() = File(ShareFiles.store(dir, self), "queue/$uuid.json")
@@ -247,13 +249,15 @@ internal enum class SharePhase { HASHING, OFFERING, TRANSFERRING, RETRYING, VERI
 
 internal data class ShareWork(
     val job: ShareJob, val status: String, val done: Long = 0, val rate: Long = 0, val eta: Long = 0,
-    val phase: SharePhase = SharePhase.HASHING,
+    val phase: SharePhase = if (job.entries.isEmpty() && !job.prehash) SharePhase.OFFERING else SharePhase.HASHING,
+    val direct: Boolean = false,
     val total: Long = job.size,
 ) {
     fun advance(event: ShareEvent): ShareWork {
         if (status != "sending" || !event.outbound || event.uuid != job.uuid || event.dir != job.dir ||
             event.self != job.self || event.peerId != job.peer) return this
         return when (event.kind) {
+            "hashing" -> if (phase == SharePhase.OFFERING && done == 0L) copy(phase = SharePhase.HASHING) else this
             "offering" -> if (phase == SharePhase.HASHING) copy(phase = SharePhase.OFFERING) else this
             "retrying" -> copy(phase = SharePhase.RETRYING, rate = 0, eta = 0)
             "progress" -> if (event.done !in done..total || event.size != total) this else copy(
@@ -265,7 +269,8 @@ internal data class ShareWork(
     }
 }
 
-/** Only private snapshots enter the queue, never temporary Android URI grants.
+/** Only snapshots enter the persistent queue. Direct jobs borrow the already
+ * open file until send returns. Neither URIs nor descriptor numbers go to disk.
  * The SDK retries network interruptions. After process death or session revocation,
  * require a manual retry. The bridge checks both pins again at dispatch.
  */
@@ -273,6 +278,8 @@ internal object ShareQueue {
     private val worker = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     // Even when two large transfers are active, two small ones and a link can start.
     private val regular = Semaphore(2)
+    private val openFiles = Semaphore(8)
+    private val directJobs = java.util.concurrent.ConcurrentHashMap<String, Job>()
     private val fast = Semaphore(2)
     private val started = mutableSetOf<File>()
 
@@ -306,7 +313,7 @@ internal object ShareQueue {
 
     private val sessions = mutableMapOf<String, Long>()
 
-    suspend fun stage(context: Context, state: ShareReply, peer: String, sources: List<ShareSource>, caption: ShareCaption?, progress: (Long) -> Unit) {
+    suspend fun stage(context: Context, state: ShareReply, peer: String, sources: List<ShareSource>, caption: ShareCaption?, snapshot: Boolean, prehash: Boolean, progress: (Long) -> Unit) {
         require(sources.size in 1..ShareFiles.MAX_BATCH && sources.all { ShareFiles.allowed(context, it.uri) })
         val epoch = synchronized(sessions) { sessions[state.dir] }
         require(TailShare.enabled(File(state.dir)))
@@ -317,47 +324,69 @@ internal object ShareQueue {
         val file = File(dir, key)
         val first = sources.first()
         val batch = sources.size > 1 || first.folder || caption != null
-        ShareFiles.stageSnapshot(file, batch) {
-            val limit = minOf(ShareFiles.MAX_SIZE - (caption?.bytes ?: 0L), dir.usableSpace - 16L * 1024 * 1024)
-            require(limit >= 0)
-            // Concurrent snapshots share storage. Recheck space while writing,
-            // since a second selection can start after this one's initial check.
-            var checked = 0L
-            val report: (Long) -> Unit = { copied ->
-                if (copied - checked >= (4L shl 20)) {
-                    require(dir.usableSpace >= (16L shl 20))
-                    checked = copied
+        val source = if (batch) null else requireNotNull(TransferInput.open(context.contentResolver, first.uri))
+        source.use { input ->
+            val length = input?.directSize
+            if (input != null && length != null && !snapshot) {
+                require(length in 0..ShareFiles.MAX_SIZE)
+                val job = ShareJob(state.dir, state.self, peer, pin, key, first.name, first.mime, length, prehash = prehash)
+                val item = ShareWork(job, "queued", direct = true)
+                openFiles.acquire()
+                try {
+                    currentCoroutineContext().ensureActive()
+                    synchronized(sessions) {
+                        check(sessions[state.dir] == epoch && TailShare.enabled(File(state.dir)))
+                        val fd = input.borrow()
+                        work.update { it + (key to item) }
+                        dispatch(item, null, fd)
+                    }
+                } catch (e: Throwable) {
+                    openFiles.release()
+                    throw e
                 }
-                progress(copied)
+                return
             }
-            val entries = if (batch) ShareFolder.stage(context, sources, file, limit, report) else emptyList()
-            val size = if (batch) entries.sumOf { it.size } else file.outputStream().use { output ->
-                requireNotNull(context.contentResolver.openInputStream(first.uri)).use { input ->
-                    ShareFiles.copy(input, output, limit, report)
+            progress(0)
+            ShareFiles.stageSnapshot(file, batch) {
+                val limit = minOf(ShareFiles.MAX_SIZE - (caption?.bytes ?: 0L), dir.usableSpace - 16L * 1024 * 1024)
+                require(limit >= 0)
+                // Concurrent snapshots share storage. Recheck space while writing,
+                // since a second selection can start after this one's initial check.
+                var checked = 0L
+                val report: (Long) -> Unit = { copied ->
+                    if (copied - checked >= (4L shl 20)) {
+                        require(dir.usableSpace >= (16L shl 20))
+                        checked = copied
+                    }
+                    progress(copied)
                 }
+                val entries = if (batch) ShareFolder.stage(context, sources, file, limit, report) else emptyList()
+                val size = if (batch) entries.sumOf { it.size } else file.outputStream().use { output ->
+                    ShareFiles.copy(requireNotNull(input), output, limit, report)
+                }
+                currentCoroutineContext().ensureActive()
+                val name = if (sources.size > 1) first.name + " + " + (sources.size - 1) else first.name
+                if (caption != null) {
+                    require(entries.size < ShareFolder.MAX_ENTRIES)
+                    require(entries.none { it.name.substringBefore('/').equals("001-${caption.kind}.txt", ignoreCase = true) })
+                }
+                val job = ShareJob(state.dir, state.self, peer, pin, key, name, first.mime, size, entries, caption != null, prehash && !batch)
+                job.metadata.parentFile?.mkdirs()
+                ShareFiles.write(job.metadata, AppJson.encodeToString(job))
+                val initial = synchronized(sessions) {
+                    val status = if (sessions[state.dir] == epoch) "queued" else "paused"
+                    val item = ShareWork(job, status, total = size + (caption?.bytes ?: 0L))
+                    work.update { it + (key to item) }
+                    item
+                }
+                if (initial.status == "queued") dispatch(initial, caption)
             }
-            currentCoroutineContext().ensureActive()
-            val name = if (sources.size > 1) first.name + " + " + (sources.size - 1) else first.name
-            if (caption != null) {
-                require(entries.size < ShareFolder.MAX_ENTRIES)
-                require(entries.none { it.name.substringBefore('/').equals("001-${caption.kind}.txt", ignoreCase = true) })
-            }
-            val job = ShareJob(state.dir, state.self, peer, pin, key, name, first.mime, size, entries, caption != null)
-            job.metadata.parentFile?.mkdirs()
-            ShareFiles.write(job.metadata, AppJson.encodeToString(job))
-            val initial = synchronized(sessions) {
-                val status = if (sessions[state.dir] == epoch) "queued" else "paused"
-                val item = ShareWork(job, status, total = size + (caption?.bytes ?: 0L))
-                work.update { it + (key to item) }
-                item
-            }
-            if (initial.status == "queued") dispatch(initial, caption)
         }
     }
 
     fun retry(item: ShareWork, state: ShareReply) {
         val retry = ShareWork(item.job, "queued")
-        if (item.job.matches(state) && item.status !in listOf("queued", "sending", "delivered", "removing", "remove_failed") &&
+        if (!item.direct && item.job.matches(state) && item.status !in listOf("queued", "sending", "delivered", "removing", "remove_failed") &&
             replace(item, retry)) dispatch(retry, null)
     }
 
@@ -375,6 +404,11 @@ internal object ShareQueue {
         // another activity opening the screen can restore the item mid-deletion.
         val removing = item.copy(status = "removing")
         if (item.status in setOf("sending", "removing") || !replace(item, removing)) return
+        if (item.direct) {
+            directJobs.remove(item.job.uuid)?.cancel()
+            replace(removing, null)
+            return
+        }
         worker.launch {
             val deleted = runCatching {
                 val job = item.job
@@ -395,10 +429,14 @@ internal object ShareQueue {
     }
 
     fun pausePending(dir: String) {
-        synchronized(sessions) { sessions[dir] = (sessions[dir] ?: 0L) + 1 }
-        work.update { map -> map.mapValues { (_, value) ->
-            if (value.job.dir == dir && value.status == "queued") value.copy(status = "paused") else value
-        } }
+        synchronized(sessions) {
+            sessions[dir] = (sessions[dir] ?: 0L) + 1
+            work.update { map -> map.mapValues { (_, value) ->
+                if (value.job.dir == dir && value.status == "queued") value.copy(status = "paused") else value
+            } }
+            work.value.values.filter { it.direct && it.job.dir == dir && it.status == "paused" }
+                .forEach { directJobs.remove(it.job.uuid)?.cancel() }
+        }
     }
 
     internal fun rememberResult(map: Map<String, ShareWork>, item: ShareWork): Map<String, ShareWork> {
@@ -409,9 +447,9 @@ internal object ShareQueue {
         return updated - completed.dropLast(16).map { it.job.uuid }.toSet()
     }
 
-    private fun dispatch(initial: ShareWork, caption: ShareCaption?) {
+    private fun dispatch(initial: ShareWork, caption: ShareCaption?, source: ParcelFileDescriptor? = null) {
         val job = initial.job
-        worker.launch {
+        val task = worker.launch(start = CoroutineStart.LAZY) {
             val lane = if (initial.total <= (1L shl 20)) fast else regular
             lane.withPermit {
                 val key = job.uuid
@@ -425,12 +463,13 @@ internal object ShareQueue {
                         caption.kind, caption.value
                     ) else if (job.entries.isNotEmpty()) Appctr.shareSendBatch(
                         job.dir, job.peer, job.uuid, AppJson.encodeToString(job.entries), job.self, job.pin
-                    ) else Appctr.shareSendFile(
-                        job.dir, job.peer, job.uuid, job.name, job.mime, kind, job.self, job.pin
+                    ) else Appctr.shareSendSource(
+                        job.dir, job.peer, job.uuid, job.name, job.mime, kind, job.self, job.pin,
+                        source?.fd?.toLong() ?: -1L, job.size, job.prehash
                     )
                     AppJson.decodeFromString<ShareReply>(reply)
                 }.getOrDefault(ShareReply(error = "failed"))
-                if (result.ok) {
+                if (result.ok && !initial.direct) {
                     // Preserve delivery status even if local housekeeping fails.
                     // Startup reconciles any remaining orphaned snapshot.
                     runCatching {
@@ -445,9 +484,19 @@ internal object ShareQueue {
                 }
                 // Drop the manifest and its potentially thousands of paths on success.
                 val finished = if (result.ok) job.copy(entries = emptyList()) else job
-                val entry = ShareWork(finished, status, if (result.ok) job.size else 0)
+                val entry = ShareWork(finished, status, if (result.ok) job.size else 0, direct = initial.direct)
                 work.update { rememberResult(it, entry) }
             }
         }
+        if (source != null) {
+            directJobs[job.uuid] = task
+            task.invokeOnCompletion {
+                directJobs.remove(job.uuid, task)
+                runCatching { source.close() }
+                openFiles.release()
+            }
+            if (work.value[job.uuid] !== initial) task.cancel()
+        }
+        task.start()
     }
 }

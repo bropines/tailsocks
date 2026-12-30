@@ -67,7 +67,7 @@ internal fun TextFieldValue.pasteSelection(value: String): TextFieldValue {
 }
 
 internal class Preparation(val label: String, val self: String, val peer: String) {
-    var bytes by mutableLongStateOf(0L)
+    var bytes by mutableLongStateOf(-1L)
     var job: Job? = null
 }
 
@@ -128,7 +128,7 @@ internal class ShareComposeModel : ViewModel() {
         }
     }
 
-    fun prepare(app: Context, state: ShareReply, batch: List<ShareSource>) {
+    fun prepare(app: Context, state: ShareReply, batch: List<ShareSource>, snapshot: Boolean, prehash: Boolean) {
         if (batch.isEmpty() || preparing.size >= 2) return
         val caption = ShareCaption.selected(attach, draft.text, link)
         if (attach && caption == null) return
@@ -141,7 +141,7 @@ internal class ShareComposeModel : ViewModel() {
                 withContext(Dispatchers.IO) {
                     var last = 0L
                     val route = requireNotNull(ShareRoutes.resolve(state, task.peer))
-                    ShareQueue.stage(app, state, route.peer, batch, caption) {
+                    ShareQueue.stage(app, state, route.peer, batch, caption, snapshot, prehash) {
                         val now = android.os.SystemClock.elapsedRealtime()
                         if (now - last >= 500) {
                             task.bytes = it
@@ -171,7 +171,8 @@ internal fun SharePreparations(model: ShareComposeModel, self: String) {
         ElevatedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(task.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.ts_staging, Formatter.formatFileSize(LocalContext.current, task.bytes)))
+                if (task.bytes < 0) Text(stringResource(R.string.ts_opening))
+                else Text(stringResource(R.string.ts_staging, Formatter.formatFileSize(LocalContext.current, task.bytes)))
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 TextButton(onClick = { task.job?.cancel() }) { Text(stringResource(R.string.ts_stop_staging)) }
             }
@@ -319,11 +320,42 @@ internal fun ShareComposer(
             }
         }
         if (!validCaption) Text(stringResource(R.string.ts_attach_invalid), color = MaterialTheme.colorScheme.error)
+        val prefs = remember(state.self) {
+            context.getSharedPreferences("tailshare_send", Context.MODE_PRIVATE)
+        }
+        val copyKey = "snapshot_${state.self}"
+        val hashKey = "prehash_${state.self}"
+        var snapshot by remember(copyKey) { mutableStateOf(prefs.getBoolean(copyKey, false)) }
+        var prehash by remember(hashKey) { mutableStateOf(prefs.getBoolean(hashKey, false)) }
+        if (selected.size == 1 && folder == null && !model.attach) {
+            var expanded by remember { mutableStateOf(false) }
+            TextButton(onClick = { expanded = !expanded }) {
+                Icon(Icons.Default.Tune, null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(if (snapshot || prehash) R.string.ts_send_options else R.string.ts_fast))
+                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+            }
+            if (expanded) Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+                Column {
+                    SendOption(snapshot, R.string.ts_snapshot, R.string.ts_snapshot_hint) {
+                        snapshot = it
+                        prefs.edit().putBoolean(copyKey, it).apply()
+                    }
+                    SendOption(prehash, R.string.ts_prehash, R.string.ts_prehash_hint) {
+                        prehash = it
+                        prefs.edit().putBoolean(hashKey, it).apply()
+                    }
+                }
+            }
+        } else if (selected.isNotEmpty()) {
+            Text(stringResource(R.string.ts_batch_hint), style = MaterialTheme.typography.bodySmall)
+        }
         Button(modifier = Modifier.fillMaxWidth(),
             enabled = ready && validCaption && model.preparing.size < 2 && sources.isNotEmpty() && selected.isNotEmpty(),
-            onClick = { model.prepare(context.applicationContext, state, sources.filter { it.uri in selected }) }
+            onClick = { model.prepare(context.applicationContext, state, sources.filter { it.uri in selected }, snapshot, prehash) }
         ) {
-            Text(stringResource(if (model.attach) R.string.ts_enqueue_bundle else R.string.ts_enqueue, selected.size))
+            Text(if (selected.size == 1 && folder == null && !model.attach) stringResource(R.string.ts_send_one)
+                else stringResource(if (model.attach) R.string.ts_enqueue_bundle else R.string.ts_enqueue, selected.size))
         }
     }
     if ((model.editing || text.isNotEmpty()) && (uris.isEmpty() || (!model.attach && text.isNotBlank()))) {
@@ -363,14 +395,14 @@ internal fun ShareQueueList(state: ShareReply, history: Boolean = false, peers: 
                 when (item.status) {
                     "sending" -> {
                         ShareProgress(item.done, item.total, item.rate, item.eta, item.phase)
-                        OutlinedButton(onClick = { cancel(job.uuid) }) { Text(stringResource(R.string.ts_pause)) }
+                        OutlinedButton(onClick = { cancel(job.uuid) }) { Text(stringResource(if (item.direct) R.string.ts_cancel else R.string.ts_pause)) }
                     }
                     "delivered" -> Unit
                     "queued" -> Text(stringResource(R.string.ts_queued))
                     "remove_failed" -> Text(stringResource(R.string.ts_file_error))
                     else -> {
                         Text(stringResource(when (item.status) {
-                            "paused" -> R.string.transfer_paused
+                            "paused" -> if (item.direct) R.string.ts_cancelled else R.string.transfer_paused
                             "rejected" -> R.string.ts_error_rejected
                             "unpaired" -> R.string.ts_error_unpaired
                             "busy" -> R.string.ts_error_busy
@@ -378,16 +410,29 @@ internal fun ShareQueueList(state: ShareReply, history: Boolean = false, peers: 
                             "invalid_file" -> R.string.ts_file_error
                             else -> R.string.ts_lost
                         }), color = if (item.status == "paused") MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
-                        Button(enabled = job.matches(state), onClick = { ShareQueue.retry(item, state) }) {
+                        if (item.direct) Text(stringResource(R.string.ts_reselect), style = MaterialTheme.typography.bodySmall)
+                        else Button(enabled = job.matches(state), onClick = { ShareQueue.retry(item, state) }) {
                             Text(stringResource(if (job.hadCaption) R.string.ts_retry_files else R.string.ts_retry))
                         }
                     }
                 }
                 if (item.status != "sending") TextButton(onClick = { ShareQueue.forget(item) }) {
-                    Text(stringResource(if (item.status == "delivered") R.string.ts_dismiss else R.string.ts_remove_job))
+                    Text(stringResource(if (item.status == "delivered" || item.direct) R.string.ts_dismiss else R.string.ts_remove_job))
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SendOption(value: Boolean, title: Int, hint: Int, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleable(value, role = Role.Switch, onValueChange = change).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(value, null)
     }
 }
 
