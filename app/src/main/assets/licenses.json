@@ -206,7 +206,7 @@
     },
     {
      "name": "github.com/bropines/tailshare",
-     "version": "v0.3.8-0.20261230055941-13c631750607",
+     "version": "v0.3.8-0.20261230061107-485927164b66",
      "url": "https://pkg.go.dev/github.com/bropines/tailshare",
      "license": "BSD-3-Clause",
      "texts": [
