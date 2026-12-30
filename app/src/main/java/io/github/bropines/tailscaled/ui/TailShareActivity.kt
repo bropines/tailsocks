@@ -390,8 +390,27 @@ abstract class FilesHostActivity : ComponentActivity() {
                                     .sortedBy { when (it.kind) { "offer" -> 0; "progress" -> 1; else -> 2 } }
                                 val hasQueue = queue.values.any { it.job.dir == path && it.job.self == state.self &&
                                     it.status !in setOf("sending", "queued", "removing") }
-                                if (history) ShareQueueList(state, true, peers) {}
-                                if (transfers.isEmpty() && !(history && hasQueue)) ShareEmpty(
+                                if (history) {
+                                    ShareQueueList(state, true, peers) { _, _ -> }
+                                    if (active) {
+                                        var partials by remember(path, state.self) { mutableStateOf(emptyList<PartialDownload>()) }
+                                        val activeIds = current.filter { it.kind == "progress" }.map { it.id }
+                                        LaunchedEffect(revision, state.self, activeIds, page) {
+                                            partials = withContext(Dispatchers.IO) {
+                                                reply { Appctr.sharePartialsJSON(path, state.self) }.partials
+                                            }
+                                        }
+                                        PartialControls(!busy, partials) { key ->
+                                            runAction(R.string.ts_cleaned) {
+                                                reply {
+                                                    if (key == null) Appctr.shareClearPartials(path, state.self)
+                                                    else Appctr.shareDiscardPartial(path, state.self, key)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if (transfers.isEmpty() && !(history && (hasQueue || active))) ShareEmpty(
                                     if (history) Icons.Default.History else Icons.Default.Inbox,
                                     stringResource(if (history) R.string.ts_empty_history else R.string.ts_empty_inbox),
                                     stringResource(if (history) R.string.ts_history_hint else R.string.ts_inbox_hint)
@@ -432,7 +451,8 @@ abstract class FilesHostActivity : ComponentActivity() {
                                                 }
                                                 ShareIncoming(event, peers[state.links.entries.firstOrNull { it.value == event.peerId }?.key ?: event.peerId], !busy, previewPath, export, actions, removed = {
                                                     saved = saved.filterNot { it.path == event.path }
-                                                }) { accept ->
+                                                }) { decision ->
+                                                    val accept = decision == IncomingDecision.ACCEPT
                                                     if (accept && !busy && event.kind == "offer") {
                                                         while (approvals.size >= 32) approvals.remove(approvals.keys.first())
                                                         approvals[event.id] = event to actions
@@ -440,6 +460,7 @@ abstract class FilesHostActivity : ComponentActivity() {
                                                     runAction(0) {
                                                         val result = reply {
                                                             when {
+                                                                decision == IncomingDecision.PAUSE -> Appctr.sharePause(path, event.id)
                                                                 event.kind == "progress" -> Appctr.shareAbort(path, event.id)
                                                                 accept -> Appctr.shareAccept(path, event.id)
                                                                 else -> Appctr.shareReject(path, event.id)
@@ -466,13 +487,13 @@ abstract class FilesHostActivity : ComponentActivity() {
                             if (sending) OutlinedButton(enabled = !busy, onClick = {
                                 runAction(R.string.ts_cancelled) { reply { Appctr.shareCancel(path) } }
                             }) { Text(stringResource(R.string.ts_cancel)) }
-                            ShareQueueList(state, peers = peers) { uuid ->
+                            ShareQueueList(state, peers = peers) { uuid, discard ->
                                 // A pause request can race the final acknowledgement. Only the queue knows the outcome.
-                                runAction(0) { reply { Appctr.shareCancelFile(path, uuid) } }
+                                runAction(0) { reply { if (discard) Appctr.shareDiscardSend(path, uuid) else Appctr.shareCancelFile(path, uuid) } }
                             }
                             val finished = queue.values.filter { it.job.dir == path && it.job.self == state.self &&
                                 it.status !in setOf("queued", "sending", "removing") }
-                            if (importing) ShareQueueList(state, true, peers) {}
+                            if (importing) ShareQueueList(state, true, peers) { _, _ -> }
                             else if (finished.isNotEmpty()) {
                                 val last = finished.last()
                                 TaildropGroup {
@@ -568,7 +589,7 @@ internal fun CopyValue(value: String) {
 }
 
 @Composable
-private fun ShareIncoming(event: ShareEvent, name: String?, enabled: Boolean, previewPath: MutableState<String?>, export: ShareExportAction, actions: ShareActions, removed: () -> Unit, decide: (Boolean) -> Unit) {
+private fun ShareIncoming(event: ShareEvent, name: String?, enabled: Boolean, previewPath: MutableState<String?>, export: ShareExportAction, actions: ShareActions, removed: () -> Unit, decide: (IncomingDecision) -> Unit) {
     val context = LocalContext.current
     val received = event.kind == "received"
     var open by rememberSaveable(event.id) { mutableStateOf(false) }
@@ -588,7 +609,7 @@ private fun ShareIncoming(event: ShareEvent, name: String?, enabled: Boolean, pr
         else -> Icons.Default.Link
     }
     TransferRow(event.name.ifBlank { label }, event.peerId, name, event.size, icon,
-        if (received) stringResource(R.string.ts_received_short) else null,
+        if (received) stringResource(if (event.inFolder) R.string.ts_in_folder else R.string.ts_received_short) else null,
         failed = event.kind == "failed", expanded = expanded.takeIf { received }) {
         if (event.path.isNotEmpty() && previewPath.value == event.path) previewPath.value = null
         open = !expanded
@@ -601,7 +622,12 @@ private fun ShareIncoming(event: ShareEvent, name: String?, enabled: Boolean, pr
                 TextButton(onClick = { TailShare.dismiss(context, event) }) { Text(stringResource(R.string.ts_dismiss)) }
             } else if (event.kind == "progress") {
                 ShareProgress(event.done, event.size, event.rate, event.eta)
-                OutlinedButton(onClick = { decide(false) }, enabled = enabled) { Text(stringResource(R.string.ts_abort)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (event.type in setOf("file", "image", "batch")) {
+                        OutlinedButton(onClick = { decide(IncomingDecision.PAUSE) }, enabled = enabled) { Text(stringResource(R.string.ts_pause)) }
+                    }
+                    TextButton(onClick = { decide(IncomingDecision.STOP) }, enabled = enabled) { Text(stringResource(R.string.ts_abort)) }
+                }
             } else if (event.kind == "offer") {
                 val acceptLabel = when {
                     event.type == "text" && actions.copy -> R.string.ts_accept_copy
@@ -610,11 +636,17 @@ private fun ShareIncoming(event: ShareEvent, name: String?, enabled: Boolean, pr
                     else -> R.string.ts_accept
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { decide(true) }, enabled = enabled) { Text(stringResource(acceptLabel)) }
-                    TextButton(onClick = { decide(false) }, enabled = enabled) { Text(stringResource(R.string.ts_reject)) }
+                    Button(onClick = { decide(IncomingDecision.ACCEPT) }, enabled = enabled) { Text(stringResource(acceptLabel)) }
+                    TextButton(onClick = { decide(IncomingDecision.STOP) }, enabled = enabled) { Text(stringResource(R.string.ts_reject)) }
                 }
             } else if (event.type in setOf("file", "image", "batch")) {
-                SavedShare(event, previewPath, export, removed)
+                if (event.inFolder) {
+                    TextButton(onClick = { TailShare.dismiss(context, event) }) { Text(stringResource(R.string.ts_dismiss)) }
+                } else {
+                    Text(stringResource(if (event.saveFailed) R.string.ts_save_failed_cache else R.string.ts_cache_notice),
+                        style = MaterialTheme.typography.bodySmall)
+                    SavedShare(event, previewPath, export, removed)
+                }
             } else {
                 val value = if (event.type == "text") event.text else event.url
                 SelectionContainer { Text(value) }
@@ -667,5 +699,44 @@ private fun TransferLimits(state: ShareReply, enabled: Boolean, save: (Long, Lon
             }) { Text(stringResource(R.string.ts_save_limits)) }
         },
         dismissButton = { TextButton(onClick = { visible = false }) { Text(stringResource(R.string.ts_dismiss)) } }
+    )
+}
+
+private enum class IncomingDecision { ACCEPT, PAUSE, STOP }
+
+@Composable
+private fun PartialControls(enabled: Boolean, list: List<PartialDownload>, clear: (String?) -> Unit) {
+    var selected by remember { mutableStateOf<PartialDownload?>(null) }
+    val context = LocalContext.current
+    if (list.isNotEmpty()) TaildropGroup {
+        list.forEachIndexed { index, item ->
+            if (index > 0) TaildropRowDivider()
+            ShareRow(ShareFiles.name(item.Name), Icons.Default.Pause,
+                android.text.format.Formatter.formatFileSize(context, item.Done) + " / " +
+                    android.text.format.Formatter.formatFileSize(context, item.Total), enabled = enabled) { selected = item }
+        }
+    }
+    selected?.let { item ->
+        AppAlertDialog(
+            title = { Text(ShareFiles.name(item.Name)) },
+            text = { Text(stringResource(R.string.ts_resume_hint)) },
+            onDismissRequest = { selected = null },
+            confirmButton = { TextButton(enabled = enabled, onClick = { selected = null; clear(item.Key) }) {
+                Text(stringResource(R.string.ts_discard_one))
+            } },
+            dismissButton = { TextButton(onClick = { selected = null }) { Text(stringResource(R.string.ts_dismiss)) } }
+        )
+    }
+    var confirm by remember { mutableStateOf(false) }
+    ShareRow(stringResource(R.string.ts_cleanup), Icons.Default.DeleteSweep,
+        stringResource(R.string.ts_resume_hint), enabled = enabled) { confirm = true }
+    if (confirm) AppAlertDialog(
+        title = { Text(stringResource(R.string.ts_cleanup)) },
+        text = { Text(stringResource(R.string.ts_cleanup_confirm)) },
+        onDismissRequest = { confirm = false },
+        confirmButton = { TextButton(enabled = enabled, onClick = { confirm = false; clear(null) }) {
+            Text(stringResource(R.string.ts_cleanup))
+        } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_cancel)) } }
     )
 }

@@ -608,12 +608,12 @@ internal object RootDaemon {
     private fun stateHandBackScript(context: Context): String? {
         val uid = context.applicationInfo.uid
         val dir = File(context.filesDir, "states").absolutePath
-        // Received Taildrop files: the root daemon writes them into files/taildrop/<account>
+        // Received Taildrop files: the root daemon writes them into cache/taildrop/<account>
         // as root (feature/taildrop/send.go creates the partial, ext.go renames it). The
         // start scripts set umask 022 so the app can read them while the daemon runs;
         // this hands over ownership once root is about to go away, so a later non-root
         // session can rename or rewrite them too. Ownership only — modes are left alone.
-        val taildrop = File(context.filesDir, "taildrop").absolutePath
+        val taildrop = File(context.cacheDir, "taildrop").absolutePath
         if (!File(dir).exists() && !File(taildrop).exists()) return null
         return stateHandBackScript(uid, dir, taildrop)
     }

@@ -370,7 +370,7 @@ internal fun ShareComposer(
 }
 
 @Composable
-internal fun ShareQueueList(state: ShareReply, history: Boolean = false, peers: Map<String, String> = emptyMap(), cancel: (String) -> Unit) {
+internal fun ShareQueueList(state: ShareReply, history: Boolean = false, peers: Map<String, String> = emptyMap(), cancel: (String, Boolean) -> Unit) {
     val map by ShareQueue.items.collectAsState()
     val work = map.values.filter { it.job.dir == state.dir && it.job.self == state.self && it.status != "removing" && (it.status !in setOf("queued", "sending")) == history }
     if (work.isEmpty()) return
@@ -395,14 +395,17 @@ internal fun ShareQueueList(state: ShareReply, history: Boolean = false, peers: 
                 when (item.status) {
                     "sending" -> {
                         ShareProgress(item.done, item.total, item.rate, item.eta, item.phase)
-                        OutlinedButton(onClick = { cancel(job.uuid) }) { Text(stringResource(if (item.direct) R.string.ts_cancel else R.string.ts_pause)) }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedButton(onClick = { cancel(job.uuid, false) }) { Text(stringResource(R.string.ts_pause)) }
+                            TextButton(onClick = { cancel(job.uuid, true) }) { Text(stringResource(R.string.ts_cancel)) }
+                        }
                     }
                     "delivered" -> Unit
                     "queued" -> Text(stringResource(R.string.ts_queued))
                     "remove_failed" -> Text(stringResource(R.string.ts_file_error))
                     else -> {
                         Text(stringResource(when (item.status) {
-                            "paused" -> if (item.direct) R.string.ts_cancelled else R.string.transfer_paused
+                            "paused" -> R.string.transfer_paused
                             "rejected" -> R.string.ts_error_rejected
                             "unpaired" -> R.string.ts_error_unpaired
                             "busy" -> R.string.ts_error_busy

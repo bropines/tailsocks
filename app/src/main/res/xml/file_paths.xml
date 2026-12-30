@@ -5,7 +5,7 @@
 
       taildrop/ - files received over Taildrop, opened in a viewer app
                   (core/TaildropInbox.kt viewIntent). They live in
-                  files/taildrop/<account>, see core/TaildropPaths.kt.
+                  cache/taildrop/<account>, see core/TaildropPaths.kt.
       storage/  - a received file the Taildrop folder took, where that folder is
                   a directory chosen by its path (a television has no document
                   picker to grant a SAF folder with), opened in a viewer app
@@ -27,7 +27,7 @@
     a narrow one for the new consumer instead.
 -->
 <paths>
-    <files-path name="taildrop" path="taildrop/" />
+    <cache-path name="taildrop" path="taildrop/" />
     <root-path name="storage" path="storage/" />
     <external-files-path name="updates" path="Download/" />
     <cache-path name="exports" path="exports/" />

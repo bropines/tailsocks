@@ -181,6 +181,7 @@ object AccountManager {
 
         // Received Taildrop files live outside the state directory since 4.0.
         val taildropDir = TaildropPaths.dir(context, id)
+        java.io.File(context.filesDir, "taildrop/$id").deleteRecursively()
         if (taildropDir.exists()) taildropDir.deleteRecursively()
 
         // Drop the profile's preferences too — they hold the auth key and login
@@ -194,7 +195,10 @@ object AccountManager {
         // The tokens of the devices this profile managed (RemoteManage): node ids mean
         // nothing outside its tailnet. The devices keep their side until it is revoked there.
         RemoteManage.tokens(context).removeProfile(id)
-        TailShare.directory(context, id)?.deleteRecursively()
+        TailShare.directory(context, id)?.let {
+            ShareFiles.payload(it).deleteRecursively()
+            it.deleteRecursively()
+        }
         ManagedLast.forget(context, id)
     }
 

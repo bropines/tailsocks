@@ -143,6 +143,7 @@ type StartOptions struct {
 	ShareEnabled  bool
 	ShareConserve bool
 	ShareDir      string
+	ShareCacheDir string
 	ShareLanIP    string
 }
 

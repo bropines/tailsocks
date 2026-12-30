@@ -20,6 +20,35 @@ import java.util.UUID
 
 /** Display metadata is never used as a path. All resumable copies are private to the profile. */
 internal object ShareFiles {
+    // Bind only app-provided roots. An event or a peer cannot select a cache path.
+    private val roots = java.util.concurrent.ConcurrentHashMap<File, File>()
+    fun payload(profile: File): File = roots[profile] ?: profile
+
+    fun bind(profile: File, cache: File) {
+        roots[profile] = cache
+    }
+
+    // Only on startup, before the SDK opens a writer. Rename entire directories
+    // on the same volume, leaving credentials, pins and settings in no_backup.
+    @Synchronized
+    fun migrate(profile: File) {
+        val target = payload(profile)
+        if (target == profile) return
+        fun move(old: File, dest: File) {
+            if (!old.isDirectory || old.canonicalFile != File(old.parentFile!!.canonicalFile, old.name)) return
+            if (dest.exists()) return
+            dest.parentFile!!.mkdirs()
+            old.renameTo(dest)
+        }
+        move(File(profile, "outbox"), File(target, "outbox"))
+        for (node in File(profile, "nodes").listFiles().orEmpty()) {
+            if (!node.isDirectory || node.canonicalFile != File(node.parentFile!!.canonicalFile, node.name)) continue
+            for (name in listOf("incoming", "inbox", "queue")) {
+                move(File(node, name), File(target, "nodes/${node.name}/$name"))
+            }
+        }
+    }
+
     const val MAX_SIZE = 1L shl 40
     const val MAX_BATCH = 32
     // Register before createNewFile, release only after queue metadata has been
@@ -85,13 +114,14 @@ internal object ShareFiles {
 
     fun store(dir: String, self: String): File {
         require(self.matches(Regex("[a-zA-Z0-9_-]{1,128}")))
-        return File(dir, "nodes/$self")
+        return File(payload(File(dir)), "nodes/$self")
     }
 
     private fun inbox(dir: String, self: String): File {
         // Android may alias the profile directory itself (/data/data vs /data/user/0).
         // No component underneath that selected root may redirect to a different node.
-        val expected = File(store(File(dir).canonicalPath, self), "incoming")
+        val expected = File(File(payload(File(dir)).canonicalFile, "nodes"), "$self/incoming")
+        require(self.matches(Regex("[a-zA-Z0-9_-]{1,128}")))
         require(expected.canonicalFile == expected)
         return expected
     }
@@ -181,9 +211,12 @@ internal object ShareFiles {
         }
             .sortedByDescending { it.lastModified() }.mapNotNull { file ->
                 val key = UUID.nameUUIDFromBytes(file.path.toByteArray()).toString()
-                val metadata = File(root, "inbox/$key.json")
+                val legacy = File(File(dir).canonicalFile, "nodes/$self/incoming/${file.name}")
+                val oldKey = UUID.nameUUIDFromBytes(legacy.path.toByteArray())
+                val metadata = File(root, "inbox/$key.json").takeIf { it.isFile } ?: File(root, "inbox/$oldKey.json")
                 val event = runCatching {
-                    val item = AppJson.decodeFromString<ShareEvent>(metadata.readText())
+                    val original = AppJson.decodeFromString<ShareEvent>(metadata.readText())
+                    val item = if (original.path == legacy.path) original.copy(path = file.path) else original
                     require(item.dir == dir && item.self == self && received(item) == file.canonicalFile)
                     item
                 }.getOrNull()
@@ -196,7 +229,9 @@ internal object ShareFiles {
             }
     }
 
-    fun removeIncoming(event: ShareEvent) = withIncoming(event) { file ->
+    fun removeIncoming(event: ShareEvent) = withIncoming(event) { file -> deleteReceived(event, file) }
+
+    fun deleteReceived(event: ShareEvent, file: File) {
         val key = UUID.nameUUIDFromBytes(file.path.toByteArray()).toString()
         if (event.type == "batch") ShareFolder.contents(file).asReversed().forEach { check(it.delete()) }
         check(file.delete())
@@ -237,7 +272,7 @@ internal data class ShareJob(
     val hadCaption: Boolean = false,
     val prehash: Boolean = false,
 ) {
-    val data: File get() = File(dir, "outbox/$uuid")
+    val data: File get() = File(ShareFiles.payload(File(dir)), "outbox/$uuid")
     val metadata: File get() = File(ShareFiles.store(dir, self), "queue/$uuid.json")
 
     fun matches(state: ShareReply) = state.dir == dir && state.self == self && state.listening &&
@@ -285,7 +320,7 @@ internal object ShareQueue {
 
     fun startup(profile: File) {
         if (synchronized(started) { started.add(profile) }) {
-            worker.launch { runCatching { ShareFiles.reconcile(profile) } }
+            worker.launch { runCatching { ShareFiles.reconcile(ShareFiles.payload(profile)) } }
         }
     }
 
@@ -318,7 +353,7 @@ internal object ShareQueue {
         val epoch = synchronized(sessions) { sessions[state.dir] }
         require(TailShare.enabled(File(state.dir)))
         val pin = requireNotNull(state.pins[peer])
-        val dir = File(state.dir, "outbox")
+        val dir = File(ShareFiles.payload(File(state.dir)), "outbox")
         dir.mkdirs()
         val key = UUID.randomUUID().toString()
         val file = File(dir, key)
@@ -469,7 +504,7 @@ internal object ShareQueue {
                     )
                     AppJson.decodeFromString<ShareReply>(reply)
                 }.getOrDefault(ShareReply(error = "failed"))
-                if (result.ok && !initial.direct) {
+                if ((result.ok || result.error == "discarded") && !initial.direct) {
                     // Preserve delivery status even if local housekeeping fails.
                     // Startup reconciles any remaining orphaned snapshot.
                     runCatching {
@@ -484,6 +519,10 @@ internal object ShareQueue {
                 }
                 // Drop the manifest and its potentially thousands of paths on success.
                 val finished = if (result.ok) job.copy(entries = emptyList()) else job
+                if (status == "discarded") {
+                    work.update { it - job.uuid }
+                    return@withPermit
+                }
                 val entry = ShareWork(finished, status, if (result.ok) job.size else 0, direct = initial.direct)
                 work.update { rememberResult(it, entry) }
             }

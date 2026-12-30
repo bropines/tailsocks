@@ -14,7 +14,7 @@ import java.io.File
  * so any component that could obtain a `content://` URI from this app could ask
  * for the keys just as easily.
  *
- * They now live in `files/taildrop/<account>`, a tree that holds nothing but
+ * They now live in `cache/taildrop/<account>`, a tree that holds nothing but
  * user data, and `res/xml/file_paths.xml` grants the FileProvider access to
  * that tree alone.
  *
@@ -43,7 +43,7 @@ object TaildropPaths {
 
     /** Current location of the received files of one account. */
     fun dir(context: Context, accountId: String): File =
-        File(context.filesDir, "taildrop/$accountId")
+        File(context.cacheDir, "taildrop/$accountId")
 
     /** Pre-4.0 location, kept only so [migrate] can empty it. */
     fun legacyDir(context: Context, accountId: String): File =
@@ -63,10 +63,14 @@ object TaildropPaths {
      */
     fun migrate(context: Context, accountId: String) {
         if (!isSafeAccountId(accountId)) return
-        val legacy = legacyDir(context, accountId)
+        moveReceived(File(context.filesDir, "taildrop/$accountId"), dir(context, accountId))
+        moveReceived(legacyDir(context, accountId), dir(context, accountId))
+    }
+
+    @Synchronized
+    private fun moveReceived(legacy: File, target: File) {
         if (!legacy.isDirectory) return
 
-        val target = dir(context, accountId)
         if (!target.exists() && !target.mkdirs()) {
             Log.w(TAG, "Cannot create $target, leaving received files where they are")
             return
@@ -75,7 +79,7 @@ object TaildropPaths {
         legacy.listFiles()?.forEach { file ->
             // Dotfiles are Taildrop bookkeeping and a partial is a transfer the
             // daemon still holds open; renaming either would strand it.
-            if (!file.isFile) return@forEach
+            if (!file.isFile || file.canonicalFile != File(legacy.canonicalFile, file.name)) return@forEach
             val name = file.name
             if (name.startsWith(".") || name.endsWith(".partial") || name.endsWith(".part")) return@forEach
 

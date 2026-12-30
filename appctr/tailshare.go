@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/bropines/tailshare"
@@ -26,6 +27,7 @@ type ShareDelegate interface {
 }
 
 type shareSession struct {
+	cacheDir            string
 	lanMu               sync.RWMutex
 	config              tailshare.Config
 	route               string
@@ -38,6 +40,7 @@ type shareSession struct {
 	samples             map[string]time.Time
 	streams             int
 	sends               map[string]context.CancelFunc
+	discards            map[string]context.CancelFunc
 	limits              shareLimits
 	engine              *tailshare.Engine
 	cancel              context.CancelFunc
@@ -48,6 +51,7 @@ type shareSession struct {
 }
 
 type shareBridge struct {
+	cacheDir string
 	guard    bool
 	route    string
 	conserve bool
@@ -96,6 +100,7 @@ func shareStart(ctx context.Context, opt *StartOptions) {
 	shares.Lock()
 	defer shares.Unlock()
 	shares.ctx, shares.dir, shares.statePath = ctx, opt.ShareDir, opt.StatePath
+	shares.cacheDir = opt.ShareCacheDir
 	shares.guard = opt.ExitGuard
 	shares.route, shares.lanIP = shareRoute(opt)
 	shares.conserve = opt.ShareConserve
@@ -146,6 +151,7 @@ func shareRelease() {
 	shares.stop()
 	shares.enabled = false
 	shares.ctx, shares.dir, shares.statePath = nil, "", ""
+	shares.cacheDir = ""
 	shares.problem = ""
 }
 
@@ -224,12 +230,13 @@ func (b *shareBridge) start(self string) string {
 		return "storage"
 	}
 	s := &shareSession{limits: limits, self: self, store: store, prefix: prefix, fingerprint: tailshare.Fingerprint(cert), pins: pins}
+	s.cacheDir = b.cacheDir
 	s.streams = limits.effectiveStreams(b.conserve)
 	config := tailshare.Config{
 		MaxStreams:    s.streams,
 		Certificate:   cert,
 		MaxInboxBytes: limits.Quota, BytesPerSecond: limits.Rate,
-		ReceiveDir:    filepath.Join(store, "incoming"),
+		ReceiveDir:    filepath.Join(s.payloadRoot(dir), "nodes", self, "incoming"),
 		Identify:      transport.identify,
 		Dial:          sharePhaseDial(transport.dial),
 		ValidateReuse: transport.validateReuse,
@@ -455,12 +462,22 @@ func shareSend(dir, peerID, self, pin, tag string, timeout time.Duration, send f
 	} else {
 		ctx, cancel = context.WithCancel(s.ctx)
 	}
+	var discarded atomic.Bool
+	if tag != "" {
+		if s.discards == nil {
+			s.discards = make(map[string]context.CancelFunc)
+		}
+		var discard context.CancelFunc
+		ctx, discard = tailshare.WithDiscardOnCancel(ctx)
+		s.discards[tag] = func() { discarded.Store(true); discard() }
+	}
 	s.sends[tag] = cancel
 	s.sendMu.Unlock()
 	defer func() {
 		cancel()
 		s.sendMu.Lock()
 		delete(s.sends, tag)
+		delete(s.discards, tag)
 		delete(s.samples, "out:"+tag)
 		s.sendMu.Unlock()
 	}()
@@ -473,6 +490,9 @@ func shareSend(dir, peerID, self, pin, tag string, timeout time.Duration, send f
 		return shareResult("lan_unavailable")
 	}
 	err := send(ctx, s, engine)
+	if err != nil && discarded.Load() {
+		return shareResult("discarded")
+	}
 	if err != nil && ctx.Err() == context.Canceled {
 		return shareResult("cancelled")
 	}

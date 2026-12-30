@@ -60,7 +60,7 @@ func ShareSendSource(dir, peerID, uuid, name, mime, kind, self, expectedFingerpr
 		var f *os.File
 		var err error
 		if fd == -1 {
-			path, ok := shareOutboxPath(dir, uuid)
+			path, ok := shareOutboxPath(s.payloadRoot(dir), uuid)
 			if !ok {
 				return errShareFile
 			}
@@ -79,9 +79,11 @@ func ShareSendSource(dir, peerID, uuid, name, mime, kind, self, expectedFingerpr
 	})
 }
 
-// ShareAbort cancels reception. The SDK keeps a partial file for a
+// ShareAbort discards the partial. SharePause keeps it for a
 // subsequent offer, which still needs fresh user consent.
-func ShareAbort(dir, id string) string {
+func ShareAbort(dir, id string) string { return shareStopReceive(dir, id, true) }
+func SharePause(dir, id string) string { return shareStopReceive(dir, id, false) }
+func shareStopReceive(dir, id string, discard bool) string {
 	s := currentShare(dir)
 	if s == nil {
 		return shareResult("inactive")
@@ -89,6 +91,9 @@ func ShareAbort(dir, id string) string {
 	engine, id := s.engineForOffer(id)
 	if engine == nil {
 		return shareResult("expired")
+	}
+	if discard {
+		return shareError(engine.CancelAndDiscard(id))
 	}
 	return shareError(engine.Cancel(id))
 }
@@ -100,7 +105,7 @@ func ShareSendBatch(dir, peerID, uuid, manifest, self, pin string) string {
 		return shareResult("invalid_file")
 	}
 	return shareSend(dir, peerID, self, pin, uuid, 0, func(ctx context.Context, s *shareSession, engine *tailshare.Engine) error {
-		items, err := shareItems(dir, uuid, manifest)
+		items, err := shareItems(s.payloadRoot(dir), uuid, manifest)
 		if err != nil {
 			return err
 		}
@@ -146,8 +151,8 @@ func ShareSendBundle(dir, peerID, uuid, manifest, self, pin, kind, value string)
 	if uuid == "" {
 		return shareResult("invalid_file")
 	}
-	return shareSend(dir, peerID, self, pin, uuid, 0, func(ctx context.Context, _ *shareSession, engine *tailshare.Engine) error {
-		items, err := shareItems(dir, uuid, manifest)
+	return shareSend(dir, peerID, self, pin, uuid, 0, func(ctx context.Context, s *shareSession, engine *tailshare.Engine) error {
+		items, err := shareItems(s.payloadRoot(dir), uuid, manifest)
 		if err != nil {
 			return err
 		}
@@ -167,4 +172,58 @@ func shareCaption(kind, value string) ([]tailshare.Part, error) {
 		return nil, err
 	}
 	return parts, nil
+}
+
+func (s *shareSession) payloadRoot(dir string) string {
+	if filepath.IsAbs(s.cacheDir) {
+		return s.cacheDir
+	}
+	return dir
+}
+
+func ShareClearPartials(dir, self string) string {
+	s := currentShare(dir)
+	if s == nil || s.self != self {
+		return shareResult("inactive")
+	}
+	_, err := tailshare.ClearPartials(s.config.ReceiveDir)
+	return shareError(err)
+}
+
+func ShareDiscardSend(dir, tag string) string {
+	s := currentShare(dir)
+	if s == nil || tag == "" {
+		return shareResult("inactive")
+	}
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
+	if stop := s.discards[tag]; stop != nil {
+		stop()
+		return shareResult("")
+	}
+	return shareResult("inactive")
+}
+
+func SharePartialsJSON(dir, self string) string {
+	s := currentShare(dir)
+	if s == nil || s.self != self {
+		return shareResult("inactive")
+	}
+	list, err := tailshare.ListPartials(s.config.ReceiveDir)
+	if err != nil {
+		return shareError(err)
+	}
+	if list == nil {
+		list = []tailshare.Partial{}
+	}
+	raw, _ := json.Marshal(map[string]any{"ok": true, "partials": list})
+	return string(raw)
+}
+
+func ShareDiscardPartial(dir, self, key string) string {
+	s := currentShare(dir)
+	if s == nil || s.self != self {
+		return shareResult("inactive")
+	}
+	return shareError(tailshare.DiscardPartial(s.config.ReceiveDir, key))
 }

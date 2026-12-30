@@ -65,7 +65,7 @@
     <string name="ts_trusted">Paired</string>
     <string name="ts_image">Image</string>
     <string name="ts_file">File</string>
-    <string name="ts_abort">Stop receiving</string>
+    <string name="ts_abort">Cancel reception</string>
     <string name="ts_folder">Choose folder</string>
     <string name="ts_folder_help">The folder and all contents will be sent together without a ZIP. Up to 4,096 entries and 1 TiB. Preparing a private copy requires free space on this device.</string>
     <string name="ts_bad_code">Invalid pairing data, unknown device or unavailable network.</string>
@@ -197,4 +197,12 @@
     <string name="ts_batch_hint">Folders, groups and files with captions need a temporary copy and checksums before sending.</string>
     <string name="ts_reselect">Select the file again to resend.</string>
     <string name="ts_send_one">Send file</string>
+    <string name="ts_in_folder">Saved to folder</string>
+    <string name="ts_cache_notice">Temporary file. Android may clear the cache. Save a copy to keep it.</string>
+    <string name="ts_save_failed_cache">Could not save to your folder. The file is in temporary storage.</string>
+    <string name="ts_cleanup">Clear unfinished downloads</string>
+    <string name="ts_resume_hint">To resume, have the same device send the unchanged file again while it is still cached.</string>
+    <string name="ts_cleanup_confirm">Delete paused downloads for this profile? Active transfers and completed files will stay intact.</string>
+    <string name="ts_cleaned">Unfinished downloads cleared</string>
+    <string name="ts_discard_one">Delete partial download</string>
 </resources>

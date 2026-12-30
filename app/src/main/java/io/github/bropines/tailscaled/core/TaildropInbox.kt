@@ -158,10 +158,10 @@ object TaildropInbox {
      */
     fun viewIntent(context: Context, file: TaildropFile): Intent {
         var f = File(file.Path)
-        // The FileProvider only covers files/taildrop/. A Root Mode daemon started by the
+        // The FileProvider only covers cache/taildrop/. A Root Mode daemon started by the
         // boot script keeps writing into the pre-4.0 directory until the app hands it the
         // new one, so a path from outside is migrated and re-resolved instead of failing.
-        val root = File(context.filesDir, "taildrop").absolutePath + File.separator
+        val root = File(context.cacheDir, "taildrop").absolutePath + File.separator
         if (!f.absolutePath.startsWith(root)) {
             val accountId = AccountManager.getActiveAccount(context).id
             TaildropPaths.migrate(context, accountId)

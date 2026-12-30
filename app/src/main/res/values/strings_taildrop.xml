@@ -98,11 +98,11 @@
     <!-- Second line of the "File received" notification. -->
     <string name="taildrop_notif_not_saved_format">Couldn\'t save to %1$s, the file is in the Taildrop inbox</string>
     <!-- The inbox's hint while no default folder is chosen. -->
-    <string name="taildrop_folder_hint">Choose a folder and received files are saved there automatically. Until then they wait here, in the app, for you to save them.</string>
+    <string name="taildrop_folder_hint">Taildrop and TailShare save files to your chosen folder. Without one, Android can clear the temporary files.</string>
     <string name="taildrop_folder_hint_choose">Choose folder</string>
     <string name="taildrop_folder_hint_dismiss">Hide the hint</string>
     <string name="taildrop_folder_chosen_format">Received files will be saved to %1$s</string>
     <!-- Settings → Sharing & access → Storage, under the folder row. -->
     <string name="settings_taildrop_folder_set_format">%1$s. Received files are saved here automatically.</string>
-    <string name="settings_taildrop_folder_none">Not chosen. Choose one and received files are saved there automatically. Without it they stay in the app until you save them.</string>
+    <string name="settings_taildrop_folder_none">Without a folder, Taildrop and TailShare use temporary storage. Android can clear it. Choose a folder to save received files automatically.</string>
 </resources>

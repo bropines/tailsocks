@@ -306,4 +306,48 @@ class TailShareFilesTest {
             root.deleteRecursively()
         }
     }
+
+    @Test fun migratePayloadOnlyAndExportWithoutOverwriting() {
+        val root = Files.createTempDirectory("share-cache").toFile()
+        try {
+            val profile = File(root, "profile")
+            val cache = File(root, "cache")
+            val node = File(profile, "nodes/n1").apply { mkdirs() }
+            val key = File(node, "identity.pem").apply { writeText("key") }
+            val incoming = File(node, "incoming").apply { mkdirs() }
+            val source = File(incoming, "a".repeat(32) + ".bin").apply { writeText("new") }
+            val old = ShareEvent("received", profile.path, self = "n1", type = "file", name = "a.txt",
+                path = source.path, size = 3)
+            ShareFiles.rememberIncoming(old)
+            ShareFiles.bind(profile, cache)
+            repeat(2) { ShareFiles.migrate(profile) }
+            val delivery = ShareFiles.saved(profile.path, "n1").single()
+            assertEquals("a.txt", delivery.name)
+            assertTrue(ShareFiles.received(delivery).startsWith(cache))
+            val dest = File(root, "folder").apply { mkdirs() }
+            val existing = File(dest, "a.txt").apply { writeText("old") }
+            assertTrue(runCatching { TaildropSave.moveShare(DirSink(existing), delivery) }.isFailure)
+            assertEquals("new", ShareFiles.received(delivery).readText())
+            TaildropSave.moveShare(DirSink(dest), delivery)
+            assertEquals("old", existing.readText())
+            assertEquals("new", File(dest, "a (1).txt").readText())
+            assertTrue(ShareFiles.saved(profile.path, "n1").isEmpty())
+            cache.deleteRecursively()
+            assertEquals("key", key.readText())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun folderCopyKeepsHierarchyAndRemovesOnlyCompletedCache() {
+        val root = Files.createTempDirectory("share-tree").toFile()
+        try {
+            val folder = File(root, "nodes/n1/incoming/" + "b".repeat(32) + ".bin")
+            File(folder, "sub").mkdirs()
+            File(folder, "sub/data").writeText("new")
+            val delivery = ShareEvent("received", root.path, self = "n1", type = "batch", path = folder.path, size = 3)
+            val dest = File(root, "folder")
+            TaildropSave.moveShare(DirSink(dest), delivery)
+            assertFalse(folder.exists())
+            assertEquals("new", File(dest, "TailShare-bbbbbbbb/sub/data").readText())
+        } finally { root.deleteRecursively() }
+    }
 }

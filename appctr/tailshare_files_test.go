@@ -430,3 +430,31 @@ func TestShareCaption(t *testing.T) {
 		}
 	}
 }
+
+func TestShareCacheScope(t *testing.T) {
+	dir, cache := t.TempDir(), t.TempDir()
+	s := &shareSession{self: rtSelf.id, ctx: t.Context(), cacheDir: cache, config: tailshare.Config{ReceiveDir: cache}}
+	if s.payloadRoot(dir) != cache {
+		t.Fatal("cache ignored")
+	}
+	shares.Lock()
+	shares.dir, shares.session = dir, s
+	shares.Unlock()
+	defer func() { shares.Lock(); shares.dir, shares.session = "", nil; shares.Unlock() }()
+	partial := filepath.Join(cache, "."+strings.Repeat("a", 64)+".part")
+	if err := os.WriteFile(partial, []byte("interrupted"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if ShareClearPartials(dir, "other") != shareResult("inactive") || ShareClearPartials(cache, s.self) != shareResult("inactive") {
+		t.Fatal("cross-profile clear")
+	}
+	if _, err := os.Stat(partial); err != nil {
+		t.Fatal(err)
+	}
+	if got := ShareClearPartials(dir, s.self); got != shareResult("") {
+		t.Fatal(got)
+	}
+	if _, err := os.Stat(partial); !os.IsNotExist(err) {
+		t.Fatal("leftover partial")
+	}
+}

@@ -64,7 +64,7 @@
     <string name="ts_trusted">Доверенное</string>
     <string name="ts_image">Изображение</string>
     <string name="ts_file">Файл</string>
-    <string name="ts_abort">Прервать приём</string>
+    <string name="ts_abort">Отменить приём</string>
     <string name="ts_folder">Выбрать папку</string>
     <string name="ts_folder_help">Папка и всё её содержимое отправятся вместе без ZIP. До 4096 элементов и 1 ТиБ. Для подготовки копии нужно свободное место на устройстве.</string>
     <string name="ts_bad_code">Неверные данные сопряжения, неизвестное устройство или недоступная сеть.</string>
@@ -196,4 +196,12 @@
     <string name="ts_batch_hint">Для папок, нескольких файлов и файлов с текстом или ссылкой заранее готовим копию и контрольные суммы.</string>
     <string name="ts_reselect">Для повтора выберите файл заново.</string>
     <string name="ts_send_one">Отправить файл</string>
+    <string name="ts_in_folder">Сохранено в папку</string>
+    <string name="ts_cache_notice">Файл в кэше. Android может его удалить. Сохраните копию, если файл нужен.</string>
+    <string name="ts_save_failed_cache">Не удалось сохранить в папку. Файл остался в кэше.</string>
+    <string name="ts_cleanup">Очистить недокачанные файлы</string>
+    <string name="ts_resume_hint">Для докачки повторно отправьте неизменённый файл с того же устройства, пока данные есть в кэше.</string>
+    <string name="ts_cleanup_confirm">Удалить незавершённые загрузки этого профиля? Активные передачи и готовые файлы сохранятся.</string>
+    <string name="ts_cleaned">Недокачанные файлы удалены</string>
+    <string name="ts_discard_one">Удалить недокачанный файл</string>
 </resources>

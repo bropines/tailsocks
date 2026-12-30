@@ -23,11 +23,17 @@ import kotlinx.serialization.Serializable
 import java.io.File
 
 @Serializable
+internal data class PartialDownload(
+    val Key: String, val Name: String, val Done: Long, val Total: Long,
+)
+
+@Serializable
 internal data class ShareReply(
     val ok: Boolean = false,
     val error: String = "",
     val dir: String = "",
     val listening: Boolean = false,
+    val partials: List<PartialDownload> = emptyList(),
     val self: String = "",
     val fingerprint: String = "",
     val pins: Map<String, String> = emptyMap(),
@@ -70,6 +76,8 @@ internal data class ShareEvent(
     val name: String = "",
     val mime: String = "",
     val path: String = "",
+    val inFolder: Boolean = false,
+    val saveFailed: Boolean = false,
     val done: Long = 0,
     val count: Int = 0,
     val rate: Long = 0,
@@ -102,7 +110,9 @@ internal object TailShare {
     }
 
     fun directory(context: Context, id: String): File? =
-        if (id.matches(Regex("[A-Za-z0-9_-]{1,128}"))) File(context.noBackupFilesDir, "tailshare/$id") else null
+        if (id.matches(Regex("[A-Za-z0-9_-]{1,128}"))) File(context.noBackupFilesDir, "tailshare/$id").also {
+            ShareFiles.bind(it, File(context.cacheDir, "tailshare/$id"))
+        } else null
 
     fun supported(context: Context) =
         !GlobalSettings.isRootModeEnabled(context) && !GlobalSettings.isTunModeEnabled(context)
@@ -112,6 +122,8 @@ internal object TailShare {
     fun configure(context: Context, profile: String, options: StartOptions) {
         val dir = directory(context, profile) ?: return
         val app = context.applicationContext
+        ShareFiles.migrate(dir)
+        options.shareCacheDir = ShareFiles.payload(dir).absolutePath
         ShareQueue.startup(dir)
         options.shareDir = dir.absolutePath
         options.shareEnabled = supported(context) && enabled(dir)
@@ -156,7 +168,7 @@ internal object TailShare {
         return !ProxyState.isActualRunning(context) || TailscaledService.requestApplySettings(context)
     }
 
-    private fun receive(app: Context, event: ShareEvent) {
+    private fun receive(app: Context, event: ShareEvent, processed: Boolean = false) {
         if (event.kind == "closed") return clear(app, event.dir)
         val profile = AccountManager.activeId(app)
         val dir = directory(app, profile) ?: return
@@ -174,8 +186,21 @@ internal object TailShare {
         if (!enabled(dir)) return
         when (event.kind) {
             "offer", "received" -> {
-                if (event.kind == "received" && event.path.isNotEmpty()) {
-                    storage.launch { runCatching { ShareFiles.rememberIncoming(event) } }
+                if (!processed && event.kind == "received" && event.path.isNotEmpty()) {
+                    storage.launch {
+                        runCatching { ShareFiles.rememberIncoming(event) }
+                        val delivery = runCatching {
+                            val ask = event.type != "image" && GlobalSettings.getBoolean(app, "tailshare_offer_save", false)
+                            val folder = if (ask) null else TaildropFolder.get(app)
+                            if (folder == null) event else {
+                                check(AccountManager.activeId(app) == profile)
+                                TaildropSave.saveShare(app, folder, event)
+                                event.copy(path = "", inFolder = true)
+                            }
+                        }.getOrElse { event.copy(saveFailed = true) }
+                        main.post { receive(app, delivery, processed = true) }
+                    }
+                    return
                 }
                 // Do not evict a pending consent prompt to make room for completed messages.
                 val all = listOf(event) + inbox.value.filterNot { it.id == event.id && it.dir == event.dir }

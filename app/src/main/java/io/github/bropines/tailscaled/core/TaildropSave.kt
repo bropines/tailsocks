@@ -215,11 +215,37 @@ object TaildropSave {
      * part of the base name). A copy shorter than the file is removed: half a file under the
      * right name is worse than none.
      */
-    private fun copyToSink(sink: DownloadSink, source: File, name: String): SinkNode {
+    internal fun saveShare(context: Context, target: ReceiveFolder, event: ShareEvent) = synchronized(lock) {
+        if (target is ReceiveFolder.Tree) {
+            require(holdsGrant(context, target.treeUri) && ShareFiles.allowed(context, target.treeUri))
+        }
+        heldTree = null
+        moveShare(DownloadSink.of(context, target), event)
+    }
+
+    internal fun moveShare(sink: DownloadSink, event: ShareEvent) = ShareFiles.withIncoming(event) { file ->
+        if (event.type == "batch") {
+            val entries = ShareFolder.contents(file)
+            require(entries.sumOf { if (it.isFile) it.length() else 0L } == event.size)
+            val root = sink.newFolder(null, "TailShare-${file.nameWithoutExtension.take(8)}")
+            val dirs = mutableMapOf(file to root)
+            for (item in entries) {
+                val parent = dirs.getValue(requireNotNull(item.parentFile))
+                if (item.isDirectory) dirs[item] = sink.newFolder(parent, ShareFiles.name(item.name))
+                else copyToSink(sink, item, ShareFiles.name(item.name), parent)
+            }
+        } else {
+            copyToSink(sink, file, ShareFiles.name(event.name))
+        }
+        // Only remove the verified source after every destination stream has closed.
+        ShareFiles.deleteReceived(event, file)
+    }
+
+    private fun copyToSink(sink: DownloadSink, source: File, name: String, parent: SinkNode? = null): SinkNode {
         if (!source.isFile) throw IOException("the received file is gone")
-        val made = sink.newFile(null, name)
+        val made = sink.newFile(parent, name)
         try {
-            val copied = source.inputStream().use { input -> sink.write(made).use { input.copyTo(it) } }
+            val copied = source.inputStream().use { input -> sink.write(made).use { input.copyTo(it, 128 * 1024) } }
             if (copied != source.length()) throw IOException("copied $copied of ${source.length()} bytes")
         } catch (e: Exception) {
             sink.discard(made)

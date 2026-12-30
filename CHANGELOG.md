@@ -6,10 +6,10 @@ All notable changes to the TailSocks project will be documented in this file. Th
 
 ### Changed
 
-- TailShare sends single files without captions directly from the source when it supports direct reads.
-- With compatible receivers, TailShare calculates SHA-256 during transfer and still verifies the file before delivery.
-- Open Fast transfer to keep a temporary copy or calculate the checksum before sending.
-- Taildrop starts sending regular files without a temporary copy and calculates the checksum during upload.
+- TailShare starts sending supported files directly and calculates SHA-256 during transfer. Verification stays on.
+- Pause a transfer or resend the same file after an outage to resume on compatible devices. Clear unfinished downloads in History.
+- Taildrop and TailShare save files to your chosen folder. Without one, Android can clear the temporary files.
+- Taildrop uploads regular files without a temporary copy.
 
 ## [7.0.1] - 2026-12-29
 
