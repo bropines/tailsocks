@@ -254,14 +254,8 @@ internal fun SettingsTunnelPage(
                         onClick = {
                             showTakeDeviceDialog = false
                             rootTakeDevice = true
+                            // rootRulePrefsListener reapplies Root Mode routing live without restarting the daemon.
                             GlobalSettings.setRootTakeDeviceAnyway(context, true)
-                            // The decision is read when routing is applied, and
-                            // that only happens on a fresh run — APPLY_SETTINGS
-                            // never reinstalls the rules.
-                            if (rootModeEnabled && ProxyState.isUserLetRunning(context)) {
-                                val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
-                                context.startService(intent)
-                            }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
@@ -604,8 +598,9 @@ internal fun SettingsTunnelPage(
                     ) { enabled ->
                         rootVpnBypass = enabled
                         GlobalSettings.setRootVpnBypassEnabled(context, enabled)
+                        // Applied live via /localapi/v0/tailsocks-runtime (with automatic fallback to restart on older daemons).
                         if (rootModeEnabled && ProxyState.isUserLetRunning(context)) {
-                            val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
+                            val intent = Intent(context, TailscaledService::class.java).apply { action = "APPLY_SETTINGS" }
                             context.startService(intent)
                         }
                     }
@@ -623,11 +618,8 @@ internal fun SettingsTunnelPage(
                             showTakeDeviceDialog = true
                         } else {
                             rootTakeDevice = false
+                            // rootRulePrefsListener reapplies Root Mode routing live without restarting the daemon.
                             GlobalSettings.setRootTakeDeviceAnyway(context, false)
-                            if (rootModeEnabled && ProxyState.isUserLetRunning(context)) {
-                                val intent = Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" }
-                                context.startService(intent)
-                            }
                         }
                     }
 

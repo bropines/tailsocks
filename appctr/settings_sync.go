@@ -270,21 +270,26 @@ func applySettingsLocked(opt *StartOptions, loginPending bool, intent uint64, ct
 		}
 	}
 
-	if old.Socks5Server != opt.Socks5Server ||
+	needsFullRestart := old.Socks5Server != opt.Socks5Server ||
 		old.HttpProxy != opt.HttpProxy ||
-		old.HttpProxyAuth != opt.HttpProxyAuth ||
 		old.ControlProxy != opt.ControlProxy ||
-		old.Socks5User != opt.Socks5User ||
-		old.Socks5Pass != opt.Socks5Pass ||
 		old.StatePath != opt.StatePath ||
 		old.LoginServer != opt.LoginServer ||
 		old.NetmapCacheOff != opt.NetmapCacheOff ||
+		old.ControlPort80 != opt.ControlPort80
+
+	runtimeChanged := old.HttpProxyAuth != opt.HttpProxyAuth ||
+		old.Socks5User != opt.Socks5User ||
+		old.Socks5Pass != opt.Socks5Pass ||
 		old.DnsRescueOff != opt.DnsRescueOff ||
+		old.DnsFallbacks != opt.DnsFallbacks ||
+		old.VpnBypassOff != opt.VpnBypassOff ||
 		old.ExitGuard != opt.ExitGuard ||
 		old.ExitGuardCGNAT != opt.ExitGuardCGNAT ||
 		old.ExitGuardDNS != opt.ExitGuardDNS ||
-		old.ExitGuardAllow != opt.ExitGuardAllow ||
-		old.ControlPort80 != opt.ControlPort80 {
+		old.ExitGuardAllow != opt.ExitGuardAllow
+
+	if needsFullRestart {
 		if !external {
 			slog.Info("Critical settings or account changed, performing full restart")
 			startLocked(opt, intent)
@@ -296,6 +301,20 @@ func applySettingsLocked(opt *StartOptions, loginPending bool, intent uint64, ct
 		// owner's to change, by restarting it (the service does, on a changed
 		// RootDaemonSpec); everything that can be applied live is applied below.
 		slog.Warn("Critical settings changed while attached to an external daemon; applying what can be applied live")
+	} else if runtimeChanged {
+		if !pushRuntimeConfig(ctx, opt) && !external &&
+			(old.HttpProxyAuth != opt.HttpProxyAuth ||
+				old.Socks5User != opt.Socks5User ||
+				old.Socks5Pass != opt.Socks5Pass ||
+				old.DnsRescueOff != opt.DnsRescueOff ||
+				old.ExitGuard != opt.ExitGuard ||
+				old.ExitGuardCGNAT != opt.ExitGuardCGNAT ||
+				old.ExitGuardDNS != opt.ExitGuardDNS ||
+				old.ExitGuardAllow != opt.ExitGuardAllow) {
+			slog.Info("Daemon did not accept live runtime update, falling back to full restart")
+			startLocked(opt, intent)
+			return nil
+		}
 	}
 
 	stateMu.Lock()

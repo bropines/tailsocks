@@ -483,25 +483,34 @@ class TailscaledService : Service() {
      * while one is running (reevaluateRootRouting, Doze ending) is not dropped:
      * [tickGate] remembers it and the next tick starts the moment this one ends.
      */
+    /** Reused single worker for the 15 s refresh tick — avoids ~5,760 Thread allocations/day. */
+    private val tickExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "tailsocks-tick").apply { isDaemon = true }
+    }
+
     private val refreshRunnable = object : Runnable {
         override fun run() {
             if (teardownStarted || !tickGate.tryBegin()) return
             val ticket = commands.generation
-            Thread {
-                val interval = try {
-                    runRefreshTick(ticket)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Refresh tick failed: ${e.message}")
-                    15000L
-                }
-                refreshHandler.post {
-                    val again = tickGate.end()
-                    if (!teardownStarted && (commands.current(ticket) || again)) {
-                        refreshHandler.removeCallbacks(this)
-                        refreshHandler.postDelayed(this, if (again) 0L else interval)
+            try {
+                tickExecutor.execute {
+                    val interval = try {
+                        runRefreshTick(ticket)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Refresh tick failed: ${e.message}")
+                        15000L
+                    }
+                    refreshHandler.post {
+                        val again = tickGate.end()
+                        if (!teardownStarted && (commands.current(ticket) || again)) {
+                            refreshHandler.removeCallbacks(this)
+                            refreshHandler.postDelayed(this, if (again) 0L else interval)
+                        }
                     }
                 }
-            }.start()
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                tickGate.end()
+            }
         }
     }
 
@@ -1847,6 +1856,12 @@ class TailscaledService : Service() {
      */
     private fun pollForeignVpnProbe() {
         if (teardownStarted) return
+        if (!rootRoutingApplies(
+                GlobalSettings.isRootModeEnabled(this),
+                GlobalSettings.isRootTunEnabled(this),
+                rootDaemonAttached = runningRootSpec != null
+            )
+        ) return
         val seen = foreignTunnelInterfacePresent() ?: return
         if (seen != foreignVpnProbeSeen) {
             foreignVpnProbeSeen = seen
@@ -2238,17 +2253,23 @@ class TailscaledService : Service() {
                     val wanted = rootDaemonSpec(options)
                     val running = runningRootSpec
                     if (running != null && running != wanted) {
-                        Log.i(TAG, "A setting the root daemon reads at start changed; restarting it")
-                        // Lifecycle commands run on the main thread. A stop that
-                        // landed meanwhile wins: RESTART would clear its guard.
-                        commands.post(ticket) {
-                            if (!teardownStarted && ProxyState.isUserLetRunning(this@TailscaledService)) {
-                                val restart = Intent(this@TailscaledService, TailscaledService::class.java)
-                                    .setAction("RESTART_ACTION").putExtra(EXTRA_AUTOMATION, !allowPrompt)
-                                onStartCommand(restart, flags, startId)
+                        if (running.requiresDaemonRestart(wanted)) {
+                            Log.i(TAG, "A setting the root daemon reads at start changed; restarting it")
+                            // Lifecycle commands run on the main thread. A stop that
+                            // landed meanwhile wins: RESTART would clear its guard.
+                            commands.post(ticket) {
+                                if (!teardownStarted && ProxyState.isUserLetRunning(this@TailscaledService)) {
+                                    val restart = Intent(this@TailscaledService, TailscaledService::class.java)
+                                        .setAction("RESTART_ACTION").putExtra(EXTRA_AUTOMATION, !allowPrompt)
+                                    onStartCommand(restart, flags, startId)
+                                }
                             }
+                            return@submit
                         }
-                        return@submit
+                        // Only runtime-updatable fields changed: persist env for next boot
+                        // and let Appctr.applySettings push them live over LocalAPI.
+                        RootUtils.writeRootEnvFile(this@TailscaledService, wanted)
+                        runningRootSpec = wanted
                     }
                 }
                 // ApplySettings can also start a daemon. A Stop queued while the
@@ -2672,6 +2693,7 @@ class TailscaledService : Service() {
             // Read by the daemon at start (TS_FORCE_NOISE_443); see ControlPort.
             netmonPollMinutes = GlobalSettings.netmonMinutes(this@TailscaledService)
             controlPort80 = !ControlPort.isTlsOnly(this@TailscaledService)
+            vpnBypassOff = !GlobalSettings.isRootVpnBypassEnabled(this@TailscaledService)
             // Remote management, off unless switched on on this device; the bridge gets
             // the app's half of it along with the switch (RemoteManage).
             remoteManagement = RemoteManage.startOption(this@TailscaledService)
@@ -2746,6 +2768,7 @@ class TailscaledService : Service() {
             exitGuardDns = options.exitGuardDNS,
             exitGuardAllow = options.exitGuardAllow,
             controlTlsOnly = !options.controlPort80,
+            vpnBypass = !options.vpnBypassOff,
         )
     }
 
@@ -3259,6 +3282,7 @@ class TailscaledService : Service() {
         lifecycleGeneration.incrementAndGet()
         commands.invalidate()
         cancelRefreshTick()
+        tickExecutor.shutdownNow()
         refreshHandler.removeCallbacks(networkNotifyRunnable)
         refreshHandler.removeCallbacks(rootRoutingReapplyRunnable)
         // stopMe() already ran the teardown (or is running it); only handle the

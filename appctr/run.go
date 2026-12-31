@@ -108,6 +108,9 @@ type StartOptions struct {
 	// first when requested. The zero value sends it straight to TLS on port
 	// 443 (TS_FORCE_NOISE_443, see controlPortEnv).
 	ControlPort80 bool
+	// VpnBypassOff disables the Android root socket protect mark (TS_VPN_BYPASS=0).
+	// Applied live via /localapi/v0/tailsocks-runtime without restarting tailscaled.
+	VpnBypassOff bool
 
 	// NetmonPollMinutes controls the Android daemon's fallback timer.
 	NetmonPollMinutes int32

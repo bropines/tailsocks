@@ -189,7 +189,30 @@ object RootUtils {
         val httpAuth: Boolean = false,
         /** The control connection goes straight to port 443 ([ControlPort]). */
         val controlTlsOnly: Boolean = true,
-    )
+        /** Protect root daemon sockets from other VPNs (`TS_VPN_BYPASS`). */
+        val vpnBypass: Boolean = true,
+    ) {
+        /**
+         * Whether moving from [this] running spec to [wanted] requires restarting
+         * the root daemon process. Fields that `/localapi/v0/tailsocks-runtime`
+         * applies live (`dnsRescue`, `dnsFallbacks`, `socksUser`, `socksPass`,
+         * `httpAuth`, `vpnBypass`, and the exit-node kill switch) only need
+         * `control_proxy.env` refreshed for the next boot.
+         */
+        fun requiresDaemonRestart(wanted: RootDaemonSpec): Boolean =
+            copy(
+                dnsRescue = wanted.dnsRescue,
+                dnsFallbacks = wanted.dnsFallbacks,
+                socksUser = wanted.socksUser,
+                socksPass = wanted.socksPass,
+                httpAuth = wanted.httpAuth,
+                vpnBypass = wanted.vpnBypass,
+                exitGuard = wanted.exitGuard,
+                exitGuardCgnat = wanted.exitGuardCgnat,
+                exitGuardDns = wanted.exitGuardDns,
+                exitGuardAllow = wanted.exitGuardAllow,
+            ) != wanted
+    }
 
     // Moved to RootDaemon.kt; kept here as the entry point callers use.
     fun writeRootEnvFile(context: Context, spec: RootDaemonSpec): Boolean = RootDaemon.writeRootEnvFile(context, spec)

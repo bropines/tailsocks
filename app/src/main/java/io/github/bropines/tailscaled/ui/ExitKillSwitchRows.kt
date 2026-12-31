@@ -24,7 +24,7 @@ import io.github.bropines.tailscaled.core.NetworkProfileStore
 import io.github.bropines.tailscaled.core.ProxyState
 import io.github.bropines.tailscaled.core.TailscaledService
 
-/** Stores a switch of the kill switch; the daemon reads it at start, hence RESTART. */
+/** Stores a switch of the kill switch and applies it live (falling back to restart on older daemons). */
 private fun save(context: Context, key: String, on: Boolean) {
     GlobalSettings.setBoolean(context, key, on)
     restart(context)
@@ -32,7 +32,7 @@ private fun save(context: Context, key: String, on: Boolean) {
 
 private fun restart(context: Context) {
     if (ProxyState.isUserLetRunning(context)) {
-        context.startService(Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
+        context.startService(Intent(context, TailscaledService::class.java).apply { action = "APPLY_SETTINGS" })
     }
 }
 

@@ -72,13 +72,8 @@ internal fun SettingsDnsPage(env: SettingsPageEnv, state: SettingsDnsState) {
                     checked = rootDnsRedirect
                 ) { enabled ->
                     rootDnsRedirect = enabled
+                    // rootRulePrefsListener reapplies Root Mode routing live without restarting the daemon.
                     GlobalSettings.setRootDnsRedirectEnabled(context, enabled)
-                    if (ProxyState.isUserLetRunning(context)) {
-                        val intent = Intent(context, TailscaledService::class.java).apply {
-                            action = "RESTART_ACTION"
-                        }
-                        context.startService(intent)
-                    }
                 }
             }
         }
@@ -99,9 +94,9 @@ internal fun SettingsDnsPage(env: SettingsPageEnv, state: SettingsDnsState) {
             ) {
                 dnsRescue = it
                 GlobalSettings.setDnsRescueEnabled(context, it)
-                // The daemon reads it at start, hence RESTART rather than APPLY.
+                // Applied live via /localapi/v0/tailsocks-runtime (with automatic fallback to restart on older daemons).
                 if (ProxyState.isUserLetRunning(context)) {
-                    context.startService(Intent(context, TailscaledService::class.java).apply { action = "RESTART_ACTION" })
+                    context.startService(Intent(context, TailscaledService::class.java).apply { action = "APPLY_SETTINGS" })
                 }
             }
         }
