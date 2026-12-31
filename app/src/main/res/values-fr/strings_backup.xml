@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → Backup: the restart a full restore asks for. Kept apart from strings.xml so
+     work on it does not collide with edits there; Android merges every file in values/. --><resources>
+    </resources>

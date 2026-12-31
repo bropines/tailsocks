@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taildrive downloads as a queue: the panel under the share list (ui/TaildriveDownloadUi.kt), its
+     notification (core/TaildriveDownloads.kt), and the "Parallel downloads" setting
+     (ui/TaildriveDownloadSetting.kt). --><resources>
+    </resources>

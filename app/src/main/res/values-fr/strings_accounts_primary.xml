@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The main account, in the accounts sheet's edit mode (ui/MainActivity.kt): the one that cannot be
+  deleted and that the app moves to when the account in use is deleted. It used to be always the
+  account the app was installed with.
+--><resources>
+    </resources>

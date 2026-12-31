@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Files being sent over Taildrop (core/TaildropOutbox.kt): the cards on the Files page, the
+  progress notification and the one that says how it ended.
+--><resources>
+    </resources>

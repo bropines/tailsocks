@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The DNS screen (ui/DnsActivity.kt), as redrawn in the app's card style. Kept apart from
+     strings.xml so work on this screen does not collide with edits there; the screen's older
+     strings (dns_* in strings.xml) stay where they are. --><resources>
+    </resources>

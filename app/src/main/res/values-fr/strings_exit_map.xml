@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The map view of the exit-node picker (ui/ExitNodeWorldMap.kt): the same choice as the
+  list, drawn on a world outline. A file of its own so it lands without touching strings.xml.
+--><resources>
+    </resources>

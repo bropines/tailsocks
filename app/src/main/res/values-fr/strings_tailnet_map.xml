@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The tailnet map (this device in the centre, its peers around it, each link drawn as the
+  path in use and as thick as its traffic) and the speed graph on the main screen. Both read
+  the same live traffic. The words for a path itself — direct, relay, peer relay — are the
+  ones the Peers list uses (strings_peer_path.xml, strings_states.xml).
+--><resources>
+    </resources>
