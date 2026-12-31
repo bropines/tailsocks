@@ -42,7 +42,8 @@ internal object RootIntegration {
                 runSu("service-script-install", cmd).ok
             } else {
                 // This package's script only; the other build's is not ours.
-                runSu("service-script-remove", "rm -f \"${paths.serviceScript}\"").ok
+                // Also remove any Direct Boot state mirror left under envDir.
+                runSu("service-script-remove", "rm -f \"${paths.serviceScript}\"\nrm -rf \"${paths.bfuDir}\"").ok
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to manage service.d script: ${e.message}", e)
@@ -115,6 +116,7 @@ internal object RootIntegration {
                 val scriptContent = context.assets.open("scripts/tailscale_cli.sh").bufferedReader().use { it.readText() }
                     .replace("%PKG_NAME%", context.packageName)
                     .replace("%CLI_BIN%", cliBin)
+                    .replace("%BFU_SOCKET%", paths.bfuSocket)
 
                 val tempFile = File(context.cacheDir, "tailscale_cli_wrapper.sh").apply {
                     writeText(scriptContent)

@@ -4,4 +4,13 @@
 <resources>
     <string name="settings_root_script_outdated">Outdated script: TailSocks %1$s installed it, and this version writes a different one. Reinstall it, so that after a reboot the daemon starts the way this version starts it.</string>
     <string name="settings_root_script_outdated_unknown">Outdated script: a TailSocks version that did not mark its scripts yet installed it. Reinstall it, so that after a reboot the daemon starts the way this version starts it.</string>
+    <string name="settings_root_direct_boot_title">Start before first unlock (Direct Boot)</string>
+    <string name="settings_root_direct_boot_desc">On FBE-encrypted devices, keeps a root-only mirror of the active profile\'s keys in /data/adb/tailsocks/bfu so the tailnet and SSH are reachable before the first unlock after a reboot. Hands off to app storage once unlocked.</string>
+    <string name="settings_root_direct_boot_dialog_title">Enable Direct Boot (before unlock)?</string>
+    <string name="settings_root_direct_boot_dialog_body">On Android devices with file-based encryption (FBE), app storage is locked until you enter your PIN or password after a reboot.\n\nEnabling this mirrors the active profile\'s node keys into /data/adb/tailsocks/bfu (root:root, 0700) so the boot script can bring the tailnet up on the lock screen, then hands off to normal storage after unlock.\n\nSecurity note: while enabled, this profile\'s keys are not protected by the lock-screen credential against physical access to a powered-off or locked device.</string>
+    <string name="settings_root_direct_boot_confirm">Enable</string>
+    <string name="settings_root_direct_boot_enabled">Direct Boot enabled</string>
+    <string name="settings_root_direct_boot_disabled">Direct Boot disabled and key mirror removed</string>
+    <string name="settings_root_direct_boot_failed">Failed to update Direct Boot state</string>
+    <string name="search_kw_root_direct_boot">direct boot, fbe, bfu, before unlock, lock screen, encrypted, reboot, ssh, autostart</string>
 </resources>

@@ -2,4 +2,13 @@
 <resources>
     <string name="settings_root_script_outdated">Скрипт устарел: его поставил TailSocks %1$s, а эта версия пишет другой. Переустановите его, чтобы после перезагрузки демон запускался так, как его запускает эта версия.</string>
     <string name="settings_root_script_outdated_unknown">Скрипт устарел: его поставила версия TailSocks, которая ещё не помечала свои скрипты. Переустановите его, чтобы после перезагрузки демон запускался так, как его запускает эта версия.</string>
+    <string name="settings_root_direct_boot_title">Запуск до первой разблокировки (Direct Boot)</string>
+    <string name="settings_root_direct_boot_desc">На устройствах с шифрованием FBE хранит root-копию ключей активного профиля в /data/adb/tailsocks/bfu, чтобы tailnet и SSH были доступны сразу после перезагрузки, до ввода PIN/пароля. После разблокировки автоматически переходит на обычное хранилище.</string>
+    <string name="settings_root_direct_boot_dialog_title">Включить Direct Boot (до разблокировки)?</string>
+    <string name="settings_root_direct_boot_dialog_body">На Android с файловым шифрованием (FBE) данные приложения закрыты до первого ввода PIN-кода или пароля после перезагрузки.\n\nЭта опция хранит копию ключей активного профиля в /data/adb/tailsocks/bfu (root:root, 0700), чтобы скрипт автозапуска мог поднять tailnet ещё на экране блокировки, а после разблокировки переключиться на обычное хранилище.\n\nВажно по безопасности: пока опция включена, ключи этого профиля не защищены паролем экрана блокировки при физическом доступе к устройству.</string>
+    <string name="settings_root_direct_boot_confirm">Включить</string>
+    <string name="settings_root_direct_boot_enabled">Direct Boot включён</string>
+    <string name="settings_root_direct_boot_disabled">Direct Boot выключен, копия ключей удалена</string>
+    <string name="settings_root_direct_boot_failed">Не удалось обновить состояние Direct Boot</string>
+    <string name="search_kw_root_direct_boot">direct boot, fbe, bfu, до разблокировки, экран блокировки, шифрование, перезагрузка, ssh, автозапуск</string>
 </resources>

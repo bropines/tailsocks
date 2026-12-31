@@ -23,6 +23,10 @@ fi
 # from a root shell. The binary must come from this package's own install.
 
 SOCKET_PATH="/data/data/$PKG/files/tailscaled.sock"
+BFU_SOCKET_PATH="%BFU_SOCKET%"
+if [ ! -S "$SOCKET_PATH" ] && [ -S "$BFU_SOCKET_PATH" ]; then
+    SOCKET_PATH="$BFU_SOCKET_PATH"
+fi
 
 if [ ! -x "$CLI_BIN" ]; then
     echo "TailSocks CLI binary not found"

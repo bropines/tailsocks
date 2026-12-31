@@ -51,6 +51,19 @@ class RootPaths private constructor(val packageName: String, val suffix: String)
     val envDir = "/data/adb/tailsocks$suffix"
     val envFile = "$envDir/control_proxy.env"
 
+    /**
+     * Optional Before-First-Unlock (Direct Boot) staging directory under [envDir].
+     * Lives outside Android's Credential Encrypted (`/data/data`) storage so the
+     * boot script can start the daemon on FBE devices before the first unlock.
+     * Created `0700 root:root` only while Direct Boot is explicitly enabled, and
+     * removed as soon as it is switched off.
+     */
+    val bfuDir = "$envDir/bfu"
+    val bfuStateDir = "$bfuDir/state"
+    val bfuSocket = "$bfuDir/tailscaled.sock"
+    val bfuLogsDir = "$bfuDir/logs"
+    val bfuLockDir = "$bfuDir/launch.lock"
+
     /** The copy of `/system/etc/hosts` with the tailnet names, bind-mounted over the original. */
     val hostsDir = "/data/adb/tailshosts$suffix"
     val hostsFile = "$hostsDir/hosts"

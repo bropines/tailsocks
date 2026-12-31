@@ -159,3 +159,10 @@ func outsideNetworks(server string, nets []netip.Prefix) bool {
 	ip := ipp.Addr().Unmap().WithZone("")
 	return !slices.ContainsFunc(nets, func(p netip.Prefix) bool { return p.Contains(ip) })
 }
+
+// ExitProbeExcluded prevents a successful direct SOCKS exception from being
+// reported as a successful exit-node test. Use the running daemon's options.
+func ExitProbeExcluded() bool {
+	nets := exitGuardAllow.Load()
+	return nets != nil && !outsideNetworks("1.1.1.1:443", *nets)
+}

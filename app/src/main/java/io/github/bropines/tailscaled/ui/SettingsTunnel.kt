@@ -115,6 +115,7 @@ internal fun SettingsTunnelPage(
         var killDaemonOnStop by remember { mutableStateOf(GlobalSettings.shouldKillRootDaemonOnStop(context)) }
         var rootVpnBypass by remember { mutableStateOf(GlobalSettings.isRootVpnBypassEnabled(context)) }
         var rootTakeDevice by remember { mutableStateOf(GlobalSettings.isRootTakeDeviceAnyway(context)) }
+        var rootDirectBoot by remember { mutableStateOf(GlobalSettings.isRootDirectBootEnabled(context)) }
         // What the service actually installed last time. It changes while this
         // screen is open — another VPN starts, ours yields — so it is watched
         // rather than read once. Shared is the middle case: the other client
@@ -122,6 +123,7 @@ internal fun SettingsTunnelPage(
         var rootRoutingYielded by remember { mutableStateOf(GlobalSettings.isRootRoutingYielded(context)) }
         var rootRoutingShared by remember { mutableStateOf(GlobalSettings.isRootRoutingShared(context)) }
         var showTakeDeviceDialog by remember { mutableStateOf(false) }
+        var showDirectBootDialog by remember { mutableStateOf(false) }
         var isRootBusy by remember { mutableStateOf(false) }
         // Whether the Root tab is shown: its rows read the boot script and the CLI over su
         // then, in any mode — they are set up before Root Mode is switched on now.
@@ -160,6 +162,62 @@ internal fun SettingsTunnelPage(
                     cliInstalled = cli
                 }
             }
+        }
+
+        if (showDirectBootDialog) {
+            val strDbTitle = stringResource(R.string.settings_root_direct_boot_dialog_title)
+            val strDbBody = stringResource(R.string.settings_root_direct_boot_dialog_body)
+            val strDbConfirm = stringResource(R.string.settings_root_direct_boot_confirm)
+            val strDbCancel = stringResource(R.string.settings_root_warning_dialog_cancel)
+            val strDbOk = stringResource(R.string.settings_root_direct_boot_enabled)
+            val strDbFail = stringResource(R.string.settings_root_direct_boot_failed)
+            AppAlertDialog(
+                onDismissRequest = { showDirectBootDialog = false },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(text = strDbTitle, style = MaterialTheme.typography.titleMedium)
+                    }
+                },
+                text = { Text(text = strDbBody, style = MaterialTheme.typography.bodyMedium) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            showDirectBootDialog = false
+                            isRootBusy = true
+                            scope.launch {
+                                val (ok, scriptState) = withContext(Dispatchers.IO) {
+                                    GlobalSettings.setRootDirectBootEnabled(context, true)
+                                    val synced = RootUtils.syncDirectBootState(context, true)
+                                    val script = RootUtils.serviceScriptState(context)
+                                    if (script.status == RootBootScript.Status.OUTDATED) {
+                                        RootUtils.setServiceScriptInstalled(context, true)
+                                    }
+                                    synced to RootUtils.serviceScriptState(context)
+                                }
+                                isRootBusy = false
+                                serviceScript = scriptState
+                                if (ok) {
+                                    rootDirectBoot = true
+                                    Toast.makeText(context, strDbOk, Toast.LENGTH_SHORT).show()
+                                } else {
+                                    GlobalSettings.setRootDirectBootEnabled(context, false)
+                                    Toast.makeText(context, strDbFail, Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    ) { Text(strDbConfirm) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDirectBootDialog = false }) { Text(strDbCancel) }
+                }
+            )
         }
 
         if (showTakeDeviceDialog) {
@@ -475,6 +533,37 @@ internal fun SettingsTunnelPage(
                                 }
                             }
                         )
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+
+                        val msgDbOff = stringResource(R.string.settings_root_direct_boot_disabled)
+                        val msgDbFail = stringResource(R.string.settings_root_direct_boot_failed)
+                        SettingsSwitchItem(
+                            title = stringResource(R.string.settings_root_direct_boot_title),
+                            subtitle = stringResource(R.string.settings_root_direct_boot_desc),
+                            icon = Icons.Default.Lock,
+                            checked = rootDirectBoot,
+                            enabled = !isRootBusy
+                        ) { enabled ->
+                            if (enabled) {
+                                showDirectBootDialog = true
+                            } else {
+                                isRootBusy = true
+                                scope.launch {
+                                    val ok = withContext(Dispatchers.IO) {
+                                        GlobalSettings.setRootDirectBootEnabled(context, false)
+                                        RootUtils.syncDirectBootState(context, false)
+                                    }
+                                    isRootBusy = false
+                                    if (ok) {
+                                        rootDirectBoot = false
+                                        Toast.makeText(context, msgDbOff, Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        Toast.makeText(context, msgDbFail, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
@@ -608,6 +697,7 @@ private fun rootSettingTitles(): Set<String> = setOf(
     stringResource(R.string.settings_root_tun_title),
     stringResource(R.string.settings_root_yield_lan_title),
     stringResource(R.string.settings_root_service_title),
+    stringResource(R.string.settings_root_direct_boot_title),
     stringResource(R.string.settings_root_cli_title),
     stringResource(R.string.settings_root_vpn_bypass_title),
     stringResource(R.string.settings_root_take_device_title),

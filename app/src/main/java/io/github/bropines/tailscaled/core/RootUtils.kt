@@ -194,6 +194,7 @@ object RootUtils {
     // Moved to RootDaemon.kt; kept here as the entry point callers use.
     fun writeRootEnvFile(context: Context, spec: RootDaemonSpec): Boolean = RootDaemon.writeRootEnvFile(context, spec)
     fun startRootDaemon(context: Context, spec: RootDaemonSpec): Boolean = RootDaemon.startRootDaemon(context, spec)
+    fun syncDirectBootState(context: Context, enabled: Boolean): Boolean = RootDaemon.syncDirectBootState(context, enabled)
     internal const val LAUNCH_SKIPPED_RUNNING = RootDaemon.LAUNCH_SKIPPED_RUNNING
     internal const val LAUNCH_SKIPPED_LOCKED = RootDaemon.LAUNCH_SKIPPED_LOCKED
     internal fun launchLockDir(dataDir: String): String = RootDaemon.launchLockDir(dataDir)

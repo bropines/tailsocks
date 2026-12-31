@@ -252,6 +252,7 @@ object SettingsCatalog {
         row("root_tun", SettingsPage.TUNNEL, R.string.settings_root_tun_title, R.string.settings_root_tun_desc_native, R.string.search_kw_root_tun, rootCard, feature = root, aside = SettingsPage.ROOT)
         row("root_yield_lan", SettingsPage.TUNNEL, R.string.settings_root_yield_lan_title, R.string.settings_root_yield_lan_desc, R.string.search_kw_root_yield_lan, rootCard, feature = root, aside = SettingsPage.ROOT)
         row("root_service", SettingsPage.TUNNEL, R.string.settings_root_service_title, R.string.settings_root_service_desc, R.string.search_kw_root_service, rootCard, feature = root, aside = SettingsPage.ROOT)
+        row("root_direct_boot", SettingsPage.TUNNEL, R.string.settings_root_direct_boot_title, R.string.settings_root_direct_boot_desc, R.string.search_kw_root_direct_boot, rootCard, feature = root, aside = SettingsPage.ROOT)
         row("root_cli", SettingsPage.TUNNEL, R.string.settings_root_cli_title, R.string.settings_root_cli_desc, R.string.search_kw_root_cli, rootCard, feature = root, aside = SettingsPage.ROOT)
         row("root_vpn_bypass", SettingsPage.TUNNEL, R.string.settings_root_vpn_bypass_title, R.string.settings_root_vpn_bypass_desc, R.string.search_kw_root_vpn_bypass, rootCard, feature = root, aside = SettingsPage.ROOT)
         row("root_take_device", SettingsPage.TUNNEL, R.string.settings_root_take_device_title, R.string.settings_root_take_device_desc, R.string.search_kw_root_take_device, rootCard, feature = root, aside = SettingsPage.ROOT)

@@ -542,6 +542,18 @@ object GlobalSettings {
     fun setRootTakeDeviceAnyway(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean("root_take_device_anyway", enabled).apply()
 
     /**
+     * Whether Root Mode mirrors the active profile's state into `/data/adb/tailsocks/bfu`
+     * (`0700 root:root`) so the `service.d` boot script can bring the tailnet up on FBE
+     * devices before the first unlock (Direct Boot / BFU).
+     *
+     * Off by default: storing node keys outside Credential Encrypted storage weakens
+     * lock-screen protection against physical access, so it stays device-local (not
+     * exported in backups) and requires explicit user consent.
+     */
+    fun isRootDirectBootEnabled(context: Context): Boolean = getPrefs(context).getBoolean("root_direct_boot", false)
+    fun setRootDirectBootEnabled(context: Context, enabled: Boolean) = getPrefs(context).edit().putBoolean("root_direct_boot", enabled).apply()
+
+    /**
      * Records that the last routing apply yielded the default route and the
      * device-wide DNS redirect to another VPN.
      *

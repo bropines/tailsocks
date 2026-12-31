@@ -29,6 +29,9 @@ class RootPathsTest {
         assertEquals("/data/adb/service.d/tailscaled.sh", release.serviceScript)
         assertEquals("/data/adb/tailsocks", release.envDir)
         assertEquals("/data/adb/tailsocks/control_proxy.env", release.envFile)
+        assertEquals("/data/adb/tailsocks/bfu", release.bfuDir)
+        assertEquals("/data/adb/tailsocks/bfu/state", release.bfuStateDir)
+        assertEquals("/data/adb/tailsocks/bfu/tailscaled.sock", release.bfuSocket)
         assertEquals("/data/adb/tailshosts/hosts", release.hostsFile)
     }
 
@@ -53,6 +56,9 @@ class RootPathsTest {
         assertEquals("/data/adb/service.d/tailscaled-dev.sh", dev.serviceScript)
         assertEquals("/data/adb/tailsocks-dev", dev.envDir)
         assertEquals("/data/adb/tailsocks-dev/control_proxy.env", dev.envFile)
+        assertEquals("/data/adb/tailsocks-dev/bfu", dev.bfuDir)
+        assertEquals("/data/adb/tailsocks-dev/bfu/state", dev.bfuStateDir)
+        assertEquals("/data/adb/tailsocks-dev/bfu/tailscaled.sock", dev.bfuSocket)
         assertEquals("/data/adb/tailshosts-dev/hosts", dev.hostsFile)
         assertTrue(dev.moduleProp.startsWith("id=tailscaled-dev\nname=TailSocks CLI Integration (io.github.bropines.tailscaled.dev)\n"))
     }

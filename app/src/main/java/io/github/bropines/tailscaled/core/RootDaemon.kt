@@ -253,6 +253,9 @@ internal object RootDaemon {
             env.append("export TAILSOCKS_HTTP_ADDR=${shQuote(spec.httpAddr)}\n")
         }
         env.append("export TAILSOCKS_TUN=${shQuote(if (spec.tunMode) "tailscale0" else "userspace-networking")}\n")
+        if (GlobalSettings.isRootDirectBootEnabled(context)) {
+            env.append("export TAILSOCKS_DIRECT_BOOT=${shQuote("1")}\n")
+        }
         return env.toString()
     }
 
@@ -270,11 +273,12 @@ internal object RootDaemon {
     fun writeRootEnvFile(context: Context, spec: RootDaemonSpec): Boolean {
         val dataDir = context.filesDir.parentFile?.absolutePath ?: context.filesDir.absolutePath
         val logsDir = File(dataDir, "logs").apply { mkdirs() }.absolutePath
-        return writeRootEnvFile(rootDaemonEnv(context, spec, logsDir), dataDir)
+        val directBoot = GlobalSettings.isRootDirectBootEnabled(context)
+        return writeRootEnvFile(rootDaemonEnv(context, spec, logsDir), dataDir, spec.stateDir, directBoot)
     }
 
-    private fun writeRootEnvFile(env: String, dataDir: String): Boolean {
-        val ok = runSu("control-proxy-env", rootEnvFileScript(env, dataDir)).ok
+    private fun writeRootEnvFile(env: String, dataDir: String, stateDir: String, directBoot: Boolean): Boolean {
+        val ok = runSu("control-proxy-env", rootEnvFileScript(env, dataDir, stateDir, directBoot)).ok
         if (!ok) {
             Log.w(TAG, "Failed to write the root-owned control_proxy.env; the boot script will start with stale or no settings")
         }
@@ -282,7 +286,7 @@ internal object RootDaemon {
     }
 
     /** The env file write as a script; [startRootDaemon] runs it in its launch shell. */
-    private fun rootEnvFileScript(env: String, dataDir: String): String {
+    private fun rootEnvFileScript(env: String, dataDir: String, stateDir: String, directBoot: Boolean): String {
         val envScript = StringBuilder()
             .append("mkdir -p ").append(paths.envDir).append(" && chmod 700 ").append(paths.envDir).append('\n')
             .append("cat > ").append(paths.envFile).append(" <<'TAILSOCKS_ENV_EOF'\n")
@@ -295,7 +299,77 @@ internal object RootDaemon {
             .append("TAILSOCKS_ENV_EOF\n")
             .append("chmod 600 ").append(paths.envFile).append('\n')
             .append("rm -f ").append(shQuote("$dataDir/files/control_proxy.env")).append('\n')
+            .append(bfuSyncScript(stateDir, paths.bfuDir, paths.bfuStateDir, directBoot))
         return envScript.toString()
+    }
+
+    /**
+     * Mirrors the active profile's state into `/data/adb/tailsocks/bfu/state` when
+     * Direct Boot is enabled, or wipes the BFU staging directory when it is off.
+     */
+    internal fun bfuSyncScript(stateDir: String, bfuDir: String, bfuStateDir: String, enabled: Boolean): String = buildString {
+        if (enabled && stateDir.isNotEmpty()) {
+            val src = shQuote(stateDir)
+            val dstDir = shQuote(bfuDir)
+            val dstState = shQuote(bfuStateDir)
+            append("if [ -f $src/tailscaled.state ]; then\n")
+            append("    mkdir -p $dstState && chmod 700 $dstDir $dstState\n")
+            append("    cp -f $src/tailscaled.state $dstState/tailscaled.state && chmod 600 $dstState/tailscaled.state\n")
+            append("    if [ -d $src/profile-data ]; then\n")
+            append("        rm -rf $dstState/profile-data && cp -r $src/profile-data $dstState/profile-data\n")
+            append("        find $dstState/profile-data -type d -exec chmod 700 {} + 2>/dev/null || true\n")
+            append("        find $dstState/profile-data -type f -exec chmod 600 {} + 2>/dev/null || true\n")
+            append("    fi\n")
+            append("fi\n")
+        } else {
+            append("rm -rf ").append(shQuote(bfuDir)).append('\n')
+        }
+    }
+
+    /**
+     * Hands off from a Before-First-Unlock daemon (running on [bfuSocket] with
+     * [bfuStateDir]) to the normal CE daemon: copies back any newer state file,
+     * stops the BFU process cleanly, and removes its socket. No-op when no BFU
+     * daemon is running.
+     */
+    internal fun bfuHandoffScript(bfuSocket: String, bfuStateDir: String, stateDir: String): String = buildString {
+        val pat = shQuote("--socket=$bfuSocket")
+        val sock = shQuote(bfuSocket)
+        val bfuState = shQuote("$bfuStateDir/tailscaled.state")
+        val ceDir = shQuote(stateDir)
+        val ceState = shQuote("$stateDir/tailscaled.state")
+        append("if pgrep -f -- $pat >/dev/null 2>&1 || [ -S $sock ]; then\n")
+        append("    pkill -15 -f -- $pat 2>/dev/null || true\n")
+        append("    i=0; while [ \$i -lt 10 ] && pgrep -f -- $pat >/dev/null 2>&1; do sleep 0.1; i=\$((i+1)); done\n")
+        append("    pkill -9 -f -- $pat 2>/dev/null || true\n")
+        append("    rm -f $sock\n")
+        if (stateDir.isNotEmpty()) {
+            append("    if [ -f $bfuState ] && { [ ! -f $ceState ] || [ $bfuState -nt $ceState ]; }; then\n")
+            append("        mkdir -p $ceDir && cp -f $bfuState $ceState && chmod 600 $ceState\n")
+            append("    fi\n")
+        }
+        append("fi\n")
+    }
+
+    /**
+     * Immediately updates the BFU mirror and the `TAILSOCKS_DIRECT_BOOT` flag in
+     * `control_proxy.env` when the user toggles Direct Boot in Settings.
+     */
+    fun syncDirectBootState(context: Context, enabled: Boolean): Boolean {
+        val accountId = AccountManager.getActiveAccount(context).id
+        val stateDir = File(context.filesDir, "states/$accountId").absolutePath
+        val envFile = shQuote(paths.envFile)
+        val script = buildString {
+            append(bfuSyncScript(stateDir, paths.bfuDir, paths.bfuStateDir, enabled))
+            append("if [ -f $envFile ]; then\n")
+            append("    grep -v '^export TAILSOCKS_DIRECT_BOOT=' $envFile > $envFile.tmp 2>/dev/null || true\n")
+            if (enabled) {
+                append("    echo \"export TAILSOCKS_DIRECT_BOOT='1'\" >> $envFile.tmp\n")
+            }
+            append("    mv -f $envFile.tmp $envFile && chmod 600 $envFile\n")
+            append("fi\n")
+        }
+        return runSu("direct-boot-sync", script, timeoutMs = 15_000L).ok
     }
 
     fun startRootDaemon(context: Context, spec: RootDaemonSpec): Boolean {
@@ -341,8 +415,10 @@ internal object RootDaemon {
             // Then the env file the boot script reads next boot, and the same
             // variables exported for this launch — one root shell for both; they
             // used to be two, in this order.
+            val directBoot = GlobalSettings.isRootDirectBootEnabled(context)
             val sb = StringBuilder(launchGuardScript(launchLockDir(dataDir), spec.socketPath))
-            sb.append(rootEnvFileScript(env, dataDir))
+            sb.append(bfuHandoffScript(paths.bfuSocket, paths.bfuStateDir, spec.stateDir))
+            sb.append(rootEnvFileScript(env, dataDir, spec.stateDir, directBoot))
             sb.append(env)
             // The boot script's trim, before the marker so the marker survives it.
             sb.append(logTrimScript(logFile))

@@ -3,6 +3,7 @@ package appctr
 import (
 	"io"
 	"net"
+	"net/netip"
 	"slices"
 	"strings"
 	"sync"
@@ -310,6 +311,21 @@ func TestExitGuardAllowProblem(t *testing.T) {
 	} {
 		if got := ExitGuardAllowProblem(list); (got == "") != (want == "") || !strings.Contains(got, want) {
 			t.Errorf("%q: %q, want %q", list, got, want)
+		}
+	}
+}
+
+func TestExitProbeExcluded(t *testing.T) {
+	old := exitGuardAllow.Load()
+	defer exitGuardAllow.Store(old)
+	for _, test := range []struct {
+		network string
+		want    bool
+	}{{"1.1.1.0/24", true}, {"1.1.1.1/32", true}, {"1.1.1.2/32", false}} {
+		nets := []netip.Prefix{netip.MustParsePrefix(test.network)}
+		exitGuardAllow.Store(&nets)
+		if ExitProbeExcluded() != test.want {
+			t.Fatal(test.network)
 		}
 	}
 }
